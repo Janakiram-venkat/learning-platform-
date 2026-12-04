@@ -196,7 +196,7 @@ const section = {
           prop: 'font-family',
           value: 'Georgia, serif',
           message:
-            'The h1 is not Georgia yet. Write `font-family: Georgia, serif;` — the second name is the fallback, so keep both.',
+            'The h1 is not Georgia yet. Write font-family: Georgia, serif; — the second name is the fallback, so keep both.',
         },
         {
           type: 'style',
@@ -204,14 +204,14 @@ const section = {
           prop: 'font-family',
           value: 'Georgia, serif',
           message:
-            'The h2 should be Georgia too. Put both selectors in one rule with a comma between them: `h1, h2 { ... }`.',
+            'The h2 should be Georgia too. Put both selectors in one rule with a comma between them: h1, h2 { ... }.',
         },
         {
           type: 'style',
           selector: 'h1',
           prop: 'color',
           value: 'sienna',
-          message: 'The h1 should be sienna. That is a `color` declaration in an `h1` rule.',
+          message: 'The h1 should be sienna. That is a color declaration in an h1 rule.',
         },
         {
           type: 'style',
@@ -219,7 +219,7 @@ const section = {
           prop: 'font-weight',
           value: 'bold',
           message:
-            'The tagline should be bold. Its selector is `.tagline`, with a dot, and the property is `font-weight`.',
+            'The tagline should be bold. Its selector is .tagline, with a dot, and the property is font-weight.',
         },
         {
           type: 'style',
@@ -237,7 +237,7 @@ const section = {
           prop: 'font-weight',
           not: 'bold',
           message:
-            'Every paragraph has gone bold, so the weight is not coming from the class. Check that your selector is `.tagline` and not `p`.',
+            'Every paragraph has gone bold, so the weight is not coming from the class. Check that your selector is .tagline and not p.',
         },
       ],
       hint: [
@@ -407,7 +407,7 @@ const section = {
           prop: 'color',
           value: '#b5651d',
           message:
-            'The h1 is not #b5651d yet. A hex colour is a `#` followed by six characters, with no spaces: `color: #b5651d;`.',
+            'The h1 is not #b5651d yet. A hex colour is a # followed by six characters, with no spaces: color: #b5651d;.',
         },
         {
           // The painted colour cannot tell a hex code from the rgb() or the
@@ -418,7 +418,7 @@ const section = {
           prop: 'color',
           value: '#b5651d',
           message:
-            'The h1 is the right colour, but not written as a hex code. This one has to be `#b5651d` in the stylesheet.',
+            'The h1 is the right colour, but not written as a hex code. This one has to be #b5651d in the stylesheet.',
         },
         {
           type: 'style',
@@ -434,7 +434,7 @@ const section = {
           prop: 'color',
           value: 'rgb(',
           message:
-            'The tagline is the right colour, but not written with rgb(). Write this one as `rgb(85, 107, 47)`.',
+            'The tagline is the right colour, but not written with rgb(). Write this one as rgb(85, 107, 47).',
         },
         {
           type: 'style',
@@ -451,7 +451,7 @@ const section = {
           prop: 'color',
           not: 'teal',
           message:
-            'The #hours paragraph went teal as well, so your teal rule is catching more than the h2. Give it `h2` on its own.',
+            'The #hours paragraph went teal as well, so your teal rule is catching more than the h2. Give it h2 on its own.',
         },
       ],
       hint: [
@@ -679,7 +679,7 @@ const section = {
           approx: 40,
           tolerance: 0.5,
           message:
-            'The h1 should work out at 40px. 2.5rem is 2.5 lots of 16px, which is 40 — so the declaration is `font-size: 2.5rem;`.',
+            'The h1 should work out at 40px. 2.5rem is 2.5 lots of 16px, which is 40 — so the declaration is font-size: 2.5rem;.',
         },
         {
           // A computed font-size is always px, whatever was typed, so the unit
@@ -713,7 +713,7 @@ const section = {
           approx: 20,
           tolerance: 0.5,
           message:
-            'The tagline should work out at 20px. 125% of the surrounding 16px is 20 — so the declaration is `font-size: 125%;`.',
+            'The tagline should work out at 20px. 125% of the surrounding 16px is 20 — so the declaration is font-size: 125%;.',
         },
         {
           type: 'cssRule',
@@ -871,7 +871,7 @@ const section = {
           selector: 'h1',
           prop: 'text-align',
           value: 'center',
-          message: 'The h1 should be centred — `text-align: center;`.',
+          message: 'The h1 should be centred — text-align: center;.',
         },
         {
           type: 'style',
@@ -879,7 +879,7 @@ const section = {
           prop: 'text-align',
           value: 'center',
           message:
-            'The tagline should be centred too. Group the two selectors in one rule: `h1, .tagline { ... }`.',
+            'The tagline should be centred too. Group the two selectors in one rule: h1, .tagline { ... }.',
         },
         {
           // The trap, named in the prompt: centring `p` catches the tagline and
@@ -889,7 +889,7 @@ const section = {
           prop: 'text-align',
           not: 'center',
           message:
-            'The body paragraphs are centred as well, so you have centred `p` rather than `.tagline`. Only the tagline paragraph should move — long centred text is harder to read, which is why this one is checked.',
+            'The body paragraphs are centred as well, so you have centred p rather than .tagline. Only the tagline paragraph should move — long centred text is harder to read, which is why this one is checked.',
         },
         {
           type: 'style',
@@ -1068,7 +1068,7 @@ const section = {
           prop: 'background-color',
           value: '#fff8e7',
           message:
-            'The page is not tinted yet. Write a `body` rule with `background-color: #fff8e7;` in it.',
+            'The page is not tinted yet. Write a body rule with background-color: #fff8e7; in it.',
         },
         {
           // `not: 'none'` is the honest question here. An exact match on the
@@ -1079,7 +1079,7 @@ const section = {
           prop: 'background-image',
           not: 'none',
           message:
-            'The hero div still has no background image. The property is `background-image`, and its value here is a `linear-gradient(...)`.',
+            'The hero div still has no background image. The property is background-image, and its value here is a linear-gradient(...).',
         },
         {
           type: 'cssRule',
@@ -1087,7 +1087,7 @@ const section = {
           prop: 'background-image',
           value: 'linear-gradient',
           message:
-            'The hero has a background, but not a gradient one. Its value should be `linear-gradient(to right, #b5651d, #7a3e10)`.',
+            'The hero has a background, but not a gradient one. Its value should be linear-gradient(to right, #b5651d, #7a3e10).',
         },
         {
           type: 'style',
@@ -1102,7 +1102,7 @@ const section = {
           prop: 'color',
           value: '#ffffff',
           message:
-            'The tagline should be white too — group it with the h1, or select both of them inside `#hero`.',
+            'The tagline should be white too — group it with the h1, or select both of them inside #hero.',
         },
         {
           // Guards the lazy route to check #1: a rule on `*`, or on every
@@ -1112,7 +1112,7 @@ const section = {
           prop: 'background-color',
           not: '#fff8e7',
           message:
-            'The hero has the page tint painted on top of it, so your background-color rule is reaching further than the body. Only `body` should get #fff8e7 — the hero gets the gradient instead.',
+            'The hero has the page tint painted on top of it, so your background-color rule is reaching further than the body. Only body should get #fff8e7 — the hero gets the gradient instead.',
         },
         {
           // ...and the same route the other way: white text everywhere makes

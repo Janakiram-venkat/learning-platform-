@@ -1,10 +1,12 @@
 // Module 2 — CSS Fundamentals.
 //
-// The module's shape, written out in full from the syllabus (CLAUDEwd2.md)
-// before any of its content exists. A section with `section: null` is announced
-// but unwritten: it shows in the sidebar as "(coming soon)" so a student can
-// see where the module is going, and opening it lands on a panel that says so
-// rather than on a broken page.
+// The module's shape, from the syllabus in CLAUDEwd2.md. All six sections are
+// now written; the Module Challenge and the Mini Project are not.
+//
+// A `section` of null would mean "announced but unwritten": the sidebar shows
+// it as "(coming soon)" and opening it lands on a panel that says so rather
+// than on a broken page. Nothing in SECTIONS uses that any more, and
+// sections.test.mjs asserts as much.
 //
 // This module is NOT visible in a production build yet — see MODULE_2_RELEASED
 // in ../index.js, which is the one line Phase 11 flips.
@@ -14,6 +16,7 @@ import wd2Selectors from './wd2-selectors';
 import wd2TextColors from './wd2-text-colors';
 import wd2BoxModel from './wd2-box-model';
 import wd2Flexbox from './wd2-flexbox';
+import wd2Responsive from './wd2-responsive';
 
 /**
  * Every section in the module, written or not.
@@ -26,7 +29,7 @@ export const SECTIONS = [
   { id: 'wd2-text-colors', title: 'Text, Colors and Backgrounds', duration: '30 min', section: wd2TextColors },
   { id: 'wd2-box-model', title: 'The Box Model', duration: '30 min', section: wd2BoxModel },
   { id: 'wd2-flexbox', title: 'Layout with Flexbox', duration: '30 min', section: wd2Flexbox },
-  { id: 'wd2-responsive', title: 'Responsive Design and Finishing Touches', duration: '25 min', section: null },
+  { id: 'wd2-responsive', title: 'Responsive Design and Finishing Touches', duration: '25 min', section: wd2Responsive },
 ];
 
 /**

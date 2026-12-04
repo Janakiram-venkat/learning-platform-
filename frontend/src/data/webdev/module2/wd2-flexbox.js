@@ -208,7 +208,7 @@ const section = {
           selector: '.stat',
           rel: 'sameRow',
           message:
-            'The three boxes are still stacked one above another. `display: flex` on the container around them — `#stats` — is what puts them in a row.',
+            'The three boxes are still stacked one above another. display: flex on the container around them — #stats — is what puts them in a row.',
         },
         {
           // `cssRule`, not `style`: see the note at the top of this file. The
@@ -219,7 +219,7 @@ const section = {
           prop: 'display',
           value: 'flex',
           message:
-            'There is no `display: flex` on `#stats`. The boxes may be in a row some other way, but this task is about flexbox — and `gap` only works on a flex container.',
+            'There is no display: flex on #stats. The boxes may be in a row some other way, but this task is about flexbox — and gap only works on a flex container.',
         },
         {
           type: 'style',
@@ -227,7 +227,7 @@ const section = {
           prop: 'column-gap',
           approx: 16,
           message:
-            'There is no 16px gap between the boxes. `gap: 16px;` goes on the flex container, and it spaces out that container\'s children.',
+            'There is no 16px gap between the boxes. gap: 16px; goes on the flex container, and it spaces out that container\'s children.',
         },
         {
           type: 'style',
@@ -235,7 +235,7 @@ const section = {
           prop: 'padding-top',
           approx: 12,
           every: true,
-          message: 'Each `.stat` needs a `padding` of 12px.',
+          message: 'Each .stat needs a padding of 12px.',
         },
         {
           type: 'style',
@@ -243,7 +243,7 @@ const section = {
           prop: 'background-color',
           value: '#fff8e7',
           every: true,
-          message: 'Each `.stat` needs a `background-color` of #fff8e7.',
+          message: 'Each .stat needs a background-color of #fff8e7.',
         },
         {
           // The container/item mix-up, caught in the direction nobody expects:
@@ -253,7 +253,7 @@ const section = {
           prop: 'padding-top',
           not: '12px',
           message:
-            'The container got the padding as well, so your selector is `div` rather than `.stat`. Only the three boxes should be padded — the container\'s job here is `display: flex` and `gap`.',
+            'The container got the padding as well, so your selector is div rather than .stat. Only the three boxes should be padded — the container\'s job here is display: flex and gap.',
         },
       ],
       hint: [
@@ -536,7 +536,7 @@ const section = {
           prop: 'display',
           value: 'flex',
           message:
-            'There is no `display: flex` on `#navbar`. Nothing else in this task works until the bar is a flex container.',
+            'There is no display: flex on #navbar. Nothing else in this task works until the bar is a flex container.',
         },
         {
           type: 'style',
@@ -544,7 +544,7 @@ const section = {
           prop: 'justify-content',
           value: 'space-between',
           message:
-            'The brand and the links are not pushed apart. `justify-content: space-between;` on `#navbar` puts the first item at the start and the last at the end.',
+            'The brand and the links are not pushed apart. justify-content: space-between; on #navbar puts the first item at the start and the last at the end.',
         },
         {
           type: 'style',
@@ -552,21 +552,21 @@ const section = {
           prop: 'align-items',
           value: 'center',
           message:
-            'The links are not vertically centred against the brand. `align-items: center;` on `#navbar` — align-items is the cross-axis one, which for a row means vertically.',
+            'The links are not vertically centred against the brand. align-items: center; on #navbar — align-items is the cross-axis one, which for a row means vertically.',
         },
         {
           type: 'style',
           selector: '#navbar',
           prop: 'padding-top',
           approx: 16,
-          message: '`#navbar` needs a `padding` of 16px, or the bar has no height to speak of.',
+          message: '#navbar needs a padding of 16px, or the bar has no height to speak of.',
         },
         {
           type: 'style',
           selector: '#navbar',
           prop: 'background-color',
           value: '#b5651d',
-          message: '`#navbar` needs a `background-color` of #b5651d.',
+          message: '#navbar needs a background-color of #b5651d.',
         },
         {
           type: 'cssRule',
@@ -574,7 +574,7 @@ const section = {
           prop: 'display',
           value: 'flex',
           message:
-            'There is no `display: flex` on `#nav-links`. It is an item of `#navbar` and a container of its own three links at the same time — so it needs its own declaration.',
+            'There is no display: flex on #nav-links. It is an item of #navbar and a container of its own three links at the same time — so it needs its own declaration.',
         },
         {
           // Geometry: the three links are only really a row if they measure as
@@ -583,14 +583,14 @@ const section = {
           selector: '.nav-link',
           rel: 'sameRow',
           message:
-            'The three links are stacked rather than side by side. `#nav-links` needs `display: flex` of its own — the flex container around it does not reach down into its children.',
+            'The three links are stacked rather than side by side. #nav-links needs display: flex of its own — the flex container around it does not reach down into its children.',
         },
         {
           type: 'style',
           selector: '#nav-links',
           prop: 'column-gap',
           approx: 16,
-          message: '`#nav-links` needs a `gap` of 16px between its three links.',
+          message: '#nav-links needs a gap of 16px between its three links.',
         },
         {
           type: 'style',
@@ -599,7 +599,7 @@ const section = {
           value: '#ffffff',
           every: true,
           message:
-            'The links should be white, so they can be read on the dark bar. Group them with the brand: `.brand, .nav-link { color: #ffffff; }`.',
+            'The links should be white, so they can be read on the dark bar. Group them with the brand: .brand, .nav-link { color: #ffffff; }.',
         },
         {
           // The mix-up this task sets up: `justify-content` on every div, or on
@@ -610,7 +610,7 @@ const section = {
           prop: 'justify-content',
           not: 'space-between',
           message:
-            'The three nav links are spread apart as well, so `space-between` is on `#nav-links` too. It belongs on `#navbar` only — there it separates the brand from the links block, and the gap handles the links themselves.',
+            'The three nav links are spread apart as well, so space-between is on #nav-links too. It belongs on #navbar only — there it separates the brand from the links block, and the gap handles the links themselves.',
         },
       ],
       hint: [
@@ -868,14 +868,14 @@ const section = {
           selector: '.card',
           rel: 'sameRow',
           message:
-            'The cards are still stacked. `display: flex` on `#cards` — the container — is what puts them side by side.',
+            'The cards are still stacked. display: flex on #cards — the container — is what puts them side by side.',
         },
         {
           type: 'cssRule',
           selector: '#cards',
           prop: 'display',
           value: 'flex',
-          message: 'There is no `display: flex` on `#cards`.',
+          message: 'There is no display: flex on #cards.',
         },
         {
           type: 'style',
@@ -883,14 +883,14 @@ const section = {
           prop: 'flex-wrap',
           value: 'wrap',
           message:
-            'The row cannot reflow yet. `flex-wrap: wrap;` on `#cards` lets a card that does not fit move onto a new line instead of being squashed.',
+            'The row cannot reflow yet. flex-wrap: wrap; on #cards lets a card that does not fit move onto a new line instead of being squashed.',
         },
         {
           type: 'style',
           selector: '#cards',
           prop: 'column-gap',
           approx: 16,
-          message: '`#cards` needs a `gap` of 16px.',
+          message: '#cards needs a gap of 16px.',
         },
         {
           type: 'style',
@@ -900,7 +900,7 @@ const section = {
           tolerance: 0.01,
           every: true,
           message:
-            'The cards are not sharing out the leftover space. `flex-grow: 1;` goes on `.card` — it is the one property in this task that belongs to the items rather than the container.',
+            'The cards are not sharing out the leftover space. flex-grow: 1; goes on .card — it is the one property in this task that belongs to the items rather than the container.',
         },
         {
           // The honest test of flex-grow: at the 1100px grading width three
@@ -912,7 +912,7 @@ const section = {
           min: 300,
           every: true,
           message:
-            'Each card is still about its starting width, so the leftover space is sitting empty on the right. With `flex-grow: 1` on every card they should each come out well over 300px at this window size.',
+            'Each card is still about its starting width, so the leftover space is sitting empty on the right. With flex-grow: 1 on every card they should each come out well over 300px at this window size.',
         },
         {
           type: 'style',
@@ -920,7 +920,7 @@ const section = {
           prop: 'padding-top',
           approx: 16,
           every: true,
-          message: 'Each card needs a `padding` of 16px.',
+          message: 'Each card needs a padding of 16px.',
         },
         {
           type: 'style',
@@ -928,7 +928,7 @@ const section = {
           prop: 'border-left-width',
           approx: 2,
           every: true,
-          message: 'Each card needs a `border` of 2px solid #b5651d.',
+          message: 'Each card needs a border of 2px solid #b5651d.',
         },
         {
           type: 'style',
@@ -936,7 +936,7 @@ const section = {
           prop: 'background-color',
           value: '#fff8e7',
           every: true,
-          message: 'Each card needs a `background-color` of #fff8e7.',
+          message: 'Each card needs a background-color of #fff8e7.',
         },
         {
           // The container/item mix-up again: `div { padding: 16px }` pads the
@@ -946,7 +946,7 @@ const section = {
           prop: 'padding-top',
           not: '16px',
           message:
-            'The container got the padding as well, so your selector is `div` rather than `.card`. `#cards` arranges; `.card` is a box.',
+            'The container got the padding as well, so your selector is div rather than .card. #cards arranges; .card is a box.',
         },
       ],
       hint: [
@@ -1135,7 +1135,7 @@ const section = {
           selector: '.card',
           rel: 'sameRow',
           message:
-            'The cards are still a column. `display: flex` is there and correct — look at the line underneath it, which is telling flexbox which way to go.',
+            'The cards are still a column. display: flex is there and correct — look at the line underneath it, which is telling flexbox which way to go.',
         },
         {
           // The `not` that names the second bug. It has to come before the
@@ -1146,7 +1146,7 @@ const section = {
           prop: 'column-gap',
           not: '16px',
           message:
-            'The `gap: 16px` is still on `.card`, where it does nothing: `gap` spaces out a container\'s children, and a card has no flex children. Move that declaration to `#cards`.',
+            'The gap: 16px is still on .card, where it does nothing: gap spaces out a container\'s children, and a card has no flex children. Move that declaration to #cards.',
         },
         {
           type: 'style',
@@ -1154,7 +1154,7 @@ const section = {
           prop: 'column-gap',
           approx: 16,
           message:
-            'There is no 16px gap between the cards. `gap` belongs on the flex container, which is `#cards`.',
+            'There is no 16px gap between the cards. gap belongs on the flex container, which is #cards.',
         },
         {
           type: 'cssRule',
@@ -1162,7 +1162,7 @@ const section = {
           prop: 'display',
           value: 'flex',
           message:
-            'The `display: flex` has gone. It was the one line in this stylesheet that was already right — put it back.',
+            'The display: flex has gone. It was the one line in this stylesheet that was already right — put it back.',
         },
         {
           type: 'style',
@@ -1172,7 +1172,7 @@ const section = {
           tolerance: 0.01,
           every: true,
           message:
-            'The cards have stopped sharing out the leftover space. `flex-grow: 1` was already on `.card` and correct, so leave it there.',
+            'The cards have stopped sharing out the leftover space. flex-grow: 1 was already on .card and correct, so leave it there.',
         },
         {
           type: 'style',

@@ -237,7 +237,7 @@ const section = {
           value: 'crimson',
           every: true,
           message:
-            'Both specials should be crimson. Write a rule whose selector is `.special` — with the dot, this time, because this is the CSS.',
+            'Both specials should be crimson. Write a rule whose selector is .special — with the dot, this time, because this is the CSS.',
         },
         {
           type: 'style',
@@ -245,7 +245,7 @@ const section = {
           prop: 'background-color',
           value: 'cornsilk',
           message:
-            'The #menu div should have a cornsilk background. Its selector is `#menu`, with a hash.',
+            'The #menu div should have a cornsilk background. Its selector is #menu, with a hash.',
         },
         {
           // Catches the student who skipped the labelling and just wrote
@@ -256,7 +256,7 @@ const section = {
           prop: 'color',
           not: 'crimson',
           message:
-            'The bread has gone crimson too, so the colour is not coming from the class. Check that your rule selects `.special` and not `li`.',
+            'The bread has gone crimson too, so the colour is not coming from the class. Check that your rule selects .special and not li.',
         },
       ],
       hint: [
@@ -468,7 +468,7 @@ const section = {
           prop: 'color',
           value: 'seagreen',
           message:
-            'The "Back to top" link inside the menu should be seagreen. A space between two selectors means "somewhere inside": `#menu a`.',
+            'The "Back to top" link inside the menu should be seagreen. A space between two selectors means "somewhere inside": #menu a.',
         },
         {
           type: 'style',
@@ -476,7 +476,7 @@ const section = {
           prop: 'color',
           not: 'seagreen',
           message:
-            'The link in the paragraph went seagreen too, so your selector is catching every link. Put `#menu` and a space in front of the `a` so it only reaches inside the menu.',
+            'The link in the paragraph went seagreen too, so your selector is catching every link. Put #menu and a space in front of the a so it only reaches inside the menu.',
         },
         {
           type: 'style',
@@ -632,7 +632,7 @@ const section = {
           prop: 'font-weight',
           value: 'bold',
           message:
-            'The first list item should be bold. `li:first-child` selects it — no space before the colon.',
+            'The first list item should be bold. li:first-child selects it — no space before the colon.',
         },
         {
           type: 'style',
@@ -640,7 +640,7 @@ const section = {
           prop: 'font-weight',
           not: 'bold',
           message:
-            'All three items are bold, so your selector is plain `li`. Add `:first-child` to the end of it.',
+            'All three items are bold, so your selector is plain li. Add :first-child to the end of it.',
         },
         {
           // :hover is a state the page is not in, so nothing computed can see
@@ -649,7 +649,7 @@ const section = {
           selector: 'a:hover',
           prop: 'color',
           message:
-            'There is no `a:hover` rule yet. A hover state cannot be measured on a page that is not being hovered, so this one checks that you wrote the rule.',
+            'There is no a:hover rule yet. A hover state cannot be measured on a page that is not being hovered, so this one checks that you wrote the rule.',
         },
       ],
       hint: [
@@ -836,7 +836,7 @@ const section = {
           prop: 'font-size',
           approx: 30,
           message:
-            'The 30px font size has gone. It comes from the `#todays-special` rule, so that rule has to stay in the file — raise your own selector instead of removing its competition.',
+            'The 30px font size has gone. It comes from the #todays-special rule, so that rule has to stay in the file — raise your own selector instead of removing its competition.',
         },
       ],
       hint: [

@@ -231,7 +231,7 @@ const section = {
           prop: 'color',
           value: 'sienna',
           message:
-            'The h1 should be sienna. Write a rule with `h1` as the selector and `color: sienna;` inside its braces.',
+            'The h1 should be sienna. Write a rule with h1 as the selector and color: sienna; inside its braces.',
         },
         {
           type: 'style',
@@ -239,7 +239,7 @@ const section = {
           prop: 'font-size',
           approx: 18,
           message:
-            'Each paragraph should have a font-size of 18px. Write a second rule with `p` as the selector and `font-size: 18px;` inside it.',
+            'Each paragraph should have a font-size of 18px. Write a second rule with p as the selector and font-size: 18px; inside it.',
         },
       ],
       hint: [
@@ -439,14 +439,14 @@ const section = {
           selector: 'h1',
           prop: 'color',
           value: 'crimson',
-          message: 'The h1 should still be crimson — write an `h1` rule in style.css.',
+          message: 'The h1 should still be crimson — write an h1 rule in style.css.',
         },
         {
           type: 'style',
           selector: 'p',
           prop: 'font-size',
           approx: 18,
-          message: 'The paragraph should still be 18px — write a `p` rule in style.css.',
+          message: 'The paragraph should still be 18px — write a p rule in style.css.',
         },
         {
           // The two style checks above pass whether or not the attributes are
@@ -456,7 +456,7 @@ const section = {
           selector: '[style]',
           count: 0,
           message:
-            'There is still a `style` attribute left in the HTML. Both of them should be gone — remove `style="..."` from the tag completely, so only the tag name is left.',
+            'There is still a style attribute left in the HTML. Both of them should be gone — remove style="..." from the tag completely, so only the tag name is left.',
         },
       ],
       hint: [

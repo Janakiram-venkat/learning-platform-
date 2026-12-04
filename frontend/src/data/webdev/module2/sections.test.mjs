@@ -17,11 +17,13 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { checkSection } from '../../../lib/webdev/validate.js';
+import { DEFAULT_GRADING_WIDTH } from '../../../lib/webdev/sandbox.js';
 import wd2Intro from './wd2-intro.js';
 import wd2Selectors from './wd2-selectors.js';
 import wd2TextColors from './wd2-text-colors.js';
 import wd2BoxModel from './wd2-box-model.js';
 import wd2Flexbox from './wd2-flexbox.js';
+import wd2Responsive from './wd2-responsive.js';
 
 // index.js is read as text rather than imported: its own imports are
 // extensionless (Vite resolves those, Node does not), and the registration is
@@ -30,7 +32,7 @@ const indexSource = readFileSync(fileURLToPath(new URL('./index.js', import.meta
 
 const FILE_KEYS = ['html', 'css', 'js'];
 
-const written = [wd2Intro, wd2Selectors, wd2TextColors, wd2BoxModel, wd2Flexbox];
+const written = [wd2Intro, wd2Selectors, wd2TextColors, wd2BoxModel, wd2Flexbox, wd2Responsive];
 const pageOf = (section, id) => section.pages.find((p) => p.id === id);
 const tasksOf = (section) => section.pages.filter((p) => p.type === 'task');
 
@@ -810,5 +812,224 @@ test('every wd2-flexbox task guards against the container/item mix-up', () => {
       page.checks.some((c) => c.not != null),
       `${page.id} has no "not" check, so a property on the wrong element would pass it`,
     );
+  });
+});
+
+// --- Section 6: wd2-responsive ----------------------------------------------
+
+test('wd2-responsive is registered, and its title matches the sidebar entry', () => {
+  assert.match(indexSource, /import wd2Responsive from '\.\/wd2-responsive'/);
+  assert.match(
+    indexSource,
+    /id: 'wd2-responsive', title: 'Responsive Design and Finishing Touches', duration: '25 min', section: wd2Responsive/,
+  );
+});
+
+test('wd2-responsive covers all four syllabus bullets', () => {
+  // CLAUDEwd2.md Section 6: viewport meta tag with flexible widths and
+  // max-width; media queries and mobile-first; transition and :hover; simple
+  // debugging tips.
+  const ids = wd2Responsive.pages.map((p) => p.id);
+  ['p1-flexible-widths', 'p3-media-queries', 'p6-mobile-first', 'p7-transition-hover', 'p9-debugging']
+    .forEach((id) => assert.ok(ids.includes(id), `missing the "${id}" page`));
+});
+
+test('the viewport meta tag is shown, not merely mentioned', () => {
+  const prose = pageOf(wd2Responsive, 'p1-flexible-widths').blocks
+    .filter((b) => b.md).map((b) => b.md).join('\n');
+  assert.match(prose, /width=device-width/, 'the viewport tag is never written out');
+});
+
+test('wd2-responsive introduces no HTML element Module 1 did not teach', () => {
+  tagsUsedBy(wd2Responsive).forEach((tag) => {
+    assert.ok(
+      MODULE_1_TAGS.has(tag),
+      `wd2-responsive uses <${tag}>, which the course has not taught — teach it first or pick another element`,
+    );
+  });
+});
+
+test('wd2-responsive relies on no inheritance, because nothing has taught it', () => {
+  authoredCss(wd2Responsive).forEach(([where, css]) => {
+    const code = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    [...code.matchAll(/(^|\})\s*body\s*\{([^}]*)\}/g)].map((m) => m[2]).forEach((body) => {
+      assert.doesNotMatch(
+        body, /(?<![-\w])(font-family|font-size|font-weight|line-height|text-align|color)\s*:/,
+        `${where} sets an inherited text property on body`,
+      );
+    });
+  });
+});
+
+test('wd2-responsive teaches the two breakpoints the brief names, and only those', () => {
+  // 600px (phone/tablet) and 768px (tablet/laptop). A third invented number
+  // would be one more thing for a student to wonder about.
+  const widths = new Set();
+  authoredCss(wd2Responsive).forEach(([, css]) => {
+    [...css.matchAll(/@media\s*\(\s*(?:min|max)-width:\s*(\d+)px/g)].forEach((m) => widths.add(m[1]));
+  });
+  assert.ok(widths.size, 'no media query appears in any authored CSS');
+  [...widths].forEach((w) => assert.ok(
+    ['300', '600', '768'].includes(w),
+    `an unexplained ${w}px breakpoint appears — the course teaches 600 and 768 (300 is only used in an example that shows a query switching off)`,
+  ));
+});
+
+// --- The grading width, which has to be stated in the lesson ----------------
+
+test('the lesson says where the checks are graded, and names both widths', () => {
+  // The preview pane is about 470px, so a `max-width: 600px` query is ALWAYS
+  // active in it: a student watching the preview sees their phone layout while
+  // the checks grade the desktop one. Without this paragraph the section is
+  // actively confusing, which is why it is tested rather than trusted.
+  const page = pageOf(wd2Responsive, 'p3-media-queries');
+  const warning = page.blocks.find((b) => b.type === 'warning' && /1100/.test(b.md));
+  assert.ok(warning, 'nothing in the media-query page explains the 1100px grading width');
+  assert.match(warning.md, /375/, 'the narrow grading width is never mentioned');
+  assert.match(warning.md, /preview/i, 'the warning never connects this to the preview pane');
+  // And the number has to be the one the engine actually uses.
+  assert.match(
+    warning.md, new RegExp(String(DEFAULT_GRADING_WIDTH)),
+    'the lesson states a grading width that is not DEFAULT_GRADING_WIDTH',
+  );
+});
+
+test('every width-sensitive task repeats the grading note in its prompt', () => {
+  // A student reads the prompt, not the page before it, when a check surprises
+  // them. Both media-query tasks say which widths they are graded at.
+  ['p4-media-query-task', 'p10-mobile-first-task'].forEach((id) => {
+    assert.match(
+      pageOf(wd2Responsive, id).prompt, /1100/,
+      `${id} never tells the student its checks are graded at 1100px`,
+    );
+  });
+});
+
+// --- Media queries are graded at two widths, or they prove nothing ----------
+
+test('every media-query task is graded at BOTH widths', () => {
+  // "Stacked at 375" is satisfied by a student who stacked them everywhere,
+  // and "a row at 1100" by a student who never wrote a query at all. Only
+  // both halves together say anything.
+  ['p4-media-query-task', 'p10-mobile-first-task'].forEach((id) => {
+    const checks = pageOf(wd2Responsive, id).checks;
+    assert.ok(
+      checks.some((c) => c.at === 375),
+      `${id} never measures the narrow layout`,
+    );
+    assert.ok(
+      checks.some((c) => (c.type === 'layout' || c.type === 'style') && c.at == null),
+      `${id} never measures the wide layout`,
+    );
+  });
+});
+
+test('every media-query task pins WHERE the declaration was written', () => {
+  // `cssRule` with `media` is the only checker that can tell "inside the
+  // query" from "everywhere" — a measurement at two widths narrows it down but
+  // cannot name the mistake.
+  const wanted = {
+    'p4-media-query-task': 'max-width: 600px',
+    'p10-mobile-first-task': 'min-width: 768px',
+  };
+  Object.entries(wanted).forEach(([id, media]) => {
+    assert.ok(
+      pageOf(wd2Responsive, id).checks.some((c) => c.type === 'cssRule' && c.media === media),
+      `${id} never checks for a rule inside @media (${media})`,
+    );
+  });
+});
+
+test('the mobile-first task requires the phone layout to be the DEFAULT', () => {
+  // Otherwise a desktop-first answer — row by default, column in a max-width
+  // query — produces the same two layouts and passes, and the page's whole
+  // argument goes untested.
+  const checks = pageOf(wd2Responsive, 'p10-mobile-first-task').checks;
+  assert.ok(
+    checks.some((c) => c.type === 'cssRule' && c.prop === 'flex-direction'
+      && c.value === 'column' && c.media == null),
+    'nothing requires the column to be the default, outside any query',
+  );
+  assert.ok(
+    checks.some((c) => c.prop === 'flex-grow' && c.at === 375 && c.approx === 0),
+    'nothing stops flex-grow being set everywhere and then worked around',
+  );
+});
+
+// --- :hover and transition --------------------------------------------------
+
+test('hover and transition are read from the source, because nothing computed can see them', () => {
+  // The page is not being hovered, and a transition is a promise about a
+  // change that has not happened. Section 2 established this for :hover; this
+  // is where transition joins it.
+  const checks = pageOf(wd2Responsive, 'p8-hover-task').checks;
+  const hover = checks.find((c) => c.selector === '.button:hover');
+  assert.ok(hover, 'the task never checks the hover rule');
+  assert.equal(hover.type, 'cssRule', 'a style check for :hover grades a state the page is not in');
+
+  const transition = checks.find((c) => c.prop === 'transition');
+  assert.ok(transition, 'the task never checks the transition');
+  assert.equal(transition.type, 'cssRule', 'a transition cannot be measured, only read');
+  assert.equal(
+    transition.selector, '.button',
+    'the transition must be checked on the base rule, not on :hover — that is the lesson',
+  );
+});
+
+test('every wd2-responsive task guards against an over-broad selector', () => {
+  tasksOf(wd2Responsive).forEach((page) => {
+    assert.ok(
+      page.checks.some((c) => c.not != null),
+      `${page.id} has no "not" check, so styling too much would pass it`,
+    );
+  });
+});
+
+// --- The module is now complete ---------------------------------------------
+
+test('every section in the module is written, and every one ends on a quiz', () => {
+  // Scoped to the SECTIONS array, so the prose above it can still explain what
+  // a null section would have meant.
+  const list = indexSource.slice(
+    indexSource.indexOf('export const SECTIONS'),
+    indexSource.indexOf('export const CHALLENGE'),
+  );
+  assert.ok(list.includes('wd2-responsive'), 'SECTIONS could not be found in index.js');
+  assert.doesNotMatch(
+    list, /section: null/,
+    'a section is still unwritten, so SECTIONS has a null in it',
+  );
+  assert.equal(written.length, 6, 'the module should have six written sections');
+  written.forEach((section) => {
+    const last = section.pages[section.pages.length - 1];
+    assert.equal(last.type, 'quiz', `${section.id} does not end on a quiz`);
+  });
+});
+
+test('Module 2 is still unreleased', () => {
+  // MODULE_2_RELEASED is the one line Phase 11 flips, and nothing in the
+  // content phases may touch it.
+  const registry = readFileSync(fileURLToPath(new URL('../index.js', import.meta.url)), 'utf8');
+  assert.match(registry, /MODULE_2_RELEASED\s*=\s*false/, 'Module 2 has been released early');
+});
+
+// --- Check messages are plain text, not markdown ----------------------------
+
+test('no check message uses markdown, because messages are not rendered as markdown', () => {
+  // components/lesson-engine/TaskPage.jsx drops `message` straight into a
+  // <span> as text — only `prompt` and `hint` go through the Markdown block.
+  // So a backtick or a ** in a message shows up literally in front of a
+  // student. All of Module 1's messages are plain prose; this keeps Module 2
+  // honest about the same convention, and it is exactly the rule the example
+  // captions already follow.
+  written.forEach((section) => {
+    section.pages.forEach((page) => {
+      (page.checks || []).forEach((c, i) => {
+        assert.doesNotMatch(
+          c.message, /`|\*\*/,
+          `${section.id} / ${page.id} check #${i + 1} has markdown in its message, which renders literally`,
+        );
+      });
+    });
   });
 });

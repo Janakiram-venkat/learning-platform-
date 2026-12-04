@@ -211,7 +211,7 @@ const section = {
           prop: 'background-color',
           value: '#fff8e7',
           message:
-            'The notice has no background yet. Without one you cannot see where the padding is, so start with `background-color: #fff8e7;`.',
+            'The notice has no background yet. Without one you cannot see where the padding is, so start with background-color: #fff8e7;.',
         },
         {
           type: 'style',
@@ -219,7 +219,7 @@ const section = {
           prop: 'padding-top',
           approx: 20,
           message:
-            'The notice has no padding. `padding: 20px;` sets all four sides at once — that is space inside the box, between the text and the edge.',
+            'The notice has no padding. padding: 20px; sets all four sides at once — that is space inside the box, between the text and the edge.',
         },
         {
           type: 'style',
@@ -227,7 +227,7 @@ const section = {
           prop: 'padding-left',
           approx: 20,
           message:
-            'The padding is not on all four sides. A single value in the shorthand — `padding: 20px;` — covers top, right, bottom and left.',
+            'The padding is not on all four sides. A single value in the shorthand — padding: 20px; — covers top, right, bottom and left.',
         },
         {
           type: 'style',
@@ -235,7 +235,7 @@ const section = {
           prop: 'border-left-width',
           approx: 2,
           message:
-            'The notice has no border. The shorthand needs all three parts: `border: 2px solid #b5651d;`.',
+            'The notice has no border. The shorthand needs all three parts: border: 2px solid #b5651d;.',
         },
         {
           type: 'style',
@@ -243,7 +243,7 @@ const section = {
           prop: 'border-left-style',
           value: 'solid',
           message:
-            'The border has a width but no style, so nothing is drawn. Add `solid` to the declaration: `border: 2px solid #b5651d;`.',
+            'The border has a width but no style, so nothing is drawn. Add solid to the declaration: border: 2px solid #b5651d;.',
         },
         {
           type: 'style',
@@ -258,7 +258,7 @@ const section = {
           prop: 'margin-top',
           approx: 24,
           message:
-            'The notice has no margin. That is the space *outside* the border — `margin: 24px;` — and it is what stops the box touching the page edge.',
+            'The notice has no margin. That is the space *outside* the border — margin: 24px; — and it is what stops the box touching the page edge.',
         },
         {
           // The over-broad route: `div { ... }` styles the footer too, which
@@ -269,7 +269,7 @@ const section = {
           prop: 'padding-top',
           not: '20px',
           message:
-            'The footer got the padding as well, so your selector is `div` rather than `#notice`. Only the notice should change.',
+            'The footer got the padding as well, so your selector is div rather than #notice. Only the notice should change.',
         },
       ],
       hint: [
@@ -530,7 +530,7 @@ const section = {
           approx: 300,
           tolerance: 1,
           message:
-            'The card is still wider than 300px on screen. Its `width: 300px` is being applied to the content only, and then the padding and border are added on the outside — so work out which property changes what the 300 refers to.',
+            'The card is still wider than 300px on screen. Its width: 300px is being applied to the content only, and then the padding and border are added on the outside — so work out which property changes what the 300 refers to.',
         },
         {
           type: 'style',
@@ -538,7 +538,7 @@ const section = {
           prop: 'box-sizing',
           value: 'border-box',
           message:
-            'The card is the right size now, but not for the right reason. `box-sizing: border-box;` is the fix — it makes `width` include the padding and the border instead of excluding them.',
+            'The card is the right size now, but not for the right reason. box-sizing: border-box; is the fix — it makes width include the padding and the border instead of excluding them.',
         },
         {
           // Without this, "change 300 to 256" passes the measurement and misses
@@ -548,7 +548,7 @@ const section = {
           prop: 'width',
           value: '300px',
           message:
-            'The card no longer asks for 300px. Shrinking the number makes the symptom go away without fixing the cause — put `width: 300px` back and change how that 300 is counted instead.',
+            'The card no longer asks for 300px. Shrinking the number makes the symptom go away without fixing the cause — put width: 300px back and change how that 300 is counted instead.',
         },
         {
           type: 'style',
@@ -809,7 +809,7 @@ const section = {
           prop: 'display',
           value: 'inline-block',
           message:
-            'There is no `display: inline-block` on `.pill` yet. An inline element ignores `width` altogether, so this is the declaration that has to come first — everything else depends on it.',
+            'There is no display: inline-block on .pill yet. An inline element ignores width altogether, so this is the declaration that has to come first — everything else depends on it.',
         },
         {
           // The honest question: are they actually in a row? `display` tells
@@ -818,7 +818,7 @@ const section = {
           selector: '.pill',
           rel: 'sameRow',
           message:
-            'The three pills are not on one line. `display: block` would stack them — inline-block is the value that keeps them in a row while still letting them take a width.',
+            'The three pills are not on one line. display: block would stack them — inline-block is the value that keeps them in a row while still letting them take a width.',
         },
         {
           type: 'layout',
@@ -828,7 +828,7 @@ const section = {
           tolerance: 1,
           every: true,
           message:
-            'Each pill should measure 120px on screen. With `box-sizing: border-box` the 120 includes the padding and the border; without it they are added on top and each pill comes out at 144.',
+            'Each pill should measure 120px on screen. With box-sizing: border-box the 120 includes the padding and the border; without it they are added on top and each pill comes out at 144.',
         },
         {
           type: 'style',
@@ -837,7 +837,7 @@ const section = {
           value: 'border-box',
           every: true,
           message:
-            'The pills need `box-sizing: border-box`, so that `width: 120px` counts the padding and border rather than adding them.',
+            'The pills need box-sizing: border-box, so that width: 120px counts the padding and border rather than adding them.',
         },
         {
           type: 'style',
@@ -846,7 +846,7 @@ const section = {
           approx: 10,
           every: true,
           message:
-            'The pills need `padding: 10px`. Note that the top and bottom padding only pushes the line apart once they are inline-block — on an inline element it overlaps the text instead.',
+            'The pills need padding: 10px. Note that the top and bottom padding only pushes the line apart once they are inline-block — on an inline element it overlaps the text instead.',
         },
         {
           type: 'style',
@@ -854,7 +854,7 @@ const section = {
           prop: 'border-left-width',
           approx: 2,
           every: true,
-          message: 'The pills need a `2px solid #b5651d` border.',
+          message: 'The pills need a 2px solid #b5651d border.',
         },
         {
           type: 'style',
@@ -862,7 +862,7 @@ const section = {
           prop: 'background-color',
           value: '#fff8e7',
           every: true,
-          message: 'The pills need a `background-color` of #fff8e7.',
+          message: 'The pills need a background-color of #fff8e7.',
         },
         {
           // The lazy route: `* { display: inline-block }` makes the pills work
@@ -875,7 +875,7 @@ const section = {
           box: 'width',
           min: 600,
           message:
-            'The `#links` div has shrunk to fit its contents, so your `display` rule is reaching past the pills — `* { display: inline-block }` would do this. Only `.pill` should change; a wrapper that stops being a block takes the rest of the page with it.',
+            'The #links div has shrunk to fit its contents, so your display rule is reaching past the pills — * { display: inline-block } would do this. Only .pill should change; a wrapper that stops being a block takes the rest of the page with it.',
         },
       ],
       hint: [
@@ -1043,7 +1043,7 @@ const section = {
           prop: 'margin-left',
           not: '0px',
           message:
-            'The notice is not centred: its left margin worked out to 0. `auto` means "split the leftover space", and a block element with no width has no leftover space — so give it `width: 400px` as well, and the auto margins have something to share.',
+            'The notice is not centred: its left margin worked out to 0. auto means "split the leftover space", and a block element with no width has no leftover space — so give it width: 400px as well, and the auto margins have something to share.',
         },
         {
           type: 'layout',
@@ -1052,7 +1052,7 @@ const section = {
           approx: 400,
           tolerance: 1,
           message:
-            'The notice should measure 400px on screen. Give it `width: 400px` — and if it is coming out at 440, the 20px of padding is being added on the outside, which is what `box-sizing: border-box` fixes.',
+            'The notice should measure 400px on screen. Give it width: 400px — and if it is coming out at 440, the 20px of padding is being added on the outside, which is what box-sizing: border-box fixes.',
         },
         {
           type: 'style',
@@ -1060,7 +1060,7 @@ const section = {
           prop: 'box-sizing',
           value: 'border-box',
           message:
-            'The notice needs `box-sizing: border-box`, so that its `width: 400px` counts the padding rather than adding it on top.',
+            'The notice needs box-sizing: border-box, so that its width: 400px counts the padding rather than adding it on top.',
         },
         {
           // Without this, a hard-coded `margin-left: 342px` would pass the two
@@ -1070,14 +1070,14 @@ const section = {
           prop: 'margin',
           value: 'auto',
           message:
-            'The notice is in the middle, but not because of an `auto` margin. A hard-coded number only looks centred at one window size, so this task wants the shorthand itself: `margin: 0 auto;`, with the word auto in it, and the browser does the arithmetic.',
+            'The notice is in the middle, but not because of an auto margin. A hard-coded number only looks centred at one window size, so this task wants the shorthand itself: margin: 0 auto;, with the word auto in it, and the browser does the arithmetic.',
         },
         {
           type: 'style',
           selector: '#notice',
           prop: 'padding-top',
           approx: 20,
-          message: 'The notice needs a `padding` of 20px.',
+          message: 'The notice needs a padding of 20px.',
         },
         {
           type: 'style',
@@ -1085,14 +1085,14 @@ const section = {
           prop: 'background-color',
           value: '#fff8e7',
           message:
-            'The notice needs a `background-color` of #fff8e7 — without it you cannot see where the box ends and the centring is hard to judge.',
+            'The notice needs a background-color of #fff8e7 — without it you cannot see where the box ends and the centring is hard to judge.',
         },
         {
           type: 'style',
           selector: '#footer',
           prop: 'margin-top',
           approx: 40,
-          message: 'The footer needs a `margin-top` of 40px.',
+          message: 'The footer needs a margin-top of 40px.',
         },
         {
           // The over-broad route: `div { width: 400px; margin: 0 auto }`
@@ -1102,7 +1102,7 @@ const section = {
           prop: 'width',
           not: '400px',
           message:
-            'The footer is 400px wide as well, so your width is on `div` rather than on `#notice`. Only the notice should be sized and centred.',
+            'The footer is 400px wide as well, so your width is on div rather than on #notice. Only the notice should be sized and centred.',
         },
       ],
       hint: [

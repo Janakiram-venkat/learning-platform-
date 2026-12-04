@@ -21,6 +21,7 @@ import wd2Intro from './wd2-intro.js';
 import wd2Selectors from './wd2-selectors.js';
 import wd2TextColors from './wd2-text-colors.js';
 import wd2BoxModel from './wd2-box-model.js';
+import wd2Flexbox from './wd2-flexbox.js';
 
 // index.js is read as text rather than imported: its own imports are
 // extensionless (Vite resolves those, Node does not), and the registration is
@@ -29,7 +30,7 @@ const indexSource = readFileSync(fileURLToPath(new URL('./index.js', import.meta
 
 const FILE_KEYS = ['html', 'css', 'js'];
 
-const written = [wd2Intro, wd2Selectors, wd2TextColors, wd2BoxModel];
+const written = [wd2Intro, wd2Selectors, wd2TextColors, wd2BoxModel, wd2Flexbox];
 const pageOf = (section, id) => section.pages.find((p) => p.id === id);
 const tasksOf = (section) => section.pages.filter((p) => p.type === 'task');
 
@@ -657,4 +658,157 @@ test('the overflow bug cannot be passed by widening the column either', () => {
     checks.some((c) => c.type === 'layout' && c.selector === '#column' && c.approx === 300),
     'widening the column until the card fits would pass every other check',
   );
+});
+
+// --- Section 5: wd2-flexbox -------------------------------------------------
+
+test('wd2-flexbox is registered, and its title matches the sidebar entry', () => {
+  assert.match(indexSource, /import wd2Flexbox from '\.\/wd2-flexbox'/);
+  assert.match(
+    indexSource,
+    /id: 'wd2-flexbox', title: 'Layout with Flexbox', duration: '30 min', section: wd2Flexbox/,
+  );
+});
+
+test('wd2-flexbox covers all four syllabus bullets', () => {
+  // CLAUDEwd2.md Section 5: display flex plus direction and wrapping;
+  // justify-content, align-items and gap; flex-grow and sizing; a navbar and a
+  // card row.
+  const ids = wd2Flexbox.pages.map((p) => p.id);
+  ['p1-why-flexbox', 'p3-justify-align-gap', 'p5-navbar-task', 'p6-wrap', 'p7-grow', 'p8-card-row-task']
+    .forEach((id) => assert.ok(ids.includes(id), `missing the "${id}" page`));
+});
+
+test('wd2-flexbox teaches every flex property the syllabus names', () => {
+  const prose = wd2Flexbox.pages.flatMap((p) => (p.blocks || []))
+    .filter((b) => b.md).map((b) => b.md).join('\n');
+  ['display: flex', 'flex-direction', 'flex-wrap', 'justify-content', 'align-items', 'gap', 'flex-grow']
+    .forEach((prop) => assert.match(prose, new RegExp(prop.replace(/[:]/g, ':')), `${prop} is never explained`));
+});
+
+test('wd2-flexbox uses no CSS Grid, media query or transition', () => {
+  // Grid is out of scope for the whole module (CLAUDEwd2.md), and media
+  // queries and transitions are Section 6.
+  const banned = /(display\s*:\s*(inline-)?grid|grid-template|@media|transition\s*:)/;
+  authoredCss(wd2Flexbox).forEach(([where, css]) => {
+    assert.doesNotMatch(css, banned, `${where} uses something from Section 6 or outside the module`);
+  });
+});
+
+test('wd2-flexbox introduces no HTML element Module 1 did not teach', () => {
+  // Specifically: there is no <nav>. Module 1 never taught it, so the navbar
+  // here is a div with links in it.
+  tagsUsedBy(wd2Flexbox).forEach((tag) => {
+    assert.ok(
+      MODULE_1_TAGS.has(tag),
+      `wd2-flexbox uses <${tag}>, which the course has not taught — teach it first or pick another element`,
+    );
+  });
+});
+
+test('text-decoration is taught before the navbar task requires it', () => {
+  // The one non-flex property this section introduces. A navbar is a syllabus
+  // bullet and nobody ships underlined navbar links, so the alternative was a
+  // task producing something no one would keep — but it has to be explained
+  // first, which happens in a tip on page 3.
+  const page = pageOf(wd2Flexbox, 'p3-justify-align-gap');
+  assert.ok(
+    page.blocks.some((b) => b.type === 'tip' && /text-decoration/.test(b.md)),
+    'text-decoration is used in the navbar but never explained',
+  );
+  const taught = wd2Flexbox.pages.findIndex((p) => p.id === 'p3-justify-align-gap');
+  const used = wd2Flexbox.pages.findIndex((p) => p.id === 'p5-navbar-task');
+  assert.ok(taught < used, 'the explanation comes after the task that needs it');
+});
+
+test('every wd2-flexbox task asks whether the items really ended up in a row', () => {
+  // `display: flex` in the source only proves the student typed it.
+  // flex-direction, a width, or a stray wrap can all still leave the items
+  // stacked, so real geometry is the only honest answer. This is the rule the
+  // whole section's grading rests on.
+  tasksOf(wd2Flexbox).forEach((page) => {
+    assert.ok(
+      page.checks.some((c) => c.type === 'layout' && c.rel === 'sameRow'),
+      `${page.id} never measures whether the items are side by side`,
+    );
+  });
+});
+
+test('every wd2-flexbox task reads display from the source, never from a computed value', () => {
+  // The blockification trap from Section 4, restated for the section that
+  // would hit it hardest. A `style` check on display cannot work; the
+  // module-wide test above forbids it, and this one requires the replacement.
+  tasksOf(wd2Flexbox).forEach((page) => {
+    const display = page.checks.filter((c) => c.prop === 'display');
+    assert.ok(display.length, `${page.id} never checks for display: flex at all`);
+    display.forEach((c) => assert.equal(
+      c.type, 'cssRule',
+      `${page.id} checks display with a ${c.type} check, which the probe element blockifies`,
+    ));
+  });
+});
+
+test('the card row proves flex-grow worked, not just that it was typed', () => {
+  // `flex-grow: 1` with no leftover space to share looks identical to no
+  // flex-grow at all. At the 1100px grading width three grown cards come out
+  // around 350px each, so a measurement is what separates the two.
+  const checks = pageOf(wd2Flexbox, 'p8-card-row-task').checks;
+  assert.ok(
+    checks.some((c) => c.prop === 'flex-grow' && c.approx === 1),
+    'nothing checks flex-grow at all',
+  );
+  const grown = checks.find((c) => c.type === 'layout' && c.box === 'width');
+  assert.ok(grown, 'nothing measures whether the cards actually grew');
+  assert.ok(grown.min >= 300, 'the width floor is low enough that an ungrown 220px card would pass');
+});
+
+test('the navbar task requires a flex container inside a flex container', () => {
+  // The structural idea the navbar exists to teach: #nav-links is an item of
+  // one container and the container of another at the same time. A single
+  // `display: flex` on #navbar leaves the three links stacked.
+  const checks = pageOf(wd2Flexbox, 'p5-navbar-task').checks;
+  ['#navbar', '#nav-links'].forEach((sel) => {
+    assert.ok(
+      checks.some((c) => c.type === 'cssRule' && c.selector === sel && c.prop === 'display'),
+      `the navbar task never requires display: flex on ${sel}`,
+    );
+  });
+});
+
+test('the fix-the-layout task really is broken in the two documented ways', () => {
+  const page = pageOf(wd2Flexbox, 'p10-fix-the-layout');
+  // Bug one: a direction that means the opposite of what was wanted.
+  assert.match(page.starter.css, /flex-direction:\s*column/, 'the column bug has been tidied away');
+  // Bug two: `gap` on the item, where it is silently ignored.
+  assert.match(
+    page.starter.css, /\.card\s*\{[^}]*gap:\s*16px/,
+    'the misplaced gap is gone, so only one bug is left',
+  );
+  assert.doesNotMatch(
+    page.starter.css, /#cards\s*\{[^}]*gap:/,
+    'the container already has the gap, so there is nothing to move',
+  );
+  // And the decorations, which the prompt promises are correct, really are.
+  ['padding: 16px', 'border: 2px solid', 'flex-grow: 1'].forEach((decl) => {
+    assert.ok(page.starter.css.includes(decl), `the starter is missing ${decl}`);
+  });
+});
+
+test('the fix-the-layout task names the misplaced gap before it asks for the right one', () => {
+  // "The gap is on the wrong element" is the sentence that explains what the
+  // student is looking at. A positive check first would bury it.
+  const checks = pageOf(wd2Flexbox, 'p10-fix-the-layout').checks;
+  const wrong = checks.findIndex((c) => c.selector === '.card' && c.not === '16px');
+  const right = checks.findIndex((c) => c.selector === '#cards' && c.approx === 16);
+  assert.ok(wrong !== -1, 'nothing points out that the gap is still on .card');
+  assert.ok(wrong < right, 'the diagnostic comes after the positive check, so it is buried');
+});
+
+test('every wd2-flexbox task guards against the container/item mix-up', () => {
+  tasksOf(wd2Flexbox).forEach((page) => {
+    assert.ok(
+      page.checks.some((c) => c.not != null),
+      `${page.id} has no "not" check, so a property on the wrong element would pass it`,
+    );
+  });
 });

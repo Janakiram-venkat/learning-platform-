@@ -13,6 +13,7 @@ import wd2Intro from './wd2-intro';
 import wd2Selectors from './wd2-selectors';
 import wd2TextColors from './wd2-text-colors';
 import wd2BoxModel from './wd2-box-model';
+import wd2Flexbox from './wd2-flexbox';
 
 /**
  * Every section in the module, written or not.
@@ -24,7 +25,7 @@ export const SECTIONS = [
   { id: 'wd2-selectors', title: 'Selectors and the Cascade', duration: '30 min', section: wd2Selectors },
   { id: 'wd2-text-colors', title: 'Text, Colors and Backgrounds', duration: '30 min', section: wd2TextColors },
   { id: 'wd2-box-model', title: 'The Box Model', duration: '30 min', section: wd2BoxModel },
-  { id: 'wd2-flexbox', title: 'Layout with Flexbox', duration: '30 min', section: null },
+  { id: 'wd2-flexbox', title: 'Layout with Flexbox', duration: '30 min', section: wd2Flexbox },
   { id: 'wd2-responsive', title: 'Responsive Design and Finishing Touches', duration: '25 min', section: null },
 ];
 

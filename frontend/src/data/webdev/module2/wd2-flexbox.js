@@ -1,0 +1,1300 @@
+// Module 2, Section 5 — Layout with Flexbox.
+//
+// Authoring notes for whoever edits this next:
+//  - PREREQUISITES. HTML: Module 1's list only, enforced by sections.test.mjs.
+//    That means NO <nav> — the navbar on pages 3 and 5 is a `<div id="navbar">`
+//    with `<a>` links in it, which is what Module 1 gave us to work with. CSS
+//    available: everything through Section 4, so the box model, display
+//    block/inline/inline-block, box-sizing, margins and all of Section 3's text
+//    and colour work.
+//  - ONE NEW NON-FLEX PROPERTY is introduced here, deliberately and in prose
+//    before any task uses it: `text-decoration: none`. A navbar is an explicit
+//    syllabus bullet and an underlined navbar link is the first thing anybody
+//    removes, so the alternative was a task that produces something nobody
+//    would ship. It is taught in a tip at the end of page 3.
+//  - NO `style` CHECK ON `display`, anywhere. The sandbox resolves an authored
+//    value through an absolutely positioned probe element, and absolute
+//    positioning blockifies display — `inline-block` resolves to `block`, and
+//    the comparison becomes meaningless. Section 4 hit this and lost half an
+//    hour to it. Use `cssRule` for "did you write display: flex" and `layout`
+//    with `rel`/`box` for "did it work", which is the better question anyway.
+//    A test in sections.test.mjs enforces this module-wide.
+//  - `rel: 'sameRow'` IS THE POINT of this section's grading. `display: flex`
+//    in the source only proves the student typed it; flex-direction, a width or
+//    a stray wrap can all still leave the items stacked. Real geometry is the
+//    only honest answer, and every task here uses it.
+//  - CSS GRID is out of scope for the whole module, per CLAUDEwd2.md.
+
+/** Page 1 and 2's three little boxes. */
+const STATS_HTML = [
+  '<h1>Sunrise Cafe</h1>',
+  '',
+  '<div id="stats">',
+  '  <div class="stat">Open 7am</div>',
+  '  <div class="stat">Bread at 8am</div>',
+  '  <div class="stat">Soup from noon</div>',
+  '</div>',
+].join('\n');
+
+/** The navbar, built out of a div and some links because Module 1 had no <nav>. */
+const NAVBAR_HTML = [
+  '<div id="navbar">',
+  '  <a class="brand" href="#top">Sunrise Cafe</a>',
+  '  <div id="nav-links">',
+  '    <a class="nav-link" href="#menu">Menu</a>',
+  '    <a class="nav-link" href="#hours">Hours</a>',
+  '    <a class="nav-link" href="#find">Find us</a>',
+  '  </div>',
+  '</div>',
+].join('\n');
+
+/** Pages 7, 8 and 10's three cards, with deliberately uneven amounts of text. */
+const CARDS_HTML = [
+  '<div id="cards">',
+  '  <div class="card">',
+  '    <h2>Soup</h2>',
+  '    <p>Leek and potato, with a slice of bread.</p>',
+  '  </div>',
+  '  <div class="card">',
+  '    <h2>Bread</h2>',
+  '    <p>Sourdough.</p>',
+  '  </div>',
+  '  <div class="card">',
+  '    <h2>Cake</h2>',
+  '    <p>Apple, or lemon on a good day. Ask at the counter.</p>',
+  '  </div>',
+  '</div>',
+].join('\n');
+
+const section = {
+  id: 'wd2-flexbox',
+  title: 'Layout with Flexbox',
+  pages: [
+    // ---------------------------------------------------------------- 1
+    {
+      id: 'p1-why-flexbox',
+      type: 'content',
+      title: 'display: flex, and the two axes',
+      blocks: [
+        {
+          type: 'text',
+          md: [
+            'Everything you have built so far has been a stack. Blocks go one above',
+            'another, top to bottom, and the only way you have had to break out of that is',
+            '`display: inline-block` — which works, sort of, and gives you no control at all',
+            'over the spacing.',
+            '',
+            '**Flexbox** is the tool for this job, and it is one property to start:',
+            '',
+            '```css',
+            '#stats {',
+            '  display: flex;',
+            '}',
+            '```',
+            '',
+            'That goes on the **container** — the element *around* the things you want to',
+            'arrange — and it changes the rules for its direct children. They are now',
+            '**flex items**, and the default arrangement is a row.',
+            '',
+            'Two words that will save you a lot of confusion later:',
+            '',
+            '- The **flex container** is the element with `display: flex` on it.',
+            '- The **flex items** are its direct children. Only its direct children —',
+            '  flexbox does not reach down into their contents.',
+          ].join('\n'),
+        },
+        {
+          type: 'text',
+          md: [
+            'Notice what `display: flex` did without being asked. Three divs, which were',
+            'full-width blocks a moment ago, are now sitting side by side and have shrunk to',
+            'fit their text. Being a flex item overrides that: a flex item is laid out by',
+            'its container, not by its own `display` value.',
+            '',
+            'And flexbox gives you the thing inline-block never did — **a direction you can',
+            'change**:',
+            '',
+            '```css',
+            '#stats {',
+            '  display: flex;',
+            '  flex-direction: row;    /* the default: left to right */',
+            '}',
+            '```',
+            '',
+            'The values are `row` and `column`. There are also `row-reverse` and',
+            '`column-reverse`, which do what they say and which you will reach for about',
+            'once a year.',
+            '',
+            'This is where the two axis words come from, and they are worth getting now',
+            'because the next page is unreadable without them:',
+            '',
+            '- The **main axis** runs along the direction. `row` means it runs across;',
+            '  `column` means it runs down.',
+            '- The **cross axis** is the other one, at right angles to it.',
+            '',
+            'So "across" and "down" swap over when you change the direction. Properties are',
+            'named after the axes rather than after left and right, which is the one thing',
+            'about flexbox that trips everybody up exactly once.',
+          ].join('\n'),
+        },
+        {
+          type: 'example',
+          label: 'A stack, a row, and a column',
+          tabs: ['html', 'css'],
+          files: {
+            html: STATS_HTML,
+            css: [
+              '.stat {',
+              '  padding: 12px;',
+              '  background-color: #fff8e7;',
+              '  border: 2px solid #b5651d;',
+              '}',
+              '',
+              '/* Comment this rule out and press Run: three full-width blocks,',
+              '   stacked, which is what they were all along. */',
+              '#stats {',
+              '  display: flex;',
+              '  flex-direction: row;',
+              '}',
+            ].join('\n'),
+          },
+          caption:
+            'One declaration turns the stack into a row. Change row to column and the boxes go back to a stack — but not the same stack as before, because they are still flex items. Then try row-reverse to see the order flip.',
+        },
+        {
+          type: 'tip',
+          md: [
+            'Almost every flexbox problem anybody has is one of these two:',
+            '',
+            '1. `display: flex` is on the wrong element — on the items instead of the',
+            '   container around them.',
+            '2. The property being set belongs on the other one.',
+            '',
+            'Page 9 is entirely about which is which. For now, hold on to the shape:',
+            '**`display: flex` goes on the parent.**',
+          ].join('\n'),
+        },
+      ],
+    },
+
+    // ---------------------------------------------------------------- 2
+    {
+      id: 'p2-first-row-task',
+      type: 'task',
+      title: 'Turn a stack into a row',
+      required: true,
+      prompt: [
+        'Three `.stat` divs are stacked inside a `#stats` div. Make them a row.',
+        '',
+        '1. Make `#stats` a flex container with `display: flex`',
+        '2. Give `#stats` a `gap` of **16px**, which is the space between flex items',
+        '3. Give each `.stat` a `padding` of **12px** and a `background-color` of',
+        '   **#fff8e7**',
+        '',
+        'The padding and the background go on the items. The other two go on the',
+        'container — that distinction is the whole section, so it is worth getting right',
+        'now.',
+      ].join('\n'),
+      tabs: ['html', 'css'],
+      starter: {
+        html: STATS_HTML,
+        css: '/* One rule for the container, one for the items. */\n',
+      },
+      checks: [
+        {
+          // Geometry first: this is the check whose failure says what the
+          // student is actually looking at.
+          type: 'layout',
+          selector: '.stat',
+          rel: 'sameRow',
+          message:
+            'The three boxes are still stacked one above another. `display: flex` on the container around them — `#stats` — is what puts them in a row.',
+        },
+        {
+          // `cssRule`, not `style`: see the note at the top of this file. The
+          // row above is what proves it worked; this proves it was flexbox
+          // rather than the inline-block trick from Section 4.
+          type: 'cssRule',
+          selector: '#stats',
+          prop: 'display',
+          value: 'flex',
+          message:
+            'There is no `display: flex` on `#stats`. The boxes may be in a row some other way, but this task is about flexbox — and `gap` only works on a flex container.',
+        },
+        {
+          type: 'style',
+          selector: '#stats',
+          prop: 'column-gap',
+          approx: 16,
+          message:
+            'There is no 16px gap between the boxes. `gap: 16px;` goes on the flex container, and it spaces out that container\'s children.',
+        },
+        {
+          type: 'style',
+          selector: '.stat',
+          prop: 'padding-top',
+          approx: 12,
+          every: true,
+          message: 'Each `.stat` needs a `padding` of 12px.',
+        },
+        {
+          type: 'style',
+          selector: '.stat',
+          prop: 'background-color',
+          value: '#fff8e7',
+          every: true,
+          message: 'Each `.stat` needs a `background-color` of #fff8e7.',
+        },
+        {
+          // The container/item mix-up, caught in the direction nobody expects:
+          // `div { padding: 12px }` pads the container as well.
+          type: 'style',
+          selector: '#stats',
+          prop: 'padding-top',
+          not: '12px',
+          message:
+            'The container got the padding as well, so your selector is `div` rather than `.stat`. Only the three boxes should be padded — the container\'s job here is `display: flex` and `gap`.',
+        },
+      ],
+      hint: [
+        'Two rules, and which declaration goes in which is the point:',
+        '',
+        '```css',
+        '#stats {',
+        '  display: flex;',
+        '  gap: 16px;',
+        '}',
+        '',
+        '.stat {',
+        '  padding: 12px;',
+        '  background-color: #fff8e7;',
+        '}',
+        '```',
+        '',
+        '`display: flex` and `gap` describe an arrangement, so they belong to the thing',
+        'doing the arranging. `padding` and `background-color` describe a box, so they',
+        'belong to the boxes.',
+      ].join('\n'),
+      solution: {
+        html: STATS_HTML,
+        css: [
+          '#stats {',
+          '  display: flex;',
+          '  gap: 16px;',
+          '}',
+          '',
+          '.stat {',
+          '  padding: 12px;',
+          '  background-color: #fff8e7;',
+          '}',
+        ].join('\n'),
+      },
+    },
+
+    // ---------------------------------------------------------------- 3
+    {
+      id: 'p3-justify-align-gap',
+      type: 'content',
+      title: 'justify-content, align-items and gap',
+      blocks: [
+        {
+          type: 'text',
+          md: [
+            'A row is a start. Now you need to say where along the row things sit, and that',
+            'is three properties — all of them on the container.',
+            '',
+            '**`justify-content` — position along the main axis.**',
+            '',
+            'For a row, that means across. The values you will use:',
+            '',
+            '| Value | What it does |',
+            '| --- | --- |',
+            '| `flex-start` | All at the start. The default. |',
+            '| `center` | All in the middle, together. |',
+            '| `flex-end` | All at the end. |',
+            '| `space-between` | First at each end, gaps shared evenly between. |',
+            '| `space-around` | Even space around each one, so half-gaps at the ends. |',
+            '',
+            '`space-between` is the one that builds navbars: brand on the left, links on the',
+            'right, and you never have to say how much space goes in the middle.',
+          ].join('\n'),
+        },
+        {
+          type: 'text',
+          md: [
+            '**`align-items` — position along the cross axis.**',
+            '',
+            'For a row, that means vertically. This is the property that makes a navbar look',
+            'right, because a big brand name and a small link are different heights and',
+            'something has to decide what happens to the shorter one.',
+            '',
+            '| Value | What it does |',
+            '| --- | --- |',
+            '| `stretch` | Every item becomes as tall as the tallest. The default. |',
+            '| `center` | Each item centred vertically. |',
+            '| `flex-start` | All pushed to the top. |',
+            '| `flex-end` | All pushed to the bottom. |',
+            '',
+            'That default is worth knowing, because it explains a thing you have probably',
+            'already seen and not understood: a row of cards with different amounts of text',
+            'in them all come out the same height, with no effort on your part. That is',
+            '`stretch`.',
+            '',
+            '**`gap` — the space between items.**',
+            '',
+            '```css',
+            '#navbar {',
+            '  gap: 16px;',
+            '}',
+            '```',
+            '',
+            'Before `gap` existed, people put a `margin-right` on every item and then undid',
+            'it on the last one. `gap` puts space *between* items and never on the outside,',
+            'which is what you wanted all along.',
+          ].join('\n'),
+        },
+        {
+          type: 'example',
+          label: 'A navbar, in four declarations',
+          tabs: ['html', 'css'],
+          files: {
+            html: NAVBAR_HTML,
+            css: [
+              '#navbar {',
+              '  display: flex;',
+              '  justify-content: space-between;',
+              '  align-items: center;',
+              '  padding: 16px;',
+              '  background-color: #b5651d;',
+              '}',
+              '',
+              '/* The links are a flex container of their own, inside the first one. */',
+              '#nav-links {',
+              '  display: flex;',
+              '  gap: 16px;',
+              '}',
+              '',
+              '.brand {',
+              '  font-size: 1.5rem;',
+              '}',
+              '',
+              '.brand, .nav-link {',
+              '  color: #ffffff;',
+              '  text-decoration: none;',
+              '}',
+            ].join('\n'),
+          },
+          caption:
+            'The brand is on the left and the links are on the right, and nothing in the CSS says how far apart they should be. Change space-between to center and they bunch up in the middle. Then change align-items to flex-start and watch the links jump to the top, because the brand is taller than they are.',
+        },
+        {
+          // Immediately after the example, because the example is where a
+          // student first sees it. Page 5's task is the first to require it.
+          type: 'tip',
+          md: [
+            'One new property in that example that is not flexbox at all:',
+            '',
+            '```css',
+            '.nav-link {',
+            '  text-decoration: none;',
+            '}',
+            '```',
+            '',
+            '`text-decoration` controls the line through or under text, and a link has',
+            '`underline` by default. `none` takes it off, which is what you want in a navbar',
+            'where the links are already obviously links. The other values are `underline`,',
+            '`overline` and `line-through`.',
+            '',
+            'Use it carefully in body text. An underline is how a reader knows a word in the',
+            'middle of a paragraph is a link, so removing it there costs more than it gains.',
+          ].join('\n'),
+        },
+        {
+          type: 'text',
+          md: [
+            'Look at the structure of that example, because it is how real layouts are',
+            'built: **a flex container inside a flex container.** `#navbar` arranges two',
+            'things, the brand and the links block. `#nav-links` then arranges the three',
+            'links inside it.',
+            '',
+            'Nesting is normal and you will do it constantly. It is also why the',
+            'container/item distinction matters so much — `#nav-links` is an item of one',
+            'container and the container of another at the same time.',
+          ].join('\n'),
+        },
+      ],
+    },
+
+    // ---------------------------------------------------------------- 4
+    {
+      id: 'p4-quiz-flex',
+      type: 'quiz',
+      title: 'Check-in: containers and items',
+      required: true,
+      questions: [
+        {
+          q: 'Which element does `display: flex` go on?',
+          options: [
+            'Each of the items you want in a row.',
+            'The container around them.',
+            'The body, once per page.',
+            'Both the container and its items.',
+          ],
+          answerIndex: 1,
+          explanation:
+            'The container. `display: flex` changes the rules for an element\'s direct children, so putting it on the items themselves arranges *their* contents and leaves them stacked exactly as they were — which is the single most common flexbox mistake.',
+        },
+        {
+          q: 'In a row, what does `justify-content` control?',
+          options: [
+            'Where the items sit vertically.',
+            'Where the items sit across the row.',
+            'The gap between items.',
+            'Whether the items wrap.',
+          ],
+          answerIndex: 1,
+          explanation:
+            '`justify-content` works along the main axis, which for a row is across. `align-items` is the vertical one. Swap the direction to `column` and the two trade places, because they are named after the axes rather than after the screen.',
+        },
+        {
+          q: 'Why does a row of cards with different amounts of text come out all the same height?',
+          options: [
+            'Because `gap` evens them out.',
+            'Because `align-items` defaults to `stretch`.',
+            'Because flex items ignore their content.',
+            'Because the browser averages their heights.',
+          ],
+          answerIndex: 1,
+          explanation:
+            '`stretch` is the default, and it makes every item as tall as the tallest. It is one of the nicest things flexbox does for free — and if you ever need the cards to hug their own content instead, `align-items: flex-start` is the switch.',
+        },
+        {
+          q: 'You want a brand on the left of a navbar and links on the right. Which value?',
+          options: [
+            '`justify-content: space-between`',
+            '`justify-content: center`',
+            '`align-items: space-between`',
+            '`gap: auto`',
+          ],
+          answerIndex: 0,
+          explanation:
+            '`space-between` puts the first item at the start, the last at the end, and shares out everything left over. You never have to state the distance, so the navbar keeps working at any width. `align-items` has no `space-between` value, and `gap` takes a length rather than `auto`.',
+        },
+      ],
+    },
+
+    // ---------------------------------------------------------------- 5
+    {
+      id: 'p5-navbar-task',
+      type: 'task',
+      title: 'Build a navbar',
+      required: true,
+      prompt: [
+        'The HTML is a `#navbar` div holding two things: a `.brand` link, and a',
+        '`#nav-links` div with three `.nav-link` links inside it. The brand is already',
+        'sized for you.',
+        '',
+        'Two containers to set up.',
+        '',
+        '**`#navbar`:**',
+        '',
+        '1. `display: flex`',
+        '2. `justify-content: space-between`, so the brand goes left and the links right',
+        '3. `align-items: center`, so the shorter links line up with the taller brand',
+        '4. A `padding` of **16px** and a `background-color` of **#b5651d**',
+        '',
+        '**`#nav-links`:**',
+        '',
+        '5. `display: flex` and a `gap` of **16px**',
+        '',
+        'And because the bar is dark brown: give `.brand` and `.nav-link` a `color` of',
+        '**#ffffff**.',
+      ].join('\n'),
+      tabs: ['html', 'css'],
+      starter: {
+        html: NAVBAR_HTML,
+        css: [
+          '/* Already done for you, so the two heights differ and align-items',
+          '   has something to do. */',
+          '.brand {',
+          '  font-size: 1.5rem;',
+          '  text-decoration: none;',
+          '}',
+          '',
+          '.nav-link {',
+          '  text-decoration: none;',
+          '}',
+          '',
+          '/* Your rules go below. */',
+          '',
+        ].join('\n'),
+      },
+      checks: [
+        {
+          type: 'cssRule',
+          selector: '#navbar',
+          prop: 'display',
+          value: 'flex',
+          message:
+            'There is no `display: flex` on `#navbar`. Nothing else in this task works until the bar is a flex container.',
+        },
+        {
+          type: 'style',
+          selector: '#navbar',
+          prop: 'justify-content',
+          value: 'space-between',
+          message:
+            'The brand and the links are not pushed apart. `justify-content: space-between;` on `#navbar` puts the first item at the start and the last at the end.',
+        },
+        {
+          type: 'style',
+          selector: '#navbar',
+          prop: 'align-items',
+          value: 'center',
+          message:
+            'The links are not vertically centred against the brand. `align-items: center;` on `#navbar` — align-items is the cross-axis one, which for a row means vertically.',
+        },
+        {
+          type: 'style',
+          selector: '#navbar',
+          prop: 'padding-top',
+          approx: 16,
+          message: '`#navbar` needs a `padding` of 16px, or the bar has no height to speak of.',
+        },
+        {
+          type: 'style',
+          selector: '#navbar',
+          prop: 'background-color',
+          value: '#b5651d',
+          message: '`#navbar` needs a `background-color` of #b5651d.',
+        },
+        {
+          type: 'cssRule',
+          selector: '#nav-links',
+          prop: 'display',
+          value: 'flex',
+          message:
+            'There is no `display: flex` on `#nav-links`. It is an item of `#navbar` and a container of its own three links at the same time — so it needs its own declaration.',
+        },
+        {
+          // Geometry: the three links are only really a row if they measure as
+          // one. Without `display: flex` on #nav-links they would stack.
+          type: 'layout',
+          selector: '.nav-link',
+          rel: 'sameRow',
+          message:
+            'The three links are stacked rather than side by side. `#nav-links` needs `display: flex` of its own — the flex container around it does not reach down into its children.',
+        },
+        {
+          type: 'style',
+          selector: '#nav-links',
+          prop: 'column-gap',
+          approx: 16,
+          message: '`#nav-links` needs a `gap` of 16px between its three links.',
+        },
+        {
+          type: 'style',
+          selector: '.nav-link',
+          prop: 'color',
+          value: '#ffffff',
+          every: true,
+          message:
+            'The links should be white, so they can be read on the dark bar. Group them with the brand: `.brand, .nav-link { color: #ffffff; }`.',
+        },
+        {
+          // The mix-up this task sets up: `justify-content` on every div, or on
+          // #nav-links instead of on #navbar, spreads the three links across
+          // the bar.
+          type: 'style',
+          selector: '#nav-links',
+          prop: 'justify-content',
+          not: 'space-between',
+          message:
+            'The three nav links are spread apart as well, so `space-between` is on `#nav-links` too. It belongs on `#navbar` only — there it separates the brand from the links block, and the gap handles the links themselves.',
+        },
+      ],
+      hint: [
+        'Two containers, two rules — plus one for the white text:',
+        '',
+        '```css',
+        '#navbar {',
+        '  display: flex;',
+        '  justify-content: space-between;',
+        '  align-items: center;',
+        '  padding: 16px;',
+        '  background-color: #b5651d;',
+        '}',
+        '',
+        '#nav-links {',
+        '  display: flex;',
+        '  gap: 16px;',
+        '}',
+        '',
+        '.brand, .nav-link {',
+        '  color: #ffffff;',
+        '}',
+        '```',
+        '',
+        'If the links are still stacked, you have given `#navbar` its `display: flex` and',
+        'forgotten `#nav-links`. A flex container arranges its direct children and stops',
+        'there — it does not reach down inside them.',
+      ].join('\n'),
+      solution: {
+        html: NAVBAR_HTML,
+        css: [
+          '.brand {',
+          '  font-size: 1.5rem;',
+          '  text-decoration: none;',
+          '}',
+          '',
+          '.nav-link {',
+          '  text-decoration: none;',
+          '}',
+          '',
+          '#navbar {',
+          '  display: flex;',
+          '  justify-content: space-between;',
+          '  align-items: center;',
+          '  padding: 16px;',
+          '  background-color: #b5651d;',
+          '}',
+          '',
+          '#nav-links {',
+          '  display: flex;',
+          '  gap: 16px;',
+          '}',
+          '',
+          '.brand, .nav-link {',
+          '  color: #ffffff;',
+          '}',
+        ].join('\n'),
+      },
+    },
+
+    // ---------------------------------------------------------------- 6
+    {
+      id: 'p6-wrap',
+      type: 'content',
+      title: 'What happens when it does not fit',
+      blocks: [
+        {
+          type: 'text',
+          md: [
+            'Put five 300px cards in a row inside a 1000px container. There is not enough',
+            'space. What does flexbox do?',
+            '',
+            'By default, it **squashes them**. Flex items shrink below the width you asked',
+            'for rather than overflow, so you get five cards of 200px and a row that still',
+            'fits. That is often what you want, and it is sometimes terrible — five squashed',
+            'cards is worse than two rows of readable ones.',
+            '',
+            '`flex-wrap` is the switch:',
+            '',
+            '```css',
+            '#cards {',
+            '  display: flex;',
+            '  flex-wrap: wrap;',
+            '}',
+            '```',
+            '',
+            '| Value | What it does |',
+            '| --- | --- |',
+            '| `nowrap` | One line, items squashed to fit. The default. |',
+            '| `wrap` | Items that do not fit move onto a new line. |',
+            '',
+            'With `wrap`, a row that runs out of space becomes two rows. Nothing else',
+            'changes, and `gap` spaces the new rows apart as well as the items.',
+            '',
+            'This is the first piece of **responsive** layout you have written, and it is',
+            'almost free: a wrapping card row reflows from three across to two to one as the',
+            'window narrows, without a single media query. Section 6 is about doing that',
+            'deliberately.',
+          ].join('\n'),
+        },
+        {
+          type: 'example',
+          label: 'Wrap, and then not',
+          tabs: ['html', 'css'],
+          files: {
+            html: CARDS_HTML,
+            css: [
+              '#cards {',
+              '  display: flex;',
+              '  flex-wrap: wrap;',
+              '  gap: 16px;',
+              '}',
+              '',
+              '.card {',
+              '  box-sizing: border-box;',
+              '  width: 220px;',
+              '  padding: 16px;',
+              '  border: 2px solid #b5651d;',
+              '  background-color: #fff8e7;',
+              '}',
+            ].join('\n'),
+          },
+          caption:
+            'In a narrow preview the three cards stack or pair up; in a wide one they sit in a single row. Change wrap to nowrap and press Run: they stay on one line and squash instead, each one narrower than the 220px it asked for. That squashing is the default, which is worth seeing once on purpose.',
+        },
+        {
+          type: 'warning',
+          md: [
+            'That squashing is why "my flex item is ignoring its width" is such a common',
+            'complaint. The width was not ignored — it was treated as a starting point and',
+            'then reduced, because by default a flex item is allowed to shrink.',
+            '',
+            'Two fixes, and you now know both: let the row wrap, or give the items room.',
+          ].join('\n'),
+        },
+      ],
+    },
+
+    // ---------------------------------------------------------------- 7
+    {
+      id: 'p7-grow',
+      type: 'content',
+      title: 'flex-grow: sharing out the leftover space',
+      blocks: [
+        {
+          type: 'text',
+          md: [
+            'So far every property in this section has gone on the container. `flex-grow`',
+            'is the first one that goes on the **items**, and it answers a different kind of',
+            'question: *what should happen to the space nobody asked for?*',
+            '',
+            'By default, nothing. Three 220px cards in a 1000px row leave 340px of empty',
+            'space on the right, and flexbox leaves it there.',
+            '',
+            '```css',
+            '.card {',
+            '  flex-grow: 1;',
+            '}',
+            '```',
+            '',
+            '`flex-grow: 1` means "take a share of whatever is left over". Put it on all',
+            'three cards and the leftover 340px is split three ways, so each card ends up',
+            'about 333px and the row is full.',
+            '',
+            'The number is a **ratio**, not a size. Give one card `flex-grow: 2` and the',
+            'other two `flex-grow: 1`, and the leftover space is split four ways: two shares',
+            'to the first, one each to the others. `flex-grow: 0` is the default and means',
+            '"stay the size I asked for".',
+          ].join('\n'),
+        },
+        {
+          type: 'text',
+          md: [
+            'So a card row that fills its space, whatever that space turns out to be, is two',
+            'declarations in two places:',
+            '',
+            '```css',
+            '#cards {',
+            '  display: flex;',
+            '  gap: 16px;',
+            '}',
+            '',
+            '.card {',
+            '  width: 220px;   /* where to start */',
+            '  flex-grow: 1;   /* and share out the rest */',
+            '}',
+            '```',
+            '',
+            'Read it as a starting size plus permission to grow. That pair is the workhorse',
+            'of flexbox layout, and it is worth noticing what it replaces: no percentages, no',
+            'arithmetic, and nothing to redo when a fourth card arrives.',
+          ].join('\n'),
+        },
+        {
+          type: 'example',
+          label: 'The same row, with and without grow',
+          tabs: ['html', 'css'],
+          files: {
+            html: CARDS_HTML,
+            css: [
+              '#cards {',
+              '  display: flex;',
+              '  flex-wrap: wrap;',
+              '  gap: 16px;',
+              '}',
+              '',
+              '.card {',
+              '  box-sizing: border-box;',
+              '  width: 220px;',
+              '  flex-grow: 1;',
+              '  padding: 16px;',
+              '  border: 2px solid #b5651d;',
+              '  background-color: #fff8e7;',
+              '}',
+            ].join('\n'),
+          },
+          caption:
+            'The cards fill the row completely, and they are all the same height because align-items still defaults to stretch. Delete the flex-grow line and press Run: the cards shrink back to 220px and leave a gap on the right. Then set it to 1 on only the first card to watch that one card swallow all the leftover space.',
+        },
+      ],
+    },
+
+    // ---------------------------------------------------------------- 8
+    {
+      id: 'p8-card-row-task',
+      type: 'task',
+      title: 'Build a card row',
+      required: true,
+      prompt: [
+        'Three `.card` divs inside a `#cards` div. Make them a row that fills the space',
+        'and can reflow when there is not enough of it.',
+        '',
+        '**`#cards`:**',
+        '',
+        '1. `display: flex`, a `gap` of **16px**, and `flex-wrap: wrap`',
+        '',
+        '**`.card`:**',
+        '',
+        '2. `box-sizing: border-box` and a `width` of **220px** to start from',
+        '3. `flex-grow: 1`, so the cards share out the leftover space',
+        '4. A `padding` of **16px**, a `border` of **2px solid #b5651d**, and a',
+        '   `background-color` of **#fff8e7**',
+        '',
+        'When it works the three cards fill the row edge to edge, all the same height,',
+        'even though one of them has far more text than the others.',
+      ].join('\n'),
+      tabs: ['html', 'css'],
+      starter: {
+        html: CARDS_HTML,
+        css: '/* Three declarations on the container. Six on the cards. */\n',
+      },
+      checks: [
+        {
+          type: 'layout',
+          selector: '.card',
+          rel: 'sameRow',
+          message:
+            'The cards are still stacked. `display: flex` on `#cards` — the container — is what puts them side by side.',
+        },
+        {
+          type: 'cssRule',
+          selector: '#cards',
+          prop: 'display',
+          value: 'flex',
+          message: 'There is no `display: flex` on `#cards`.',
+        },
+        {
+          type: 'style',
+          selector: '#cards',
+          prop: 'flex-wrap',
+          value: 'wrap',
+          message:
+            'The row cannot reflow yet. `flex-wrap: wrap;` on `#cards` lets a card that does not fit move onto a new line instead of being squashed.',
+        },
+        {
+          type: 'style',
+          selector: '#cards',
+          prop: 'column-gap',
+          approx: 16,
+          message: '`#cards` needs a `gap` of 16px.',
+        },
+        {
+          type: 'style',
+          selector: '.card',
+          prop: 'flex-grow',
+          approx: 1,
+          tolerance: 0.01,
+          every: true,
+          message:
+            'The cards are not sharing out the leftover space. `flex-grow: 1;` goes on `.card` — it is the one property in this task that belongs to the items rather than the container.',
+        },
+        {
+          // The honest test of flex-grow: at the 1100px grading width three
+          // grown cards are ~340px each. A card that merely has `width: 220px`
+          // measures 220 and fails here.
+          type: 'layout',
+          selector: '.card',
+          box: 'width',
+          min: 300,
+          every: true,
+          message:
+            'Each card is still about its starting width, so the leftover space is sitting empty on the right. With `flex-grow: 1` on every card they should each come out well over 300px at this window size.',
+        },
+        {
+          type: 'style',
+          selector: '.card',
+          prop: 'padding-top',
+          approx: 16,
+          every: true,
+          message: 'Each card needs a `padding` of 16px.',
+        },
+        {
+          type: 'style',
+          selector: '.card',
+          prop: 'border-left-width',
+          approx: 2,
+          every: true,
+          message: 'Each card needs a `border` of 2px solid #b5651d.',
+        },
+        {
+          type: 'style',
+          selector: '.card',
+          prop: 'background-color',
+          value: '#fff8e7',
+          every: true,
+          message: 'Each card needs a `background-color` of #fff8e7.',
+        },
+        {
+          // The container/item mix-up again: `div { padding: 16px }` pads the
+          // container too, and the row no longer reaches the edges.
+          type: 'style',
+          selector: '#cards',
+          prop: 'padding-top',
+          not: '16px',
+          message:
+            'The container got the padding as well, so your selector is `div` rather than `.card`. `#cards` arranges; `.card` is a box.',
+        },
+      ],
+      hint: [
+        'Two rules, and the split between them is the lesson:',
+        '',
+        '```css',
+        '#cards {',
+        '  display: flex;',
+        '  flex-wrap: wrap;',
+        '  gap: 16px;',
+        '}',
+        '',
+        '.card {',
+        '  box-sizing: border-box;',
+        '  width: 220px;',
+        '  flex-grow: 1;',
+        '  padding: 16px;',
+        '  border: 2px solid #b5651d;',
+        '  background-color: #fff8e7;',
+        '}',
+        '```',
+        '',
+        'Everything about the arrangement — flex, wrap, gap — is on the container.',
+        'Everything about a card, including its permission to grow, is on the card.',
+        '`flex-grow` is the odd one out of this whole section: it is the only property',
+        'here that belongs to an item.',
+      ].join('\n'),
+      solution: {
+        html: CARDS_HTML,
+        css: [
+          '#cards {',
+          '  display: flex;',
+          '  flex-wrap: wrap;',
+          '  gap: 16px;',
+          '}',
+          '',
+          '.card {',
+          '  box-sizing: border-box;',
+          '  width: 220px;',
+          '  flex-grow: 1;',
+          '  padding: 16px;',
+          '  border: 2px solid #b5651d;',
+          '  background-color: #fff8e7;',
+          '}',
+        ].join('\n'),
+      },
+    },
+
+    // ---------------------------------------------------------------- 9
+    {
+      id: 'p9-container-vs-item',
+      type: 'content',
+      title: 'Which property goes where',
+      blocks: [
+        {
+          type: 'text',
+          md: [
+            'Nearly every flexbox bug is a property on the wrong element. So here is the',
+            'whole list you have met, sorted by where it lives:',
+            '',
+            '**On the container** — these describe an arrangement:',
+            '',
+            '| Property | Question it answers |',
+            '| --- | --- |',
+            '| `display: flex` | Am I arranging my children? |',
+            '| `flex-direction` | Row or column? |',
+            '| `flex-wrap` | May they move onto a new line? |',
+            '| `justify-content` | Where along the main axis? |',
+            '| `align-items` | Where along the cross axis? |',
+            '| `gap` | How far apart? |',
+            '',
+            '**On the items** — these describe one box:',
+            '',
+            '| Property | Question it answers |',
+            '| --- | --- |',
+            '| `flex-grow` | Do I take a share of the leftover space? |',
+            '| `width` | Where do I start from? |',
+            '',
+            'The pattern, once you see it: if the property is about the *relationship*',
+            'between several boxes, it is on the container. If it is about one box, it is on',
+            'the box.',
+          ].join('\n'),
+        },
+        {
+          type: 'text',
+          md: [
+            'Three failures and what they actually mean:',
+            '',
+            '**"Nothing happened at all."** `justify-content`, `align-items`, `gap` and',
+            '`flex-wrap` are **silently ignored** on anything that is not a flex container.',
+            'No error, no warning. So if a flex property does nothing, check that the',
+            'element you put it on has `display: flex`.',
+            '',
+            '**"They are still stacked."** Either `display: flex` is missing, or it is on',
+            'the items instead of the container, or `flex-direction: column` is set',
+            'somewhere. All three look identical on the page.',
+            '',
+            '**"My width is being ignored."** It is not — it is being shrunk, because flex',
+            'items may shrink by default. Add `flex-wrap: wrap` so the row can reflow',
+            'instead.',
+          ].join('\n'),
+        },
+        {
+          type: 'tip',
+          md: [
+            'The fastest way to find any of these: give the container a loud temporary',
+            'background.',
+            '',
+            '```css',
+            '#cards {',
+            '  background-color: hotpink;',
+            '}',
+            '```',
+            '',
+            'Now you can see exactly what the container covers, how big it is, and whether',
+            'your items are even inside it. Delete it when the layout works. Everybody does',
+            'this, nobody admits it, and it beats guessing every time.',
+          ].join('\n'),
+        },
+        {
+          type: 'example',
+          label: 'A flex property on the wrong element',
+          tabs: ['html', 'css'],
+          files: {
+            html: CARDS_HTML,
+            css: [
+              '/* The container is not a flex container, so the next two lines',
+              '   do nothing whatsoever. */',
+              '#cards {',
+              '  justify-content: space-between;',
+              '  gap: 16px;',
+              '}',
+              '',
+              '.card {',
+              '  padding: 16px;',
+              '  border: 2px solid #b5651d;',
+              '  background-color: #fff8e7;',
+              '}',
+            ].join('\n'),
+          },
+          caption:
+            'Three stacked cards, no gaps, and two declarations having no effect at all. Add display: flex to the #cards rule and both of them switch on at once. This is what makes flexbox bugs feel mysterious: the rules you wrote are not wrong, they are just not being listened to.',
+        },
+      ],
+    },
+
+    // ---------------------------------------------------------------- 10
+    {
+      id: 'p10-fix-the-layout',
+      type: 'task',
+      title: 'Fix the layout',
+      required: true,
+      prompt: [
+        'These three cards are supposed to be a row with 16px between them. They are a',
+        'column with no gaps.',
+        '',
+        'Two bugs, and neither one is a typo — both are about a declaration being the',
+        'wrong value or on the wrong element. The decorations are all correct, so leave',
+        'the padding, border and background exactly as they are.',
+        '',
+        'When you are done the cards should sit side by side, 16px apart, each one',
+        'sharing the leftover space.',
+      ].join('\n'),
+      tabs: ['html', 'css'],
+      starter: {
+        html: CARDS_HTML,
+        css: [
+          '#cards {',
+          '  display: flex;',
+          '  flex-direction: column;',
+          '}',
+          '',
+          '.card {',
+          '  gap: 16px;',
+          '  box-sizing: border-box;',
+          '  flex-grow: 1;',
+          '  padding: 16px;',
+          '  border: 2px solid #b5651d;',
+          '  background-color: #fff8e7;',
+          '}',
+        ].join('\n'),
+      },
+      checks: [
+        {
+          type: 'layout',
+          selector: '.card',
+          rel: 'sameRow',
+          message:
+            'The cards are still a column. `display: flex` is there and correct — look at the line underneath it, which is telling flexbox which way to go.',
+        },
+        {
+          // The `not` that names the second bug. It has to come before the
+          // positive check, because "the gap is on the wrong element" is the
+          // sentence that explains what the student is looking at.
+          type: 'style',
+          selector: '.card',
+          prop: 'column-gap',
+          not: '16px',
+          message:
+            'The `gap: 16px` is still on `.card`, where it does nothing: `gap` spaces out a container\'s children, and a card has no flex children. Move that declaration to `#cards`.',
+        },
+        {
+          type: 'style',
+          selector: '#cards',
+          prop: 'column-gap',
+          approx: 16,
+          message:
+            'There is no 16px gap between the cards. `gap` belongs on the flex container, which is `#cards`.',
+        },
+        {
+          type: 'cssRule',
+          selector: '#cards',
+          prop: 'display',
+          value: 'flex',
+          message:
+            'The `display: flex` has gone. It was the one line in this stylesheet that was already right — put it back.',
+        },
+        {
+          type: 'style',
+          selector: '.card',
+          prop: 'flex-grow',
+          approx: 1,
+          tolerance: 0.01,
+          every: true,
+          message:
+            'The cards have stopped sharing out the leftover space. `flex-grow: 1` was already on `.card` and correct, so leave it there.',
+        },
+        {
+          type: 'style',
+          selector: '.card',
+          prop: 'padding-top',
+          approx: 16,
+          every: true,
+          message: 'The cards have lost their 16px padding. The decorations were all correct — only the two layout bugs needed changing.',
+        },
+        {
+          type: 'style',
+          selector: '.card',
+          prop: 'border-left-width',
+          approx: 2,
+          every: true,
+          message: 'The cards have lost their border. The decorations were all correct to begin with.',
+        },
+      ],
+      hint: [
+        '**Bug one:** `flex-direction: column` is doing exactly what it says. A row is',
+        '`row`, which is also the default — so either change the value or delete the',
+        'line.',
+        '',
+        '**Bug two:** `gap: 16px` is on `.card`. `gap` spaces out a *container\'s*',
+        'children, and a card is not arranging anything, so the declaration is silently',
+        'ignored. It belongs on `#cards`:',
+        '',
+        '```css',
+        '#cards {',
+        '  display: flex;',
+        '  gap: 16px;',
+        '}',
+        '```',
+        '',
+        'This pair is the most common flexbox mistake there is, which is why they are',
+        'together in one task: a value that means the opposite of what you wanted, and a',
+        'property on the wrong element.',
+      ].join('\n'),
+      solution: {
+        html: CARDS_HTML,
+        css: [
+          '#cards {',
+          '  display: flex;',
+          '  gap: 16px;',
+          '}',
+          '',
+          '.card {',
+          '  box-sizing: border-box;',
+          '  flex-grow: 1;',
+          '  padding: 16px;',
+          '  border: 2px solid #b5651d;',
+          '  background-color: #fff8e7;',
+          '}',
+        ].join('\n'),
+      },
+    },
+
+    // ---------------------------------------------------------------- 11
+    {
+      id: 'p11-quiz-wrap-up',
+      type: 'quiz',
+      title: 'Knowledge check: flexbox',
+      required: true,
+      questions: [
+        {
+          q: 'Which of these belongs on a flex ITEM rather than on the container?',
+          options: ['`justify-content`', '`gap`', '`flex-grow`', '`flex-wrap`'],
+          answerIndex: 2,
+          explanation:
+            '`flex-grow` describes one box — "do I take a share of the leftover space" — so it goes on the item. The other three describe a relationship between several boxes, so they belong to the element doing the arranging, and are silently ignored anywhere else.',
+        },
+        {
+          q: 'You put `gap: 16px` on the cards instead of on the container around them. What happens?',
+          options: [
+            'Each card gets 16px of space around it.',
+            'Nothing — the declaration is ignored.',
+            'The cards get 16px of padding.',
+            'The browser reports an error.',
+          ],
+          answerIndex: 1,
+          explanation:
+            'Nothing at all, and nothing tells you. `gap` spaces out a container\'s children, and a card with no flex children of its own has nothing to space. This is the most common flexbox mistake, and it looks exactly like the property not working.',
+        },
+        {
+          q: 'Five 300px cards are in a flex row inside a 1000px container, with no flex-wrap set. What do you see?',
+          options: [
+            'Five 300px cards, overflowing the container.',
+            'Three cards, with two hidden.',
+            'Five squashed cards, all on one line.',
+            'Two rows of cards.',
+          ],
+          answerIndex: 2,
+          explanation:
+            'Flex items are allowed to shrink by default, so they squash to fit rather than overflow. That is why "my width is being ignored" is such a common complaint — it was a starting point, not a promise. `flex-wrap: wrap` is what turns this into two rows.',
+        },
+        {
+          q: 'In `flex-direction: column`, which axis does `align-items` work along?',
+          options: [
+            'Vertically, as it does in a row.',
+            'Horizontally, because the axes have swapped.',
+            'Both at once.',
+            '`align-items` has no effect in a column.',
+          ],
+          answerIndex: 1,
+          explanation:
+            '`align-items` always works along the cross axis, and in a column the cross axis runs across. So the same declaration centres things vertically in a row and horizontally in a column — which is exactly why the properties are named after the axes rather than after the screen.',
+        },
+        {
+          q: 'Your `justify-content: center` is having no effect. What should you check first?',
+          options: [
+            'Whether the element has `display: flex` on it.',
+            'Whether the value should be `center-content`.',
+            'Whether the items have widths.',
+            'Whether the browser supports flexbox.',
+          ],
+          answerIndex: 0,
+          explanation:
+            'A flex property on a non-flex element is ignored in silence. So the first question is always "is this element actually a flex container", and the second is "is this the container, or did I put it on an item". Both are far more likely than a typo or a support problem.',
+        },
+      ],
+    },
+  ],
+};
+
+export default section;

@@ -20,6 +20,7 @@ import { checkSection } from '../../../lib/webdev/validate.js';
 import wd2Intro from './wd2-intro.js';
 import wd2Selectors from './wd2-selectors.js';
 import wd2TextColors from './wd2-text-colors.js';
+import wd2BoxModel from './wd2-box-model.js';
 
 // index.js is read as text rather than imported: its own imports are
 // extensionless (Vite resolves those, Node does not), and the registration is
@@ -28,7 +29,7 @@ const indexSource = readFileSync(fileURLToPath(new URL('./index.js', import.meta
 
 const FILE_KEYS = ['html', 'css', 'js'];
 
-const written = [wd2Intro, wd2Selectors, wd2TextColors];
+const written = [wd2Intro, wd2Selectors, wd2TextColors, wd2BoxModel];
 const pageOf = (section, id) => section.pages.find((p) => p.id === id);
 const tasksOf = (section) => section.pages.filter((p) => p.type === 'task');
 
@@ -459,4 +460,201 @@ test('every wd2-text-colors section ends on a quiz', () => {
     const last = section.pages[section.pages.length - 1];
     assert.equal(last.type, 'quiz', `${section.id} does not end on a quiz`);
   });
+});
+
+// --- Section 4: wd2-box-model -----------------------------------------------
+
+test('wd2-box-model is registered, and its title matches the sidebar entry', () => {
+  assert.match(indexSource, /import wd2BoxModel from '\.\/wd2-box-model'/);
+  assert.match(
+    indexSource,
+    /id: 'wd2-box-model', title: 'The Box Model', duration: '30 min', section: wd2BoxModel/,
+  );
+});
+
+test('wd2-box-model covers all four syllabus bullets', () => {
+  // CLAUDEwd2.md Section 4: the four layers, width/height plus box-sizing,
+  // display block/inline/inline-block, margin collapsing and margin: auto.
+  const ids = wd2BoxModel.pages.map((p) => p.id);
+  ['p1-four-layers', 'p3-width-height', 'p4-box-sizing', 'p7-display', 'p9-collapse-and-auto']
+    .forEach((id) => assert.ok(ids.includes(id), `missing the "${id}" page`));
+});
+
+test('wd2-box-model uses no flexbox, which is the next section', () => {
+  // `display` is introduced here with block/inline/inline-block only. The pill
+  // row on page 8 is a row *because* inline-block keeps it in one, and reaching
+  // for flex would both spoil that and use a concept the student cannot read.
+  const banned = /(display\s*:\s*(inline-)?flex|flex-direction|flex-wrap|justify-content|align-items|flex-grow|(^|[\s;{])gap\s*:)/;
+  authoredCss(wd2BoxModel).forEach(([where, css]) => {
+    assert.doesNotMatch(css, banned, `${where} uses flexbox, which Section 5 teaches`);
+  });
+});
+
+test('wd2-box-model introduces no HTML element Module 1 did not teach', () => {
+  tagsUsedBy(wd2BoxModel).forEach((tag) => {
+    assert.ok(
+      MODULE_1_TAGS.has(tag),
+      `wd2-box-model uses <${tag}>, which the course has not taught — teach it first or pick another element`,
+    );
+  });
+});
+
+test('wd2-box-model relies on no inheritance, because nothing has taught it', () => {
+  authoredCss(wd2BoxModel).forEach(([where, css]) => {
+    const code = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    [...code.matchAll(/(^|\})\s*body\s*\{([^}]*)\}/g)].map((m) => m[2]).forEach((body) => {
+      assert.doesNotMatch(
+        body, /(?<![-\w])(font-family|font-size|font-weight|line-height|text-align|color)\s*:/,
+        `${where} sets an inherited text property on body`,
+      );
+    });
+  });
+});
+
+// --- The box-sizing bug task ------------------------------------------------
+
+test('the overflow bug really overflows: 300 of width in a 300px column', () => {
+  // The brief's requirement: one "fix the bug" task where content-box makes a
+  // box overflow. The starter has to actually overflow, or the preview the
+  // student is asked to look at shows nothing wrong.
+  const css = pageOf(wd2BoxModel, 'p5-overflow-bug').starter.css;
+  assert.match(css, /#column\s*\{[^}]*width:\s*300px/, 'the column is no longer 300px');
+  assert.match(css, /\.card\s*\{[^}]*width:\s*300px/, 'the card is no longer 300px');
+  assert.match(css, /\.card\s*\{[^}]*padding:\s*20px/, 'the card has no padding, so it would fit');
+  assert.match(css, /\.card\s*\{[^}]*border:\s*2px/, 'the card has no border');
+  assert.doesNotMatch(css, /box-sizing/, 'the starter already contains the fix');
+});
+
+test('the overflow bug is measured as real geometry, not as a computed width', () => {
+  // A `style` check on `width` reports the declared 300px even while the box
+  // renders at 344, so the task would pass before it was fixed. Only a layout
+  // box measurement sees the overflow.
+  const checks = pageOf(wd2BoxModel, 'p5-overflow-bug').checks;
+  const measured = checks.find((c) => c.type === 'layout' && c.box === 'width');
+  assert.ok(measured, 'nothing measures what the card really renders at');
+  assert.equal(measured.approx, 300);
+});
+
+test('the overflow bug cannot be passed by shrinking the width or deleting the padding', () => {
+  // The two shortcuts that make the symptom go away without the idea: change
+  // 300 to 256, or delete the padding and border. Each needs its own check.
+  const checks = pageOf(wd2BoxModel, 'p5-overflow-bug').checks;
+  assert.ok(
+    checks.some((c) => c.type === 'cssRule' && c.prop === 'width' && c.value === '300px'),
+    'nothing stops the student shrinking the width to 256px',
+  );
+  assert.ok(
+    checks.some((c) => c.prop === 'padding-left' && c.approx === 20),
+    'nothing stops the student deleting the padding',
+  );
+  assert.ok(
+    checks.some((c) => c.prop === 'border-left-width' && c.approx === 2),
+    'nothing stops the student deleting the border',
+  );
+  assert.ok(
+    checks.some((c) => c.prop === 'box-sizing' && c.value === 'border-box'),
+    'nothing requires the actual fix',
+  );
+});
+
+// --- display and margins ----------------------------------------------------
+
+test('the display task asks whether the pills ended up in a row, not what was typed', () => {
+  // `display: inline-block` in the source proves the student typed it. A
+  // `rel: sameRow` measurement proves the row happened — and those come apart
+  // the moment anything else (a width, a stray `display: block`) interferes.
+  const checks = pageOf(wd2BoxModel, 'p8-display-task').checks;
+  assert.ok(
+    checks.some((c) => c.type === 'layout' && c.rel === 'sameRow'),
+    'nothing checks that the pills are actually side by side',
+  );
+  assert.ok(
+    checks.some((c) => c.type === 'layout' && c.box === 'width' && c.approx === 120),
+    'nothing measures the pills rendered width, so an inline element would pass',
+  );
+});
+
+test('the centering task leads with the check that explains the failure', () => {
+  // "I wrote margin: 0 auto and nothing happened" is the failure students hit,
+  // and it happens when the box has no width: auto then resolves to 0. The
+  // `not: 0px` check is the one whose message says so, so it goes first.
+  const checks = pageOf(wd2BoxModel, 'p10-centering-task').checks;
+  assert.equal(checks[0].prop, 'margin-left');
+  assert.equal(checks[0].not, '0px', 'the first check is no longer the auto-margin diagnostic');
+  assert.match(checks[0].message, /width/, 'the diagnostic does not mention the missing width');
+});
+
+test('the centering task cannot be passed with a hard-coded margin', () => {
+  const checks = pageOf(wd2BoxModel, 'p10-centering-task').checks;
+  assert.ok(
+    checks.some((c) => c.type === 'cssRule' && c.prop === 'margin' && c.value === 'auto'),
+    'a hard-coded margin-left would centre the box at 1100px and pass every check',
+  );
+});
+
+test('margin collapsing is taught and examined, even though no task can measure it', () => {
+  // No checker can measure the gap between two boxes, so this bullet is
+  // deliberately content plus quiz rather than a task. The test is here so a
+  // later reshuffle cannot drop it entirely.
+  const prose = pageOf(wd2BoxModel, 'p9-collapse-and-auto').blocks
+    .filter((b) => b.md).map((b) => b.md).join('\n');
+  assert.match(prose, /collaps/i, 'margin collapsing is never explained');
+  const quiz = pageOf(wd2BoxModel, 'p11-quiz-wrap-up').questions;
+  assert.ok(
+    quiz.some((q) => /collaps/i.test(q.explanation)),
+    'margin collapsing is never examined',
+  );
+});
+
+test('no style check in this module compares a `display` value', () => {
+  // The sandbox resolves an authored value through an absolutely positioned
+  // probe element (see resolveStyle in lib/webdev/sandbox.js), and absolute
+  // positioning BLOCKIFIES display: `inline-block` resolves to `block`, so a
+  // `style` check on display can neither pass when it should nor fail when it
+  // should. The answer is a `cssRule` check for what was written plus a
+  // `layout` check for what happened, which is what page 8 does. This test
+  // exists because the symptom — a correct solution failing — is baffling.
+  written.flatMap((s) => s.pages).forEach((page) => {
+    (page.checks || []).forEach((c) => {
+      assert.ok(
+        !(c.type === 'style' && c.prop === 'display'),
+        `${page.id} has a style check on display, which the probe element blockifies`,
+      );
+    });
+  });
+});
+
+test('the display task guards the universal-selector route by geometry', () => {
+  // `* { display: inline-block }` makes the pills work and takes the wrapper
+  // with it. A `not` check on the wrapper display cannot say so (see above),
+  // so the tell is that the wrapper shrinks to fit its contents.
+  const guard = pageOf(wd2BoxModel, 'p8-display-task').checks
+    .find((c) => c.selector === '#links');
+  assert.ok(guard, 'nothing watches the wrapper at all');
+  assert.equal(guard.type, 'layout');
+  assert.equal(guard.box, 'width');
+});
+
+test('every wd2-box-model task guards against an over-broad selector', () => {
+  // Two documented exceptions. p5's wrong routes are not "you styled the wrong
+  // element" but "you changed the wrong number", so it is guarded by pins on
+  // the width, padding, border and column. p8's guard has to be a measurement
+  // rather than a `not`, because `display` cannot be compared — both are
+  // covered by their own tests above.
+  tasksOf(wd2BoxModel)
+    .filter((page) => !['p5-overflow-bug', 'p8-display-task'].includes(page.id))
+    .forEach((page) => {
+      assert.ok(
+        page.checks.some((c) => c.not != null),
+        `${page.id} has no "not" check, so styling too much would pass it`,
+      );
+    });
+});
+
+test('the overflow bug cannot be passed by widening the column either', () => {
+  const checks = pageOf(wd2BoxModel, 'p5-overflow-bug').checks;
+  assert.ok(
+    checks.some((c) => c.type === 'layout' && c.selector === '#column' && c.approx === 300),
+    'widening the column until the card fits would pass every other check',
+  );
 });

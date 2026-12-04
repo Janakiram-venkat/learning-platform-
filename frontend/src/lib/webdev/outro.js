@@ -68,3 +68,37 @@ export function sectionOutro({ module, moduleNumber, next }) {
     next: null,
   };
 }
+
+/**
+ * The celebration for a PASSED module challenge, and nothing else.
+ *
+ * Here for the same reason `sectionOutro` is: the half of this sentence that
+ * says what comes next is a fact about the module, not about the challenge
+ * engine, and it used to be a string literal inside WebDevChallengePage naming
+ * Module 1's five project milestones. That is wrong on every other module, and
+ * the breakage would have been silent — a correct-looking celebration promising
+ * something that is not there.
+ *
+ * Returns null for a failing score: a fail is reported task-by-task on the
+ * result screen, and congratulating someone for it would be worse than saying
+ * nothing.
+ *
+ * @param {object} args
+ * @param {{challengeOutro?: string}|null} args.module
+ * @param {number} args.moduleNumber Its 1-based position, as the sidebar numbers it.
+ * @param {{passed:number, total:number, passMark:number, isPass:boolean}} args.score
+ * @returns {{title: string, message: string}|null}
+ */
+export function challengeOutro({ module, moduleNumber, score }) {
+  if (!score?.isPass) return null;
+
+  const howWell = score.passed >= score.total
+    ? `Every one of the ${score.total} tasks passed.`
+    : `${score.passed} of the ${score.total} tasks passed, which clears the pass mark of `
+      + `${score.passMark}. Any task you skipped is still there to go back to.`;
+
+  return {
+    title: `Module ${moduleNumber} Challenge passed! 🏆`,
+    message: `${howWell} ${module?.challengeOutro ?? ''}`.trim(),
+  };
+}

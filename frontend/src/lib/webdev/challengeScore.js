@@ -6,12 +6,32 @@
 // lives next door in challenge.js.
 
 /**
- * How many tasks a student must pass to pass the challenge.
+ * The DEFAULT number of tasks a student must pass to pass a challenge.
  *
- * ONE constant. If the bar moves, it moves here and nowhere else: the result
- * screen, the summary line and the tests all read this value.
+ * A challenge that says nothing about its own bar gets this one — which is what
+ * Module 1 does, and why it is unaffected by anything a later module decides.
+ * A challenge can set its own with a `passMark` field; see
+ * {@link challengePassMark}.
  */
 export const CHALLENGE_PASS_MARK = 4;
+
+/**
+ * The pass mark THIS challenge is graded against.
+ *
+ * Per challenge rather than per course, because the bar is a property of the
+ * tasks: six tasks of which two are bug hunts is not the same ask as six
+ * build-it-from-scratch ones, and a module should be able to say so without
+ * moving every other module's bar. An absent or nonsensical field falls back to
+ * {@link CHALLENGE_PASS_MARK}, so a typo makes a challenge ordinary rather than
+ * impossible — `validate.js` is where a typo gets reported.
+ *
+ * @param {{ passMark?: number }} [challenge]
+ * @returns {number}
+ */
+export function challengePassMark(challenge) {
+  const own = challenge?.passMark;
+  return Number.isInteger(own) && own > 0 ? own : CHALLENGE_PASS_MARK;
+}
 
 /**
  * Ids of every graded task in a challenge, in order.
@@ -27,11 +47,13 @@ export function challengeTaskIds(challenge) {
  *
  * @param {object} challenge
  * @param {Set<string>|string[]} donePageIds Passed page ids (from webdevPages).
- * @param {number} [passMark] Override the pass mark. Tests use it; the app does not.
+ * @param {number} [passMark] Override the challenge's own pass mark. Tests use
+ *        it; the app does not — it hands over the challenge and lets
+ *        {@link challengePassMark} answer.
  * @returns {{ total: number, passed: number, passMark: number, isPass: boolean,
  *             passedIds: string[], failedIds: string[] }}
  */
-export function scoreChallenge(challenge, donePageIds, passMark = CHALLENGE_PASS_MARK) {
+export function scoreChallenge(challenge, donePageIds, passMark = challengePassMark(challenge)) {
   const done = donePageIds instanceof Set ? donePageIds : new Set(donePageIds || []);
   const ids = challengeTaskIds(challenge);
   const passedIds = ids.filter((id) => done.has(id));

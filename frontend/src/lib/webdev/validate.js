@@ -41,6 +41,18 @@ export function checkSection(section) {
     return errors;
   }
 
+  // Only a challenge carries one, and a bad value silently makes the challenge
+  // impossible (a bar above the task count) or free (zero), neither of which
+  // throws. See challengePassMark in challengeScore.js.
+  if (section.passMark != null) {
+    const tasks = section.pages.filter((p) => p?.type === 'task').length;
+    if (!Number.isInteger(section.passMark) || section.passMark < 1) {
+      fail(`has passMark ${section.passMark} — expected a whole number of tasks, at least 1.`);
+    } else if (section.passMark > tasks) {
+      fail(`has passMark ${section.passMark} but only ${tasks} task${tasks === 1 ? '' : 's'} — it could never be passed.`);
+    }
+  }
+
   const seen = new Set();
 
   section.pages.forEach((page, i) => {

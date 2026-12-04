@@ -13,7 +13,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { sectionOutro } from './outro.js';
+import { challengeOutro, sectionOutro } from './outro.js';
 
 const MODULE_1 = {
   outro:
@@ -121,4 +121,70 @@ test('a module with no outro produces an empty message, never "undefined"', () =
   const out = sectionOutro({ module: null, moduleNumber: 1, next: null });
   assert.equal(out.message, '');
   assert.doesNotMatch(out.message, /undefined|null/);
+});
+
+// ---------------------------------------------------------------------------
+// challengeOutro — the celebration after a PASSED module challenge
+//
+// The regression this half exists for: the sentence naming what comes next was
+// a literal inside WebDevChallengePage, written for Module 1's five project
+// milestones. Module 2's challenge would have promised a student something that
+// is not there, and the page would have looked perfectly correct doing it.
+// ---------------------------------------------------------------------------
+
+const CHALLENGE_MODULE_1 = {
+  challengeOutro: 'The Mini Project is next — five milestones that build one profile page, in the sidebar.',
+};
+
+const score = (passed, total = 6, passMark = 4) => ({
+  passed, total, passMark, isPass: passed >= passMark,
+});
+
+test('a failing score is not celebrated at all', () => {
+  // A fail is reported task-by-task on the result screen. A congratulatory
+  // modal over it would be worse than silence.
+  assert.equal(challengeOutro({ module: CHALLENGE_MODULE_1, moduleNumber: 1, score: score(3) }), null);
+  assert.equal(challengeOutro({ module: CHALLENGE_MODULE_1, moduleNumber: 1, score: score(0) }), null);
+});
+
+test('a clean sweep says so, and still signposts what is next', () => {
+  const out = challengeOutro({ module: CHALLENGE_MODULE_1, moduleNumber: 1, score: score(6) });
+  assert.equal(out.title, 'Module 1 Challenge passed! 🏆');
+  assert.match(out.message, /Every one of the 6 tasks passed\./);
+  assert.ok(out.message.endsWith(CHALLENGE_MODULE_1.challengeOutro));
+});
+
+test('a bare pass names the score and the bar, and invites a retry', () => {
+  const out = challengeOutro({ module: CHALLENGE_MODULE_1, moduleNumber: 1, score: score(4) });
+  assert.match(out.message, /4 of the 6 tasks passed/);
+  assert.match(out.message, /pass mark of 4/);
+  assert.match(out.message, /still there to go back to/);
+});
+
+test('the module number comes from the caller, not from the module id', () => {
+  // The sidebar numbers modules by position, so moduleId 102 displays as 2.
+  const out = challengeOutro({ module: { challengeOutro: 'x' }, moduleNumber: 2, score: score(5) });
+  assert.equal(out.title, 'Module 2 Challenge passed! 🏆');
+});
+
+test('the signpost is the module\'s, so two modules say two different things', () => {
+  const m2 = { challengeOutro: 'The Mini Project is the last piece of Module 2.' };
+  const a = challengeOutro({ module: CHALLENGE_MODULE_1, moduleNumber: 1, score: score(6) });
+  const b = challengeOutro({ module: m2, moduleNumber: 2, score: score(6) });
+  assert.notEqual(a.message, b.message);
+  assert.doesNotMatch(b.message, /five milestones/, "Module 1's project copy leaked into Module 2");
+});
+
+test('a module with no challenge outro says only the score, never "undefined"', () => {
+  const out = challengeOutro({ module: null, moduleNumber: 3, score: score(6) });
+  assert.equal(out.message, 'Every one of the 6 tasks passed.');
+  assert.doesNotMatch(out.message, /undefined|null/);
+});
+
+test('the pass mark in the message is the score\'s, not a hard-coded 4', () => {
+  const out = challengeOutro({
+    module: null, moduleNumber: 1, score: { passed: 3, total: 5, passMark: 3, isPass: true },
+  });
+  assert.match(out.message, /3 of the 5 tasks passed/);
+  assert.match(out.message, /pass mark of 3/);
 });

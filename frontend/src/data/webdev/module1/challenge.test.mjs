@@ -40,6 +40,7 @@ import {
   CHALLENGE_PASS_MARK,
   challengeBreakdown,
   challengeDraftKey,
+  challengePassMark,
   challengeStars,
   challengeTaskIds,
   scoreChallenge,
@@ -139,6 +140,15 @@ test('no challenge task can collide with a section task in storage', () => {
 test('the pass mark is a single constant, currently 4 of 6', () => {
   assert.equal(CHALLENGE_PASS_MARK, 4);
   assert.equal(scoreChallenge(challenge, []).passMark, 4);
+});
+
+test('this challenge declares no pass mark of its own, so it keeps the default', () => {
+  // Module 2's challenge sets `passMark` on itself. This one deliberately does
+  // not: it is graded against CHALLENGE_PASS_MARK, which is what makes a later
+  // module's decision unable to move Module 1's bar.
+  assert.equal(challenge.passMark, undefined);
+  assert.equal(challengePassMark(challenge), CHALLENGE_PASS_MARK);
+  assert.equal(scoreChallenge(challenge, []).passMark, CHALLENGE_PASS_MARK);
 });
 
 test('the pass mark is the lowest passing score, not one above it', () => {

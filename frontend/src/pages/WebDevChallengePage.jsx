@@ -5,6 +5,7 @@ import Sidebar from '../components/layout/Sidebar';
 import ChallengePager from '../components/lesson-engine/ChallengePager';
 import Celebration from '../components/feedback/Celebration';
 import { buildCourse, getChallenge, getModule } from '../data/webdev';
+import { challengeOutro } from '../lib/webdev/outro';
 
 // ---------------------------------------------------------------------------
 // WebDevChallengePage — the web-dev course's Module Challenge route.
@@ -15,9 +16,15 @@ import { buildCourse, getChallenge, getModule } from '../data/webdev';
 //
 // It does NOT use AssignmentPage. That page is the Python/robotics arcade — a
 // fetched JSON of multiple-choice, ordering and matching rounds, with its own
-// star scoring. This course's challenge grades real HTML in the sandbox, so it
-// shares the arcade's *record* (module101 in `completedAssignments`, written by
-// lib/webdev/challenge.js) without sharing its UI.
+// star scoring. This course's challenge grades real HTML and CSS in the
+// sandbox, so it shares the arcade's *record* (`module<N>` in
+// `completedAssignments`, written by lib/webdev/challenge.js) without sharing
+// its UI.
+//
+// Nothing on this page names a module. The challenge, the module number, the
+// pass mark and the "what happens next" sentence are all read from the module
+// the route asked for, which is what lets Module 2 arrive with no edits here
+// beyond this comment.
 //
 // Nothing here gates anything: the challenge opens whether or not the module's
 // sections are finished, and finishing it unlocks nothing yet.
@@ -41,16 +48,12 @@ export default function WebDevChallengePage() {
   // The sidebar numbers modules by position, so this has to as well.
   const moduleNumber = course.modules.findIndex((m) => m.moduleId === module?.moduleId) + 1;
 
+  // What to say, including what comes next, is a fact about the module — so it
+  // is derived from the module rather than written here. See challengeOutro.
   const handleResult = useCallback((score) => {
-    if (!score.isPass) return; // a fail is reported on the result screen, not celebrated
-    setCelebration({
-      title: `Module ${moduleNumber} Challenge passed! 🏆`,
-      message:
-        score.passed === score.total
-          ? `Every one of the ${score.total} tasks passed. The Mini Project is next — five milestones that build one profile page, in the sidebar.`
-          : `${score.passed} of ${score.total} tasks passed, above the pass mark of ${score.passMark}. Any task you skipped is still there to go back to.`,
-    });
-  }, [moduleNumber]);
+    const outro = challengeOutro({ module, moduleNumber, score });
+    if (outro) setCelebration(outro); // a fail is reported on the result screen
+  }, [module, moduleNumber]);
 
   return (
     <div className="flex w-full flex-col lg:h-[calc(100vh-64px)] lg:flex-row lg:overflow-hidden">

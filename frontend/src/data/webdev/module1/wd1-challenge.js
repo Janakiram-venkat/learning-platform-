@@ -14,8 +14,10 @@
 //    the same TaskPage renders its pages. The result screen is NOT a page: it
 //    lives in ChallengePager, after the last task.
 //  - Nothing here gates anything. A student can walk past a failed task, reach
-//    the result screen, and come back to retry. The pass mark is one constant,
-//    CHALLENGE_PASS_MARK in lib/webdev/challenge.js.
+//    the result screen, and come back to retry. This challenge declares no pass
+//    mark of its own, so it is graded against the default CHALLENGE_PASS_MARK
+//    in lib/webdev/challengeScore.js — deliberately, so that a later module
+//    setting its own bar cannot move this one.
 //  - Two tasks (2 and 3) start from a BROKEN page. Every bug is its own check,
 //    and each of those tasks also carries checks that the original content
 //    survived — so "delete everything" can never pass.

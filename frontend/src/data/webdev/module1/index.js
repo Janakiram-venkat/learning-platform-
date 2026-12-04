@@ -81,6 +81,12 @@ export const MODULE = {
     'That is every section of Module 1. The Module Challenge is next — six tasks in the sidebar ' +
     'that put the whole module together. After it comes the Mini Project: five milestones that ' +
     'build one page about you.',
+  // Shown when the student PASSES the Module Challenge, after the score. This
+  // sentence used to be a literal inside WebDevChallengePage, which made it
+  // Module 1's sentence on every module's result screen; it is authored here
+  // now, word for word as it was. See challengeOutro in lib/webdev/outro.js.
+  challengeOutro:
+    'The Mini Project is next — five milestones that build one profile page, in the sidebar.',
 };
 
 // Author-time safety net: validate every written section once, on import.

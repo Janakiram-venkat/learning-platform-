@@ -19,15 +19,76 @@ import { fileURLToPath } from 'node:url';
 import { checkSection } from '../../../lib/webdev/validate.js';
 import wd2Intro from './wd2-intro.js';
 import wd2Selectors from './wd2-selectors.js';
+import wd2TextColors from './wd2-text-colors.js';
 
 // index.js is read as text rather than imported: its own imports are
 // extensionless (Vite resolves those, Node does not), and the registration is
 // what needs checking anyway.
 const indexSource = readFileSync(fileURLToPath(new URL('./index.js', import.meta.url)), 'utf8');
 
-const written = [wd2Intro, wd2Selectors];
+const FILE_KEYS = ['html', 'css', 'js'];
+
+const written = [wd2Intro, wd2Selectors, wd2TextColors];
 const pageOf = (section, id) => section.pages.find((p) => p.id === id);
 const tasksOf = (section) => section.pages.filter((p) => p.type === 'task');
+
+/**
+ * Every bit of CSS this section ships for a student to READ or START from:
+ * example files, task starters, task solutions. Hints are markdown and are
+ * covered separately where it matters.
+ *
+ * @param {object} section
+ * @returns {Array<[string, string]>} [where, css]
+ */
+const authoredCss = (section) => {
+  const out = [];
+  section.pages.forEach((page) => {
+    if (page.starter?.css) out.push([`${page.id} starter`, page.starter.css]);
+    if (page.solution?.css) out.push([`${page.id} solution`, page.solution.css]);
+    (page.blocks || []).forEach((b, i) => {
+      if (b.type === 'example' && b.files?.css) out.push([`${page.id} example #${i + 1}`, b.files.css]);
+    });
+  });
+  return out;
+};
+
+/** Every HTML tag name any page of this section ships, in markdown or in code. */
+const tagsUsedBy = (section) => {
+  const tags = new Set();
+  const scan = (text) => {
+    [...String(text ?? '').matchAll(/<([a-z][a-z0-9]*)[\s>/]/g)].forEach((m) => tags.add(m[1]));
+  };
+  section.pages.forEach((page) => {
+    scan(page.prompt);
+    scan(page.hint);
+    ['starter', 'solution'].forEach((k) => FILE_KEYS.forEach((f) => scan(page[k]?.[f])));
+    (page.blocks || []).forEach((b) => {
+      scan(b.md);
+      FILE_KEYS.forEach((f) => scan(b.files?.[f]));
+    });
+    (page.questions || []).forEach((q) => {
+      scan(q.q);
+      (q.options || []).forEach(scan);
+      scan(q.explanation);
+    });
+  });
+  return tags;
+};
+
+/**
+ * The HTML elements Module 1 actually taught, read off its own section files
+ * rather than off the outline. Module 2 may not introduce one of its own
+ * without teaching it first, and the cheapest way to enforce that is to compare
+ * against this list.
+ */
+const MODULE_1_TAGS = new Set([
+  'html', 'head', 'title', 'body', 'meta', 'link', 'style', 'script',
+  'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+  'p', 'strong', 'em', 'b', 'i', 'br', 'hr',
+  'a', 'img', 'ul', 'ol', 'li', 'div',
+  'table', 'thead', 'tbody', 'tr', 'th', 'td',
+  'form', 'label', 'input', 'textarea', 'button',
+]);
 
 // --- Structure --------------------------------------------------------------
 
@@ -275,4 +336,127 @@ test('the inline-styles task starts with style attributes and ends with none', (
     page.checks.some((c) => c.type === 'dom' && c.count === 0),
     'nothing enforces that the style attributes were actually removed',
   );
+});
+
+// --- Section 3: wd2-text-colors ---------------------------------------------
+
+test('wd2-text-colors is registered, and its title matches the sidebar entry', () => {
+  assert.match(indexSource, /import wd2TextColors from '\.\/wd2-text-colors'/);
+  assert.match(
+    indexSource,
+    /id: 'wd2-text-colors', title: 'Text, Colors and Backgrounds', duration: '30 min', section: wd2TextColors/,
+  );
+});
+
+test('wd2-text-colors covers all four syllabus bullets', () => {
+  // CLAUDEwd2.md Section 3: the text properties, colour formats, units, and
+  // backgrounds. One page each at minimum, so a reshuffle cannot drop one.
+  const ids = wd2TextColors.pages.map((p) => p.id);
+  ['p1-text-properties', 'p3-color-formats', 'p6-units', 'p8-readable-text', 'p10-backgrounds']
+    .forEach((id) => assert.ok(ids.includes(id), `missing the "${id}" page`));
+});
+
+test('wd2-text-colors uses no box-model or layout property', () => {
+  // padding/margin/border/width/height/display are Section 4 and flexbox is
+  // Section 5. A property the student cannot read yet is noise, and this is the
+  // rule that is invisible once broken.
+  const banned = /\b(padding|margin|border|box-sizing|display|flex|flex-direction|justify-content|align-items|gap|position)\s*:/;
+  authoredCss(wd2TextColors).forEach(([where, css]) => {
+    assert.doesNotMatch(css, banned, `${where} uses a property taught in a later section`);
+  });
+});
+
+test('wd2-text-colors introduces no HTML element Module 1 did not teach', () => {
+  // Module 1 never used <nav>, <section>, <header>, <footer> or <span>, so this
+  // section cannot either — the outline's wording is not the curriculum.
+  tagsUsedBy(wd2TextColors).forEach((tag) => {
+    assert.ok(
+      MODULE_1_TAGS.has(tag),
+      `wd2-text-colors uses <${tag}>, which the course has not taught — teach it first or pick another element`,
+    );
+  });
+});
+
+test('wd2-text-colors relies on no inheritance, because nothing has taught it', () => {
+  // The trap this guards: `body { font-family: ... }` and then checking an h1,
+  // which works in a browser and is unexplainable to a student who has only
+  // been taught selectors. Where several elements want one font, the section
+  // uses a grouped selector instead.
+  authoredCss(wd2TextColors).forEach(([where, css]) => {
+    const code = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    const bodyRules = [...code.matchAll(/(^|\})\s*body\s*\{([^}]*)\}/g)].map((m) => m[2]);
+    bodyRules.forEach((body) => {
+      assert.doesNotMatch(
+        // The lookbehind keeps `background-color` out of it: a background is
+        // painted on the body itself and inherits nothing.
+        body, /(?<![-\w])(font-family|font-size|font-weight|line-height|text-align|color)\s*:/,
+        `${where} sets an inherited text property on body, which only works through inheritance`,
+      );
+    });
+  });
+});
+
+test('no background-image in wd2-text-colors points at a file that cannot exist', () => {
+  // A srcDoc frame has no base URL, and the sandbox's sample images are wired
+  // to <img srcset>, not to CSS. So `url(...)` is taught in prose only, and
+  // everything RUNNABLE uses a gradient. A url() in a starter or a solution
+  // would be a rule that silently does nothing in front of a student.
+  authoredCss(wd2TextColors).forEach(([where, css]) => {
+    assert.doesNotMatch(
+      css, /url\s*\(/,
+      `${where} uses url(), which cannot resolve in the sandbox — use a linear-gradient`,
+    );
+  });
+});
+
+test('the url() half of background-image is still taught, and says why it will not run', () => {
+  const page = pageOf(wd2TextColors, 'p10-backgrounds');
+  const prose = page.blocks.filter((b) => b.md).map((b) => b.md).join('\n');
+  assert.match(prose, /url\(/, 'background-image: url(...) is never shown at all');
+  assert.ok(
+    page.blocks.some((b) => b.type === 'tip' && /no image files/.test(b.md)),
+    'nothing explains why the examples use gradients rather than files',
+  );
+});
+
+test('every colour-format and unit task pins the FORMAT, not just the computed value', () => {
+  // getComputedStyle reports `rgb(181, 101, 29)` whether you typed the hex, the
+  // rgb() or a name that matched, and reports px whatever unit you wrote. So
+  // the format only survives in the source: each of these tasks needs cssRule
+  // checks alongside its style checks, or "write it in rem" is unenforceable.
+  ['p4-color-formats-task', 'p7-units-task'].forEach((id) => {
+    const checks = pageOf(wd2TextColors, id).checks;
+    assert.ok(
+      checks.filter((c) => c.type === 'cssRule').length >= 2,
+      `${id} grades only computed values, so writing px for rem (or a name for a hex) would pass`,
+    );
+  });
+});
+
+test('every wd2-text-colors task guards against an over-broad selector', () => {
+  // Each of these tasks can be passed by styling MORE than was asked — `p`
+  // instead of `.tagline`, a group instead of one heading — because the wanted
+  // element is inside the wrong answer. A `not` check on an element that must
+  // not move is the only thing that catches it.
+  tasksOf(wd2TextColors).forEach((page) => {
+    assert.ok(
+      page.checks.some((c) => c.not != null),
+      `${page.id} has no "not" check, so an over-broad selector would pass it`,
+    );
+  });
+});
+
+test('the readability task refuses centred body text, which is the trap it teaches', () => {
+  const page = pageOf(wd2TextColors, 'p9-readability-task');
+  const guard = page.checks.find((c) => c.prop === 'text-align' && c.not != null);
+  assert.ok(guard, 'nothing stops `p { text-align: center }` passing the tagline check');
+  assert.equal(guard.selector, '#hours', 'the guard should watch a paragraph that must NOT move');
+});
+
+test('every wd2-text-colors section ends on a quiz', () => {
+  // The shape every section in this module shares: a quiz is the last page.
+  written.forEach((section) => {
+    const last = section.pages[section.pages.length - 1];
+    assert.equal(last.type, 'quiz', `${section.id} does not end on a quiz`);
+  });
 });

@@ -102,3 +102,34 @@ export function challengeOutro({ module, moduleNumber, score }) {
     message: `${howWell} ${module?.challengeOutro ?? ''}`.trim(),
   };
 }
+
+/**
+ * The celebration for a FINISHED mini project.
+ *
+ * Third of the three, and here for the reason the other two are: the sentence
+ * about what the student now has, and what happens to it next, is a fact about
+ * the module. It used to be a literal inside WebDevProjectPage promising a
+ * profile page that Module 2 would pick up and style — true of Module 1 and of
+ * nothing else, and wrong in a way nobody would notice until a student read it
+ * at the end of the wrong module.
+ *
+ * `progress` is projectProgress's verdict. Reaching here at all means the
+ * rubric passed (ProjectPager only calls its onComplete then), so there is no
+ * failing branch: unlike a challenge, a project has no partial credit.
+ *
+ * @param {object} args
+ * @param {{projectOutro?: string}|null} args.module
+ * @param {number} args.moduleNumber Its 1-based position, as the sidebar numbers it.
+ * @param {{total:number, passed:number, isComplete:boolean}} args.progress
+ * @returns {{title: string, message: string}|null}
+ */
+export function projectOutro({ module, moduleNumber, progress }) {
+  if (!progress?.isComplete) return null;
+
+  const howFar = `All ${progress.total} milestones, and every item on the final checklist.`;
+
+  return {
+    title: `Module ${moduleNumber} Mini Project complete! 🛠️`,
+    message: `${howFar} ${module?.projectOutro ?? ''}`.trim(),
+  };
+}

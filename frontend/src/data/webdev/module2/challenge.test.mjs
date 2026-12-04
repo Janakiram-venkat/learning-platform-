@@ -602,10 +602,17 @@ test('the module outro and the challenge outro describe THIS challenge', () => {
   // Six tasks and a pass mark of four. Both sentences are shown to a student
   // and both used to be written for Module 1.
   assert.match(indexSource, /challengeOutro:/, 'the module has no challenge outro of its own');
-  const outro = indexSource.slice(indexSource.indexOf('outro:'), indexSource.indexOf('};', indexSource.indexOf('outro:')));
+  // Scoped to the `outro:` field alone. It used to run to the end of MODULE,
+  // which swept up challengeOutro and projectOutro — and once Module 2 had its
+  // own project to describe, the "Module 1's copy has not leaked" guard below
+  // started firing on Module 2's own honest "five milestones".
+  const from = indexSource.indexOf('outro:');
+  const outro = indexSource.slice(from, indexSource.indexOf('// Shown when the student PASSES', from));
   assert.match(outro, /six tasks/, 'the outro does not say how many tasks the challenge has');
   assert.match(outro, /four of the six/, 'the outro does not say what passes it');
-  assert.doesNotMatch(outro, /five milestones/, "this is Module 1's project copy");
+  // The distinctive half of Module 1's copy: "five milestones that build one
+  // profile page". Module 2's project styles a page rather than building one.
+  assert.doesNotMatch(indexSource, /build one profile page/, "this is Module 1's project copy");
 });
 
 test('Module 2 is still unreleased', () => {

@@ -1,7 +1,7 @@
 // Module 2 — CSS Fundamentals.
 //
-// The module's shape, from the syllabus in CLAUDEwd2.md. All six sections and
-// the Module Challenge are now written; the Mini Project is not.
+// The module's shape, from the syllabus in CLAUDEwd2.md. Complete: all six
+// sections, the Module Challenge and the Mini Project.
 //
 // A `section` of null would mean "announced but unwritten": the sidebar shows
 // it as "(coming soon)" and opening it lands on a panel that says so rather
@@ -18,6 +18,7 @@ import wd2BoxModel from './wd2-box-model';
 import wd2Flexbox from './wd2-flexbox';
 import wd2Responsive from './wd2-responsive';
 import wd2Challenge from './wd2-challenge';
+import wd2Project from './wd2-project';
 
 /**
  * Every section in the module, written or not.
@@ -48,8 +49,22 @@ export const SECTIONS = [
  */
 export const CHALLENGE = wd2Challenge;
 
-/** The Mini Project — null until it is written (Phase 10). */
-export const PROJECT = null;
+/**
+ * The Mini Project.
+ *
+ * Kept out of SECTIONS for exactly the reason the challenge is: a section is a
+ * lesson everywhere else in the app, and this is a project. It is reached from
+ * the sidebar's own "Mini Project" entry (drawn because MODULE.hasProject is
+ * true), which points at the project route for MODULE.moduleId, and finishing
+ * it is recorded under `module102` in `completedProjects` — see
+ * lib/webdev/project.js.
+ *
+ * Unlike Module 1's it does not start from authored HTML. It declares
+ * `continuesFrom: 'wd1-project'` and WebDevProjectPage swaps in the page the
+ * student finished Module 1's project with, falling back to the reference page
+ * the project ships. See the notes at the top of wd2-project.js.
+ */
+export const PROJECT = wd2Project;
 
 export const MODULE = {
   // 102, continuing from Module 1's 101. Not 2: challenge and project
@@ -63,19 +78,24 @@ export const MODULE = {
   hasProject: true,
   // Shown when the student finishes the module's last SECTION. Authored per
   // module because it names what this module's challenge and project actually
-  // are, which no generic sentence can. Phase 10 revisits the last sentence,
-  // once the Mini Project exists and can be described rather than promised.
+  // are, which no generic sentence can.
   outro:
     'That is every section of Module 2. The Module Challenge is next — six tasks in the sidebar ' +
     'that review the whole module, and four of the six passes it. After it comes the Mini Project, ' +
-    'which is still being written.',
+    'where you give the page you built in Module 1 a stylesheet of its own.',
   // Shown when the student PASSES the Module Challenge, after the score. Same
   // reason it is authored here: "what happens next" is a fact about the module.
   // See challengeOutro in lib/webdev/outro.js.
   challengeOutro:
     'That is Module 2 reviewed: selectors, colour, the box model, flexbox and media queries. The ' +
-    'Mini Project is the last piece of the module — it is still being written, and it will put all ' +
-    'six sections onto one page.',
+    'Mini Project is the last piece of the module — five milestones that style your Module 1 page, ' +
+    'in the sidebar.',
+  // Shown when the student FINISHES the Mini Project. See projectOutro in
+  // lib/webdev/outro.js.
+  projectOutro:
+    'Your page has a stylesheet now: type, colour, spacing, a nav bar and a layout that works on ' +
+    'a phone. It is saved, and you can keep editing it — the checklist re-runs every time you ' +
+    'press Run.',
 };
 
 // Author-time safety net: validate every written section once, on import.

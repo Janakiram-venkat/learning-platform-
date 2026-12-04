@@ -87,6 +87,12 @@ export const MODULE = {
   // now, word for word as it was. See challengeOutro in lib/webdev/outro.js.
   challengeOutro:
     'The Mini Project is next — five milestones that build one profile page, in the sidebar.',
+  // Shown when the student FINISHES the Mini Project. Another literal that used
+  // to live inside WebDevProjectPage, where it was Module 1's sentence on every
+  // module's result screen; it is authored here now, word for word as it was.
+  // See projectOutro in lib/webdev/outro.js.
+  projectOutro:
+    'Your profile page is saved — Module 2 starts from this exact page and styles it with CSS.',
 };
 
 // Author-time safety net: validate every written section once, on import.

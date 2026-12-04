@@ -13,7 +13,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { challengeOutro, sectionOutro } from './outro.js';
+import { challengeOutro, projectOutro, sectionOutro } from './outro.js';
 
 const MODULE_1 = {
   outro:
@@ -187,4 +187,58 @@ test('the pass mark in the message is the score\'s, not a hard-coded 4', () => {
   });
   assert.match(out.message, /3 of the 5 tasks passed/);
   assert.match(out.message, /pass mark of 3/);
+});
+
+// ---------------------------------------------------------------------------
+// projectOutro — the celebration after a FINISHED mini project
+//
+// The third of the three, and the third literal lifted out of a page. This one
+// used to promise a profile page that "Module 2 starts from and styles with
+// CSS" — true of Module 1 and of no other module, including the one whose
+// project IS that styling.
+// ---------------------------------------------------------------------------
+
+const PROJECT_MODULE_1 = {
+  projectOutro: 'Your profile page is saved — Module 2 starts from this exact page and styles it with CSS.',
+};
+
+const standing = (passed, total = 5, rubricPassed = true) => ({
+  total, passed, milestonesDone: passed >= total, rubricPassed,
+  isComplete: passed >= total && rubricPassed,
+});
+
+test('an unfinished project is not celebrated at all', () => {
+  // Five milestones with the rubric never run is not a finished project — the
+  // rubric is the only page that re-checks the earlier work.
+  assert.equal(projectOutro({ module: PROJECT_MODULE_1, moduleNumber: 1, progress: standing(5, 5, false) }), null);
+  assert.equal(projectOutro({ module: PROJECT_MODULE_1, moduleNumber: 1, progress: standing(3) }), null);
+  assert.equal(projectOutro({ module: PROJECT_MODULE_1, moduleNumber: 1, progress: undefined }), null);
+});
+
+test('a finished project names the milestone count and what happens next', () => {
+  const out = projectOutro({ module: PROJECT_MODULE_1, moduleNumber: 1, progress: standing(5) });
+  assert.equal(out.title, 'Module 1 Mini Project complete! 🛠️');
+  assert.match(out.message, /All 5 milestones/);
+  assert.ok(out.message.endsWith(PROJECT_MODULE_1.projectOutro));
+});
+
+test('the milestone count comes from the project, not from a literal 5', () => {
+  const out = projectOutro({ module: null, moduleNumber: 2, progress: standing(7, 7) });
+  assert.match(out.message, /All 7 milestones/);
+});
+
+test('the signpost is the module\'s, so two modules say two different things', () => {
+  const m2 = { projectOutro: 'Your page has a stylesheet now.' };
+  const a = projectOutro({ module: PROJECT_MODULE_1, moduleNumber: 1, progress: standing(5) });
+  const b = projectOutro({ module: m2, moduleNumber: 2, progress: standing(5) });
+  assert.equal(a.title, 'Module 1 Mini Project complete! 🛠️');
+  assert.equal(b.title, 'Module 2 Mini Project complete! 🛠️');
+  assert.notEqual(a.message, b.message);
+  assert.doesNotMatch(b.message, /profile page/, "Module 1's project copy leaked into Module 2");
+});
+
+test('a module with no project outro says only the count, never "undefined"', () => {
+  const out = projectOutro({ module: null, moduleNumber: 3, progress: standing(5) });
+  assert.equal(out.message, 'All 5 milestones, and every item on the final checklist.');
+  assert.doesNotMatch(out.message, /undefined|null/);
 });

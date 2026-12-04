@@ -5,6 +5,9 @@ import Sidebar from '../components/layout/Sidebar';
 import ProjectPager from '../components/lesson-engine/ProjectPager';
 import Celebration from '../components/feedback/Celebration';
 import { buildCourse, getProject, getModule } from '../data/webdev';
+import { loadFinishedPageById } from '../lib/webdev/project';
+import { withStartingPage } from '../lib/webdev/projectRules';
+import { projectOutro } from '../lib/webdev/outro';
 
 // ---------------------------------------------------------------------------
 // WebDevProjectPage — the web-dev course's Mini Project route.
@@ -18,9 +21,13 @@ import { buildCourse, getProject, getModule } from '../data/webdev';
 // /api/run-python and grades stdout. This course has no server-side runner:
 // the milestones are graded in the browser sandbox, from data that ships with
 // the bundle. What the two DO share is the record: finishing this writes
-// `module101` into `completedProjects` through lib/webdev/project.js, which is
+// `module<N>` into `completedProjects` through lib/webdev/project.js, which is
 // the same key ProjectPage writes and the same one Sidebar.jsx reads to tick
 // the Mini Project entry.
+//
+// Nothing on this page names a module. The project, the module number, the
+// page it starts from and the "what you now have" sentence are all read from
+// the module the route asked for.
 //
 // Nothing here gates anything: the project opens whether or not the module's
 // sections are finished, and finishing it unlocks nothing yet. Module 2 is
@@ -35,7 +42,18 @@ export default function WebDevProjectPage() {
 
   const course = useMemo(() => buildCourse(), []);
   const module = getModule(moduleId);
-  const project = getProject(moduleId);
+
+  // A project that continues another one starts from the page that one
+  // produced, not from authored data: Module 2's project styles the page the
+  // student built in Module 1. No snapshot — a new device, a reset, or someone
+  // who skipped ahead — and withStartingPage leaves the shipped reference page
+  // in place. Read once per mount, deliberately: re-reading localStorage on
+  // every render would swap the starter out from under a student mid-edit.
+  const project = useMemo(() => {
+    const authored = getProject(moduleId);
+    if (!authored?.continuesFrom) return authored;
+    return withStartingPage(authored, loadFinishedPageById(authored.continuesFrom)?.html);
+  }, [moduleId]);
 
   // Three outcomes, not two. A module id that names no visible module is a
   // typed URL; a visible module whose project is not written yet is a real
@@ -47,14 +65,13 @@ export default function WebDevProjectPage() {
   // The sidebar numbers modules by position, so this has to as well.
   const moduleNumber = course.modules.findIndex((m) => m.moduleId === module?.moduleId) + 1;
 
+  // What the student now has, and what becomes of it, is a fact about the
+  // module — so it is derived from the module rather than written here. See
+  // projectOutro.
   const handleComplete = useCallback((progress) => {
-    setCelebration({
-      title: 'Mini Project complete! 🛠️',
-      message:
-        `All ${progress.total} milestones and every item on the final checklist. ` +
-        'Your profile page is saved — Module 2 starts from this exact page and styles it with CSS.',
-    });
-  }, []);
+    const outro = projectOutro({ module, moduleNumber, progress });
+    if (outro) setCelebration(outro);
+  }, [module, moduleNumber]);
 
   return (
     <div className="flex w-full flex-col lg:h-[calc(100vh-64px)] lg:flex-row lg:overflow-hidden">

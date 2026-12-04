@@ -145,6 +145,46 @@ export function projectDraftKey(projectId) {
 }
 
 /**
+ * The same project, started from a page the student already wrote.
+ *
+ * Module 2's project styles the page Module 1's project built, so its starting
+ * document is not authored data at all — it is whatever that student handed on.
+ * This is where the two meet: the host page loads the snapshot (see
+ * loadFinishedPageById in project.js) and hands it here, and every milestone's
+ * `starter.html` becomes that page.
+ *
+ * Only the HTML is replaced. The css/js the project ships are its own scaffold —
+ * a stylesheet with a comment in it to start from — and must survive, or a
+ * student whose Module 1 page had an empty `css` entry would open milestone 1
+ * on a blank CSS tab with no explanation in it.
+ *
+ * Pure, and a no-op when there is nothing to start from: `html` of null, "" or
+ * whitespace returns the project untouched, so "no snapshot" and "a snapshot
+ * that is somehow empty" both fall back to the authored reference page rather
+ * than to an empty editor.
+ *
+ * NOTE this does not touch `solution`. A milestone's solution is the reference
+ * page with that milestone's CSS on it: self-consistent, readable, and
+ * deliberately not the student's own page — a solution exists to be read, and
+ * rewriting it per student would mean generating CSS for a page nobody has
+ * seen. Milestone 1's prompt says so.
+ *
+ * @param {object} project
+ * @param {string|null|undefined} html
+ * @returns {object} The project, or a copy of it starting from `html`.
+ */
+export function withStartingPage(project, html) {
+  if (!project || typeof html !== 'string' || !html.trim()) return project;
+  return {
+    ...project,
+    pages: (project.pages || []).map((page) => ({
+      ...page,
+      starter: { ...page.starter, html },
+    })),
+  };
+}
+
+/**
  * Where a FINISHED project page is parked for a later module to pick up.
  *
  * Stable and documented on purpose: Module 2 teaches CSS over the page the

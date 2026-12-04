@@ -70,7 +70,28 @@ export function loadProjectDraft(project) {
  * @returns {{html?: string, css?: string, js?: string}|null}
  */
 export function loadFinishedPage(project) {
-  return loadCode(finishedPageKey(project.id));
+  return loadFinishedPageById(project.id);
+}
+
+/**
+ * The same, by project id rather than by project.
+ *
+ * The cross-module read: Module 2's project starts from the page Module 1's
+ * project produced, and Module 2's data must not import Module 1's to say so.
+ * It names the id instead (`continuesFrom: 'wd1-project'`) and this resolves it,
+ * which is exactly the call projectRules.js documents:
+ *
+ *   loadFinishedPageById('wd1-project')  ->  { html, css, js } | null
+ *
+ * Null when that project has never been finished on this device — a new device,
+ * a reset, or a student who skipped straight to Module 2. The caller falls back
+ * to the reference page the project ships; see withStartingPage.
+ *
+ * @param {string} projectId
+ * @returns {{html?: string, css?: string, js?: string}|null}
+ */
+export function loadFinishedPageById(projectId) {
+  return loadCode(finishedPageKey(projectId));
 }
 
 /**

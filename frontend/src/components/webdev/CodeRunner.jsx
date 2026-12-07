@@ -19,6 +19,36 @@ const TAB_META = {
 const EMPTY = { html: '', css: '', js: '' };
 
 /**
+ * The widths the preview can be shown at.
+ *
+ * Module 4 is about breakpoints, and the preview pane is roughly 470px wide on
+ * a desktop — so without this a student learning `col-md-6` could never see two
+ * columns side by side. They would read that the layout changes at 768px, watch
+ * a pane that is permanently below it, and have to take the lesson's word for
+ * everything.
+ *
+ * PRESENTATION ONLY. This moves the *visible* frame, and nothing graded is
+ * measured there: `style` and `layout` checks are always split out into their
+ * own hidden frames at a width the check names (see WIDTH_SENSITIVE_CHECKS and
+ * partitionChecks in lib/webdev/sandbox.js). What stays in the preview is
+ * `dom`, `every`, `link` and `console` — structure, attributes and terminal
+ * output, none of which a viewport width can change. So this switcher cannot
+ * move a verdict, and that is a property of where checks are graded rather than
+ * a promise made here.
+ *
+ * `null` is "fit the pane", the behaviour the course has always had.
+ */
+const PREVIEW_WIDTHS = [null, 375, 768, 992, 1200];
+
+/** What a width preset is called, and what it stands for. */
+const WIDTH_LABEL = {
+  375: 'Phone',
+  768: 'Tablet',
+  992: 'Laptop',
+  1200: 'Desktop',
+};
+
+/**
  * A three-file code editor wired to a sandboxed live preview and a terminal.
  *
  * The one runnable surface for the whole web-dev course: lesson examples,
@@ -88,6 +118,8 @@ export default function CodeRunner({
   const [files, setFiles] = useState(() => ({ ...baseline, ...(storageKey ? loadCode(storageKey) : null) }));
   const [tab, setTab] = useState(activeTabs[0]);
   const [fontSize, setFontSize] = useState(14);
+  // How wide to show the preview. `null` is "fit the pane" — see PREVIEW_WIDTHS.
+  const [previewWidth, setPreviewWidth] = useState(null);
 
   // The library source for this runner, once it has arrived.
   //
@@ -194,6 +226,64 @@ export default function CodeRunner({
 
   const setActiveFile = (value) => setFiles((prev) => ({ ...prev, [tab]: value ?? '' }));
 
+  // --- The preview width switcher ------------------------------------------
+  //
+  // A chosen width is bigger than the pane it has to appear in, so something
+  // has to give, and there are only two honest options:
+  //
+  //   SCROLL — show the frame at its real size and let the pane scroll. Every
+  //            pixel is true, and at 1200px in a 470px pane the student sees a
+  //            third of the page and has to drag to find the rest. For "are
+  //            these columns side by side?" that is the one question it cannot
+  //            answer.
+  //   SCALE  — shrink the rendered frame to fit. The whole layout is visible at
+  //            once, the text is small, and nothing about the frame's own
+  //            viewport changes: `transform` is applied by the embedder AFTER
+  //            layout, so `window.innerWidth` inside the frame is still the
+  //            chosen width and every media query resolves against it.
+  //
+  // Scale is the default, because the layout is the thing being taught. The
+  // percentage is shown rather than hidden, and "Actual size" switches to
+  // scroll for anyone who wants to read the text.
+  const previewBoxRef = useRef(null);
+  const [fitToPane, setFitToPane] = useState(true);
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  // The preview box only exists once something has run, and measures zero while
+  // the terminal pane is the one on screen — so both are what the observer below
+  // has to re-attach on.
+  const hasPreview = !!srcDoc;
+
+  useEffect(() => {
+    const el = previewBoxRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return undefined;
+    const measure = () => setBox({ w: el.clientWidth, h: el.clientHeight });
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    measure();
+    return () => ro.disconnect();
+  }, [hasPreview, pane]);
+
+  const fitScale = previewWidth && box.w ? Math.min(1, box.w / previewWidth) : 1;
+  const scale = fitToPane ? fitScale : 1;
+  const scaled = previewWidth != null && scale < 1;
+
+  const frameStyle = previewWidth == null
+    ? { width: '100%', height: '100%', border: 0, display: 'block' }
+    : {
+      width: `${previewWidth}px`,
+      // Undo the scale on the height as well, so a shrunk frame still fills the
+      // pane vertically instead of leaving a band of empty white under it.
+      height: scaled ? `${Math.max(box.h, 1) / scale}px` : '100%',
+      transform: scaled ? `scale(${scale})` : undefined,
+      transformOrigin: 'top left',
+      border: 0,
+      display: 'block',
+    };
+
+  const widthBtn = (active) =>
+    'rounded px-1.5 py-0.5 text-[11px] font-bold transition-colors ' +
+    'focus-visible:outline-2 focus-visible:outline-pcb ' +
+    (active ? 'bg-ink text-white' : 'text-ink/50 hover:bg-ink/10 hover:text-ink');
 
   // Ctrl/Cmd+Enter runs, from inside the editor.
   const handleMount = (editor, monaco) => {
@@ -384,15 +474,58 @@ export default function CodeRunner({
                     </span>
                   </div>
 
-                  <iframe
-                    key={frameKey}
-                    ref={iframeRef}
-                    title="Live preview of your page"
-                    srcDoc={srcDoc}
-                    onLoad={handleFrameLoad}
-                    sandbox="allow-scripts"
-                    className="min-h-0 w-full flex-1 border-0 bg-white"
-                  />
+                  {/* Width presets. Presentation only — see PREVIEW_WIDTHS. */}
+                  <div
+                    role="group"
+                    aria-label="Preview width"
+                    className="flex shrink-0 flex-wrap items-center gap-0.5 border-b border-ink/10 bg-paper px-2 py-1"
+                  >
+                    {PREVIEW_WIDTHS.map((w) => (
+                      <button
+                        key={w ?? 'fit'}
+                        onClick={() => setPreviewWidth(w)}
+                        aria-pressed={previewWidth === w}
+                        title={w == null ? 'As wide as this pane' : `${WIDTH_LABEL[w]} — ${w} pixels wide`}
+                        className={widthBtn(previewWidth === w)}
+                      >
+                        {w == null ? 'Fit' : `${w}`}
+                      </button>
+                    ))}
+                    {scaled && (
+                      <button
+                        onClick={() => setFitToPane(false)}
+                        title="Show the preview at its real size and scroll instead of shrinking it"
+                        className="ml-auto rounded px-1.5 py-0.5 text-[11px] font-bold text-ink/45 hover:bg-ink/10 hover:text-ink focus-visible:outline-2 focus-visible:outline-pcb"
+                      >
+                        {Math.round(scale * 100)}% — actual size
+                      </button>
+                    )}
+                    {previewWidth != null && !fitToPane && (
+                      <button
+                        onClick={() => setFitToPane(true)}
+                        title="Shrink the preview so the whole width fits in the pane"
+                        className="ml-auto rounded px-1.5 py-0.5 text-[11px] font-bold text-ink/45 hover:bg-ink/10 hover:text-ink focus-visible:outline-2 focus-visible:outline-pcb"
+                      >
+                        100% — fit to pane
+                      </button>
+                    )}
+                  </div>
+
+                  <div
+                    ref={previewBoxRef}
+                    className={`min-h-0 flex-1 bg-white ${scaled ? 'overflow-hidden' : 'overflow-auto'}`}
+                  >
+                    <iframe
+                      key={frameKey}
+                      ref={iframeRef}
+                      title="Live preview of your page"
+                      srcDoc={srcDoc}
+                      onLoad={handleFrameLoad}
+                      sandbox="allow-scripts"
+                      style={frameStyle}
+                      className="bg-white"
+                    />
+                  </div>
                 </div>
               ) : (
                 <div className="flex h-full items-center justify-center px-6 text-center text-sm font-semibold text-ink/40">

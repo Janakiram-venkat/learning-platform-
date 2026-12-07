@@ -87,6 +87,7 @@ export default function TaskPage({ page, sectionId, passed, onPass, onFail, draf
         starter={page.starter}
         tabs={page.tabs}
         checks={page.checks}
+        libs={page.libs}
         initialPane={page.pane}
         autoRun={autoRun}
         onCheckResults={handleResults}
@@ -168,6 +169,7 @@ export default function TaskPage({ page, sectionId, passed, onPass, onFail, draf
             label="Solution"
             starter={page.solution}
             tabs={page.tabs}
+            libs={page.libs}
             initialPane={page.pane}
             readOnly
           />

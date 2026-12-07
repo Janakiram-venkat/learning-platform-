@@ -14,11 +14,13 @@ import CodeRunner from '../../webdev/CodeRunner';
  * @param {Array<'html'|'css'|'js'>} [props.tabs]
  * @param {string} [props.caption] Shown under the runner.
  * @param {string} [props.label] Title in the runner's action bar.
+ * @param {Array<string>} [props.libs] Libraries the example needs, by name —
+ *        `['bootstrap']` from Module 4 onwards. See lib/webdev/libs.js.
  */
-export default function RunnableExample({ files, tabs = ['html'], caption, label }) {
+export default function RunnableExample({ files, tabs = ['html'], caption, label, libs }) {
   return (
     <figure className="m-0">
-      <CodeRunner label={label || 'Example'} starter={files} tabs={tabs} autoRun />
+      <CodeRunner label={label || 'Example'} starter={files} tabs={tabs} libs={libs} autoRun />
       {caption && (
         <figcaption className="mt-2 px-1 text-sm italic leading-relaxed text-ink/55">
           {caption}

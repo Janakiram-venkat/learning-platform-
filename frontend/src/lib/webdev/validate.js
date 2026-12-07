@@ -10,9 +10,12 @@
 // with the exact page id to go and look at. In production the caller guards
 // with `import.meta.env.DEV`, so this never runs and bundlers drop it.
 
+import { LIB_NAMES } from './libs.js';
+import { MAX_SETTLE_MS } from './sandbox.js';
+
 const PAGE_TYPES = ['content', 'task', 'quiz'];
 const BLOCK_TYPES = ['text', 'tip', 'warning', 'example'];
-const CHECK_TYPES = ['dom', 'console', 'style', 'link', 'every', 'layout', 'cssRule'];
+const CHECK_TYPES = ['dom', 'console', 'style', 'link', 'every', 'layout', 'cssRule', 'interact'];
 /** The ways a style/layout check can describe a value. */
 const VALUE_MODES = ['value', 'not', 'min', 'max', 'approx'];
 const BOXES = ['width', 'height'];
@@ -105,6 +108,7 @@ function validateContent(page, bad) {
         bad(`${at} has no code in "files".`);
       }
       validateTabs(block.tabs, block.files, `${at}`, bad);
+      validateLibs(block.libs, at, bad);
       if (!isNonEmptyString(block.caption)) {
         bad(`${at} has no caption — every example should say what to look at.`);
       }
@@ -118,6 +122,7 @@ function validateTask(page, bad) {
     bad('has no "starter" code.');
   }
   validateTabs(page.tabs, page.starter, 'task', bad);
+  validateLibs(page.libs, 'task', bad);
 
   if (!Array.isArray(page.checks) || page.checks.length === 0) {
     bad('has no "checks" — a task with no checks can never be passed.');
@@ -188,11 +193,44 @@ function validateCheck(check, at, bad) {
   if (check.type === 'console' && !isNonEmptyString(check.contains)) {
     bad(`${at} (console) has no "contains" text to look for.`);
   }
-  // "one element's attribute names another element" — label[for] -> input[id].
+  // "one element's attribute names another element" — label[for] -> input[id],
+  // and button[data-bs-target="#x"] -> .modal[id="x"].
   if (check.type === 'link') {
     ['selector', 'attr', 'target', 'targetAttr'].forEach((field) => {
       if (!isNonEmptyString(check[field])) bad(`${at} (link) has no "${field}".`);
     });
+    if (check.sourcePrefix != null && typeof check.sourcePrefix !== 'string') {
+      bad(`${at} (link) has sourcePrefix "${check.sourcePrefix}" — expected a string like "#".`);
+    }
+  }
+
+  // "click this, THEN ask the question" — the one check that takes time, and
+  // the only way to grade a component that does nothing until it is used.
+  if (check.type === 'interact') {
+    if (!isNonEmptyString(check.click)) {
+      bad(`${at} (interact) has no "click" selector — that is what it clicks before grading.`);
+    }
+    if (!check.then || typeof check.then !== 'object') {
+      bad(`${at} (interact) has no "then" check — clicking something and asking nothing proves nothing.`);
+    } else if (check.then.type === 'interact') {
+      // Two clicks in one check would also make gradingWidth recursive without
+      // a base case, and "which click failed" is unanswerable from one message.
+      bad(`${at} (interact) nests another interact — use two checks, so each one can say which click failed.`);
+    } else {
+      // The nested check is a real check and is held to every rule a top-level
+      // one is, including "no style check on display".
+      validateCheck({ ...check.then, message: check.then.message ?? check.message }, `${at} (interact) "then"`, bad);
+      if (check.then.at != null) {
+        bad(`${at} (interact) has a width on its "then" check — put "at" on the interact itself, which is what the parent reads.`);
+      }
+    }
+    if (check.settle != null) {
+      if (typeof check.settle !== 'number' || !Number.isFinite(check.settle) || check.settle < 0) {
+        bad(`${at} (interact) has settle "${check.settle}" — expected a number of milliseconds to wait after the click.`);
+      } else if (check.settle > MAX_SETTLE_MS) {
+        bad(`${at} (interact) waits ${check.settle}ms, and a check may wait at most ${MAX_SETTLE_MS}ms — the frame has to answer inside the budget the parent gives it.`);
+      }
+    }
   }
   if (check.type === 'style') {
     if (!isNonEmptyString(check.selector)) bad(`${at} (style) has no "selector".`);
@@ -250,10 +288,11 @@ function validateCheck(check, at, bad) {
     }
   }
 
-  // Available on style, layout and dom: "measure this at a viewport that wide".
+  // Available on style, layout, dom and interact: "measure this at a viewport
+  // that wide".
   if (check.at != null) {
-    if (!['style', 'layout', 'dom', 'every'].includes(check.type)) {
-      bad(`${at} (${check.type}) has "at", which only a style, layout, dom or every check is measured with.`);
+    if (!['style', 'layout', 'dom', 'every', 'interact'].includes(check.type)) {
+      bad(`${at} (${check.type}) has "at", which only a style, layout, dom, every or interact check is measured with.`);
     }
     if (typeof check.at !== 'number' || !Number.isFinite(check.at) || check.at <= 0) {
       bad(`${at} has at "${check.at}" — expected a viewport width in pixels, like 375.`);
@@ -287,6 +326,29 @@ function validateValueModes(check, at, bad) {
 function validateCssProp(check, at, bad) {
   if (check.prop && /[A-Z]/.test(check.prop)) {
     bad(`${at} prop "${check.prop}" should be CSS spelling (background-color), not JavaScript (backgroundColor).`);
+  }
+}
+
+/**
+ * "This page loads Bootstrap." A typo'd name is the nastiest kind of authoring
+ * slip here: the page renders, the student's Bootstrap classes do nothing at
+ * all, and every layout check fails as though they had written the markup
+ * wrong. So the names are checked against the registry that can actually
+ * resolve them.
+ */
+function validateLibs(libs, at, bad) {
+  if (libs == null) return;
+  if (!Array.isArray(libs) || libs.length === 0) {
+    bad(`${at} has an empty "libs" array — drop it, or name a library.`);
+    return;
+  }
+  libs.forEach((name) => {
+    if (!LIB_NAMES.includes(name)) {
+      bad(`${at} asks for the library "${name}", which does not exist — known libraries: ${LIB_NAMES.join(', ') || '(none)'}.`);
+    }
+  });
+  if (new Set(libs).size !== libs.length) {
+    bad(`${at} lists the same library twice, which would inject it twice.`);
   }
 }
 

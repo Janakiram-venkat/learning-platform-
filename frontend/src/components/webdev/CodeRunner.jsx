@@ -3,6 +3,7 @@ import { Play, Square, RotateCcw, Minus, Plus, Eye, TerminalSquare } from 'lucid
 import Terminal from '../editor/Terminal';
 import { useWebRunner } from '../../hooks/useWebRunner';
 import { loadCode, saveCode, clearCode } from '../../lib/webdev/storage';
+import { loadLibs } from '../../lib/webdev/libs';
 import { editorPath, nextRunnerId } from './editorPath';
 
 // Monaco is ~1MB of editor. A student reading a content page shouldn't pay for
@@ -33,6 +34,12 @@ const EMPTY = { html: '', css: '', js: '' };
  * @param {(results: Array<{index:number,passed:boolean,message:string}>) => void} [props.onCheckResults]
  * @param {boolean} [props.autoRun] Run once on mount - used by lesson examples.
  * @param {boolean} [props.readOnly] Show the code without letting it be edited.
+ * @param {Array<string>} [props.libs] Libraries to load into the frame, by name
+ *        — `['bootstrap']` from Module 4 onwards. Resolved here rather than in
+ *        the sandbox because the bytes arrive through a dynamic `import()`; see
+ *        lib/webdev/libs.js. A runner that asks for one will not run until it
+ *        has arrived, because running without it would show an unstyled page
+ *        and fail every check on it.
  * @param {'preview'|'terminal'} [props.initialPane] Which output pane to open
  *        on. Defaults to the preview whenever there is a page to draw. A run
  *        that errors still opens on the terminal, and the student's own click
@@ -49,6 +56,7 @@ export default function CodeRunner({
   autoRun = false,
   readOnly = false,
   initialPane,
+  libs,
   label,
   className = '',
 }) {
@@ -80,6 +88,38 @@ export default function CodeRunner({
   const [files, setFiles] = useState(() => ({ ...baseline, ...(storageKey ? loadCode(storageKey) : null) }));
   const [tab, setTab] = useState(activeTabs[0]);
   const [fontSize, setFontSize] = useState(14);
+
+  // The library source for this runner, once it has arrived.
+  //
+  // Three states, and they are not the same: `null` is "nothing asked for", a
+  // resolved object is "here it is", and `undefined` is "asked for, still
+  // loading". Only the last one must block a run — running a Bootstrap page
+  // without Bootstrap draws an unstyled page and fails every check on it, which
+  // looks exactly like a student mistake.
+  const libKey = libs?.length ? libs.join(',') : '';
+  // Stored keyed by what was asked for, and DERIVED rather than reset in an
+  // effect: a page that asks for nothing is `null` from the first render, with
+  // no second render to get there, and a page that changes its libs is back to
+  // "still loading" immediately rather than one render later holding the
+  // previous page's Bootstrap.
+  const [loaded, setLoaded] = useState(null);
+  const [libError, setLibError] = useState(null);
+  const libAssets = libKey
+    ? (loaded?.key === libKey ? loaded.assets : undefined)
+    : null;
+  const libsReady = libAssets !== undefined;
+
+  useEffect(() => {
+    if (!libKey) return undefined;
+    let live = true;
+    loadLibs(libKey.split(','))
+      .then((assets) => { if (live) setLoaded({ key: libKey, assets }); })
+      // A failed chunk is the one case where there is nothing useful to do but
+      // say so. Falling back to "run it anyway" would grade a page that is
+      // missing the framework the task is about.
+      .catch((e) => { if (live) setLibError(e?.message || String(e)); });
+    return () => { live = false; };
+  }, [libKey]);
   // The student's explicit pane choice, cleared on every run so the automatic
   // choice below gets to decide again for the new output.
   const [paneChoice, setPaneChoice] = useState(null);
@@ -125,18 +165,23 @@ export default function CodeRunner({
   const checksRef = useRef(checks);
   useEffect(() => { checksRef.current = checks; }, [checks]);
 
+  const libsRef = useRef(libAssets);
+  useEffect(() => { libsRef.current = libAssets; }, [libAssets]);
+
   const handleRun = useCallback(() => {
+    if (libsRef.current === undefined) return; // still loading; the effect below runs it
     setPaneChoice(null);
-    run(filesRef.current, checksRef.current);
+    run(filesRef.current, checksRef.current, libsRef.current);
   }, [run]);
 
   // Examples render already-run, so the student sees the result before reading
-  // on. Keyed on the starter so navigating between pages re-runs the new one.
+  // on. Keyed on the starter so navigating between pages re-runs the new one,
+  // and on `libsReady` so a page that is waiting for Bootstrap runs the moment
+  // it arrives rather than once, early, without it.
   useEffect(() => {
-    if (!autoRun) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- priming the iframe (an external system) is what this effect is for
+    if (!autoRun || !libsReady) return;
     handleRun();
-  }, [autoRun, handleRun, baseline]);
+  }, [autoRun, handleRun, baseline, libsReady]);
 
   const handleReset = () => {
     if (
@@ -148,6 +193,7 @@ export default function CodeRunner({
   };
 
   const setActiveFile = (value) => setFiles((prev) => ({ ...prev, [tab]: value ?? '' }));
+
 
   // Ctrl/Cmd+Enter runs, from inside the editor.
   const handleMount = (editor, monaco) => {
@@ -179,13 +225,24 @@ export default function CodeRunner({
           )}
           <button
             onClick={handleRun}
-            title="Run (Ctrl/Cmd + Enter)"
-            className="flex items-center gap-1.5 rounded-lg border-2 border-ink bg-signal px-4 py-1.5 text-xs font-extrabold text-ink transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            disabled={!libsReady}
+            title={libsReady ? 'Run (Ctrl/Cmd + Enter)' : 'Loading Bootstrap…'}
+            className="flex items-center gap-1.5 rounded-lg border-2 border-ink bg-signal px-4 py-1.5 text-xs font-extrabold text-ink transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-50"
           >
-            <Play className="h-3.5 w-3.5" aria-hidden="true" /> Run
+            <Play className="h-3.5 w-3.5" aria-hidden="true" /> {libsReady ? 'Run' : 'Loading…'}
           </button>
         </div>
       </div>
+
+      {/* A library that never arrived. Said out loud rather than run around,
+          because a Bootstrap page without Bootstrap fails every check on it and
+          looks like the student's mistake. */}
+      {libError && (
+        <p role="alert" className="border-b-2 border-ink bg-wire/15 px-3 py-2 text-xs font-bold text-ink">
+          This exercise needs Bootstrap and it could not be loaded ({libError}). Reload the page —
+          nothing you have written has been lost.
+        </p>
+      )}
 
       {/* Editor left, output right; stacked on anything narrower than lg. */}
       <div className="flex flex-col lg:flex-row">
@@ -326,6 +383,7 @@ export default function CodeRunner({
                       </span>
                     </span>
                   </div>
+
                   <iframe
                     key={frameKey}
                     ref={iframeRef}

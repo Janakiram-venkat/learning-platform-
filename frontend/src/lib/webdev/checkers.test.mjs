@@ -21,9 +21,13 @@ import assert from 'node:assert/strict';
 
 import {
   DEFAULT_GRADING_WIDTH,
+  GRADER_DEADLINE_MS,
+  LIB_MARKER,
+  MAX_SETTLE_MS,
   MEASURE_READY_TIMEOUT_MS,
   WIDTH_SENSITIVE_CHECKS,
   buildSrcDoc,
+  collectLibFreeCss,
   compareStyleValue,
   findCssRule,
   gradingWidth,
@@ -31,6 +35,7 @@ import {
   partitionChecks,
   relationVerdict,
 } from './sandbox.js';
+import { LIB_NAMES, loadLibs } from './libs.js';
 import { checkSection } from './validate.js';
 import { ctxFor } from '../../data/webdev/module1/miniDom.mjs';
 
@@ -601,7 +606,264 @@ test('a check that could never pass is caught at authoring time', () => {
   assert.match(complaints({ type: 'layout', selector: '.card', box: 'width', prop: 'color', max: 9 }), /measures one thing/);
   assert.match(complaints({ type: 'cssRule', selector: '.btn:hover' }), /no CSS "prop"/);
   assert.match(complaints({ type: 'cssRule', selector: '.btn', prop: 'color', min: 2 }), /which it ignores/);
-  assert.match(complaints({ type: 'console', contains: 'hi', at: 375 }), /only a style, layout, dom or every/);
+  assert.match(complaints({ type: 'console', contains: 'hi', at: 375 }), /only a style, layout, dom, every or interact/);
   assert.match(complaints({ type: 'dom', selector: 'p', at: -1 }), /viewport width in pixels/);
   assert.match(complaints({ type: 'dom', selector: 'p', at: '375' }), /viewport width in pixels/);
+});
+
+// ---------------------------------------------------------------------------
+// Library stylesheets, and why cssRule must not see them
+//
+// From Module 4 the page also carries ~227KB of Bootstrap. `cssRule` answers
+// "did you write this rule?" by reading every stylesheet on the page as text,
+// and Bootstrap has a rule for almost everything — so without the marker a
+// check for `.card { padding }` finds BOOTSTRAP's `.card` and passes over a
+// completely empty student stylesheet. That is the one failure here that is
+// invisible: the task goes green and the student learns nothing.
+// ---------------------------------------------------------------------------
+
+/** A stand-in for a <style> element, with the DOM API collectLibFreeCss uses. */
+const styleEl = (textContent, attrs = {}) => ({
+  textContent,
+  hasAttribute: (name) => Object.prototype.hasOwnProperty.call(attrs, name),
+});
+
+test('a library stylesheet is not part of what the student wrote', () => {
+  const styles = [
+    styleEl('.card { padding: 1rem; } .btn { border-radius: 6px; }', { [LIB_MARKER]: '1' }),
+    styleEl('h1 { color: navy; }'),
+  ];
+  const css = collectLibFreeCss(styles, LIB_MARKER);
+  assert.match(css, /color: navy/);
+  assert.doesNotMatch(css, /padding: 1rem/, 'Bootstrap leaked into the student CSS');
+  assert.doesNotMatch(css, /border-radius/);
+});
+
+test('a cssRule check fails over an empty stylesheet even with Bootstrap loaded', () => {
+  // The exact scenario above, run through the real checker rather than asserted
+  // about. Bootstrap really does define `.card { padding }`; the student has
+  // written nothing; the verdict has to be "no".
+  const bootstrapish = '.card{padding:1rem}.row{display:flex}.col-md-6{width:50%}';
+  const loaded = [styleEl(bootstrapish, { [LIB_MARKER]: '1' }), styleEl('')];
+
+  const check = { type: 'cssRule', selector: '.card', prop: 'padding', message: 'm' };
+  const verdict = findCssRule(collectLibFreeCss(loaded, LIB_MARKER), check, norm);
+  assert.equal(ok(verdict), false, "the check passed on Bootstrap's own rule");
+  assert.match(why(verdict), /no rule for ".card"/);
+
+  // And it still finds the student's own rule when they write one.
+  const written = [styleEl(bootstrapish, { [LIB_MARKER]: '1' }), styleEl('.card { padding: 24px; }')];
+  assert.equal(ok(findCssRule(collectLibFreeCss(written, LIB_MARKER), check, norm)), true);
+});
+
+test('with no marked styles at all, every stylesheet counts — Modules 1 and 2 unchanged', () => {
+  const styles = [styleEl('h1 { color: navy; }'), styleEl('p { margin: 0; }')];
+  const css = collectLibFreeCss(styles, LIB_MARKER);
+  assert.match(css, /color: navy/);
+  assert.match(css, /margin: 0/);
+});
+
+test('the shim carries the collector, and the marker it has to match on', () => {
+  // Injected by source like the other checkers, so there is one copy of the
+  // rule. A stale copy here would be a cssRule check grading Bootstrap.
+  const doc = buildSrcDoc({ html: '<p>x</p>', checks: [], runId: 1 });
+  assert.ok(doc.includes('function collectLibFreeCss'), 'the collector is not in the shim');
+  assert.ok(doc.includes(`var LIB_MARKER = "${LIB_MARKER}"`), 'the marker was not substituted');
+  assert.doesNotMatch(doc, /__COLLECT_CSS__|__LIB_MARKER__/, 'a placeholder was left unreplaced');
+});
+
+// --- libs: getting Bootstrap into the frame ---------------------------------
+
+test('a page that asks for nothing gets nothing injected', () => {
+  // The marker string itself IS in the document — the shim has to know what to
+  // look for. What must not be there is a tag carrying it.
+  const doc = buildSrcDoc({ html: '<p>x</p>', runId: 1 });
+  assert.doesNotMatch(doc, new RegExp(`<(style|script) ${LIB_MARKER}`));
+});
+
+test("library CSS goes in before the student's, so the student's rules win", () => {
+  // Overriding a framework is the whole lesson of Module 5 Section 1, and on
+  // equal specificity the later rule wins — so the order is the feature.
+  const doc = buildSrcDoc({
+    css: 'h1 { color: navy; }',
+    libs: { css: '.lib { color: red; }' },
+    runId: 1,
+  });
+  assert.ok(
+    doc.indexOf('.lib { color: red; }') < doc.indexOf('h1 { color: navy; }'),
+    'the student stylesheet comes first, so Bootstrap would override it',
+  );
+});
+
+test("library JS goes in before the student's, so window.bootstrap exists for it", () => {
+  const doc = buildSrcDoc({
+    js: 'console.log(typeof bootstrap);',
+    libs: { js: 'window.bootstrap = {};' },
+    runId: 1,
+  });
+  assert.ok(
+    doc.indexOf('window.bootstrap = {};') < doc.indexOf('console.log(typeof bootstrap);'),
+    'the student script runs before the library it depends on',
+  );
+});
+
+test('injected library source is marked, both the CSS and the JS', () => {
+  const doc = buildSrcDoc({ libs: { css: '.lib{}', js: 'void 0;' }, runId: 1 });
+  assert.match(doc, new RegExp(`<style ${LIB_MARKER}="1">`));
+  assert.match(doc, new RegExp(`<script ${LIB_MARKER}="1">`));
+});
+
+test('a closing script tag inside library JS cannot close the tag early', () => {
+  const doc = buildSrcDoc({ libs: { js: 'var s = "</script>";' }, runId: 1 });
+  assert.doesNotMatch(doc, /var s = "<\/script>"/);
+  assert.match(doc, /var s = "<\\\/script>"/);
+});
+
+test('every library name the registry offers is a usable name', () => {
+  // A name in LIB_NAMES with no loader behind it would validate at authoring
+  // time and then fail at runtime, which is the worst order for those two.
+  LIB_NAMES.forEach((name) => {
+    assert.equal(typeof name, 'string');
+    assert.ok(name.trim(), 'an empty library name');
+  });
+  assert.ok(LIB_NAMES.includes('bootstrap'), 'bootstrap is not registered');
+});
+
+test('loadLibs returns null for a page that asked for nothing', async () => {
+  assert.equal(await loadLibs(null), null);
+  assert.equal(await loadLibs([]), null);
+});
+
+// --- interact: the one check that takes time --------------------------------
+
+test('interact is accepted, with and without a settle and a width', () => {
+  const then = { type: 'dom', selector: '.modal.show', minCount: 1 };
+  assert.equal(complaints({ type: 'interact', click: '#open', then }), '');
+  assert.equal(complaints({ type: 'interact', click: '#open', settle: 700, then }), '');
+  assert.equal(complaints({ type: 'interact', click: '#open', at: 375, then }), '');
+});
+
+test('an interact that could never work is caught at authoring time', () => {
+  const then = { type: 'dom', selector: '.modal.show', minCount: 1 };
+  assert.match(complaints({ type: 'interact', then }), /no "click" selector/);
+  assert.match(complaints({ type: 'interact', click: '#open' }), /no "then" check/);
+  assert.match(
+    complaints({ type: 'interact', click: '#open', then: { type: 'interact', click: '#b', then } }),
+    /nests another interact/,
+  );
+  assert.match(
+    complaints({ type: 'interact', click: '#open', settle: MAX_SETTLE_MS + 1, then }),
+    /may wait at most/,
+  );
+  assert.match(complaints({ type: 'interact', click: '#open', settle: 'soon', then }), /expected a number/);
+  // The width belongs on the interact, which is what the parent reads.
+  assert.match(
+    complaints({ type: 'interact', click: '#open', then: { ...then, at: 375 } }),
+    /put "at" on the interact itself/,
+  );
+});
+
+test('the nested check is held to every rule a top-level one is', () => {
+  assert.match(
+    complaints({ type: 'interact', click: '#open', then: { type: 'layout', selector: '.modal' } }),
+    /must measure something/,
+  );
+  assert.match(
+    complaints({ type: 'interact', click: '#open', then: { type: 'style', selector: '.modal', prop: 'color' } }),
+    /nothing to compare against/,
+  );
+});
+
+test('an interact is as width-sensitive as the check it wraps', () => {
+  const click = '#open';
+  // A structural question needs no particular width, so it stays in the preview
+  // frame — one frame, exactly as a dom check always was.
+  assert.equal(gradingWidth({
+    type: 'interact', click, then: { type: 'dom', selector: '.modal.show' },
+  }), null);
+  // A geometric one does, and gets the documented desktop width rather than the
+  // ~470px preview pane.
+  assert.equal(gradingWidth({
+    type: 'interact', click, then: { type: 'layout', selector: '.modal', box: 'width', min: 1 },
+  }), DEFAULT_GRADING_WIDTH);
+  // And an explicit width on the interact still wins.
+  assert.equal(gradingWidth({
+    type: 'interact', click, at: 375, then: { type: 'dom', selector: '.modal.show' },
+  }), 375);
+});
+
+test('an interact check is partitioned into the frame its inner check needs', () => {
+  const { main, groups, reporters } = partitionChecks([
+    { type: 'dom', selector: '.modal' },
+    { type: 'interact', click: '#open', then: { type: 'dom', selector: '.modal.show' } },
+    { type: 'interact', click: '#open', at: 375, then: { type: 'dom', selector: '.modal.show' } },
+  ]);
+  assert.equal(main.length, 2, 'the width-agnostic interact should stay in the preview frame');
+  assert.deepEqual(groups.map((g) => g.width), [375]);
+  assert.equal(reporters, 2);
+});
+
+test("the grader deadline clears one interact check and stays under the parent's", () => {
+  // The three numbers have to stack up or a frame goes quiet: a measure frame
+  // may spend MEASURE_READY_TIMEOUT_MS being sized, then GRADER_DEADLINE_MS
+  // grading, and the parent must still be listening.
+  assert.ok(
+    GRADER_DEADLINE_MS > MAX_SETTLE_MS,
+    'the grader gives up before a single interact check could finish',
+  );
+  assert.ok(
+    MEASURE_READY_TIMEOUT_MS + GRADER_DEADLINE_MS < 9000,
+    "a slow measure frame would outlive the parent's CHECKS_TIMEOUT_MS and be reported as silent",
+  );
+});
+
+test('the shim carries the interact runner, and still parses with it', () => {
+  const doc = buildSrcDoc({
+    html: '<p>x</p>',
+    checks: [{ type: 'interact', click: '#open', then: { type: 'dom', selector: '.modal.show' }, message: 'm' }],
+    runId: 7,
+    measureWidth: 992,
+  });
+  assert.ok(doc.includes('function runInteract'), 'the interact runner is not in the shim');
+  assert.ok(doc.includes(`var MAX_SETTLE_MS = ${MAX_SETTLE_MS}`), 'the settle cap was not substituted');
+  assert.ok(doc.includes(`var GRADER_DEADLINE_MS = ${GRADER_DEADLINE_MS}`), 'the deadline was not substituted');
+  assert.doesNotMatch(doc, /__MAX_SETTLE__|__GRADER_DEADLINE__/, 'a placeholder was left unreplaced');
+
+  const scripts = [...doc.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
+  for (const [i, code] of scripts.entries()) {
+    assert.doesNotThrow(() => new Function(code), `script #${i + 1} does not parse`);
+  }
+});
+
+// --- link: pointing at an id with a # in front ------------------------------
+
+test('link accepts a sourcePrefix, and rejects a non-string one', () => {
+  const base = { type: 'link', selector: 'label', attr: 'for', target: 'input', targetAttr: 'id' };
+  assert.equal(complaints(base), '');
+  assert.equal(complaints({ ...base, sourcePrefix: '#' }), '');
+  assert.match(complaints({ ...base, sourcePrefix: 1 }), /expected a string like "#"/);
+});
+
+// --- libs: the authoring guard ----------------------------------------------
+
+/** The validator's complaints about a task page carrying these libs. */
+const libComplaints = (libs) => checkSection({
+  id: 's', title: 'S',
+  pages: [{
+    id: 'p', type: 'task', prompt: 'do it', libs,
+    starter: { html: '<p>x</p>' }, solution: { html: '<p>x</p>' },
+    checks: [{ type: 'dom', selector: 'p', message: 'm' }],
+  }],
+}).join(' | ');
+
+test('a real library name validates and a typo does not', () => {
+  // The slip this exists for: the page renders, every Bootstrap class does
+  // nothing, and every layout check fails as though the markup were wrong.
+  assert.equal(libComplaints(['bootstrap']), '');
+  assert.equal(libComplaints(undefined), '');
+  assert.match(libComplaints(['bootsrap']), /does not exist/);
+  assert.match(libComplaints(['bootstrap', 'bootstrap']), /same library twice/);
+  assert.match(libComplaints([]), /empty "libs" array/);
+  // Not registered yet, deliberately — see the note in libs.js.
+  assert.match(libComplaints(['fonts']), /does not exist/);
 });

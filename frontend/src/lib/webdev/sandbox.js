@@ -485,6 +485,47 @@ export function findCssRule(cssText, check, norm) {
 }
 
 /**
+ * Marks a `<style>` or `<script>` as something the COURSE injected rather than
+ * something the student wrote — see the `libs` option of {@link buildSrcDoc}.
+ *
+ * This exists for one specific hazard. `cssRule` checks are answered by reading
+ * every stylesheet on the page as text (see {@link collectLibFreeCss}), and from
+ * Module 4 onwards that page also carries ~227KB of Bootstrap. Without this
+ * marker, `{ type: 'cssRule', selector: '.card', prop: 'padding' }` would find
+ * BOOTSTRAP'S `.card` rule and pass over a completely empty student stylesheet.
+ * The check would be grading the course's own CSS.
+ */
+export const LIB_MARKER = 'data-webdev-lib';
+
+/**
+ * Every stylesheet on the page that the STUDENT is responsible for, as text.
+ *
+ * Which is every `<style>` except the ones carrying {@link LIB_MARKER}: the
+ * `<style>` the sandbox writes from the css tab, plus any `<style>` the student
+ * put in their own HTML (which Module 2 Section 1 teaches them to do), and NOT
+ * the library stylesheet a `libs` page injects. Inline `style=""` attributes are
+ * not rules and are correctly absent.
+ *
+ * Injected into the sandbox by source like the other checkers, so the rule the
+ * frame applies and the rule a Node test applies are the same function rather
+ * than two copies that drift. Hence ES5 with no outer references, and `marker`
+ * arriving as an argument.
+ *
+ * @param {ArrayLike<{textContent: string, hasAttribute?: (n: string) => boolean}>} styles
+ * @param {string} marker
+ * @returns {string}
+ */
+export function collectLibFreeCss(styles, marker) {
+  var out = [];
+  for (var i = 0; i < styles.length; i++) {
+    var el = styles[i];
+    if (el && el.hasAttribute && el.hasAttribute(marker)) continue;
+    out.push((el && el.textContent) || "");
+  }
+  return out.join("\n");
+}
+
+/**
  * The viewport width a width-sensitive check is graded at unless it says
  * otherwise.
  *
@@ -524,6 +565,12 @@ export const WIDTH_SENSITIVE_CHECKS = ['style', 'layout'];
  */
 export function gradingWidth(check) {
   if (check?.at != null) return Number(check.at);
+  // An `interact` check is only as width-sensitive as the check it wraps: the
+  // click is width-agnostic, but "is the modal now showing" may well be a
+  // `layout` question. Asking the nested check is what keeps a modal graded in
+  // a real desktop viewport rather than in the ~470px preview pane. Safe from
+  // recursion: validate.js forbids an interact inside an interact.
+  if (check?.type === 'interact') return gradingWidth(check.then);
   return WIDTH_SENSITIVE_CHECKS.includes(check?.type) ? DEFAULT_GRADING_WIDTH : null;
 }
 
@@ -829,16 +876,15 @@ const RUNTIME = `
   var compareStyleValueFn = __COMPARE_STYLE__;
   var relationVerdictFn = __RELATION_VERDICT__;
   var findCssRuleFn = __FIND_CSS_RULE__;
+  var collectLibFreeCssFn = __COLLECT_CSS__;
 
-  // Every stylesheet on the page, as text: the <style> this sandbox writes from
-  // the css tab, plus any <style> the student put in their own HTML (which
-  // Section 1 of Module 2 teaches them to do). Inline style="" attributes are
-  // not rules and are correctly absent.
+  var LIB_MARKER = "__LIB_MARKER__";
+
+  // Every stylesheet the STUDENT is responsible for, as text. Not the library
+  // one a \`libs\` page injects: a cssRule check searching 227KB of Bootstrap
+  // would find Bootstrap's own .card rule and pass over an empty stylesheet.
   function allCssText() {
-    var styles = document.getElementsByTagName("style");
-    var out = [];
-    for (var i = 0; i < styles.length; i++) out.push(styles[i].textContent || "");
-    return out.join("\\n");
+    return collectLibFreeCssFn(document.getElementsByTagName("style"), LIB_MARKER);
   }
 
   // The authored value ("red", "2rem") resolved to the computed form the browser
@@ -944,9 +990,20 @@ const RUNTIME = `
         if (norm(sources[s].getAttribute(check.attr)) !== "") withAttr.push(sources[s]);
       }
 
+      // Some attributes name another element with a punctuation mark in front:
+      // data-bs-target="#terms" points at id="terms". sourcePrefix drops that
+      // lead-in before the two are compared, so the check can still say "these
+      // two are wired together" rather than failing on a character.
+      function pointedAt(el) {
+        var value = norm(el.getAttribute(check.attr));
+        var prefix = check.sourcePrefix == null ? "" : norm(check.sourcePrefix);
+        if (prefix && value.indexOf(prefix) === 0) return value.substring(prefix.length);
+        return value;
+      }
+
       for (s = 0; s < withAttr.length; s++) {
         if (check.requireText && norm(withAttr[s].textContent) === "") continue;
-        var want = norm(withAttr[s].getAttribute(check.attr));
+        var want = pointedAt(withAttr[s]);
         for (t = 0; t < targets.length; t++) {
           if (norm(targets[t].getAttribute(check.targetAttr)) === want) return true;
         }
@@ -982,8 +1039,9 @@ const RUNTIME = `
       }
       return {
         passed: false,
-        detail: check.attr + '="' + withAttr[0].getAttribute(check.attr) + '" does not match any ' +
-          check.target + " " + check.targetAttr + " on the page" +
+        detail: check.attr + '="' + withAttr[0].getAttribute(check.attr) + '" ' +
+          (check.sourcePrefix ? '(which points at "' + pointedAt(withAttr[0]) + '") ' : "") +
+          "does not match any " + check.target + " " + check.targetAttr + " on the page" +
           (found.length
             ? " (found " + found.join(", ") + ")"
             : " (no " + check.target + " on the page has a " + check.targetAttr + " at all)"),
@@ -1057,59 +1115,197 @@ const RUNTIME = `
     return false;
   }
 
-  // A verdict must ALWAYS be posted. A check that throws becomes a failed
-  // check, and a grader that throws outright still reports every check as
-  // failed with the reason attached — a frame that goes silent is worse than
-  // one that reports bad news, because silence looks like a hang.
-  function runChecks(checks) {
-    var results;
-    try {
-      results = checks.map(function (check, index) {
-        // __index is the check's position in what the AUTHOR wrote. It differs
-        // from "index" whenever the parent split the checks across frames to
-        // measure some of them at another width, and it is what lets the
-        // verdicts be put back in the authored order.
-        var at = check && check.__index != null ? check.__index : index;
-        try {
-          // runOne answers with a boolean, or with { passed, detail } when it
-          // has something useful to say about why it failed.
-          var out = runOne(check);
-          var verdict = out === true || !!(out && out.passed);
-          var note = out && out.detail ? out.detail : undefined;
-          return { index: at, passed: verdict, message: check.message, detail: note };
-        } catch (e) {
-          return {
-            index: at,
-            passed: false,
-            message: check.message,
-            detail: "this check could not run: " + (e && e.message ? e.message : String(e)),
-          };
-        }
-      });
-    } catch (e) {
-      var reason = "the grader failed: " + (e && e.message ? e.message : String(e));
-      // Rebuild the result list with a plain loop rather than checks.map: if
-      // the checks array is malformed enough to have broken the grader, its
-      // own map may throw too, and a throw in here would escape and silence
-      // the frame - the exact failure this whole block exists to prevent.
-      // (No backticks in this comment: it lives inside a template literal.)
-      results = [];
-      try {
-        var count = checks && typeof checks.length === "number" ? checks.length : 0;
-        for (var i = 0; i < count; i++) {
-          var c = checks[i];
-          var ci = c && c.__index != null ? c.__index : i;
-          results.push({ index: ci, passed: false, message: c && c.message, detail: reason });
-        }
-      } catch (inner) {
-        results = [{ index: 0, passed: false, message: "This task could not be graded.", detail: reason }];
-      }
-      if (!results.length) {
-        results = [{ index: 0, passed: false, message: "This task could not be graded.", detail: reason }];
-      }
-      send({ kind: "error", text: reason });
+  // --- The one check that takes time ---------------------------------------
+  //
+  // Everything above is a question about the page as it is. "Does the modal
+  // open" is a question about the page AFTER something happened, and the only
+  // honest way to ask it is to make it happen: click the trigger, wait for the
+  // component to settle, then run an ordinary check over the result.
+  //
+  // So this is the one asynchronous check, and the whole of runChecks below is
+  // asynchronous because of it. The invariant it must not break: a verdict is
+  // ALWAYS posted, for every check, exactly once. Every way this can go wrong
+  // - a selector that matches nothing, a click handler that throws, a nested
+  // check that throws, a page that never settles - ends in a failure verdict
+  // with the reason attached, because a frame that goes quiet reads to the
+  // student as a hang.
+
+  var MAX_SETTLE_MS = __MAX_SETTLE__;
+  var SETTLE_SLACK_MS = 300;
+  var DEFAULT_SETTLE_MS = 400;
+
+  function runInteract(check, done) {
+    var answered = false;
+    function once(out) {
+      if (answered) return;
+      answered = true;
+      done(out);
     }
-    send({ kind: "checks", results: results });
+
+    var target;
+    try {
+      target = document.querySelector(check.click);
+    } catch (e) {
+      once({
+        passed: false,
+        detail: 'the selector "' + check.click + '" is not valid CSS, so nothing could be clicked',
+      });
+      return;
+    }
+    if (!target) {
+      once({
+        passed: false,
+        detail: 'there is nothing on the page matching "' + check.click + '", so there was nothing to click',
+      });
+      return;
+    }
+
+    var asked = check.settle == null ? DEFAULT_SETTLE_MS : Number(check.settle);
+    if (!(asked >= 0)) asked = DEFAULT_SETTLE_MS;
+    // The watchdog is capped even when the check asks for longer, because the
+    // parent gives this frame a fixed budget and the frame has to answer inside
+    // it. An authored settle over the cap therefore fails loudly and says so,
+    // rather than being silently shortened into a verdict nobody can trust.
+    var deadline = (asked < MAX_SETTLE_MS ? asked : MAX_SETTLE_MS) + SETTLE_SLACK_MS;
+
+    var watchdog = setTimeout(function () {
+      once({
+        passed: false,
+        detail: "nothing was graded: the page had not settled " + deadline + "ms after the click. " +
+          (asked > MAX_SETTLE_MS
+            ? "This check asked to wait " + asked + "ms, and a check may wait at most " +
+              MAX_SETTLE_MS + "ms. That is a bug in the lesson, not in your code."
+            : "This is a bug in the lesson, not in your code."),
+      });
+    }, deadline);
+
+    try {
+      target.click();
+    } catch (e) {
+      clearTimeout(watchdog);
+      once({
+        passed: false,
+        detail: "clicking it threw an error: " + (e && e.message ? e.message : String(e)),
+      });
+      return;
+    }
+
+    setTimeout(function () {
+      var out;
+      try {
+        out = runOne(check.then);
+      } catch (e) {
+        out = {
+          passed: false,
+          detail: "the check after the click could not run: " + (e && e.message ? e.message : String(e)),
+        };
+      }
+      clearTimeout(watchdog);
+      once(out);
+    }, asked);
+  }
+
+  // A verdict must ALWAYS be posted, for every check, exactly once — see the
+  // note above runInteract. A check that throws becomes a failed check; a check
+  // that never answers becomes a failed check when the grader's own deadline
+  // passes; and a grader that throws outright still reports every check as
+  // failed with the reason attached.
+  function runChecks(checks) {
+    // How long the whole grader may take. Comfortably over one interact check's
+    // own budget (MAX_SETTLE_MS + SETTLE_SLACK_MS), and comfortably under the
+    // parent's CHECKS_TIMEOUT_MS even after a measure frame has spent
+    // MEASURE_READY_TIMEOUT_MS waiting for its width. Nothing synchronous ever
+    // reaches it; it exists for the asynchronous ones.
+    var GRADER_DEADLINE_MS = __GRADER_DEADLINE__;
+
+    var count = 0;
+    try {
+      count = checks && typeof checks.length === "number" ? checks.length : 0;
+    } catch (e) { count = 0; }
+
+    // Malformed enough that there is nothing to iterate. Say so rather than
+    // posting an empty list, which the parent would read as a passed task of
+    // no checks.
+    if (!count) {
+      if (checks && typeof checks.length !== "number") {
+        send({
+          kind: "checks",
+          results: [{ index: 0, passed: false, message: "This task could not be graded.", detail: "the grader was handed something that is not a list of checks" }],
+        });
+      } else {
+        send({ kind: "checks", results: [] });
+      }
+      return;
+    }
+
+    var results = new Array(count);
+    var filled = 0;
+    var posted = false;
+    var deadline = null;
+
+    // __index is the check's position in what the AUTHOR wrote. It differs from
+    // the loop index whenever the parent split the checks across frames to
+    // measure some of them at another width, and it is what lets the verdicts
+    // be put back in the authored order.
+    function indexOf(i) {
+      var c = checks[i];
+      return c && c.__index != null ? c.__index : i;
+    }
+
+    function finish() {
+      if (posted) return;
+      posted = true;
+      if (deadline) clearTimeout(deadline);
+      var out = [];
+      for (var i = 0; i < count; i++) {
+        out.push(results[i] || {
+          index: indexOf(i),
+          passed: false,
+          message: checks[i] && checks[i].message,
+          detail: "this check never produced a verdict within " + GRADER_DEADLINE_MS +
+            "ms, so it is reported as failed rather than left silent. This is a bug in the lesson, not in your code.",
+        });
+      }
+      send({ kind: "checks", results: out });
+    }
+
+    // First verdict wins, so a watchdog that fires late cannot overwrite a real
+    // answer, and no check can be counted twice.
+    function record(i, out) {
+      if (posted || results[i]) return;
+      results[i] = {
+        index: indexOf(i),
+        passed: out === true || !!(out && out.passed),
+        message: checks[i] && checks[i].message,
+        detail: out && out.detail ? out.detail : undefined,
+      };
+      filled += 1;
+      if (filled >= count) finish();
+    }
+
+    deadline = setTimeout(finish, GRADER_DEADLINE_MS);
+
+    for (var i = 0; i < count; i++) {
+      // A closure per check, because the asynchronous ones answer later and
+      // each needs its own slot. (No let in here: this is ES5 on purpose.)
+      (function (slot) {
+        var check = checks[slot];
+        try {
+          if (check && check.type === "interact") {
+            runInteract(check, function (out) { record(slot, out); });
+          } else {
+            // runOne answers with a boolean, or with { passed, detail } when it
+            // has something useful to say about why it failed.
+            record(slot, runOne(check));
+          }
+        } catch (e) {
+          record(slot, {
+            passed: false,
+            detail: "this check could not run: " + (e && e.message ? e.message : String(e)),
+          });
+        }
+      })(i);
+    }
   }
 
   window.__webdevRunChecks = runChecks;
@@ -1127,6 +1323,35 @@ const RUNTIME = `
  * for a frame that never loaded at all.
  */
 export const MEASURE_READY_TIMEOUT_MS = 2500;
+
+/**
+ * The longest an `interact` check may wait for the page to settle after its
+ * click.
+ *
+ * A cap rather than a suggestion. The parent gives the frame a fixed budget
+ * ({@link CHECKS_TIMEOUT_MS} in useWebRunner), part of which a measure frame
+ * may already have spent waiting for its width, so the frame has to be able to
+ * answer inside what is left. An authored `settle` above this is reported by
+ * `validate.js` at authoring time, and fails loudly at runtime saying so —
+ * rather than being quietly shortened into a verdict nobody can trust.
+ *
+ * Bootstrap's own modal transition is 300ms, so this is five times the only
+ * animation this course actually waits on.
+ */
+export const MAX_SETTLE_MS = 1500;
+
+/**
+ * The longest the in-frame grader may take over a whole task before it posts
+ * what it has and reports the rest as failed.
+ *
+ * Nothing synchronous comes near it: every check except `interact` answers in
+ * the same tick. It is the backstop for the asynchronous one, and it is what
+ * guarantees the frame always answers — MAX_SETTLE_MS + its slack, with room
+ * for several interact checks in one task, and still under the parent's own
+ * timeout even after a measure frame has spent MEASURE_READY_TIMEOUT_MS
+ * waiting to be sized.
+ */
+export const GRADER_DEADLINE_MS = 3000;
 
 /**
  * The tail script that grades the task, if there is one.
@@ -1304,9 +1529,24 @@ function checksScript(checks, runId, measureWidth = null) {
  *        mounted at, when it is one of the hidden measure frames. Passing it
  *        makes the frame refuse to grade until it really has that width — see
  *        {@link MEASURE_READY_TIMEOUT_MS}. Omit for the visible preview.
+ * @param {{css?: string, js?: string}|null} [options.libs] Already-resolved
+ *        library source — Bootstrap, from Module 4 onwards. Resolved by the
+ *        caller rather than here, because the bytes arrive through a dynamic
+ *        `import()` and this function is synchronous and Node-testable; see
+ *        `lib/webdev/libs.js`. Both go in marked with {@link LIB_MARKER}, which
+ *        is what keeps a `cssRule` check from grading Bootstrap's stylesheet
+ *        instead of the student's.
+ *
+ *        Order matters twice. The library CSS goes in BEFORE the student's, so
+ *        the student's rules win on equal specificity — overriding a framework
+ *        is the whole lesson of Module 5 Section 1. The library JS goes in
+ *        before the student's script, so `window.bootstrap` exists by the time
+ *        their code looks for it.
  * @returns {string} A complete HTML document for `<iframe srcDoc>`.
  */
-export function buildSrcDoc({ html = '', css = '', js = '', checks = null, runId = 0, measureWidth = null }) {
+export function buildSrcDoc({
+  html = '', css = '', js = '', checks = null, runId = 0, measureWidth = null, libs = null,
+}) {
   const runtime = RUNTIME
     .replace('__RUN_ID__', String(runId))
     .replace('__SOURCE__', RUNNER_SOURCE)
@@ -1318,13 +1558,24 @@ export function buildSrcDoc({ html = '', css = '', js = '', checks = null, runId
     .replace('__EVERY_VERDICT__', () => everyVerdict.toString())
     .replace('__COMPARE_STYLE__', () => compareStyleValue.toString())
     .replace('__RELATION_VERDICT__', () => relationVerdict.toString())
-    .replace('__FIND_CSS_RULE__', () => findCssRule.toString());
+    .replace('__FIND_CSS_RULE__', () => findCssRule.toString())
+    .replace('__COLLECT_CSS__', () => collectLibFreeCss.toString())
+    .replace('__LIB_MARKER__', LIB_MARKER)
+    .replace('__MAX_SETTLE__', String(MAX_SETTLE_MS))
+    .replace('__GRADER_DEADLINE__', String(GRADER_DEADLINE_MS));
+
+  const libCss = libs?.css?.trim() ? `<style ${LIB_MARKER}="1">\n${libs.css}\n</style>` : '';
+  const libJs = libs?.js?.trim()
+    ? `<script ${LIB_MARKER}="1">\n${escapeScript(libs.js)}\n</script>`
+    : '';
 
   const head =
     `<script>${runtime}</script>` +
+    libCss +
     (css.trim() ? `<style>\n${css}\n</style>` : '');
 
   const tail =
+    libJs +
     (js.trim() ? `<script>\n${escapeScript(js)}\n</script>` : '') +
     checksScript(checks, runId, measureWidth);
 

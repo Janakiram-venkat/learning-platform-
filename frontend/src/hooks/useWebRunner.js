@@ -42,8 +42,15 @@ const idOf = (() => { let n = 0; return () => ++n; })();
  * How long to wait for every frame to report before giving up on the quiet
  * ones. Generous: this is a backstop for a frame that failed to load at all,
  * not a deadline for a slow one.
+ *
+ * It has to clear the worst case a frame can legitimately take, which is a
+ * measure frame spending MEASURE_READY_TIMEOUT_MS (2500) waiting to be sized
+ * and then GRADER_DEADLINE_MS (3000) grading an `interact` check — about 5.6s.
+ * Armed for every run with checks, not only multi-frame ones: a single frame
+ * that dies on load used to leave the student pressing Run and getting nothing
+ * back forever, which reads as a hang.
  */
-const CHECKS_TIMEOUT_MS = 6000;
+const CHECKS_TIMEOUT_MS = 9000;
 
 /** console level -> the line type Terminal renders. */
 const LEVEL_TYPE = { log: 'out', info: 'out', warn: 'warn', error: 'err' };
@@ -58,7 +65,7 @@ const LEVEL_TYPE = { log: 'out', info: 'out', warn: 'warn', error: 'err' };
  *   title: string|null,
  *   measureFrames: Array<{width: number, srcDoc: string, key: string}>,
  *   setMeasureRef: (key: string, el: HTMLIFrameElement|null) => void,
- *   run: (files: object, checks?: object[]|null) => void,
+ *   run: (files: object, checks?: object[]|null, libs?: {css?:string,js?:string}|null) => void,
  *   stop: () => void, reset: () => void,
  *   handleFrameLoad: () => void,
  * }}
@@ -161,7 +168,7 @@ export function useWebRunner({ onChecks } = {}) {
    * Run one set of files. Clears the terminal and remounts the frame, so a
    * previous run can never bleed into this one.
    */
-  const run = useCallback((files, checks = null) => {
+  const run = useCallback((files, checks = null, libs = null) => {
     const nextId = runIdRef.current + 1;
     runIdRef.current = nextId;
 
@@ -184,7 +191,7 @@ export function useWebRunner({ onChecks } = {}) {
     // quiet checks as failures instead, with the reason attached, for the same
     // reason the sandbox never lets a thrown check go silent.
     clearTimer();
-    if (reporters > 1) {
+    if (reporters > 0) {
       timeoutRef.current = setTimeout(() => {
         const pending = pendingRef.current;
         if (String(pending.runId) !== String(nextId) || pending.received >= pending.expected) return;
@@ -207,7 +214,7 @@ export function useWebRunner({ onChecks } = {}) {
     setLines([]);
     setTitle(null);
     setRunning(true);
-    setSrcDoc(buildSrcDoc({ ...files, checks: main, runId: nextId }));
+    setSrcDoc(buildSrcDoc({ ...files, checks: main, runId: nextId, libs }));
     setFrameKey(nextId);
     setMeasureFrames(groups.map(({ width, checks: at }) => ({
       width,
@@ -217,7 +224,10 @@ export function useWebRunner({ onChecks } = {}) {
       // the browser has not sized yet reads 0px wide, where every geometry is
       // zero and every max-width media query is active — so the verdicts come
       // back confidently wrong rather than visibly broken.
-      srcDoc: buildSrcDoc({ ...files, checks: at, runId: nextId, measureWidth: width }),
+      // `libs` goes into the measure frames too, and identically. A measure
+      // frame without Bootstrap would report the geometry of an unstyled page
+      // and invert every verdict on it.
+      srcDoc: buildSrcDoc({ ...files, checks: at, runId: nextId, measureWidth: width, libs }),
     })));
   }, [clearTimer]);
 

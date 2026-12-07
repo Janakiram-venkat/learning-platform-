@@ -3,7 +3,7 @@ import { CheckCircle2, XCircle, FlaskConical } from 'lucide-react';
 import CodeRunner from '../components/webdev/CodeRunner';
 
 // ---------------------------------------------------------------------------
-// TEMPORARY — delete before Module 2 ships (Phase 11).
+// TEMPORARY — delete before Modules 2-5 ship.
 //
 // This page exists to prove the half of the CSS checkers that Node cannot
 // reach. lib/webdev/checkers.test.mjs tests every DECISION the checkers make,
@@ -20,6 +20,20 @@ import CodeRunner from '../components/webdev/CodeRunner';
 //   - does `box-sizing: border-box` really make a padded 300px box measure 300?
 //   - do verdicts from three frames arrive, merge, and come back in the order
 //     the author wrote them?
+//
+// Modules 4 and 5 add Bootstrap, and with it four more browser-only questions:
+//
+//   - does 227KB of injected library CSS actually reach the frame, including
+//     the hidden measure frames?
+//   - does a `cssRule` check stay blind to it, or does it find Bootstrap's own
+//     `.card { padding }` and pass over an empty student stylesheet?
+//   - do FOUR cross-origin frames at 576/768/992/1200 each report exactly once?
+//     (The answer to this one decides whether the four-breakpoint Challenge
+//     task is allowed to exist at all.)
+//   - does clicking a `data-bs-toggle` trigger inside an opaque-origin frame
+//     really open a Bootstrap modal — and does every way THAT can go wrong
+//     (no such target, a nested check that throws, a page that never settles)
+//     still come back as a failure rather than as silence?
 //
 // Every one of those is a browser question with a yes/no answer, so each row
 // below is a fixture with the verdict it must produce, and the page says
@@ -240,6 +254,226 @@ const FIXTURES = [
     ],
     want: [true],
   },
+
+  // -------------------------------------------------------------------------
+  // Modules 4 and 5: Bootstrap in the frame, and the checks that grade it.
+  //
+  // Everything below loads 227KB of Bootstrap into every frame it uses. That
+  // is the point: these are the readings no Node test can take, and all of
+  // them are about a framework stylesheet being present.
+  // -------------------------------------------------------------------------
+
+  {
+    id: 'lib-loads',
+    title: 'libs · Bootstrap is actually in the frame',
+    note: 'The cheapest possible proof that the injection works at all: .container has Bootstrap\'s max-width (960px at the 992 grading width) and nothing in the student\'s own CSS put it there. If this row is red, nothing else below it means anything.',
+    tabs: ['html', 'css'],
+    libs: ['bootstrap'],
+    files: {
+      html: '<div class="container"><p class="lead">Hello</p></div>',
+      css: '/* deliberately empty — every value below comes from Bootstrap */\n',
+    },
+    checks: [
+      { type: 'layout', selector: '.container', box: 'width', approx: 960, tolerance: 2, at: 992, message: 'the container is 960px wide at the lg breakpoint' },
+      { type: 'style', selector: '.lead', prop: 'font-weight', approx: 300, at: 992, message: '.lead is lighter than body text' },
+      { type: 'layout', selector: '.container', box: 'width', approx: 960, tolerance: 2, at: 375, message: 'the container is 960px at 375px too (it is not — it is fluid)' },
+    ],
+    want: [true, true, false],
+  },
+  {
+    id: 'lib-cssrule-isolation',
+    title: 'cssRule · must NOT find Bootstrap\'s rules',
+    note: 'THE critical Bootstrap fixture. Bootstrap defines .card { padding }. The student has not written it. If the first check passes, every cssRule check in Modules 4 and 5 is grading the course\'s own stylesheet and tasks go green over empty files.',
+    tabs: ['html', 'css'],
+    libs: ['bootstrap'],
+    files: {
+      html: '<div class="card"><p class="mine">x</p></div>',
+      css: '.mine { color: rebeccapurple; }\n',
+    },
+    checks: [
+      { type: 'cssRule', selector: '.card', prop: 'padding', message: 'the student wrote a .card padding rule (they did not — only Bootstrap did)' },
+      { type: 'cssRule', selector: '.mine', prop: 'color', message: 'the student\'s own rule is still found' },
+      { type: 'style', selector: '.mine', prop: 'color', value: 'rebeccapurple', message: 'and it still applies, so Bootstrap did not win' },
+    ],
+    want: [false, true, true],
+  },
+  {
+    id: 'lib-grid',
+    title: 'Bootstrap grid · col-md-6 measured at two widths',
+    note: 'The Module 4 pattern. Two columns side by side above md, stacked below it, graded by real geometry rather than by reading the class back off the element.',
+    tabs: ['html'],
+    libs: ['bootstrap'],
+    files: {
+      html: [
+        '<div class="container">',
+        '  <div class="row">',
+        '    <div class="col-md-6"><p>A</p></div>',
+        '    <div class="col-md-6"><p>B</p></div>',
+        '  </div>',
+        '</div>',
+      ].join('\n'),
+    },
+    checks: [
+      { type: 'layout', selector: '.col-md-6', rel: 'sameRow', at: 992, message: 'at 992px the two columns are side by side' },
+      { type: 'layout', selector: '.col-md-6', box: 'width', approx: 480, tolerance: 2, at: 992, every: true, message: 'and each is half of the 960px container' },
+      { type: 'layout', selector: '.col-md-6', rel: 'stacked', at: 375, message: 'at 375px they are stacked' },
+      { type: 'layout', selector: '.col-md-6', rel: 'sameRow', at: 375, message: 'at 375px they are side by side (they are not)' },
+    ],
+    want: [true, true, true, false],
+  },
+  {
+    id: 'lib-visibility',
+    title: 'd-none d-md-block · graded by geometry, not by display',
+    note: 'A style check on display cannot be used (the probe element blockifies it), so visibility is read as a box measurement: a display:none element measures 0 by 0. This fixture is the proof that the substitute actually works.',
+    tabs: ['html'],
+    libs: ['bootstrap'],
+    files: {
+      html: [
+        '<div class="container">',
+        '  <p id="desk" class="d-none d-md-block">desktop only</p>',
+        '  <p id="mob" class="d-md-none">mobile only</p>',
+        '</div>',
+      ].join('\n'),
+    },
+    checks: [
+      { type: 'layout', selector: '#desk', box: 'width', max: 0, at: 375, message: 'the desktop-only line is invisible on a phone' },
+      { type: 'layout', selector: '#desk', box: 'width', min: 1, at: 992, message: 'and visible on a laptop' },
+      { type: 'layout', selector: '#mob', box: 'width', min: 1, at: 375, message: 'the mobile-only line is visible on a phone' },
+      { type: 'layout', selector: '#mob', box: 'width', max: 0, at: 992, message: 'and invisible on a laptop' },
+    ],
+    want: [true, true, true, true],
+  },
+  {
+    id: 'lib-spacing',
+    title: 'Bootstrap spacing utilities · p-3 and mt-md-4',
+    note: 'The utility scale is a computed value, so the existing style checker reads it directly. The responsive variant is the half that needs two frames: mt-md-4 is 1.5rem above md and nothing below it.',
+    tabs: ['html'],
+    libs: ['bootstrap'],
+    files: {
+      html: '<div class="container"><div id="box" class="p-3 mt-md-4">x</div></div>',
+    },
+    checks: [
+      { type: 'style', selector: '#box', prop: 'padding-top', approx: 16, at: 992, message: 'p-3 is 1rem of padding' },
+      { type: 'style', selector: '#box', prop: 'margin-top', approx: 24, at: 992, message: 'mt-md-4 is 1.5rem of margin above md' },
+      { type: 'style', selector: '#box', prop: 'margin-top', approx: 0, at: 375, message: 'and no margin at all below md' },
+    ],
+    want: [true, true, true],
+  },
+  {
+    id: 'lib-four-frames',
+    title: 'four frames · 576 / 768 / 992 / 1200 in one task',
+    note: 'THE fixture that decides whether the four-breakpoint Challenge task is allowed to exist. Four cross-origin frames, each loading Bootstrap, each reporting once, merged into authored order. If this row is ever red or the fixture count wobbles between reloads, Module 4 standardises on two widths instead.',
+    tabs: ['html'],
+    libs: ['bootstrap'],
+    files: {
+      html: [
+        '<div class="container">',
+        '  <div class="row">',
+        '    <div class="col-12 col-sm-6 col-md-4 col-lg-3"><p>A</p></div>',
+        '    <div class="col-12 col-sm-6 col-md-4 col-lg-3"><p>B</p></div>',
+        '  </div>',
+        '</div>',
+      ].join('\n'),
+    },
+    checks: [
+      // Bootstrap's own container widths: 540 at sm, 720 at md, 960 at lg, 1140 at xl.
+      { type: 'layout', selector: '.container', box: 'width', approx: 540, tolerance: 2, at: 576, message: 'at 576 the container is 540' },
+      { type: 'layout', selector: '.container', box: 'width', approx: 720, tolerance: 2, at: 768, message: 'at 768 the container is 720' },
+      { type: 'layout', selector: '.container', box: 'width', approx: 960, tolerance: 2, at: 992, message: 'at 992 the container is 960' },
+      { type: 'layout', selector: '.container', box: 'width', approx: 1140, tolerance: 2, at: 1200, message: 'at 1200 the container is 1140' },
+    ],
+    want: [true, true, true, true],
+  },
+  {
+    id: 'interact-modal',
+    title: 'interact · a modal that opens',
+    note: 'The check that takes time. Nothing computed can see a modal that has not been opened, so this one clicks the trigger, waits for Bootstrap\'s 300ms transition, and then asks. Check [2] is the before-state, graded in a frame nobody clicked.',
+    tabs: ['html'],
+    libs: ['bootstrap'],
+    files: {
+      html: [
+        '<button id="open" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#terms">Terms</button>',
+        '<div class="modal fade" id="terms" tabindex="-1">',
+        '  <div class="modal-dialog"><div class="modal-content">',
+        '    <div class="modal-header"><h5 class="modal-title">Terms</h5></div>',
+        '    <div class="modal-body"><p>Vouchers expire after a year.</p></div>',
+        '  </div></div>',
+        '</div>',
+      ].join('\n'),
+    },
+    checks: [
+      {
+        type: 'interact', click: '#open', settle: 700,
+        then: { type: 'dom', selector: '#terms.show', minCount: 1 },
+        message: 'clicking the button opens the modal',
+      },
+      {
+        type: 'interact', click: '#open', settle: 700, at: 992,
+        then: { type: 'layout', selector: '.modal-dialog', box: 'width', min: 300 },
+        message: 'and the open dialog has a real width, measured at 992px',
+      },
+      { type: 'dom', selector: '#terms.show', message: 'the modal is open before anything was clicked (it is not)' },
+      {
+        type: 'link', selector: '[data-bs-toggle="modal"]', attr: 'data-bs-target',
+        target: '.modal', targetAttr: 'id', sourcePrefix: '#',
+        message: 'the trigger points at a modal that exists',
+      },
+      {
+        type: 'link', selector: '[data-bs-toggle="modal"]', attr: 'data-bs-target',
+        target: '.modal', targetAttr: 'id',
+        message: 'the same check without sourcePrefix fails on the # (it should)',
+      },
+    ],
+    want: [true, true, false, true, false],
+  },
+  {
+    id: 'interact-no-target',
+    title: 'interact · a click target that does not exist',
+    note: 'A verdict must ALWAYS be posted. Here there is nothing to click, and the check has to come back as a failure naming the selector rather than leaving the frame quiet — silence reads to a student as a hang.',
+    tabs: ['html'],
+    files: { html: '<p>no button here</p>' },
+    checks: [
+      {
+        type: 'interact', click: '#nope', settle: 100,
+        then: { type: 'dom', selector: 'p' },
+        message: 'clicking a button that is not there (must fail, with a reason)',
+      },
+      { type: 'dom', selector: 'p', message: 'and the other checks in the task still report' },
+    ],
+    want: [false, true],
+  },
+  {
+    id: 'interact-throws',
+    title: 'interact · a nested check that throws',
+    note: 'The nested selector is not valid CSS, so querySelectorAll throws inside the frame. That has to become a failed check with the error attached, not an unhandled exception that stops the whole grader.',
+    tabs: ['html'],
+    files: { html: '<button id="open">Click</button><p>x</p>' },
+    checks: [
+      {
+        type: 'interact', click: '#open', settle: 100,
+        then: { type: 'dom', selector: 'div:::bad' },
+        message: 'a nested check that throws (must fail, with the error)',
+      },
+      { type: 'dom', selector: 'p', message: 'and the rest of the task is unaffected' },
+    ],
+    want: [false, true],
+  },
+  {
+    id: 'interact-never-settles',
+    title: 'interact · a check that never settles',
+    note: 'This one asks to wait 10 seconds, which is far longer than a frame is allowed to take. The watchdog has to fire at the cap and post a failure that says so — the alternative is a frame that is still waiting when the parent gives up, which is the exact failure the whole timeout chain exists to prevent.',
+    tabs: ['html'],
+    files: { html: '<button id="open">Click</button><p>x</p>' },
+    checks: [
+      {
+        type: 'interact', click: '#open', settle: 10000,
+        then: { type: 'dom', selector: 'p' },
+        message: 'a check that waits longer than it may (must fail, within the timeout)',
+      },
+      { type: 'dom', selector: 'p', message: 'and the task still reports a full set of verdicts' },
+    ],
+    want: [false, true],
+  },
 ];
 
 /** One fixture: runs on mount, then says whether the verdicts were the wanted ones. */
@@ -306,6 +540,7 @@ function Fixture({ fixture, onVerdict }) {
         starter={fixture.files}
         tabs={fixture.tabs}
         checks={fixture.checks}
+        libs={fixture.libs}
         autoRun
         onCheckResults={handleResults}
       />

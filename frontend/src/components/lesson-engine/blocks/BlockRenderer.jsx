@@ -21,6 +21,7 @@ export default function BlockRenderer({ block }) {
         <RunnableExample
           files={block.files}
           tabs={block.tabs}
+          libs={block.libs}
           caption={block.caption}
           label={block.label}
         />

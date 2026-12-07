@@ -187,34 +187,60 @@ phase's reference sample provided during planning).
 
 ## 8. Module Breakdown (all 10, in order)
 
+> **Modules 1-5 below describe what is actually built or actually agreed**,
+> not the original outline. Modules 1 and 2 are built; the authoritative
+> per-section detail for them is `CLAUDEwd2.md`. Modules 3-5 are planned and
+> agreed; the authoritative detail is `CLAUDEwd3-5.md`, which also records the
+> decisions behind the changes and why the original Module 3 outline was
+> re-angled. Modules 6-10 are still the original outline and have not been
+> audited against what earlier modules really taught — expect them to need the
+> same treatment.
+
 **Phase: Static Website**
-- **Module 1 — HTML Foundations: Structuring a Webpage**
-  Lessons: How the Web Works & First HTML Page · Text & Semantic
-  Structure · Links, Images & Media · IDs, Classes & Sections · Forms
-  & Buttons · *(project: mini)* Page Skeleton
-- **Module 2 — CSS, Bootstrap & Bringing It to Life**
-  Lessons: CSS Basics · Box Model, Colors & Typography · Backgrounds
-  & Full-Screen Sections · Flexbox Layout · Bootstrap Framework (CDN +
-  Grid Intro) · Bootstrap Components (Navbar, Carousel) · Just Enough
-  JavaScript for Static Sites · *(project: capstone)* Multi-Section
-  Static Site
+- **Module 1 — Web Foundations & HTML** *(built, moduleId 101)*
+  Sections: Introduction to Web Development · HTML Basics · Text, Links &
+  Images · Lists & Tables · Forms & Inputs (basics) · Module Challenge ·
+  *(project: mini)* Profile Page
+- **Module 2 — CSS Fundamentals** *(built, moduleId 102)*
+  Sections: Intro to CSS · Selectors and the Cascade · Text, Colors and
+  Backgrounds · The Box Model · Layout with Flexbox · Responsive Design and
+  Finishing Touches · Module Challenge · *(project: mini)* Style your
+  profile page
+
+  **This module ships no Bootstrap and no JavaScript.** The original outline
+  put "Bootstrap Framework (CDN + Grid Intro)", "Bootstrap Components" and
+  "Just Enough JavaScript" here; none of it was built. Bootstrap is introduced
+  from zero in Module 4, and JavaScript from zero in Module 6. CSS Grid was
+  deferred out of this module and lands in Module 3.
 
 **Phase: Responsive Website**
-- **Module 3 — Responsive Design Foundations**
-  Lessons: Why Responsive? Fixed vs Fluid · Viewport Meta Tag &
-  Mobile-First · CSS Units for Responsive Design · Intro to Media
-  Queries · Flexbox for Responsive Layouts · *(project: mini)* Reflow
-  a Fixed Card
-- **Module 4 — Bootstrap Grid System**
-  Lessons: Breakpoints & the 12-Column Grid · Column Sizing per
-  Breakpoint · Combining Grid with Flexbox Utilities · Responsive
-  Visibility Utilities · Responsive Spacing & Sizing Utilities ·
-  *(project: mini)* Responsive Hero Section
-- **Module 5 — Bootstrap Components & Polished UI**
-  Lessons: Gradients & Custom Buttons · Google Fonts + Typography at
-  Scale · The Bootstrap Modal Component · Responsive Images Inside
-  Modals & Cards · Accessibility Basics for Responsive UI ·
-  *(project: capstone)* Full Responsive Page Rebuild
+- **Module 3 — Responsive Design Foundations** *(agreed, moduleId 103)*
+  Sections: What actually breaks (incl. semantic HTML) · Units for fluid
+  layout · Responsive images and media · Breakpoint systems · Responsive
+  without media queries · CSS Grid for responsive layout · Module Challenge ·
+  *(project: mini)* Reflow a Fixed Card
+
+  Re-angled from the original outline, which re-taught four of Module 2
+  Section 6's five topics — two of them already graded. See `CLAUDEwd3-5.md`.
+  This is also where the semantic elements (`header`, `nav`, `main`, `section`,
+  `footer`, `span`, `picture`, `source`) are introduced; Module 1 taught none
+  of them.
+- **Module 4 — Bootstrap Grid System** *(agreed, moduleId 104)*
+  Sections: Loading a framework · Rows and twelve columns · Column sizing per
+  breakpoint · Grid plus flex utilities · Responsive visibility utilities ·
+  Spacing and sizing utilities · Module Challenge · *(project: mini)*
+  Responsive Hero Section
+
+  Bootstrap **5.3.3**, shipped locally and opted into per page. The modal
+  attributes are `data-bs-toggle` / `data-bs-target`, not Bootstrap 4's
+  `data-toggle` / `data-target`.
+- **Module 5 — Bootstrap Components & Polished UI** *(agreed, moduleId 105)*
+  Sections: Buttons worth pressing · Type at scale · Cards · The modal ·
+  Images in cards and modals · Accessibility for responsive UI · Module
+  Challenge · *(project: capstone)* Gift-Voucher Page
+
+  The capstone is blocked until the gift-voucher reference sample exists —
+  see `CLAUDEwd3-5.md` for the exact list of what is missing.
 
 **Phase: Dynamic Website (JavaScript)**
 - **Module 6 — JavaScript Fundamentals**
@@ -262,11 +288,17 @@ No new backend endpoint is required for any of the 10 modules above.
   `assignments/moduleN.json` (5-question quiz), 1
   `projects/moduleN.json` (mini or capstone).
 - **Progressive dependency:** never use a concept before its
-  prerequisite lesson has taught it.
-- **Capstone modules (2, 5, 10):** the project must be buildable into
-  something equivalent to the phase's reference sample (Tourism
-  static site → Module 2; gift-voucher responsive page → Module 5;
-  number guesser & to-do list → Modules 9–10).
+  prerequisite lesson has taught it. Check it against what the earlier
+  module's section files *actually teach*, never against the outline in
+  §8 — the two have already drifted once.
+- **Capstone modules (5, 10):** the project must be buildable into
+  something equivalent to the phase's reference sample (gift-voucher
+  responsive page → Module 5; number guesser & to-do list → Modules
+  9–10). Module 2 was originally listed here with a "Tourism static
+  site" capstone; what shipped is a Mini Project that styles the
+  Module 1 page, and there is no Tourism sample. Module 5's
+  gift-voucher sample does not exist in the repo yet either — see
+  `CLAUDEwd3-5.md`.
 - **No backend dependency** anywhere in this course, per §9.
 
 ---

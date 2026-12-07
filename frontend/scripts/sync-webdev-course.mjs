@@ -44,14 +44,18 @@ const COURSE = extract(REGISTRY_FILE, 'COURSE');
 // Which modules are public. An unreleased module is left out of the backend
 // stubs entirely, so the dashboard's course list cannot advertise a module the
 // sidebar refuses to draw — the two have to agree, and this is the one place
-// that decides. MODULE_2_RELEASED is a plain boolean literal in the registry
-// for exactly this reason; `import.meta.env.DEV` is a frontend-only concern and
-// deliberately invisible here, because a dev server is not a release.
-const MODULE_2_RELEASED = extract(REGISTRY_FILE, 'MODULE_2_RELEASED');
-
+// that decides. Each MODULE_N_RELEASED is a plain boolean literal in the
+// registry for exactly this reason; `import.meta.env.DEV` is a frontend-only
+// concern and deliberately invisible here, because a dev server is not a
+// release.
+// One flag per module, read the same way, because the modules are built and
+// released one at a time rather than as a batch.
 const MODULE_DIRS = [
   { dir: 'module1', released: true },
-  { dir: 'module2', released: MODULE_2_RELEASED },
+  { dir: 'module2', released: extract(REGISTRY_FILE, 'MODULE_2_RELEASED') },
+  { dir: 'module3', released: extract(REGISTRY_FILE, 'MODULE_3_RELEASED') },
+  { dir: 'module4', released: extract(REGISTRY_FILE, 'MODULE_4_RELEASED') },
+  { dir: 'module5', released: extract(REGISTRY_FILE, 'MODULE_5_RELEASED') },
 ];
 
 const modules = MODULE_DIRS

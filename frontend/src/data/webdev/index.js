@@ -12,14 +12,19 @@
 
 import * as module1 from './module1';
 import * as module2 from './module2';
+import * as module3 from './module3';
+import * as module4 from './module4';
+import * as module5 from './module5';
 
 /**
  * Whether Module 2 is finished enough for students to see.
  *
- * Phase 11 flips this to `true`, and that is the whole release. Until then:
+ * Its release phase flips this to `true`, and that is the whole release. Until
+ * then:
  *
  *   - a PRODUCTION build shows Module 1 only, so `main` can be merged at any
- *     point in Phases 3-10 without a half-written module appearing to anyone;
+ *     point during the content phases without a half-written module appearing
+ *     to anyone;
  *   - the generated backend stubs list Module 1 only, so the dashboard's
  *     course list agrees with the sidebar (the script reads this constant as a
  *     literal — keep it a plain `true`/`false`);
@@ -30,6 +35,18 @@ import * as module2 from './module2';
  * yet", and dev is never public.
  */
 export const MODULE_2_RELEASED = false;
+
+/**
+ * The same flag, once per module, for Modules 3, 4 and 5.
+ *
+ * One per module rather than one for the group, because they are built and
+ * reviewed one at a time: Module 3 can be finished and released while Module 4
+ * is still half-written. Each is read as a plain boolean literal by
+ * scripts/sync-webdev-course.mjs — keep them `true`/`false` and nothing else.
+ */
+export const MODULE_3_RELEASED = false;
+export const MODULE_4_RELEASED = false;
+export const MODULE_5_RELEASED = false;
 
 /** Course-level metadata. Not per-module, so it lives here rather than in one. */
 export const COURSE = {
@@ -46,7 +63,8 @@ export const COURSE = {
  * Every module in the course, in teaching order, whether released or not.
  *
  * `released: true` means "visible to students". A module whose content is
- * still being written sets it from {@link MODULE_2_RELEASED} instead.
+ * still being written sets it from its own `MODULE_N_RELEASED` flag instead,
+ * OR-ed with dev — so it is reviewable locally and invisible in production.
  */
 const ALL_MODULES = [
   {
@@ -62,10 +80,32 @@ const ALL_MODULES = [
     challenge: module2.CHALLENGE,
     project: module2.PROJECT,
     // Visible in dev so each phase can be reviewed in the browser; hidden in a
-    // production build until Phase 11. `import.meta.env` is optional-chained so
-    // this file stays importable from a plain Node test script, where a missing
-    // env means "not dev" and the released flag alone decides.
+    // production build until its release phase. `import.meta.env` is
+    // optional-chained so this file stays importable from a plain Node test
+    // script, where a missing env means "not dev" and the released flag alone
+    // decides.
     released: MODULE_2_RELEASED || !!import.meta.env?.DEV,
+  },
+  {
+    ...module3.MODULE,
+    sections: module3.SECTIONS,
+    challenge: module3.CHALLENGE,
+    project: module3.PROJECT,
+    released: MODULE_3_RELEASED || !!import.meta.env?.DEV,
+  },
+  {
+    ...module4.MODULE,
+    sections: module4.SECTIONS,
+    challenge: module4.CHALLENGE,
+    project: module4.PROJECT,
+    released: MODULE_4_RELEASED || !!import.meta.env?.DEV,
+  },
+  {
+    ...module5.MODULE,
+    sections: module5.SECTIONS,
+    challenge: module5.CHALLENGE,
+    project: module5.PROJECT,
+    released: MODULE_5_RELEASED || !!import.meta.env?.DEV,
   },
 ];
 

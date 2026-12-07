@@ -1,0 +1,112 @@
+// Module 4 — Bootstrap Grid System.
+//
+// The module's shape, from the "Final agreed syllabus" section of
+// CLAUDEwd3-5.md. Nothing is written yet: every entry in SECTIONS carries
+// `section: null`, which the sidebar shows as "(coming soon)".
+//
+// This module is NOT visible in a production build — see MODULE_4_RELEASED in
+// ../index.js.
+//
+// THIS IS WHERE BOOTSTRAP STARTS, FROM ZERO. CLAUDE.md §8 used to claim Module
+// 2 covered "Bootstrap Framework (CDN + Grid Intro)" and "Bootstrap Components
+// (Navbar, Carousel)". None of it shipped: the Module 2 that exists is CSS
+// Fundamentals and mentions no framework at all. So wd4-setup cannot assume a
+// student has ever seen a container, a utility class, or a `<link>` to someone
+// else's stylesheet.
+//
+// HOW BOOTSTRAP REACHES THE FRAME. A page opts in with `libs: ['bootstrap']`
+// and the engine injects it — see lib/webdev/libs.js for what was rejected and
+// why (a CDN works and is still wrong; a blob: URL is simply broken). Three
+// consequences for whoever writes these sections:
+//
+//   - `cssRule` IS ALMOST USELESS HERE. It asks "did you write this rule?", and
+//     in this module the rules live in Bootstrap's stylesheet rather than the
+//     student's. Where Module 2 used cssRule for "did you write display: flex",
+//     a Bootstrap task uses `dom` on a class selector — "you wrote
+//     class='d-none d-md-block'" is a DOM fact. (cssRule is correctly blind to
+//     Bootstrap: the injected stylesheet is marked and skipped. A check for
+//     `.card { padding }` over an empty student stylesheet fails, as it should.)
+//   - GEOMETRY IS WHAT MAKES THIS MODULE HONEST. A `dom` check on `.col-md-6`
+//     only proves a string is in an attribute. Every task needs at least one
+//     `layout` check — `rel: 'sameRow'`/`'stacked'` or `box: 'width'` — exactly
+//     the discipline wd2-flexbox enforced.
+//   - TWO GRADING WIDTHS, 375 AND 992, module-wide. Measure frames are created
+//     per distinct `at:` width rather than per check, so a rubric page with
+//     forty checks at two widths is still two frames. The one exception allowed
+//     is a single Challenge task walking all four breakpoints, and only while
+//     the four-frame fixture on /webdev-checks keeps passing.
+//
+// BOOTSTRAP BREAKPOINTS ARE min-width BASED. `d-md-block` applies at 768 AND
+// ABOVE, so "below md" must be graded at 767 or less — grading at exactly 768
+// measures the desktop branch. The standard 375/992 pair avoids the boundary
+// entirely; use 767/768 only where the boundary itself is the lesson.
+//
+// PREREQUISITES: everything through Module 3, which is where the semantic
+// elements (<header>, <nav>, <main>, <section>, <footer>, <span>) were
+// introduced. Bootstrap's navbar markup needs them, and Module 1 taught none.
+
+/**
+ * Every section in the module, written or not.
+ *
+ * @type {Array<{ id: string, title: string, duration: string, section: object|null }>}
+ */
+export const SECTIONS = [
+  { id: 'wd4-setup', title: 'Loading a Framework', duration: '25 min', section: null },
+  { id: 'wd4-grid', title: 'Rows and Twelve Columns', duration: '30 min', section: null },
+  { id: 'wd4-breakpoints', title: 'Column Sizing per Breakpoint', duration: '30 min', section: null },
+  { id: 'wd4-flex-utils', title: 'Grid Plus Flex Utilities', duration: '30 min', section: null },
+  { id: 'wd4-visibility', title: 'Responsive Visibility Utilities', duration: '25 min', section: null },
+  { id: 'wd4-spacing', title: 'Spacing and Sizing Utilities', duration: '25 min', section: null },
+];
+
+/**
+ * The Module Challenge — six tasks, pass mark 4, two of them "fix the bug":
+ * columns outside a `.row`, and `d-md-none` where `d-none d-md-block` was
+ * meant. Recorded against `module104` in `completedAssignments`.
+ *
+ * `null` until it is written.
+ */
+export const CHALLENGE = null;
+
+/**
+ * The Mini Project — "Responsive Hero Section", five milestones plus a rubric.
+ * Recorded against `module104` in `completedProjects`.
+ *
+ * Its starter is a semantic HTML hero skeleton carrying ZERO Bootstrap classes,
+ * with `libs: ['bootstrap']`, so every milestone is "add the right classes"
+ * rather than "write the CSS". No `continuesFrom`.
+ */
+export const PROJECT = null;
+
+export const MODULE = {
+  // 104. See ../module1/index.js for why these are 10x and not 1-10.
+  moduleId: 104,
+  title: 'Bootstrap Grid System',
+  emoji: '🧱',
+  tagline: 'Let a framework do the column arithmetic, and learn where it stops.',
+  hasProject: true,
+  outro:
+    'That is every section of Module 4. The Module Challenge is next — six tasks in the sidebar ' +
+    'that review the whole module, and four of the six passes it. After it comes the Mini Project, ' +
+    'where you build a hero section that works at every width using nothing but Bootstrap classes.',
+  challengeOutro:
+    'That is Module 4 reviewed: containers, rows, columns per breakpoint, flex utilities, ' +
+    'visibility and the spacing scale. The Mini Project is the last piece of the module — five ' +
+    'milestones that build a responsive hero section, in the sidebar.',
+  projectOutro:
+    'A hero section that reflows on its own, built out of class names rather than media queries. ' +
+    'Module 5 is where the same page starts to look finished.',
+};
+
+// Author-time safety net: validate every written section once, on import.
+if (import.meta.env?.DEV) {
+  import('../../../lib/webdev/validate')
+    .then(({ validateSections }) => {
+      validateSections([
+        ...SECTIONS.filter((s) => s.section).map((s) => s.section),
+        CHALLENGE,
+        PROJECT,
+      ].filter(Boolean));
+    })
+    .catch(() => { /* never block the lesson on its own linter */ });
+}

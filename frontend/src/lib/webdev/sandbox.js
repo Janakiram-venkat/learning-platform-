@@ -390,8 +390,19 @@ export function findCssRule(cssText, check, norm) {
   function tidySelector(s) {
     return norm(s).replace(/\s*([>+~])\s*/g, "$1");
   }
+  // The spacing around a range operator is noise for the same reason the
+  // spacing around a combinator is: `(width >= 600px)` and `(width>=600px)` are
+  // one condition, and a student who writes the tighter one has not made a
+  // mistake. Without this, a `media: "width >= 600px"` check fails anybody who
+  // left the spaces out, with a message saying the rule is not in a block it is
+  // plainly in. The two-character operators come first in the alternation, so
+  // `>=` is never split into `>` and a stray `=`.
   function tidyCondition(s) {
-    return norm(s).replace(/[()]/g, "").replace(/\s*:\s*/g, ":").replace(/\s+and\s+/g, " and ");
+    return norm(s)
+      .replace(/[()]/g, "")
+      .replace(/\s*:\s*/g, ":")
+      .replace(/\s*(<=|>=|<|>|=)\s*/g, "$1")
+      .replace(/\s+and\s+/g, " and ");
   }
 
   var wantSelector = tidySelector(check.selector);

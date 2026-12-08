@@ -245,6 +245,49 @@ test('a selector inside the right block but missing the property says which', ()
   assert.match(why(miss), /inside @media \(max-width: 600px\) does not set display/);
 });
 
+test('the range syntax matches whatever the spacing around the operator is', () => {
+  // Module 3 Section 4 teaches `@media (width >= 600px)` alongside the
+  // min-width spelling, and the spacing around `>=` is as much noise as the
+  // spacing around a combinator. Both spellings of the source and both
+  // spellings of the authored condition have to agree, or a correct answer is
+  // told its rule is not inside a block it is plainly inside.
+  const spaced = '@media (width >= 600px) { .nav { color: red; } }';
+  const tight = '@media (width>=600px) { .nav { color: red; } }';
+  [spaced, tight].forEach((css) => {
+    ['width >= 600px', 'width>=600px', '(width >= 600px)'].forEach((media) => {
+      assert.equal(find(css, { selector: '.nav', prop: 'color', media }), true,
+        `${JSON.stringify(media)} did not match ${JSON.stringify(css)}`);
+    });
+  });
+  // ...and it is still a real comparison: a different width does not match.
+  assert.equal(ok(find(spaced, { selector: '.nav', prop: 'color', media: 'width >= 700px' })), false);
+  // The `<=` operator is not split into `<` plus a stray `=`.
+  assert.equal(find('@media (width <= 600px) { .nav { color: red; } }',
+    { selector: '.nav', prop: 'color', media: 'width<=600px' }), true);
+});
+
+test('a non-width media feature is matched the same way', () => {
+  // Module 3 Section 4 also teaches orientation, hover and
+  // prefers-reduced-motion. None of them can be graded by measuring anything,
+  // so cssRule is the only checker that can see them at all.
+  const css = [
+    '@media (orientation: landscape) { .a { color: red; } }',
+    '@media (hover: hover) { .b { color: red; } }',
+    '@media (prefers-reduced-motion: reduce) { .c { color: red; } }',
+  ].join('\n');
+  assert.equal(find(css, { selector: '.a', prop: 'color', media: 'orientation: landscape' }), true);
+  assert.equal(find(css, { selector: '.b', prop: 'color', media: 'hover:hover' }), true);
+  assert.equal(find(css, { selector: '.c', prop: 'color', media: 'prefers-reduced-motion: reduce' }), true);
+});
+
+test('a compound media condition matches with or without its brackets', () => {
+  // A breakpoint ladder's middle rung is `(min-width: 768px) and (max-width:
+  // 991px)`, and the brackets are stripped on both sides.
+  const css = '@media (min-width: 768px) and (max-width: 991px) { .a { color: red; } }';
+  ['min-width: 768px) and (max-width: 991px', 'min-width:768px and max-width:991px']
+    .forEach((media) => assert.equal(find(css, { selector: '.a', prop: 'color', media }), true));
+});
+
 test('without a media condition, a rule anywhere counts', () => {
   assert.equal(find(MEDIA_CSS, { selector: '.nav', prop: 'flex-direction', value: 'column' }), true);
 });

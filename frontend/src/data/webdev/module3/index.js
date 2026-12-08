@@ -34,6 +34,7 @@ import wd3Audit from './wd3-audit';
 import wd3Units from './wd3-units';
 import wd3Images from './wd3-images';
 import wd3Breakpoints from './wd3-breakpoints';
+import wd3FlexWrap from './wd3-flex-wrap';
 
 /**
  * Every section in the module, written or not.
@@ -45,7 +46,7 @@ export const SECTIONS = [
   { id: 'wd3-units', title: 'Units for Fluid Layout', duration: '30 min', section: wd3Units },
   { id: 'wd3-images', title: 'Responsive Images and Media', duration: '30 min', section: wd3Images },
   { id: 'wd3-breakpoints', title: 'Breakpoint Systems', duration: '30 min', section: wd3Breakpoints },
-  { id: 'wd3-flex-wrap', title: 'Responsive Without Media Queries', duration: '25 min', section: null },
+  { id: 'wd3-flex-wrap', title: 'Responsive Without Media Queries', duration: '25 min', section: wd3FlexWrap },
   { id: 'wd3-grid', title: 'CSS Grid for Responsive Layout', duration: '30 min', section: null },
 ];
 

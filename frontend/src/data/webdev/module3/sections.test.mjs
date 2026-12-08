@@ -25,6 +25,7 @@ import wd3Audit from './wd3-audit.js';
 import wd3Units from './wd3-units.js';
 import wd3Images from './wd3-images.js';
 import wd3Breakpoints from './wd3-breakpoints.js';
+import wd3FlexWrap from './wd3-flex-wrap.js';
 
 // index.js is read as text rather than imported: its own imports are
 // extensionless (Vite resolves those, Node does not), and the registration is
@@ -33,7 +34,7 @@ const indexSource = readFileSync(fileURLToPath(new URL('./index.js', import.meta
 
 const FILE_KEYS = ['html', 'css', 'js'];
 
-const written = [wd3Audit, wd3Units, wd3Images, wd3Breakpoints];
+const written = [wd3Audit, wd3Units, wd3Images, wd3Breakpoints, wd3FlexWrap];
 const pageOf = (section, id) => section.pages.find((p) => p.id === id);
 const tasksOf = (section) => section.pages.filter((p) => p.type === 'task');
 const proseOf = (page) => (page.blocks || []).filter((b) => b.md).map((b) => b.md).join('\n');
@@ -1222,6 +1223,196 @@ test('the non-width task requires the plain version as well as the two queries',
     checks.some((c) => c.selector === '.card' && c.prop === 'background-color' && c.value),
     'nothing stops the hover colour replacing the card background rather than adding to it',
   );
+});
+
+// --- Section 5: wd3-flex-wrap -----------------------------------------------
+
+test('wd3-flex-wrap is registered, and its title matches the sidebar entry', () => {
+  assert.match(indexSource, /import wd3FlexWrap from '\.\/wd3-flex-wrap'/);
+  assert.match(
+    indexSource,
+    /id: 'wd3-flex-wrap', title: 'Responsive Without Media Queries', duration: '25 min', section: wd3FlexWrap/,
+  );
+});
+
+test('wd3-flex-wrap covers every syllabus bullet', () => {
+  // CLAUDEwd3-5.md Module 3 Section 5: flex-basis and the flex: 1 1 300px
+  // shorthand, wrap as a deliberate strategy rather than an overflow fallback,
+  // and align-content.
+  const ids = wd3FlexWrap.pages.map((p) => p.id);
+  ['p1-flex-basis', 'p3-shorthand', 'p6-wrap-strategy', 'p7-min-width-zero', 'p9-align-content']
+    .forEach((id) => assert.ok(ids.includes(id), `missing the "${id}" page`));
+  const prose = allProse(wd3FlexWrap);
+  ['flex-basis', 'flex: 1 1 300px', 'align-content', 'flex-shrink']
+    .forEach((thing) => assert.ok(prose.includes(thing), `${thing} is never explained`));
+});
+
+test('wd3-flex-wrap re-grades nothing Module 2 already graded on its own', () => {
+  // wd2-flexbox graded display:flex, flex-wrap, gap, justify-content,
+  // align-items and flex-grow. Those appear here in STARTERS, as the material
+  // the student is building on, and as pins saying "this was already correct" —
+  // but no task's lesson is one of them. The mechanical half of that: every
+  // flex property a check asks for POSITIVELY is either new to this section or
+  // is being pinned in a starter the student did not write.
+  const NEW_HERE = ['flex-basis', 'flex', 'align-content', 'flex-shrink'];
+  tasksOf(wd3FlexWrap).forEach((page) => {
+    // A task that requires the `flex` shorthand may check each of the three
+    // values it sets: that is grading one new declaration through its computed
+    // parts, not re-grading flex-grow on its own.
+    const gradesShorthand = page.checks.some((c) => c.type === 'cssRule' && c.prop === 'flex');
+    const positives = page.checks.filter((c) => c.not == null && /^flex|^align-content/.test(c.prop ?? ''));
+    assert.ok(positives.length, `${page.id} checks no flex property at all`);
+    positives.forEach((c) => {
+      if (NEW_HERE.includes(c.prop)) return;
+      if (gradesShorthand && ['flex-grow', 'flex-shrink'].includes(c.prop)) return;
+      // Anything else has to be present in the starter already, which makes the
+      // check a pin rather than the task's lesson.
+      assert.match(
+        page.starter.css, new RegExp(c.prop.replace('-', '-')),
+        `${page.id} grades ${c.prop} as its lesson, and Module 2 already graded that`,
+      );
+    });
+  });
+});
+
+test('how many cards per row is graded by the container height, never by rel', () => {
+  // `rel` can only say "all in one row" or "none in a row", which is exactly
+  // wrong for a wrapped grid of two rows — and the card widths at the three
+  // interesting widths come out 327 / 352 / 304, too close together to grade
+  // safely. The container's height is 420 / 275 / 129, which is crisp.
+  tasksOf(wd3FlexWrap).forEach((page) => {
+    page.checks.filter((c) => c.rel).forEach(() => assert.fail(
+      `${page.id} uses a rel check, which cannot describe a wrapped grid of two rows`,
+    ));
+  });
+  ['p2-basis-task', 'p4-shorthand-task', 'p8-wont-wrap-task'].forEach((id) => {
+    const heights = pageOf(wd3FlexWrap, id).checks
+      .filter((c) => c.selector === '#cards' && c.box === 'height');
+    assert.ok(heights.length >= 2, `${id} measures the container height at ${heights.length} width(s)`);
+  });
+});
+
+test('the shorthand task is graded at 620, which is what refuses a media query', () => {
+  // The most interesting check in the section. With a 300px basis and a 16px
+  // gap, two cards need 616px of content box — a 664px window — so a wrapping
+  // row reflows at 664 and a 600/992 ladder reflows at 600. At 620 they
+  // disagree: wrap gives one card per row (420px tall) and the ladder gives two
+  // (275px). Measured both ways in the browser, and it is the only check here
+  // that can refuse a media-query answer to a no-media-query task.
+  const checks = pageOf(wd3FlexWrap, 'p4-shorthand-task').checks;
+  const discriminating = checks.find((c) => c.at === 620);
+  assert.ok(discriminating, 'the shorthand task never measures at 620');
+  assert.equal(checks[0].at, 620, 'the 620 check does not lead, so the message that matters is buried');
+  assert.equal(discriminating.selector, '#cards');
+  assert.equal(discriminating.box, 'height');
+  assert.ok(discriminating.min >= 360, 'the 620 floor is low enough that a two-row ladder would pass it');
+  assert.match(discriminating.message, /664/, 'the message never says where a wrapping row actually reflows');
+  assert.match(
+    pageOf(wd3FlexWrap, 'p4-shorthand-task').prompt, /620/,
+    'the prompt never tells the student about the 620 check',
+  );
+});
+
+test('the shorthand task requires all three values, each with its own check', () => {
+  // flex: 1 (basis 0) never wraps; flex: 0 1 300px never fills a row; and
+  // flex: 1 0 300px overflows a narrow screen instead of wrapping. Each is a
+  // different wrong answer and each needs its own message.
+  const checks = pageOf(wd3FlexWrap, 'p4-shorthand-task').checks;
+  [['flex-basis', 300], ['flex-grow', 1], ['flex-shrink', 1]].forEach(([prop, want]) => {
+    const c = checks.find((x) => x.prop === prop && x.approx === want);
+    assert.ok(c, `nothing checks the computed ${prop}`);
+  });
+  assert.ok(
+    checks.some((c) => c.type === 'cssRule' && c.prop === 'flex' && c.value === '300px'),
+    'nothing requires the shorthand, so three separate properties would pass',
+  );
+});
+
+test('the flex: 1 trap is taught before the task that is about it', () => {
+  // `flex: 1` resets the basis to 0, not auto, and a basis of 0 never asks for
+  // enough room to be worth wrapping — so a flex-wrap that never wraps is
+  // almost always this. Measured: three cards come out 155px wide at 375
+  // instead of one per row.
+  const taught = wd3FlexWrap.pages.findIndex((p) => p.id === 'p3-shorthand');
+  const used = wd3FlexWrap.pages.findIndex((p) => p.id === 'p8-wont-wrap-task');
+  assert.ok(taught !== -1 && taught < used, 'the shorthand trap is explained after the task about it');
+  const prose = proseOf(wd3FlexWrap.pages[taught]);
+  assert.match(prose, /basis it resets to is \*\*`0`\*\*|resets to is/, 'the page never says what flex: 1 resets the basis to');
+  assert.match(prose, /155/, 'the page never gives the measured symptom');
+  // ...and the starter really is broken in that way.
+  assert.match(
+    pageOf(wd3FlexWrap, 'p8-wont-wrap-task').starter.css, /flex:\s*1;/,
+    'the fix-the-bug starter does not contain the flex: 1 bug',
+  );
+  assert.match(
+    pageOf(wd3FlexWrap, 'p8-wont-wrap-task').starter.css, /flex-wrap:\s*wrap/,
+    'the starter has no flex-wrap, so the bug is a different bug',
+  );
+});
+
+test('align-content is graded as "did the rows stop stretching" plus the value', () => {
+  // The only measurable half: in a 420px container the default stretches the
+  // two rows to 202px each and flex-start leaves them at 129. center, flex-end
+  // and space-between all measure 129 too, so the computed value is what
+  // separates those — `layout` measures a box and cannot see a position.
+  const checks = pageOf(wd3FlexWrap, 'p10-align-content-task').checks;
+  const stretched = checks.find((c) => c.selector === '.card' && c.box === 'height');
+  assert.ok(stretched, 'nothing measures whether the rows stopped stretching');
+  assert.ok(stretched.max > 129 && stretched.max < 202, `a max of ${stretched.max} does not separate 129 from 202`);
+  assert.equal(stretched.at, 768, 'the stretch should be measured where there are two rows');
+  assert.ok(
+    checks.some((c) => c.prop === 'align-content' && c.value === 'flex-start' && c.selector === '#cards'),
+    'nothing checks the computed align-content, so center would pass',
+  );
+});
+
+test('the align-content task refuses both mix-ups and the removed height', () => {
+  const checks = pageOf(wd3FlexWrap, 'p10-align-content-task').checks;
+  assert.ok(
+    checks.some((c) => c.selector === '.card' && c.prop === 'align-content' && c.not),
+    'nothing catches align-content being put on the items',
+  );
+  assert.ok(
+    checks.some((c) => c.selector === '#cards' && c.prop === 'align-items' && c.not),
+    'nothing catches align-items being reached for instead',
+  );
+  assert.ok(
+    checks.some((c) => c.selector === '#cards' && c.box === 'height' && c.approx === 420),
+    'nothing stops the student removing the height, which also stops the stretching',
+  );
+  const warning = pageOf(wd3FlexWrap, 'p9-align-content').blocks
+    .find((b) => b.type === 'warning' && /align-items/.test(b.md ?? ''));
+  assert.ok(warning, 'nothing warns about the align-items/align-content mix-up');
+});
+
+test('min-width: 0 is revisited without being re-graded', () => {
+  // wd3-audit page 9 already grades it. Page 7 here covers the interaction with
+  // flex-basis, which is new, and the quiz examines it — but no task in this
+  // section may grade the declaration again.
+  const prose = proseOf(pageOf(wd3FlexWrap, 'p7-min-width-zero'));
+  assert.match(prose, /min-width: 0/, 'page 7 never mentions min-width: 0');
+  assert.match(prose, /does not fight the 300px basis|does not fight/, 'the basis interaction is never explained');
+  tasksOf(wd3FlexWrap).forEach((page) => {
+    page.checks.forEach((c) => assert.ok(
+      !(c.prop === 'min-width' && c.not == null),
+      `${page.id} re-grades min-width, which wd3-audit page 9 already graded`,
+    ));
+  });
+  assert.ok(
+    pageOf(wd3FlexWrap, 'p11-quiz-wrap-up').questions.some((q) => /min-width/.test(q.explanation)),
+    'the min-width interaction is never examined',
+  );
+});
+
+test('the wrap-strategy page makes the argument against a ladder concretely', () => {
+  // Three claims, each of which is the reason to prefer wrapping, and the
+  // third is the strongest and least obvious.
+  const prose = proseOf(pageOf(wd3FlexWrap, 'p6-wrap-strategy'));
+  assert.match(prose, /664/, 'the page never says where a wrapping row actually reflows');
+  assert.match(prose, /sidebar/, 'the page never makes the container-versus-window argument');
+  assert.match(prose, /added|eleven/, 'the page never says what happens when a card is added');
+  // ...and it is honest about when a query is still needed.
+  assert.match(prose, /You need a query|still need a breakpoint/, 'the page never says when a query IS right');
 });
 
 // --- The module is not released yet -----------------------------------------

@@ -22,6 +22,7 @@ import { fileURLToPath } from 'node:url';
 import { checkSection } from '../../../lib/webdev/validate.js';
 import { DEFAULT_GRADING_WIDTH, WIDTH_SENSITIVE_CHECKS } from '../../../lib/webdev/sandbox.js';
 import wd3Audit from './wd3-audit.js';
+import wd3Units from './wd3-units.js';
 
 // index.js is read as text rather than imported: its own imports are
 // extensionless (Vite resolves those, Node does not), and the registration is
@@ -30,7 +31,7 @@ const indexSource = readFileSync(fileURLToPath(new URL('./index.js', import.meta
 
 const FILE_KEYS = ['html', 'css', 'js'];
 
-const written = [wd3Audit];
+const written = [wd3Audit, wd3Units];
 const pageOf = (section, id) => section.pages.find((p) => p.id === id);
 const tasksOf = (section) => section.pages.filter((p) => p.type === 'task');
 const proseOf = (page) => (page.blocks || []).filter((b) => b.md).map((b) => b.md).join('\n');
@@ -187,14 +188,21 @@ test('every task guards at least one wrong route', () => {
 
 test('the guard that explains the failure is never buried under a positive check', () => {
   // The rule Module 2 settled on: the check whose message describes what the
-  // student is actually looking at goes first. So the first check of every task
-  // is either a measurement of the symptom or the guard itself — never a
-  // "did you type it" source check, which says nothing about the page.
+  // student is actually looking at goes first. A `style` or `layout` check
+  // reports what it found on the page ("found font-size: 17.5px"), and a guard
+  // names the mistake outright. A `cssRule` check can only say "you did not
+  // write this", which is true of an empty stylesheet and of a nearly-right
+  // one, so it must never lead.
   written.flatMap(tasksOf).forEach((p) => {
     const first = p.checks[0];
+    const describesThePage = ['layout', 'style', 'dom'].includes(first.type);
     assert.ok(
-      first.type === 'layout' || first.not != null || first.count === 0,
+      describesThePage || first.not != null || first.count === 0,
       `${p.id} leads with a ${first.type} check, which cannot describe what is wrong`,
+    );
+    assert.notEqual(
+      first.type, 'cssRule',
+      `${p.id} leads with a source check, which says nothing about what the student is looking at`,
     );
   });
 });
@@ -635,6 +643,171 @@ test('the semantic task hands the student a stylesheet it does not ask them to c
     page.starter.css, new RegExp(`(^|\\n)${sel}[\\s,{]`),
     `the given stylesheet has no rule naming ${sel}, so replacing the div would change nothing`,
   ));
+});
+
+// --- Section 2: wd3-units ---------------------------------------------------
+
+test('wd3-units is registered, and its title matches the sidebar entry', () => {
+  assert.match(indexSource, /import wd3Units from '\.\/wd3-units'/);
+  assert.match(
+    indexSource,
+    /id: 'wd3-units', title: 'Units for Fluid Layout', duration: '30 min', section: wd3Units/,
+  );
+});
+
+test('wd3-units covers every syllabus bullet', () => {
+  // CLAUDEwd3-5.md Module 3 Section 2: vw/vh/vmin/vmax and ch, em against rem,
+  // clamp()/min()/max(), and why vh is a trap on mobile browsers.
+  const ids = wd3Units.pages.map((p) => p.id);
+  ['p1-em-vs-rem', 'p3-viewport-units', 'p6-ch', 'p8-clamp', 'p10-min-max', 'p12-which-unit']
+    .forEach((id) => assert.ok(ids.includes(id), `missing the "${id}" page`));
+  const prose = allProse(wd3Units);
+  ['vmin', 'vmax', 'clamp(', 'min(', 'max(']
+    .forEach((thing) => assert.ok(prose.includes(thing), `${thing} is never explained`));
+});
+
+test('the mobile vh trap is taught, even though no task can grade it', () => {
+  // An explicit syllabus bullet. It cannot be a task — see the next test — so
+  // the test is here to stop a reshuffle dropping it to prose nobody wrote.
+  const prose = proseOf(pageOf(wd3Units, 'p3-viewport-units'));
+  assert.match(prose, /toolbar/i, 'the mobile toolbar problem is never explained');
+  assert.match(prose, /dvh/, 'the newer unit that actually fixes it is never named');
+  const quiz = pageOf(wd3Units, 'p5-quiz-units').questions;
+  assert.ok(quiz.some((q) => /100vh/.test(q.q)), 'the vh trap is never examined');
+});
+
+test('nothing grades vh, vmin or vmax against a number, and the lesson says why', () => {
+  // The hidden frame a width-sensitive check is graded in has a HEIGHT as well
+  // as a width, and it is 900px because CodeRunner says so — not because this
+  // lesson chose it. `10vh` measures 90px there, and `10vmin` measures 37.5 at
+  // a 375px frame and 90 at a 992px one, because which axis is smaller flips
+  // between the two. A check asserting either number would be grading the
+  // engine. So: prose and cssRule only, and page 3 explains the limit.
+  written.flatMap((s) => s.pages).forEach((page) => {
+    (page.checks || []).forEach((c) => {
+      if (c.type === 'cssRule') return; // reads the source, which is fair
+      const authored = `${c.value ?? ''}`;
+      assert.doesNotMatch(
+        authored, /\d\s*v(h|min|max)\b/,
+        `${page.id} grades a vh/vmin/vmax value, which depends on the grading frame's height`,
+      );
+    });
+  });
+  const warning = pageOf(wd3Units, 'p3-viewport-units').blocks
+    .find((b) => b.type === 'warning' && /vmin/.test(b.md ?? ''));
+  assert.ok(warning, 'nothing explains why vh and vmin are not graded');
+  assert.match(warning.md, /900/, 'the explanation never names the frame height that is the reason');
+});
+
+test('the ch task is graded as a RANGE, because ch depends on the font', () => {
+  // 1ch is the width of the "0" glyph in the element's own font, and grading
+  // happens in the student's browser with the student's fonts. 60ch measured
+  // 480px here; an approx would be a promise this course cannot keep.
+  const measured = pageOf(wd3Units, 'p7-ch-task').checks
+    .find((c) => c.type === 'layout' && c.box === 'width' && c.at === 992);
+  assert.ok(measured, 'nothing measures the capped paragraph');
+  assert.equal(measured.approx, undefined, 'a ch width is graded with approx, which the font can break');
+  assert.ok(measured.min && measured.max, 'the ch width is not graded as a range');
+  assert.ok(measured.max - measured.min >= 150, 'the range is too tight to survive another font');
+  // ...and it is still a real test: an uncapped paragraph is about 960px here.
+  assert.ok(measured.max < 900, 'the range is so wide that an uncapped paragraph would pass');
+  const tip = pageOf(wd3Units, 'p6-ch').blocks.find((b) => b.type === 'tip' && /font-dependent/.test(b.md ?? ''));
+  assert.ok(tip, 'nothing warns the student that the ch check is a range and why');
+});
+
+test('the clamp task is graded at THREE widths, including the middle one', () => {
+  // Two widths are satisfied by a two-step media query, which is exactly the
+  // thing clamp exists to replace. 38.4px at 768 is a value only a continuous
+  // function produces, so that is the check that carries the lesson — and it
+  // goes first.
+  const checks = pageOf(wd3Units, 'p9-clamp-task').checks;
+  const widths = new Set(checks.filter((c) => c.at).map((c) => c.at));
+  [375, 768, 992].forEach((w) => assert.ok(widths.has(w), `the clamp task never measures at ${w}px`));
+  assert.equal(checks[0].at, 768, 'the middle width is not the leading check');
+  assert.equal(checks[0].approx, 38.4, 'the middle measurement is not 5vw of 768');
+  assert.ok(
+    checks.some((c) => c.type === 'cssRule' && c.value === 'clamp('),
+    'nothing requires clamp() itself, so three media queries would pass',
+  );
+});
+
+test('the clamp task catches a fixed middle value, which is the usual mis-write', () => {
+  // `clamp(1.5rem, 2rem, 3rem)` is legal CSS that collapses to 2rem, and the
+  // symptom is "my clamp does not scale".
+  const guard = pageOf(wd3Units, 'p9-clamp-task').checks
+    .find((c) => c.not === '32px' && c.at === 768);
+  assert.ok(guard, 'nothing catches a clamp whose middle value cannot grow');
+  assert.match(guard.message, /middle value/, 'the message never names the mistake');
+});
+
+test('every fluid-unit task reads the unit from the source as well as measuring it', () => {
+  // getComputedStyle reports px whatever you wrote, so two hard-coded sizes in
+  // two media queries can hit both measured widths. The unit only survives in
+  // the stylesheet, which makes a cssRule check mandatory rather than optional
+  // on every one of these.
+  const wanted = {
+    'p2-em-task': 'rem',
+    'p4-vw-task': 'vw',
+    'p7-ch-task': 'ch',
+    'p9-clamp-task': 'clamp(',
+    'p11-min-task': 'min(',
+  };
+  Object.entries(wanted).forEach(([id, unit]) => {
+    assert.ok(
+      pageOf(wd3Units, id).checks.some((c) => c.type === 'cssRule' && c.value === unit),
+      `${id} never checks the source for ${unit}, so a hard-coded px value would pass`,
+    );
+  });
+});
+
+test('the em task keeps the compounding card, so the fix is not to abolish em', () => {
+  // The card's 1.25em is correct and is pinned both ways: the computed 20px and
+  // the em in the source. Without those, "delete the em that is compounding" is
+  // the obvious move and it misses the lesson, which is that em has a right use
+  // and font sizes are not it.
+  const checks = pageOf(wd3Units, 'p2-em-task').checks;
+  assert.ok(
+    checks.some((c) => c.selector === '.card' && c.prop === 'font-size' && c.approx === 20),
+    'nothing pins the card at 20px',
+  );
+  assert.ok(
+    checks.some((c) => c.type === 'cssRule' && c.selector === '.card' && c.value === 'em'),
+    'nothing stops the student taking the em off the card instead',
+  );
+  // And the good use of em survives in the badge's padding.
+  assert.match(
+    pageOf(wd3Units, 'p2-em-task').solution.css, /padding: 0\.25em/,
+    'the solution has no em left in it at all, which teaches the wrong lesson',
+  );
+});
+
+test('the min() task distinguishes min from max, which is the trap', () => {
+  // `max(100%, 640px)` is the same line with one word changed and it is a floor:
+  // it overflows a phone. Only the narrow measurement can tell them apart.
+  const checks = pageOf(wd3Units, 'p11-min-task').checks;
+  assert.ok(
+    checks.some((c) => c.box === 'width' && c.at === 375 && c.max <= 375),
+    'nothing catches max() being written where min() was meant',
+  );
+  const named = checks.find((c) => c.not === '640px' && c.at === 375);
+  assert.ok(named, 'nothing explains the min/max mix-up in a message');
+  assert.match(named.message, /larger|floor/, 'the message never says what max() does differently');
+});
+
+test('wd3-units sets no body text in a viewport unit, in any example or solution', () => {
+  // The tip on page 3 says not to, and an example that did it anyway would
+  // teach the opposite of what the tip says. Headings are fair game; `.lede`,
+  // `.prose`, `.footnote` and bare `p` are not.
+  const bodySelectors = /(^|\})\s*(p|\.lede|\.prose|\.footnote)\s*\{([^}]*)\}/g;
+  authoredCss(wd3Units).forEach(([where, css]) => {
+    const code = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    [...code.matchAll(bodySelectors)].forEach((m) => {
+      assert.doesNotMatch(
+        m[3], /font-size\s*:[^;]*\dv(w|h|min|max)/,
+        `${where} sets body text in a viewport unit, which the lesson says not to do`,
+      );
+    });
+  });
 });
 
 // --- The module is not released yet -----------------------------------------

@@ -1,10 +1,11 @@
 // Module 3 — Responsive Design Foundations.
 //
 // The module's shape, from the "Final agreed syllabus" section of
-// CLAUDEwd3-5.md. Nothing is written yet: every entry in SECTIONS carries
-// `section: null`, which means "announced but not built" — the sidebar lists it
-// so a student can see where the module is going, and opening one lands on a
-// "coming soon" panel rather than on a broken page.
+// CLAUDEwd3-5.md. Sections are written one at a time; an entry still carrying
+// `section: null` means "announced but not built" — the sidebar lists it so a
+// student can see where the module is going, and opening one lands on a
+// "coming soon" panel rather than on a broken page. The Module Challenge and
+// the Mini Project are both still null, deliberately.
 //
 // This module is NOT visible in a production build — see MODULE_3_RELEASED in
 // ../index.js, which is the one line the release phase flips.
@@ -30,6 +31,7 @@
 //     so the guard against using an untaught element keeps working.
 
 import wd3Audit from './wd3-audit';
+import wd3Units from './wd3-units';
 
 /**
  * Every section in the module, written or not.
@@ -38,7 +40,7 @@ import wd3Audit from './wd3-audit';
  */
 export const SECTIONS = [
   { id: 'wd3-audit', title: 'What Actually Breaks', duration: '30 min', section: wd3Audit },
-  { id: 'wd3-units', title: 'Units for Fluid Layout', duration: '30 min', section: null },
+  { id: 'wd3-units', title: 'Units for Fluid Layout', duration: '30 min', section: wd3Units },
   { id: 'wd3-images', title: 'Responsive Images and Media', duration: '30 min', section: null },
   { id: 'wd3-breakpoints', title: 'Breakpoint Systems', duration: '30 min', section: null },
   { id: 'wd3-flex-wrap', title: 'Responsive Without Media Queries', duration: '25 min', section: null },

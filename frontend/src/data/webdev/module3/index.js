@@ -29,13 +29,15 @@
 //     allowlist in sections.test.mjs is extended cumulatively from Module 1's,
 //     so the guard against using an untaught element keeps working.
 
+import wd3Audit from './wd3-audit';
+
 /**
  * Every section in the module, written or not.
  *
  * @type {Array<{ id: string, title: string, duration: string, section: object|null }>}
  */
 export const SECTIONS = [
-  { id: 'wd3-audit', title: 'What Actually Breaks', duration: '30 min', section: null },
+  { id: 'wd3-audit', title: 'What Actually Breaks', duration: '30 min', section: wd3Audit },
   { id: 'wd3-units', title: 'Units for Fluid Layout', duration: '30 min', section: null },
   { id: 'wd3-images', title: 'Responsive Images and Media', duration: '30 min', section: null },
   { id: 'wd3-breakpoints', title: 'Breakpoint Systems', duration: '30 min', section: null },

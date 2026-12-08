@@ -1,0 +1,661 @@
+// Headless checks over the Module 3 lesson data.
+//
+//   node --test src/data/webdev/module3/sections.test.mjs
+//
+// What this CANNOT do: grade a task. Task checks read the DOM and computed
+// styles inside the sandboxed frame, and there is no DOM in Node. "Starter
+// fails, solution passes" is proved separately, by driving headless Chrome over
+// CDP against `buildSrcDoc` — see the harness note in module1/sections.test.mjs
+// and the authoring notes at the top of each section file, which record the
+// measurements that came out of it.
+//
+// What it CAN do, and does: the structural rules, the registration, the two
+// rules that are easy to break and invisible once broken (using an element the
+// course has not taught, and markdown in a message), and the one rule specific
+// to this module — NOT re-teaching Module 2.
+
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+
+import { checkSection } from '../../../lib/webdev/validate.js';
+import { DEFAULT_GRADING_WIDTH, WIDTH_SENSITIVE_CHECKS } from '../../../lib/webdev/sandbox.js';
+import wd3Audit from './wd3-audit.js';
+
+// index.js is read as text rather than imported: its own imports are
+// extensionless (Vite resolves those, Node does not), and the registration is
+// what needs checking anyway.
+const indexSource = readFileSync(fileURLToPath(new URL('./index.js', import.meta.url)), 'utf8');
+
+const FILE_KEYS = ['html', 'css', 'js'];
+
+const written = [wd3Audit];
+const pageOf = (section, id) => section.pages.find((p) => p.id === id);
+const tasksOf = (section) => section.pages.filter((p) => p.type === 'task');
+const proseOf = (page) => (page.blocks || []).filter((b) => b.md).map((b) => b.md).join('\n');
+const allProse = (section) => section.pages.map(proseOf).join('\n');
+
+/**
+ * Every bit of CSS this section ships for a student to READ or START from:
+ * example files, task starters, task solutions.
+ *
+ * @param {object} section
+ * @returns {Array<[string, string]>} [where, css]
+ */
+const authoredCss = (section) => {
+  const out = [];
+  section.pages.forEach((page) => {
+    if (page.starter?.css) out.push([`${page.id} starter`, page.starter.css]);
+    if (page.solution?.css) out.push([`${page.id} solution`, page.solution.css]);
+    (page.blocks || []).forEach((b, i) => {
+      if (b.type === 'example' && b.files?.css) out.push([`${page.id} example #${i + 1}`, b.files.css]);
+    });
+  });
+  return out;
+};
+
+/** Every HTML tag name any page of this section ships, in markdown or in code. */
+const tagsUsedBy = (section) => {
+  const tags = new Set();
+  const scan = (text) => {
+    [...String(text ?? '').matchAll(/<([a-z][a-z0-9]*)[\s>/]/g)].forEach((m) => tags.add(m[1]));
+  };
+  section.pages.forEach((page) => {
+    scan(page.prompt);
+    scan(page.hint);
+    ['starter', 'solution'].forEach((k) => FILE_KEYS.forEach((f) => scan(page[k]?.[f])));
+    (page.blocks || []).forEach((b) => {
+      scan(b.md);
+      FILE_KEYS.forEach((f) => scan(b.files?.[f]));
+    });
+    (page.questions || []).forEach((q) => {
+      scan(q.q);
+      (q.options || []).forEach(scan);
+      scan(q.explanation);
+    });
+  });
+  return tags;
+};
+
+/**
+ * The HTML elements Module 1 actually taught, read off its own section files
+ * rather than off any outline. Identical to the list module2/sections.test.mjs
+ * enforces, because Module 2 introduced none of its own.
+ */
+const MODULE_1_TAGS = [
+  'html', 'head', 'title', 'body', 'meta', 'link', 'style', 'script',
+  'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+  'p', 'strong', 'em', 'b', 'i', 'br', 'hr',
+  'a', 'img', 'ul', 'ol', 'li', 'div',
+  'table', 'thead', 'tbody', 'tr', 'th', 'td',
+  'form', 'label', 'input', 'textarea', 'button',
+];
+
+/**
+ * The allowlist for Module 3: Module 1's list plus the elements this module
+ * introduces, and nothing else.
+ *
+ * Extended CUMULATIVELY and deliberately, per decision 4 in CLAUDEwd3-5.md. The
+ * alternative — switching the guard off for this module because it now needs
+ * more elements — would lose the thing it is for, which is catching an element
+ * used before any page has taught it.
+ *
+ * `header`, `nav`, `main`, `section`, `footer` and `span` are taught in
+ * wd3-audit pages 10 and 11 and graded on page 12. `picture` and `source` join
+ * the list in wd3-images.
+ */
+const MODULE_3_TAGS = new Set([...MODULE_1_TAGS,
+  'header', 'nav', 'main', 'section', 'footer', 'span',
+]);
+
+/** The elements this module introduces, with the page that teaches each. */
+const INTRODUCED_BY = {
+  header: 'p10-semantic',
+  nav: 'p10-semantic',
+  main: 'p10-semantic',
+  section: 'p10-semantic',
+  footer: 'p10-semantic',
+  span: 'p11-span-and-div',
+};
+
+// --- Structure --------------------------------------------------------------
+
+test('every written section passes the validator', () => {
+  written.forEach((section) => {
+    assert.deepEqual(checkSection(section), [], `${section.id} has validator problems`);
+  });
+});
+
+test('every section is 10 to 15 pages long', () => {
+  // The shape Module 2's sections settled on: enough room for explanation,
+  // runnable examples, several tasks and two quizzes, and short enough to
+  // finish in one sitting.
+  written.forEach((section) => {
+    assert.ok(
+      section.pages.length >= 10 && section.pages.length <= 15,
+      `${section.id} has ${section.pages.length} pages`,
+    );
+  });
+});
+
+test('every section ends on a quiz, and has a mid-section check-in as well', () => {
+  written.forEach((section) => {
+    const last = section.pages[section.pages.length - 1];
+    assert.equal(last.type, 'quiz', `${section.id} does not end on a quiz`);
+    const quizzes = section.pages.filter((p) => p.type === 'quiz');
+    assert.ok(quizzes.length >= 2, `${section.id} has ${quizzes.length} quiz(zes), and wants a check-in too`);
+    // The check-in is in the middle, not two quizzes at the end.
+    const firstQuizAt = section.pages.findIndex((p) => p.type === 'quiz');
+    assert.ok(
+      firstQuizAt < section.pages.length - 2,
+      `${section.id}'s check-in quiz is at the end rather than in the middle`,
+    );
+  });
+});
+
+test('every task in every section is required, so none can be skipped past', () => {
+  written.forEach((section) => tasksOf(section)
+    .forEach((p) => assert.equal(p.required, true, `${section.id} / ${p.id} is not required`)));
+});
+
+test('every task has a hint and a solution that differs from its starter', () => {
+  written.flatMap(tasksOf).forEach((p) => {
+    assert.ok(p.hint?.trim(), `${p.id} has no hint`);
+    const changed = FILE_KEYS.some((k) => p.solution[k] != null && p.solution[k] !== p.starter[k]);
+    assert.ok(changed, `${p.id}'s solution is identical to its starter`);
+  });
+});
+
+test('every task has several checks, so one slip does not pass it', () => {
+  written.flatMap(tasksOf).forEach((p) => {
+    assert.ok(p.checks.length >= 4, `${p.id} has only ${p.checks.length} check(s)`);
+  });
+});
+
+test('every task guards at least one wrong route', () => {
+  // A `not` check, or a pin that says "leave this alone", or a `count: 0`. Each
+  // task in this module has at least one way to make the symptom go away
+  // without meeting the idea — hiding the overflow, widening the box, stacking
+  // the row, wrapping rather than replacing — and a positive check cannot catch
+  // any of them.
+  written.flatMap(tasksOf).forEach((p) => {
+    const guards = p.checks.filter((c) => c.not != null || c.count === 0);
+    assert.ok(guards.length, `${p.id} has no "not" or count:0 guard, so a shortcut would pass it`);
+  });
+});
+
+test('the guard that explains the failure is never buried under a positive check', () => {
+  // The rule Module 2 settled on: the check whose message describes what the
+  // student is actually looking at goes first. So the first check of every task
+  // is either a measurement of the symptom or the guard itself — never a
+  // "did you type it" source check, which says nothing about the page.
+  written.flatMap(tasksOf).forEach((p) => {
+    const first = p.checks[0];
+    assert.ok(
+      first.type === 'layout' || first.not != null || first.count === 0,
+      `${p.id} leads with a ${first.type} check, which cannot describe what is wrong`,
+    );
+  });
+});
+
+// --- Prerequisites ----------------------------------------------------------
+
+test('no section uses an HTML element the course has not taught', () => {
+  written.forEach((section) => {
+    tagsUsedBy(section).forEach((tag) => {
+      assert.ok(
+        MODULE_3_TAGS.has(tag),
+        `${section.id} uses <${tag}>, which the course has not taught — teach it first or pick another element`,
+      );
+    });
+  });
+});
+
+test('every element this module introduces is taught before any task uses it', () => {
+  // The rule from CLAUDE.md §10, checked against page order rather than
+  // trusted. wd3-audit introduces six elements and grades them on page 12; a
+  // reshuffle that moved the task above the explanation would be invisible
+  // otherwise.
+  Object.entries(INTRODUCED_BY).forEach(([tag, pageId]) => {
+    const taughtAt = wd3Audit.pages.findIndex((p) => p.id === pageId);
+    assert.ok(taughtAt !== -1, `the page said to teach <${tag}> (${pageId}) does not exist`);
+    assert.match(
+      proseOf(wd3Audit.pages[taughtAt]), new RegExp(`<${tag}>`),
+      `${pageId} is supposed to introduce <${tag}> and never writes it out`,
+    );
+    const usedAt = wd3Audit.pages.findIndex(
+      (p) => p.type === 'task' && new RegExp(`<${tag}[\\s>]`).test(p.solution?.html ?? ''),
+    );
+    if (usedAt !== -1) {
+      assert.ok(taughtAt < usedAt, `<${tag}> is required by a task on page ${usedAt + 1}, before ${pageId} teaches it`);
+    }
+  });
+});
+
+test('no section relies on inheritance from body, because nothing has taught it', () => {
+  authoredCss(wd3Audit).forEach(([where, css]) => {
+    const code = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    [...code.matchAll(/(^|\})\s*body\s*\{([^}]*)\}/g)].map((m) => m[2]).forEach((body) => {
+      assert.doesNotMatch(
+        body, /(?<![-\w])(font-family|font-size|font-weight|line-height|text-align|color)\s*:/,
+        `${where} sets an inherited text property on body`,
+      );
+    });
+  });
+});
+
+test('no authored CSS points at an image file that cannot exist', () => {
+  // A srcDoc frame has no base URL and the sandbox's samples are wired to
+  // <img srcset>, not to CSS. A url() in a starter or an example would be a
+  // rule that silently does nothing in front of a student.
+  authoredCss(wd3Audit).forEach(([where, css]) => {
+    assert.doesNotMatch(css, /url\s*\(/, `${where} uses url(), which cannot resolve in the sandbox`);
+  });
+});
+
+// --- No Module 2 re-teaching ------------------------------------------------
+//
+// The whole reason Module 3 was re-angled: four of its five outlined sections
+// had already been taught and two of them already GRADED. See the audit table
+// in CLAUDEwd3-5.md. These three tests are the mechanical half of holding that
+// line; the prose half is each section file's authoring notes.
+
+/** The exact media conditions Module 2 Section 6 graded with a cssRule check. */
+const MODULE_2_GRADED_MEDIA = ['max-width: 600px', 'min-width: 768px'];
+
+test('no Module 3 check re-grades a media condition Module 2 already graded', () => {
+  written.flatMap((s) => s.pages).forEach((page) => {
+    (page.checks || []).forEach((c) => {
+      if (c.media == null) return;
+      assert.ok(
+        !MODULE_2_GRADED_MEDIA.includes(c.media),
+        `${page.id} grades @media (${c.media}), which Module 2 Section 6 already graded`,
+      );
+    });
+  });
+});
+
+test('no Module 3 section re-teaches the viewport meta tag', () => {
+  // Module 2 Section 6 page 1 teaches it in a tip and its wrap-up quiz examines
+  // it. Repeating it here would be the clearest possible case of the drift this
+  // module was re-angled to avoid.
+  written.forEach((section) => {
+    assert.doesNotMatch(
+      allProse(section), /width=device-width/,
+      `${section.id} re-teaches the viewport meta tag`,
+    );
+  });
+});
+
+test('no task asks the student to build the page shell Module 2 graded', () => {
+  // Module 2 Section 6's first graded task was `width: 100%` with a
+  // `max-width: 700px` ceiling on a page wrapper. So a px max-width that a
+  // Module 3 check pins has to be ALREADY IN THE STARTER — making it a "leave
+  // this alone" pin rather than the thing being taught.
+  written.flatMap(tasksOf).forEach((page) => {
+    page.checks
+      .filter((c) => c.prop === 'max-width' && (typeof c.approx === 'number' || /px$/.test(c.value ?? '')))
+      .forEach((c) => {
+        const want = typeof c.approx === 'number' ? c.approx : parseFloat(c.value);
+        assert.match(
+          page.starter.css ?? '', new RegExp(`max-width:\\s*${want}px`),
+          `${page.id} asks for a max-width of ${want}px that is not already in its starter, which is Module 2's graded task again`,
+        );
+      });
+  });
+});
+
+// --- Grading widths ---------------------------------------------------------
+
+test('every task that grades at more than one width names them all in its prompt', () => {
+  // A student reads the prompt, not the page before it, when a check surprises
+  // them. A task graded at one width that happens to be the default does not
+  // need to say so; a task comparing two widths absolutely does, because
+  // "the cards are a row" is a different claim at each one.
+  written.flatMap(tasksOf).forEach((page) => {
+    const widths = new Set(
+      page.checks
+        .filter((c) => c.at != null || WIDTH_SENSITIVE_CHECKS.includes(c.type))
+        .map((c) => c.at ?? DEFAULT_GRADING_WIDTH),
+    );
+    const needed = widths.size > 1
+      ? [...widths]
+      : [...widths].filter((w) => w !== DEFAULT_GRADING_WIDTH);
+    needed.forEach((w) => assert.match(
+      page.prompt, new RegExp(String(w)),
+      `${page.id} grades at ${w}px and never says so`,
+    ));
+  });
+});
+
+test('the width switcher is pointed out, and described as presentation only', () => {
+  // It is the only way to see a 375px bug on a desktop, and a student who
+  // thinks it moves a verdict will chase phantom failures. Both halves have to
+  // be said.
+  const tip = wd3Audit.pages
+    .flatMap((p) => p.blocks || [])
+    .find((b) => b.type === 'tip' && /width switcher/i.test(b.md ?? ''));
+  assert.ok(tip, 'nothing points out the preview width switcher');
+  assert.match(tip.md, /375/, 'the tip never names the phone preset');
+  assert.match(tip.md, /never change a verdict|cannot change a verdict/,
+    'the tip never says the switcher cannot move a verdict');
+});
+
+test('no style check compares a display value, anywhere in the module', () => {
+  // The sandbox resolves an authored value through an absolutely positioned
+  // probe element, and absolute positioning BLOCKIFIES display: `inline-block`
+  // resolves to `block`, so the check can neither pass when it should nor fail
+  // when it should. Use `cssRule` for what was written and `layout` with
+  // `rel`/`box` for whether it worked. Enforced module-wide because the symptom
+  // — a correct solution being rejected — is baffling.
+  written.flatMap((s) => s.pages).forEach((page) => {
+    (page.checks || []).forEach((c) => {
+      assert.ok(
+        !(c.type === 'style' && c.prop === 'display'),
+        `${page.id} has a style check on display, which the probe element blockifies`,
+      );
+    });
+  });
+});
+
+test('no check message or example caption uses markdown', () => {
+  // TaskPage drops `message` straight into a <span> and RunnableExample drops
+  // `caption` straight into a <figcaption>; only `prompt`, `hint` and `md` go
+  // through react-markdown. So a backtick or a ** shows up literally.
+  written.forEach((section) => {
+    section.pages.forEach((page) => {
+      (page.checks || []).forEach((c, i) => {
+        assert.doesNotMatch(
+          c.message, /`|\*\*/,
+          `${section.id} / ${page.id} check #${i + 1} has markdown in its message`,
+        );
+      });
+      (page.blocks || []).forEach((b) => {
+        if (b.type !== 'example' || !b.caption) return;
+        assert.doesNotMatch(
+          b.caption, /`|\*\*/,
+          `${section.id} / ${page.id} has markdown in a caption`,
+        );
+      });
+    });
+  });
+});
+
+test('every quiz question has four options and an explanation for the answer', () => {
+  written.flatMap((s) => s.pages).filter((p) => p.type === 'quiz').forEach((page) => {
+    assert.ok(page.questions.length >= 4, `${page.id} has only ${page.questions.length} questions`);
+    page.questions.forEach((q, i) => {
+      assert.equal(q.options.length, 4, `${page.id} question #${i + 1} has ${q.options.length} options`);
+      assert.ok(q.explanation.length > 80, `${page.id} question #${i + 1} has a one-line explanation`);
+      assert.doesNotMatch(
+        q.options.join(' '), /all of the above|none of the above/i,
+        `${page.id} question #${i + 1} has an "all of the above" option`,
+      );
+    });
+  });
+});
+
+// --- Section 1: wd3-audit ---------------------------------------------------
+
+test('wd3-audit is registered, and its title matches the sidebar entry', () => {
+  assert.match(indexSource, /import wd3Audit from '\.\/wd3-audit'/);
+  assert.match(
+    indexSource,
+    /id: 'wd3-audit', title: 'What Actually Breaks', duration: '30 min', section: wd3Audit/,
+  );
+});
+
+test('wd3-audit covers every syllabus bullet', () => {
+  // CLAUDEwd3-5.md Module 3 Section 1: the recap, overflow-x as a diagnostic,
+  // long words, tables and fixed-size images, min-width: 0, and the semantic
+  // elements. One page each at minimum, so a reshuffle cannot quietly drop one.
+  const ids = wd3Audit.pages.map((p) => p.id);
+  ['p1-overflow-x', 'p3-long-words', 'p6-tables-and-images', 'p8-min-width-zero',
+    'p10-semantic', 'p11-span-and-div']
+    .forEach((id) => assert.ok(ids.includes(id), `missing the "${id}" page`));
+});
+
+test('the Module 2 recap is one paragraph on the first page and nowhere else', () => {
+  // The whole allowance: ONE short recap pointing back at Module 2 Section 6,
+  // then new material. A second page of recap would be the drift again.
+  const first = proseOf(pageOf(wd3Audit, 'p1-overflow-x'));
+  assert.match(first, /Module 2 Section 6/, 'page 1 never points back at what this module assumes');
+  const rest = wd3Audit.pages.slice(1).map(proseOf).join('\n');
+  const mentions = [...rest.matchAll(/Module 2 Section 6/g)].length;
+  assert.ok(mentions <= 2, `Module 2 Section 6 is referred back to ${mentions} more times after page 1`);
+});
+
+test('outline is taught before the overflow task invites the student to use it', () => {
+  // The one new CSS property this section introduces, and it earns its place
+  // because it is the only way to SEE which box sticks out. It has to be
+  // explained first, and the reason it beats a border has to be the reason
+  // given — a border changes the layout being measured.
+  const tip = pageOf(wd3Audit, 'p1-overflow-x').blocks
+    .find((b) => b.type === 'tip' && /outline/.test(b.md ?? ''));
+  assert.ok(tip, 'outline is never explained');
+  assert.match(tip.md, /takes up no space|no space/, 'the tip never says why outline beats border');
+  const taughtAt = wd3Audit.pages.findIndex((p) => p.id === 'p1-overflow-x');
+  const usedAt = wd3Audit.pages.findIndex((p) => p.id === 'p2-find-the-overflow');
+  assert.ok(taughtAt < usedAt, 'the outline technique is explained after the task that uses it');
+});
+
+test('the overflow task is measured as real geometry, not read from the source', () => {
+  // `max-width: 100%` in the stylesheet proves the student typed it. Only a box
+  // measurement at 375 proves the banner stopped sticking out — and the two come
+  // apart the moment anything else interferes.
+  const checks = pageOf(wd3Audit, 'p2-find-the-overflow').checks;
+  const narrow = checks.find((c) => c.type === 'layout' && c.box === 'width' && c.at === 375);
+  assert.ok(narrow, 'nothing measures the banner at phone width');
+  assert.ok(narrow.max <= 375, 'the ceiling is wide enough that a 900px banner would pass');
+  assert.ok(
+    checks.some((c) => c.type === 'layout' && c.box === 'width' && c.at == null),
+    'nothing measures the banner at desktop width, so "narrow everywhere" would pass',
+  );
+});
+
+test('the overflow task cannot be passed by hiding, shrinking or deleting', () => {
+  // The four wrong routes, each with its own check. Verified against real
+  // variants in the browser: each one fails with the message that names it.
+  const checks = pageOf(wd3Audit, 'p2-find-the-overflow').checks;
+  assert.ok(
+    checks.some((c) => c.selector === 'body' && c.prop === 'overflow-x' && c.not === 'hidden'),
+    'nothing stops overflow-x: hidden on the body hiding the symptom',
+  );
+  assert.ok(
+    checks.some((c) => c.type === 'cssRule' && c.prop === 'width' && c.value === '900px'),
+    'nothing stops the student editing 900px down to 700px',
+  );
+  assert.ok(
+    checks.some((c) => c.type === 'dom' && c.selector === '.banner' && c.count === 1),
+    'nothing stops the student deleting the banner',
+  );
+  assert.ok(
+    checks.some((c) => c.selector === '#page' && c.approx === 700),
+    'nothing stops the student widening the shell until the banner fits',
+  );
+});
+
+test('the long-word task is graded by height, because width cannot see it', () => {
+  // The box is 260px wide whether the word wrapped or not; what changes is how
+  // tall the paragraph is. Measured: one overflowing line is 18px and four
+  // wrapped ones are 72px, so a floor of 40 sits more than a line clear of
+  // both — which is what makes it safe in a browser whose fonts are not these.
+  const checks = pageOf(wd3Audit, 'p4-long-words-task').checks;
+  const measured = checks.find((c) => c.type === 'layout' && c.box === 'height');
+  assert.ok(measured, 'nothing measures whether the word actually wrapped');
+  assert.ok(measured.min >= 30 && measured.min <= 60, `the height floor of ${measured.min} has no margin either side`);
+  assert.equal(measured.at, 375, 'the wrap should be measured at a phone width');
+});
+
+test('the long-word task rules out break-all, which geometry cannot tell apart', () => {
+  // `word-break: break-all` wraps to the same four lines, so the measurement
+  // above passes it. The distinction only exists in the computed value, which
+  // makes this the one check that can carry the lesson.
+  const guard = pageOf(wd3Audit, 'p4-long-words-task').checks
+    .find((c) => c.prop === 'word-break' && c.not === 'break-all');
+  assert.ok(guard, 'nothing distinguishes overflow-wrap from the blunter word-break');
+  assert.match(guard.message, /ordinary/, 'the message never says what break-all costs');
+});
+
+test('the long-word task cannot be passed by widening, hiding or shortening', () => {
+  const checks = pageOf(wd3Audit, 'p4-long-words-task').checks;
+  assert.ok(
+    checks.some((c) => c.selector === '.note' && c.box === 'width' && c.approx === 260),
+    'nothing stops the student widening the box, which cannot work and is the first thing tried',
+  );
+  assert.ok(
+    checks.some((c) => c.selector === '.note' && c.prop === 'overflow' && c.not === 'hidden'),
+    'nothing stops the student cutting the word off at the border',
+  );
+  assert.ok(
+    checks.some((c) => c.type === 'dom' && c.text),
+    'nothing stops the student shortening the reference until it fits',
+  );
+});
+
+test('the table task proves the wrapper fits AND the table did not squash', () => {
+  // Either half alone is satisfied by the wrong answer. "The wrapper fits" is
+  // true of a table with width: 100% on it, and "the table is wide" is true of
+  // the broken starter.
+  const checks = pageOf(wd3Audit, 'p7-table-task').checks;
+  const wrapper = checks.find((c) => c.selector === '.table-scroll' && c.box === 'width' && c.at === 375);
+  const table = checks.find((c) => c.selector === 'table' && c.box === 'width' && c.at === 375);
+  assert.ok(wrapper && wrapper.max <= 375, 'nothing checks that the wrapper fits a phone');
+  assert.ok(table && table.min >= 380, 'nothing checks that the table kept its natural width');
+  assert.ok(
+    checks.some((c) => c.type === 'dom' && c.selector === '.table-scroll table'),
+    'nothing checks that the table is INSIDE the wrapper rather than beside it',
+  );
+  ['th', 'tr'].forEach((sel) => assert.ok(
+    checks.some((c) => c.type === 'dom' && c.selector === sel && typeof c.count === 'number'),
+    `nothing stops the student deleting ${sel} elements until the table fits`,
+  ));
+});
+
+test('the min-width task requires both halves of the fix', () => {
+  // `min-width: 0` lets the box get narrow; `overflow-wrap` lets the text fit
+  // the narrow box. Each alone looks like progress and neither alone is done.
+  const checks = pageOf(wd3Audit, 'p9-min-width-task').checks;
+  assert.ok(
+    checks.some((c) => c.selector === '.main' && c.prop === 'min-width' && c.value === '0px'),
+    'nothing requires min-width: 0',
+  );
+  assert.ok(
+    checks.some((c) => c.selector === '.ref' && c.prop === 'overflow-wrap'),
+    'nothing requires the text to wrap once the box is narrow',
+  );
+  assert.ok(
+    checks.some((c) => c.selector === '.ref' && c.box === 'height'),
+    'nothing measures whether the text actually fits the narrow box',
+  );
+});
+
+test('the min-width task refuses the two ways of dodging it', () => {
+  // Stacking the row and squashing the sidebar both make the overflow go away
+  // and neither is the lesson.
+  const checks = pageOf(wd3Audit, 'p9-min-width-task').checks;
+  assert.ok(
+    checks.some((c) => c.type === 'layout' && c.rel === 'sameRow' && c.at === 375),
+    'nothing stops flex-direction: column fixing the overflow by abandoning the row',
+  );
+  assert.ok(
+    checks.some((c) => c.prop === 'flex-direction' && c.not === 'column'),
+    'nothing names the stacking shortcut',
+  );
+  assert.ok(
+    checks.some((c) => c.selector === '.aside' && c.approx === 120),
+    'nothing stops the student shrinking the sidebar instead',
+  );
+});
+
+test('a rel check never names a selector that can only match one element', () => {
+  // `relationVerdict` compares two or more boxes, so a one-element selector
+  // fails with "the page has only one" however good the answer is. This cost a
+  // round of the browser harness once; it does not need to again.
+  written.flatMap((s) => s.pages).forEach((page) => {
+    (page.checks || []).filter((c) => c.rel).forEach((c) => {
+      const html = page.solution?.html ?? page.starter?.html ?? '';
+      // A class or id used once in the solution's HTML cannot match a pair.
+      const single = /^[#.][\w-]+$/.test(c.selector)
+        && [...html.matchAll(new RegExp(c.selector.slice(1), 'g'))].length < 2;
+      assert.ok(!single, `${page.id} has a rel check on "${c.selector}", which matches one element`);
+    });
+  });
+});
+
+test('the semantic task requires replacement rather than wrapping', () => {
+  // The wrong route that passes every positive check: keep the divs and put a
+  // <header> around them. Only a div count of zero catches it, and it goes
+  // first because it is the sentence that explains what is wrong.
+  const checks = pageOf(wd3Audit, 'p12-semantic-task').checks;
+  assert.equal(checks[0].selector, 'div');
+  assert.equal(checks[0].count, 0, 'the first check is no longer the "no divs left" guard');
+  ['header', 'nav', 'main', 'footer'].forEach((tag) => assert.ok(
+    checks.some((c) => c.type === 'dom' && c.selector === tag && c.count === 1),
+    `nothing requires exactly one <${tag}>`,
+  ));
+  assert.ok(
+    checks.some((c) => c.selector === 'header nav'),
+    'nothing requires the nav to stay inside the header',
+  );
+  assert.ok(
+    checks.some((c) => c.selector === 'main section' && c.count === 2),
+    'nothing requires the sections to be inside the main',
+  );
+});
+
+test('the semantic task proves the stylesheet started working', () => {
+  // The payoff of the whole task: the CSS was already written and names
+  // elements, so a correct answer is visible rather than merely structural. A
+  // `dom` check cannot say that; geometry can.
+  const checks = pageOf(wd3Audit, 'p12-semantic-task').checks;
+  assert.ok(
+    checks.some((c) => c.type === 'layout' && c.rel === 'sameRow' && c.selector === 'nav a'),
+    'nothing checks that the nav rule actually reached the links',
+  );
+  assert.ok(
+    checks.some((c) => c.selector === '.hours' && c.box === 'width'),
+    'nothing distinguishes an inline span from a block div in its place',
+  );
+});
+
+test('the semantic task hands the student a stylesheet it does not ask them to change', () => {
+  const page = pageOf(wd3Audit, 'p12-semantic-task');
+  assert.equal(page.starter.css, page.solution.css, 'the solution changes the CSS, which the prompt says it will not');
+  // Id SELECTORS only. A naive /#\w/ matches every hex colour in the file,
+  // which is why this looks at what sits before each opening brace.
+  const preludes = [...page.starter.css.replace(/\/\*[\s\S]*?\*\//g, '')
+    .matchAll(/(^|\})([^{}]*)\{/g)].map((m) => m[2].trim());
+  preludes.forEach((prelude) => assert.doesNotMatch(
+    prelude, /#[A-Za-z_-]/,
+    `the given stylesheet selects "${prelude}", so the divs would already be styled`,
+  ));
+  ['header', 'nav', 'main', 'section', 'footer'].forEach((sel) => assert.match(
+    page.starter.css, new RegExp(`(^|\\n)${sel}[\\s,{]`),
+    `the given stylesheet has no rule naming ${sel}, so replacing the div would change nothing`,
+  ));
+});
+
+// --- The module is not released yet -----------------------------------------
+
+test('Module 3 is still unreleased, and Module 2 has not been released either', () => {
+  // MODULE_3_RELEASED is the one line the release phase flips, and nothing in
+  // the content phases may touch it — nor Module 2's.
+  const registry = readFileSync(fileURLToPath(new URL('../index.js', import.meta.url)), 'utf8');
+  assert.match(registry, /MODULE_3_RELEASED\s*=\s*false/, 'Module 3 has been released early');
+  assert.match(registry, /MODULE_2_RELEASED\s*=\s*false/, 'Module 2 has been released by a Module 3 change');
+});
+
+test('the module metadata still says six sections, and the challenge and project are unwritten', () => {
+  // The challenge and the project are deliberately not built yet. A `null` here
+  // is the state WebDevChallengePage reads as "a real place that is not ready",
+  // and flipping it early would ship an empty assignment.
+  assert.match(indexSource, /export const CHALLENGE = null/);
+  assert.match(indexSource, /export const PROJECT = null/);
+  const list = indexSource.slice(
+    indexSource.indexOf('export const SECTIONS'),
+    indexSource.indexOf('export const CHALLENGE'),
+  );
+  assert.equal([...list.matchAll(/id: 'wd3-/g)].length, 6, 'SECTIONS no longer lists six sections');
+});

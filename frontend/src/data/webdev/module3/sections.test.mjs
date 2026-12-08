@@ -23,6 +23,7 @@ import { checkSection } from '../../../lib/webdev/validate.js';
 import { DEFAULT_GRADING_WIDTH, WIDTH_SENSITIVE_CHECKS } from '../../../lib/webdev/sandbox.js';
 import wd3Audit from './wd3-audit.js';
 import wd3Units from './wd3-units.js';
+import wd3Images from './wd3-images.js';
 
 // index.js is read as text rather than imported: its own imports are
 // extensionless (Vite resolves those, Node does not), and the registration is
@@ -31,7 +32,7 @@ const indexSource = readFileSync(fileURLToPath(new URL('./index.js', import.meta
 
 const FILE_KEYS = ['html', 'css', 'js'];
 
-const written = [wd3Audit, wd3Units];
+const written = [wd3Audit, wd3Units, wd3Images];
 const pageOf = (section, id) => section.pages.find((p) => p.id === id);
 const tasksOf = (section) => section.pages.filter((p) => p.type === 'task');
 const proseOf = (page) => (page.blocks || []).filter((b) => b.md).map((b) => b.md).join('\n');
@@ -108,6 +109,7 @@ const MODULE_1_TAGS = [
  */
 const MODULE_3_TAGS = new Set([...MODULE_1_TAGS,
   'header', 'nav', 'main', 'section', 'footer', 'span',
+  'picture', 'source',
 ]);
 
 /** The elements this module introduces, with the page that teaches each. */
@@ -805,6 +807,213 @@ test('wd3-units sets no body text in a viewport unit, in any example or solution
       assert.doesNotMatch(
         m[3], /font-size\s*:[^;]*\dv(w|h|min|max)/,
         `${where} sets body text in a viewport unit, which the lesson says not to do`,
+      );
+    });
+  });
+});
+
+// --- Section 3: wd3-images --------------------------------------------------
+
+test('wd3-images is registered, and its title matches the sidebar entry', () => {
+  assert.match(indexSource, /import wd3Images from '\.\/wd3-images'/);
+  assert.match(
+    indexSource,
+    /id: 'wd3-images', title: 'Responsive Images and Media', duration: '30 min', section: wd3Images/,
+  );
+});
+
+test('wd3-images covers every syllabus bullet', () => {
+  // CLAUDEwd3-5.md Module 3 Section 3: max-width: 100% with height: auto,
+  // object-fit and aspect-ratio, srcset/sizes and picture/source.
+  const ids = wd3Images.pages.map((p) => p.id);
+  ['p1-fluid-images', 'p3-object-fit', 'p6-aspect-ratio', 'p8-srcset', 'p9-picture',
+    'p11-which-approach']
+    .forEach((id) => assert.ok(ids.includes(id), `missing the "${id}" page`));
+  const prose = allProse(wd3Images);
+  ['srcset', 'sizes', 'object-position', 'aspect-ratio']
+    .forEach((thing) => assert.ok(prose.includes(thing), `${thing} is never explained`));
+});
+
+test('nothing grades srcset on an img, because the sandbox owns that attribute', () => {
+  // `applySample` in lib/webdev/sandbox.js supplies the sample pictures by
+  // OVERWRITING each img's srcset with a data URI, and `attrOf` only mirrors
+  // `src` back. Measured: a `dom` check for `img[srcset]` passes on every page
+  // that uses a sample image, student or no student, and a student's own srcset
+  // on an img cannot be read back at all. Either way the check would be
+  // grading the engine. <source> elements are untouched, which is why the
+  // graded task is a <picture>.
+  written.flatMap((s) => s.pages).forEach((page) => {
+    (page.checks || []).forEach((c) => {
+      const onAnImg = /(^|[\s>+~])img\b/.test(c.selector ?? '') && !/source/.test(c.selector ?? '');
+      const readsSrcset = c.attr === 'srcset' || /img\[srcset/.test(c.selector ?? '');
+      assert.ok(
+        !(onAnImg && readsSrcset),
+        `${page.id} grades srcset on an img, which the sandbox overwrites`,
+      );
+    });
+  });
+});
+
+test('the srcset page says why it has no task, and names the reason', () => {
+  const warning = pageOf(wd3Images, 'p8-srcset').blocks
+    .find((b) => b.type === 'warning' && /srcset/.test(b.md ?? ''));
+  assert.ok(warning, 'nothing explains why srcset cannot be previewed or graded here');
+  assert.match(warning.md, /overwritten|rewriting/, 'the explanation never says the sandbox rewrites srcset');
+  assert.match(warning.md, /picture/, 'the warning never points at the technique that CAN be graded');
+  assert.equal(
+    pageOf(wd3Images, 'p8-srcset').type, 'content',
+    'the srcset page has become a task, which cannot be graded honestly',
+  );
+});
+
+test('the picture page warns that the sources will not render in the preview', () => {
+  // Measured: the <source> elements are visually ignored and the <img>
+  // fallback's sample is what renders, because the sources point at names with
+  // no base URL and the img is the only element applySample rewrites. A student
+  // who does not know this will think their media conditions are broken.
+  const tip = pageOf(wd3Images, 'p9-picture').blocks
+    .find((b) => b.type === 'tip' && /fallback/.test(b.md ?? ''));
+  assert.ok(tip, 'nothing warns the student that the sources do not render');
+  assert.match(tip.md, /not a bug in your markup|is not a bug/, 'the tip never reassures the student');
+  assert.match(pageOf(wd3Images, 'p10-picture-task').prompt, /structure/,
+    'the task never says it grades structure rather than appearance');
+});
+
+test('the picture task grades the order of the sources, which nothing else can see', () => {
+  // First match wins, so the sources have to be widest first. Narrow-first
+  // means the wide crop is never used at any width and nothing says so. An
+  // adjacent-sibling selector is the only way a dom check can assert an order.
+  const checks = pageOf(wd3Images, 'p10-picture-task').checks;
+  const order = checks.find((c) => /\+ source/.test(c.selector ?? ''));
+  assert.ok(order, 'nothing checks that the sources are in the right order');
+  assert.match(order.message, /first media condition that matches|first.*matches/,
+    'the message never explains why the order matters');
+  const imgLast = checks.find((c) => /source \+ img/.test(c.selector ?? ''));
+  assert.ok(imgLast, 'nothing checks that the img comes after the sources');
+});
+
+test('the picture task requires the img, and the alt on it rather than on a source', () => {
+  const checks = pageOf(wd3Images, 'p10-picture-task').checks;
+  assert.ok(
+    checks.some((c) => c.selector === 'picture > img' && c.count === 1),
+    'nothing requires the img inside the picture',
+  );
+  assert.ok(
+    checks.some((c) => c.selector === 'picture > img' && c.attr === 'alt' && c.attrNonEmpty),
+    'nothing requires a non-empty alt on the img',
+  );
+  assert.ok(
+    checks.some((c) => c.selector === 'source[alt]' && c.count === 0),
+    'nothing stops the alt going on a source, where it does nothing',
+  );
+});
+
+test('the picture task grades nothing width-sensitive, and says so', () => {
+  // Every check is structural, so the task needs no measure frame at all —
+  // which is the point: the structure of a picture is a fact about the HTML.
+  const page = pageOf(wd3Images, 'p10-picture-task');
+  page.checks.forEach((c) => assert.equal(
+    c.type, 'dom',
+    `the picture task has a ${c.type} check, and only structure can be graded here`,
+  ));
+  assert.match(page.prompt, /none of them depends on the window width/,
+    'the prompt never says the checks are width-independent');
+});
+
+test('object-fit is graded by its computed value and the box, never by the crop', () => {
+  // Measured: the element's box is 160 by 120 whether the value is fill, cover
+  // or contain. The property changes how the picture is painted inside the
+  // box, and no checker can look at a raster. So: the computed value, which is
+  // reliable, plus the box geometry, which proves the thumbnails match.
+  const checks = pageOf(wd3Images, 'p4-object-fit-task').checks;
+  const computed = checks.find((c) => c.type === 'style' && c.prop === 'object-fit' && c.value === 'cover');
+  assert.ok(computed, 'nothing checks object-fit at all');
+  assert.ok(
+    checks.some((c) => c.box === 'width' && c.approx === 160 && c.every),
+    'nothing proves every thumbnail is the same width',
+  );
+  assert.ok(
+    checks.some((c) => c.box === 'height' && c.approx === 120 && c.every),
+    'nothing proves every thumbnail is the same height',
+  );
+  const warning = pageOf(wd3Images, 'p3-object-fit').blocks
+    .find((b) => b.type === 'warning' && /cannot measure/.test(b.md ?? ''));
+  assert.ok(warning, 'nothing tells the student the crop itself is not measurable');
+});
+
+test('the object-fit task rules out contain, which also stops the distortion', () => {
+  const guard = pageOf(wd3Images, 'p4-object-fit-task').checks
+    .find((c) => c.prop === 'object-fit' && c.not === 'contain');
+  assert.ok(guard, 'nothing distinguishes cover from contain, and both stop the stretching');
+  assert.match(guard.message, /empty space/, 'the message never says what contain costs');
+});
+
+test('the fluid-image task requires BOTH declarations and catches each half alone', () => {
+  // max-width alone leaves the photo squeezed to the right width and still 800
+  // tall; height: auto alone does nothing at all, because the width is still
+  // 1200. Each half is a bug you can find on real sites.
+  const checks = pageOf(wd3Images, 'p2-fluid-image-task').checks;
+  assert.ok(
+    checks.some((c) => c.type === 'cssRule' && c.prop === 'max-width' && c.value === '100%'),
+    'nothing requires max-width: 100%',
+  );
+  assert.ok(
+    checks.some((c) => c.type === 'cssRule' && c.prop === 'height' && c.value === 'auto'),
+    'nothing requires height: auto',
+  );
+  const squashed = checks.find((c) => c.box === 'height' && c.at === 375 && c.max <= 300);
+  assert.ok(squashed, 'nothing catches the max-width-only version, which is the half-done one');
+  assert.match(squashed.message, /tower|squeezed/, 'the message never describes what it looks like');
+});
+
+test('the fluid-image task catches width: 100% by watching the small logo', () => {
+  // On a big photo width and max-width behave identically, so the difference
+  // only shows on an image that is already smaller than its container. That is
+  // what the 160px logo is in the fixture for.
+  const guard = pageOf(wd3Images, 'p2-fluid-image-task').checks
+    .find((c) => c.selector === '.logo' && c.box === 'width');
+  assert.ok(guard, 'nothing watches the logo, so width: 100% would pass');
+  assert.equal(guard.approx, 160, 'the logo is not pinned at its own size');
+  assert.match(guard.message, /instruction|limit/, 'the message never explains the difference');
+});
+
+test('every image threshold at 992 has room for the grading frame scrollbar', () => {
+  // Measured, and it cost a round of the harness: a tall page gives the hidden
+  // frame a vertical scrollbar, which takes ~15px off every width — so the same
+  // correct answer measures 944 or 929 depending on how tall the rest of the
+  // page happens to be. Any width check at 992 therefore has to be a floor or
+  // a range at least 30px wide, never an approx with a tight tolerance.
+  wd3Images.pages.flatMap((p) => (p.checks || []).map((c) => [p.id, c]))
+    // Only measurements derived from the container's width are affected. The
+    // 160px logo has a size of its own and a scrollbar cannot move it.
+    .filter(([, c]) => c.box === 'width' && c.at === 992 && c.approx != null && c.approx >= 300)
+    .forEach(([id, c]) => assert.ok(
+      (c.tolerance ?? 1) >= 16,
+      `${id} measures a width at 992 with a tolerance of ${c.tolerance ?? 1}, which a frame scrollbar can break`,
+    ));
+});
+
+test('every example and solution caps its images, so no page teaches the bug', () => {
+  // Page 1's rule is the one thing from this section a student should end up
+  // writing reflexively. An example that forgot it would be a page that scrolls
+  // sideways in a section about not scrolling sideways.
+  wd3Images.pages.forEach((page) => {
+    const sources = [];
+    if (page.solution?.css) sources.push([`${page.id} solution`, page.solution.css, page.solution.html]);
+    (page.blocks || []).forEach((b, i) => {
+      if (b.type === 'example' && b.files?.css) {
+        sources.push([`${page.id} example #${i + 1}`, b.files.css, b.files.html]);
+      }
+    });
+    sources.forEach(([where, css, html]) => {
+      // Only where nothing ELSE constrains the width. A page that gives its
+      // images an explicit `width` in CSS — the thumbnail fixtures do — is
+      // already holding them to a size, and the cap would change nothing.
+      if (!/width="1200"/.test(html ?? '')) return;
+      if (/^\s*width:\s*\d+px/m.test(css)) return;
+      assert.match(
+        css, /max-width:\s*100%/,
+        `${where} shows a 1200px image without capping it`,
       );
     });
   });

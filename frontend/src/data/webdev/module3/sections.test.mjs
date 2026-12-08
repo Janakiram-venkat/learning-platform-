@@ -24,6 +24,7 @@ import { DEFAULT_GRADING_WIDTH, WIDTH_SENSITIVE_CHECKS } from '../../../lib/webd
 import wd3Audit from './wd3-audit.js';
 import wd3Units from './wd3-units.js';
 import wd3Images from './wd3-images.js';
+import wd3Breakpoints from './wd3-breakpoints.js';
 
 // index.js is read as text rather than imported: its own imports are
 // extensionless (Vite resolves those, Node does not), and the registration is
@@ -32,7 +33,7 @@ const indexSource = readFileSync(fileURLToPath(new URL('./index.js', import.meta
 
 const FILE_KEYS = ['html', 'css', 'js'];
 
-const written = [wd3Audit, wd3Units, wd3Images];
+const written = [wd3Audit, wd3Units, wd3Images, wd3Breakpoints];
 const pageOf = (section, id) => section.pages.find((p) => p.id === id);
 const tasksOf = (section) => section.pages.filter((p) => p.type === 'task');
 const proseOf = (page) => (page.blocks || []).filter((b) => b.md).map((b) => b.md).join('\n');
@@ -195,7 +196,16 @@ test('the guard that explains the failure is never buried under a positive check
   // names the mistake outright. A `cssRule` check can only say "you did not
   // write this", which is true of an empty stylesheet and of a nearly-right
   // one, so it must never lead.
-  written.flatMap(tasksOf).forEach((p) => {
+  // ONE DOCUMENTED EXCEPTION. wd3-breakpoints p10 grades `hover: hover` and
+  // `prefers-reduced-motion`, and neither can be measured at all: the grading
+  // frame is a desktop browser so the hover query matches, which is the
+  // opposite of the case the rule exists for, and reduced-motion follows an
+  // operating-system setting, so the same answer would be graded differently on
+  // two machines. Page 9 carries a warning block saying so. Every check on that
+  // task therefore reads the source, and there is no check available that could
+  // describe the page instead.
+  const SOURCE_ONLY_TASKS = ['p10-non-width-task'];
+  written.flatMap(tasksOf).filter((p) => !SOURCE_ONLY_TASKS.includes(p.id)).forEach((p) => {
     const first = p.checks[0];
     const describesThePage = ['layout', 'style', 'dom'].includes(first.type);
     assert.ok(
@@ -1017,6 +1027,201 @@ test('every example and solution caps its images, so no page teaches the bug', (
       );
     });
   });
+});
+
+// --- Section 4: wd3-breakpoints ---------------------------------------------
+
+test('wd3-breakpoints is registered, and its title matches the sidebar entry', () => {
+  assert.match(indexSource, /import wd3Breakpoints from '\.\/wd3-breakpoints'/);
+  assert.match(
+    indexSource,
+    /id: 'wd3-breakpoints', title: 'Breakpoint Systems', duration: '30 min', section: wd3Breakpoints/,
+  );
+});
+
+test('wd3-breakpoints covers every syllabus bullet', () => {
+  // CLAUDEwd3-5.md Module 3 Section 4: three or more breakpoints in one
+  // stylesheet, min-width ladders without overlap, source order, the range
+  // syntax, and the non-width features.
+  const ids = wd3Breakpoints.pages.map((p) => p.id);
+  ['p1-ladder', 'p3-source-order', 'p6-choosing', 'p7-range-syntax', 'p9-non-width']
+    .forEach((id) => assert.ok(ids.includes(id), `missing the "${id}" page`));
+  const prose = allProse(wd3Breakpoints);
+  ['orientation', 'hover: hover', 'prefers-reduced-motion', 'width >= 600px']
+    .forEach((thing) => assert.ok(prose.includes(thing), `${thing} is never explained`));
+});
+
+test('wd3-breakpoints introduces the 992 and 1200 Module 4 will need', () => {
+  // An explicit syllabus bullet, and the reason is worth stating: they are two
+  // of Bootstrap's four, so meeting them as ordinary media queries first means
+  // the framework looks familiar rather than magical.
+  const prose = allProse(wd3Breakpoints);
+  ['992', '1200'].forEach((w) => assert.ok(prose.includes(w), `${w} is never mentioned`));
+  assert.match(prose, /Bootstrap/, 'nothing says where 992 and 1200 come from');
+  assert.ok(
+    wd3Breakpoints.pages.some((p) => (p.checks || []).some((c) => c.media === 'min-width: 992px')),
+    'the 992 breakpoint is taught but never graded',
+  );
+  assert.ok(
+    wd3Breakpoints.pages.some((p) => (p.checks || []).some((c) => c.at === 1200)),
+    'nothing is measured at 1200, so the top of the ladder is never tested',
+  );
+});
+
+test('every ladder task is graded at three widths, one per rung', () => {
+  // A two-rung ladder graded at two widths proves nothing about the third rung,
+  // and the third rung is where the source-order bug hides. Measured: the wide
+  // rung written first gives 12 / 24 / 24 instead of 12 / 24 / 48, and only the
+  // 1200 measurement can see it.
+  ['p2-ladder-task', 'p4-fix-the-order', 'p8-range-task'].forEach((id) => {
+    const widths = new Set((pageOf(wd3Breakpoints, id).checks || [])
+      .filter((c) => c.at).map((c) => c.at));
+    assert.ok(widths.size >= 3, `${id} is graded at ${widths.size} width(s), and a ladder has three rungs`);
+    assert.ok(widths.has(375), `${id} never measures the default rung`);
+    assert.ok(widths.has(1200), `${id} never measures the top rung, which is where the order bug hides`);
+  });
+});
+
+test('every ladder task leads with the top rung, which is the rung that goes missing', () => {
+  // The ordering bug removes the WIDEST layout, and that is the one a student is
+  // least likely to be looking at. Its failure message is the one that explains
+  // the whole section, so it goes first.
+  ['p2-ladder-task', 'p4-fix-the-order', 'p8-range-task'].forEach((id) => {
+    const first = pageOf(wd3Breakpoints, id).checks[0];
+    assert.equal(first.at, 1200, `${id} does not lead with the 1200px measurement`);
+    assert.match(first.message, /24/, `${id}'s leading message never names the value a wrong order produces`);
+  });
+});
+
+test('the fix-the-order task really is broken in the documented way', () => {
+  // The starter has to have the two blocks in the wrong order, with both
+  // conditions correct — or the task is a different task.
+  const css = pageOf(wd3Breakpoints, 'p4-fix-the-order').starter.css;
+  const wide = css.indexOf('min-width: 992px');
+  const narrow = css.indexOf('min-width: 600px');
+  assert.ok(wide !== -1 && narrow !== -1, 'one of the two rungs is missing from the starter');
+  assert.ok(wide < narrow, 'the starter is already in the right order, so there is nothing to fix');
+  assert.match(css, /padding:\s*48px/, 'the 992 rung no longer sets 48px');
+  assert.match(css, /padding:\s*24px/, 'the 600 rung no longer sets 24px');
+  // ...and the solution is the same file with the blocks swapped, nothing else.
+  const fixed = pageOf(wd3Breakpoints, 'p4-fix-the-order').solution.css;
+  assert.ok(
+    fixed.indexOf('min-width: 600px') < fixed.indexOf('min-width: 992px'),
+    'the solution does not put the narrower rung first',
+  );
+  assert.equal(
+    css.replace(/\s+/g, '').length, fixed.replace(/\s+/g, '').length,
+    'the solution changes more than the order of the two blocks',
+  );
+});
+
+test('the fix-the-order task pins both conditions, so neither can be rewritten', () => {
+  // Giving the 600 rung an upper end also fixes the symptom and is a genuine
+  // alternative taught on page 3 — just not this exercise. Pinning both
+  // conditions with cssRule closes it off, and closes off deleting a rung too.
+  const checks = pageOf(wd3Breakpoints, 'p4-fix-the-order').checks;
+  ['min-width: 600px', 'min-width: 992px'].forEach((media) => assert.ok(
+    checks.some((c) => c.type === 'cssRule' && c.media === media),
+    `nothing pins the @media (${media}) condition`,
+  ));
+  assert.ok(
+    checks.some((c) => c.type === 'cssRule' && c.value === '12px' && c.media == null),
+    'nothing pins the default rung outside both queries',
+  );
+});
+
+test('the !important route is called out in prose, since no check can refuse it', () => {
+  // Measured: `!important` on the 992 rule produces 12 / 24 / 48 — identical to
+  // the real fix at all three widths. cssRule has no `not`, and `value: '48px'`
+  // matches `48px !important` by substring, so this one genuinely cannot be
+  // graded. It is named in the warning and in the prompt instead.
+  const warning = pageOf(wd3Breakpoints, 'p3-source-order').blocks
+    .find((b) => b.type === 'warning' && /!important/.test(b.md ?? ''));
+  assert.ok(warning, 'nothing warns against the !important fix');
+  assert.match(warning.md, /sledgehammer|do not control/, 'the warning never says when !important IS for');
+  assert.match(
+    pageOf(wd3Breakpoints, 'p4-fix-the-order').prompt, /!important/,
+    'the task never mentions the one wrong route its checks cannot catch',
+  );
+});
+
+test('the range-syntax task reads the spelling from the source', () => {
+  // The min-width version produces identical numbers at all three widths —
+  // verified against a variant in the browser — so only a cssRule check can
+  // tell the two apart, and the task is about the spelling.
+  const checks = pageOf(wd3Breakpoints, 'p8-range-task').checks;
+  ['width >= 600px', 'width >= 992px'].forEach((media) => assert.ok(
+    checks.some((c) => c.type === 'cssRule' && c.media === media),
+    `nothing checks for an @media (${media}) block`,
+  ));
+  assert.match(
+    pageOf(wd3Breakpoints, 'p8-range-task').prompt, /width>=600px/,
+    'the prompt never tells the student the tighter spacing is accepted too',
+  );
+});
+
+test('the range page says the new spelling does not fix the overlap', () => {
+  // It looks like it might, and it cannot: changing the spelling of a condition
+  // cannot change which widths it is true at. A band is what fixes the overlap.
+  const warning = pageOf(wd3Breakpoints, 'p7-range-syntax').blocks
+    .find((b) => b.type === 'warning' && /order/.test(b.md ?? ''));
+  assert.ok(warning, 'nothing warns that the range syntax does not fix source order');
+  assert.match(warning.md, /band/, 'the warning never says what does fix the overlap');
+});
+
+test('no non-width media feature is ever graded by measurement', () => {
+  // Measured, and each for a different reason — page 9's warning block goes
+  // through all three. `orientation` IS determinable in the grading frame and
+  // must still not be used: the frame is 900px tall, so a 375px frame is
+  // portrait and a 992px one is landscape, which is a fact about the grader.
+  // `hover: hover` MATCHES there, because it is a desktop browser, so a
+  // measurement would confirm the opposite of what the rule is for. And
+  // `prefers-reduced-motion` follows an operating-system setting, so the same
+  // answer would be graded differently on two machines.
+  const NON_WIDTH = /(orientation|hover|prefers-reduced-motion|prefers-color-scheme)/;
+  written.flatMap((s) => s.pages).forEach((page) => {
+    (page.checks || []).forEach((c) => {
+      if (c.type === 'cssRule') return; // reads the source, which is the honest half
+      assert.doesNotMatch(
+        c.media ?? '', NON_WIDTH,
+        `${page.id} measures a non-width media feature, which cannot be graded honestly`,
+      );
+    });
+  });
+  const warning = pageOf(wd3Breakpoints, 'p9-non-width').blocks
+    .find((b) => b.type === 'warning' && /orientation/.test(b.md ?? ''));
+  assert.ok(warning, 'nothing explains why the non-width features are not graded');
+  ['orientation', 'hover', 'prefers-reduced-motion'].forEach((f) => assert.ok(
+    warning.md.includes(f), `the warning never gives the reason for ${f}`,
+  ));
+  assert.match(warning.md, /900/, 'the orientation reason never names the frame height');
+});
+
+test('the non-width task is graded entirely from the source, and says so', () => {
+  const page = pageOf(wd3Breakpoints, 'p10-non-width-task');
+  const media = page.checks.filter((c) => c.media != null);
+  assert.ok(media.length >= 2, 'the task grades fewer than two of the non-width queries');
+  media.forEach((c) => assert.equal(
+    c.type, 'cssRule',
+    `the non-width task measures @media (${c.media}), which cannot be graded honestly`,
+  ));
+  assert.match(page.prompt, /reads your stylesheet/, 'the prompt never admits what it is doing');
+  assert.match(page.prompt, /limitation/, 'the prompt never says this is weaker than measuring');
+});
+
+test('the non-width task requires the plain version as well as the two queries', () => {
+  // "Write the ordinary version first and let the queries take things away" is
+  // the lesson, and the pins are what stop the student deleting the transition
+  // instead of turning it off for the readers who asked.
+  const checks = pageOf(wd3Breakpoints, 'p10-non-width-task').checks;
+  assert.ok(
+    checks.some((c) => c.type === 'cssRule' && c.prop === 'transition' && c.media == null),
+    'nothing requires the plain transition outside both queries',
+  );
+  assert.ok(
+    checks.some((c) => c.selector === '.card' && c.prop === 'background-color' && c.value),
+    'nothing stops the hover colour replacing the card background rather than adding to it',
+  );
 });
 
 // --- The module is not released yet -----------------------------------------

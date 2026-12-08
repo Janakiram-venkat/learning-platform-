@@ -26,6 +26,7 @@ import wd3Units from './wd3-units.js';
 import wd3Images from './wd3-images.js';
 import wd3Breakpoints from './wd3-breakpoints.js';
 import wd3FlexWrap from './wd3-flex-wrap.js';
+import wd3Grid from './wd3-grid.js';
 
 // index.js is read as text rather than imported: its own imports are
 // extensionless (Vite resolves those, Node does not), and the registration is
@@ -34,7 +35,7 @@ const indexSource = readFileSync(fileURLToPath(new URL('./index.js', import.meta
 
 const FILE_KEYS = ['html', 'css', 'js'];
 
-const written = [wd3Audit, wd3Units, wd3Images, wd3Breakpoints, wd3FlexWrap];
+const written = [wd3Audit, wd3Units, wd3Images, wd3Breakpoints, wd3FlexWrap, wd3Grid];
 const pageOf = (section, id) => section.pages.find((p) => p.id === id);
 const tasksOf = (section) => section.pages.filter((p) => p.type === 'task');
 const proseOf = (page) => (page.blocks || []).filter((b) => b.md).map((b) => b.md).join('\n');
@@ -1413,6 +1414,231 @@ test('the wrap-strategy page makes the argument against a ladder concretely', ()
   assert.match(prose, /added|eleven/, 'the page never says what happens when a card is added');
   // ...and it is honest about when a query is still needed.
   assert.match(prose, /You need a query|still need a breakpoint/, 'the page never says when a query IS right');
+});
+
+// --- Section 6: wd3-grid ----------------------------------------------------
+
+test('wd3-grid is registered, and its title matches the sidebar entry', () => {
+  assert.match(indexSource, /import wd3Grid from '\.\/wd3-grid'/);
+  assert.match(
+    indexSource,
+    /id: 'wd3-grid', title: 'CSS Grid for Responsive Layout', duration: '30 min', section: wd3Grid/,
+  );
+});
+
+test('wd3-grid covers every syllabus bullet', () => {
+  // CLAUDEwd3-5.md Module 3 Section 6: display: grid, grid-template-columns
+  // and gap; repeat(auto-fit, minmax(240px, 1fr)); grid-column spans.
+  const ids = wd3Grid.pages.map((p) => p.id);
+  ['p1-grid-basics', 'p3-repeat', 'p4-auto-fit', 'p7-auto-fill', 'p9-spans', 'p11-grid-vs-flex']
+    .forEach((id) => assert.ok(ids.includes(id), `missing the "${id}" page`));
+  const prose = allProse(wd3Grid);
+  ['grid-template-columns', 'repeat(auto-fit, minmax(240px, 1fr))', 'grid-column', 'minmax(']
+    .forEach((thing) => assert.ok(prose.includes(thing), `${thing} is never explained`));
+});
+
+test('no check compares a resolved grid track list', () => {
+  // Computed grid-template-columns is a RESOLVED list of pixels:
+  // `repeat(3, 1fr)` reports back as "304px 304px 304px" at a 992px frame. So
+  // it cannot tell 1fr from 33% from 304px, and resolving an authored track
+  // list through an absolutely positioned probe element has the same problem
+  // `display` does. Every "which track definition is this" question in this
+  // section is answered by `cssRule` on the source plus geometry on the result.
+  written.flatMap((s) => s.pages).forEach((page) => {
+    (page.checks || []).forEach((c) => {
+      if (c.prop !== 'grid-template-columns') return;
+      assert.equal(
+        c.type, 'cssRule',
+        `${page.id} grades grid-template-columns with a ${c.type} check, and the computed value is a resolved pixel list`,
+      );
+    });
+  });
+});
+
+test('wd3-grid reads display from the source and proves the result by geometry', () => {
+  // The blockification rule from Module 2 Section 4, restated for the second
+  // display value this course teaches.
+  tasksOf(wd3Grid).forEach((page) => {
+    const display = page.checks.filter((c) => c.prop === 'display');
+    if (!display.length) return;
+    display.forEach((c) => assert.equal(
+      c.type, 'cssRule',
+      `${page.id} checks display with a ${c.type} check, which the probe element blockifies`,
+    ));
+  });
+  ['p2-grid-task', 'p6-auto-fit-task'].forEach((id) => {
+    const checks = pageOf(wd3Grid, id).checks;
+    assert.ok(
+      checks.some((c) => c.type === 'cssRule' && c.prop === 'display' && c.value === 'grid'),
+      `${id} never requires display: grid`,
+    );
+    assert.ok(
+      checks.some((c) => c.type === 'layout'),
+      `${id} never measures whether the grid actually happened`,
+    );
+  });
+});
+
+test('the auto-fit task is graded at the width where a fixed count differs', () => {
+  // Measured: repeat(3, 1fr) is 275px tall at 375, at 768 AND at 992 —
+  // identical, because a grid does not reflow on its own. auto-fit is
+  // 857 / 420 / 275. So 375 is the width that tells them apart, and it leads.
+  const checks = pageOf(wd3Grid, 'p6-auto-fit-task').checks;
+  assert.equal(checks[0].at, 375, 'the auto-fit task does not lead with the 375 measurement');
+  assert.ok(checks[0].min >= 600, 'the 375 floor is low enough that a fixed three-column grid would pass');
+  const widths = new Set(checks.filter((c) => c.at).map((c) => c.at));
+  [375, 768, 992].forEach((w) => assert.ok(widths.has(w), `the auto-fit task never measures at ${w}`));
+  assert.ok(
+    checks.some((c) => c.type === 'cssRule' && c.value === 'auto-fit'),
+    'nothing requires auto-fit, so a count plus two media queries would pass',
+  );
+  assert.ok(
+    checks.some((c) => c.type === 'cssRule' && /minmax\(240px/.test(c.value ?? '')),
+    'nothing requires the minmax, and auto-fit alone has nothing to count',
+  );
+});
+
+test('the auto-fill page and task rest on the measured difference', () => {
+  // With six items and three columns the two keywords are IDENTICAL at every
+  // width. They only differ when there are fewer items than tracks: measured at
+  // 992 with two cells, auto-fill gives 304px cells and auto-fit gives 464px,
+  // with the third track resolving to 0px. That is why page 8's fixture has two
+  // cells in it and not six.
+  const prose = proseOf(pageOf(wd3Grid, 'p7-auto-fill'));
+  assert.match(prose, /304/, 'the page never gives the auto-fill measurement');
+  assert.match(prose, /464/, 'the page never gives the auto-fit measurement');
+  assert.match(prose, /identical/, 'the page never says the two are the same with enough items');
+  const page = pageOf(wd3Grid, 'p8-fix-the-gallery');
+  assert.equal(
+    (page.starter.html.match(/class="cell"/g) || []).length, 2,
+    'the fix-the-gallery fixture does not have exactly two cells, so the two keywords behave the same',
+  );
+  assert.match(page.starter.css, /auto-fill/, 'the starter does not contain the auto-fill bug');
+  const measured = page.checks.find((c) => c.box === 'width' && c.at === 992);
+  assert.ok(measured && measured.min >= 400 && measured.min < 464,
+    'the 992 floor does not separate the 304 cells from the 464 ones');
+});
+
+test('the fix-the-gallery task refuses a hard-coded count at the narrow width', () => {
+  // repeat(2, 1fr) makes these two cells fill a laptop row and is a claim about
+  // how many pieces there are. At 375 it gives two columns of 155 where
+  // auto-fit gives one of 312, which is what catches it.
+  const narrow = pageOf(wd3Grid, 'p8-fix-the-gallery').checks
+    .find((c) => c.box === 'width' && c.at === 375);
+  assert.ok(narrow, 'nothing measures the gallery at phone width');
+  assert.ok(narrow.min >= 250, 'the 375 floor is low enough that two 155px columns would pass');
+  assert.match(narrow.message, /hard-coded/, 'the message never names the mistake');
+});
+
+test('the span task grades the overflow trap first, and requires both halves', () => {
+  // Measured: at 375 an auto-fit grid has one column, so `span 2` makes the
+  // grid create a second implicit column and the spanning cell comes out 363px
+  // inside a 327px container. It is the half everybody forgets, so it leads.
+  const checks = pageOf(wd3Grid, 'p10-span-task').checks;
+  assert.equal(checks[0].at, 375, 'the span task does not lead with the overflow measurement');
+  assert.ok(checks[0].max <= 340, 'the 375 ceiling is high enough that a 363px overflow would pass');
+  assert.match(checks[0].message, /invent|extra column|second column/, 'the message never explains the overflow');
+  assert.ok(
+    checks.some((c) => c.type === 'cssRule' && c.value === 'span 2' && c.media == null),
+    'nothing requires the span itself',
+  );
+  assert.ok(
+    checks.some((c) => c.type === 'cssRule' && c.value === 'span 1' && c.media === 'width < 600px'),
+    'nothing requires the narrow reset, without which the span overflows a phone',
+  );
+});
+
+test('the span task uses the range syntax rather than a Module 2 condition', () => {
+  // `(width < 600px)` is the Section 4 spelling and is NOT one of the two
+  // conditions Module 2 graded, so the reset can be graded without
+  // re-grading Module 2 — see MODULE_2_GRADED_MEDIA above.
+  const reset = pageOf(wd3Grid, 'p10-span-task').checks.find((c) => c.media != null);
+  assert.ok(reset, 'the span task grades no media condition at all');
+  assert.match(reset.media, /width\s*<\s*600px/, 'the reset is not written in the range syntax');
+  assert.ok(!MODULE_2_GRADED_MEDIA.includes(reset.media), 'the reset re-grades a Module 2 condition');
+  assert.match(
+    pageOf(wd3Grid, 'p10-span-task').prompt, /width < 600px/,
+    'the prompt never states the condition the check looks for',
+  );
+});
+
+test('the span task stops every cell being featured', () => {
+  const guard = pageOf(wd3Grid, 'p10-span-task').checks
+    .find((c) => c.selector === '.cell' && c.not != null);
+  assert.ok(guard, 'nothing catches the span being put on .cell rather than on .feature');
+  const ordinary = pageOf(wd3Grid, 'p10-span-task').checks
+    .find((c) => c.selector === '.cell:last-child' && c.box === 'width');
+  assert.ok(ordinary, 'nothing checks that an ordinary cell stayed one column wide');
+  assert.equal(ordinary.approx, 304);
+});
+
+test('wd3-grid closes the module by naming what the six sections add up to', () => {
+  // The last content page of the last section is the only place that can, and
+  // the thread running through sections 2, 5 and 6 is the thing worth leaving
+  // a student with.
+  const prose = proseOf(pageOf(wd3Grid, 'p11-grid-vs-flex'));
+  assert.match(prose, /not media queries/, 'the closing page never states the module\'s argument');
+  assert.match(prose, /Module Challenge/, 'the closing page never says what comes next');
+  assert.match(prose, /Module 4/, 'the closing page never points at the next module');
+  // ...and it is honest about when flexbox is still the answer.
+  assert.match(prose, /navbar/, 'the closing page never says what flexbox is still for');
+});
+
+// --- The module is now complete ---------------------------------------------
+
+test('all six sections are written, and SECTIONS has no nulls left', () => {
+  const list = indexSource.slice(
+    indexSource.indexOf('export const SECTIONS'),
+    indexSource.indexOf('export const CHALLENGE'),
+  );
+  assert.ok(list.includes('wd3-grid'), 'SECTIONS could not be found in index.js');
+  assert.doesNotMatch(list, /section: null/, 'a section is still unwritten');
+  assert.equal(written.length, 6, 'the module should have six written sections');
+});
+
+test('no section uses a CSS feature a LATER section teaches', () => {
+  // The real prerequisite rule, and it is about what the code DOES rather than
+  // about what the prose says. A page is welcome to point forward — wd3-audit
+  // page 6 deliberately promises that Section 3 will fix the image problem,
+  // and wd3-images page 1 picks that promise up — but no example, starter or
+  // solution may USE something the student has not met.
+  //
+  // Read as: by the time you reach section N, everything on the left of its row
+  // is still in the future.
+  const FORWARD = {
+    'wd3-audit': [
+      /clamp\(/, /\d\s*(vw|vh|vmin|vmax)/, /\d\s*ch/,
+      /object-fit/, /aspect-ratio/,
+      /flex-basis/, /(^|[\s;{])flex:/, /align-content/,
+      /display:\s*grid/, /grid-template/,
+    ],
+    'wd3-units': [
+      /object-fit/, /aspect-ratio/,
+      /flex-basis/, /(^|[\s;{])flex:/, /align-content/,
+      /display:\s*grid/, /grid-template/,
+    ],
+    'wd3-images': [
+      /flex-basis/, /(^|[\s;{])flex:/, /align-content/,
+      /display:\s*grid/, /grid-template/,
+    ],
+    'wd3-breakpoints': [
+      /flex-basis/, /align-content/, /display:\s*grid/, /grid-template/,
+    ],
+    'wd3-flex-wrap': [/display:\s*grid/, /grid-template/],
+    'wd3-grid': [],
+  };
+
+  written.forEach((section) => {
+    const banned = FORWARD[section.id];
+    assert.ok(banned, `${section.id} has no forward-feature list, so nothing is checked`);
+    authoredCss(section).forEach(([where, css]) => {
+      const code = css.replace(/\/\*[\s\S]*?\*\//g, '');
+      banned.forEach((pattern) => assert.doesNotMatch(
+        code, pattern,
+        `${where} uses ${pattern} , which a later section of this module teaches`,
+      ));
+    });
+  });
 });
 
 // --- The module is not released yet -----------------------------------------

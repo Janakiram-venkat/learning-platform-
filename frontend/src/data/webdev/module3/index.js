@@ -1,11 +1,10 @@
 // Module 3 — Responsive Design Foundations.
 //
 // The module's shape, from the "Final agreed syllabus" section of
-// CLAUDEwd3-5.md. Sections are written one at a time; an entry still carrying
-// `section: null` means "announced but not built" — the sidebar lists it so a
-// student can see where the module is going, and opening one lands on a
-// "coming soon" panel rather than on a broken page. The Module Challenge and
-// the Mini Project are both still null, deliberately.
+// CLAUDEwd3-5.md. All six sections are written. The Module Challenge and the
+// Mini Project are both still `null`, deliberately and separately — a `null`
+// there is the state WebDevChallengePage and WebDevProjectPage read as "a real
+// place that is not ready yet", and they say so rather than looking broken.
 //
 // This module is NOT visible in a production build — see MODULE_3_RELEASED in
 // ../index.js, which is the one line the release phase flips.
@@ -35,6 +34,7 @@ import wd3Units from './wd3-units';
 import wd3Images from './wd3-images';
 import wd3Breakpoints from './wd3-breakpoints';
 import wd3FlexWrap from './wd3-flex-wrap';
+import wd3Grid from './wd3-grid';
 
 /**
  * Every section in the module, written or not.
@@ -47,7 +47,7 @@ export const SECTIONS = [
   { id: 'wd3-images', title: 'Responsive Images and Media', duration: '30 min', section: wd3Images },
   { id: 'wd3-breakpoints', title: 'Breakpoint Systems', duration: '30 min', section: wd3Breakpoints },
   { id: 'wd3-flex-wrap', title: 'Responsive Without Media Queries', duration: '25 min', section: wd3FlexWrap },
-  { id: 'wd3-grid', title: 'CSS Grid for Responsive Layout', duration: '30 min', section: null },
+  { id: 'wd3-grid', title: 'CSS Grid for Responsive Layout', duration: '30 min', section: wd3Grid },
 ];
 
 /**

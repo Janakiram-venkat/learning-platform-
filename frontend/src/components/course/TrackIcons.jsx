@@ -154,6 +154,7 @@ export function BiologyIcon(props) {
 }
 
 // Registry keyed by track ref so CoursesPage stays declarative.
+// eslint-disable-next-line react-refresh/only-export-components
 export const TRACK_ICONS = {
   'TRK-PY':   PythonIcon,
   'TRK-JAVA': JavaIcon,

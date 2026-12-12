@@ -82,11 +82,15 @@ export default function LessonPage() {
   }, [lesson, hasPracticeTab, hasQuizTab]);
 
   // Reset to the first tab whenever the lesson changes.
-  useEffect(() => {
+  // Reset to the first tab whenever the lesson changes.
+  const [seenLessonId, setSeenLessonId] = useState(lessonId);
+  if (seenLessonId !== lessonId) {
+    setSeenLessonId(lessonId);
     setActiveTab(0);
+  }
+  useEffect(() => {
     if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'auto' });
   }, [lessonId]);
-
   const gotoTab = (i) => {
     setActiveTab(i);
     if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });

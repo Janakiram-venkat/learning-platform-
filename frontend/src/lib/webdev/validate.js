@@ -281,11 +281,23 @@ function validateCheck(check, at, bad) {
     if (check.media != null && !isNonEmptyString(check.media)) {
       bad(`${at} (cssRule) has an empty "media" condition — drop it, or write one like "max-width: 600px".`);
     }
+    // "...and not written like THAT": a substring no matching declaration may
+    // contain, which in this course is always "!important".
+    if (check.forbid != null && !isNonEmptyString(check.forbid)) {
+      bad(`${at} (cssRule) has an empty "forbid" — drop it, or name a spelling to reject, like "!important".`);
+    }
     // These describe a value read off the page, which this check never does.
     const unsupported = ['not', 'min', 'max', 'approx'].filter((k) => check[k] != null);
     if (unsupported.length) {
       bad(`${at} (cssRule) sets ${unsupported.join('/')}, which it ignores — it can only look for a property, optionally with a "value".`);
     }
+  }
+
+  // Only a cssRule check reads the stylesheet, so only a cssRule check can say
+  // anything about how a declaration was spelled. Anywhere else it would be a
+  // field nothing reads, silently permitting the thing it meant to reject.
+  if (check.forbid != null && check.type !== 'cssRule') {
+    bad(`${at} (${check.type}) has "forbid", which only a cssRule check reads — nothing else sees your stylesheet.`);
   }
 
   // Available on style, layout, dom and interact: "measure this at a viewport

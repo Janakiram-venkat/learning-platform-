@@ -372,11 +372,25 @@ export function relationVerdict(check, boxes) {
  * whitespace, case, the spacing around combinators and colons, the brackets
  * around a media condition — and strict about everything that does.
  *
+ * `forbid` is the one thing this checker can say that no other can: "...and you
+ * did not write it like THAT". It names a substring — `!important` is the only
+ * one the course uses — that must appear in NO declaration the check matches,
+ * anywhere in the stylesheet. It exists because `!important` is the universal
+ * way to make a broken cascade or a broken breakpoint ladder look fixed: the
+ * page renders correctly, every computed value is right, and the bug the task
+ * is about is still there. Nothing measurable can tell, so the source is the
+ * only place to ask.
+ *
+ * Note the "anywhere" — a `forbid` check does not stop at the first clean
+ * declaration it finds, because a ladder's base rule is usually clean and the
+ * `!important` is up in the media block. So when `forbid` is set the walk runs
+ * to the end and the forbidden spelling wins over a pass.
+ *
  * Injected by source, hence ES5 with no outer references. `norm` arrives as an
  * argument for the same reason.
  *
  * @param {string} cssText Every stylesheet on the page, concatenated.
- * @param {object} check   { selector, prop, value?, media? }
+ * @param {object} check   { selector, prop, value?, media?, forbid? }
  * @param {(v: any) => string} norm
  * @returns {true|{passed: false, detail: string}}
  */
@@ -409,11 +423,14 @@ export function findCssRule(cssText, check, norm) {
   var wantProp = norm(check.prop);
   var wantMedia = check.media == null ? null : tidyCondition(check.media);
   var wantValue = check.value == null ? null : norm(check.value);
+  var banned = check.forbid == null ? null : norm(check.forbid);
 
   // What the walk learned, for a failure message that says which step broke.
   var selectorSeenAnywhere = false;
   var selectorSeenHere = false;   // ...inside the right media block
   var valuesFound = [];
+  var bannedFound = [];
+  var satisfied = false;
 
   function scan(text, media) {
     var at = 0;
@@ -464,7 +481,19 @@ export function findCssRule(cssText, check, norm) {
         if (colon === -1) continue;
         if (norm(decls[d].substring(0, colon)) !== wantProp) continue;
         var value = norm(decls[d].substring(colon + 1));
-        if (wantValue === null || value.indexOf(wantValue) !== -1) return true;
+        if (banned !== null && value.indexOf(banned) !== -1) {
+          // Keep walking: this one is disqualifying however many clean
+          // declarations sit beside it.
+          bannedFound.push(value);
+          continue;
+        }
+        if (wantValue === null || value.indexOf(wantValue) !== -1) {
+          // A forbid check has to see the whole stylesheet before it can say
+          // yes, so it records the hit and reads on.
+          if (banned === null) return true;
+          satisfied = true;
+          continue;
+        }
         valuesFound.push(value);
       }
     }
@@ -474,6 +503,18 @@ export function findCssRule(cssText, check, norm) {
   if (scan(src, null) === true) return true;
 
   var where = wantMedia === null ? "" : " inside @media (" + check.media + ")";
+
+  // The forbidden spelling beats everything else this walk could report: a
+  // student who wrote it has a page that looks right, so "it is missing" would
+  // be the wrong sentence entirely.
+  if (bannedFound.length) {
+    return {
+      passed: false,
+      detail: 'the "' + check.selector + '" rule sets ' + check.prop + ": " + bannedFound[0] +
+        ', and this check does not accept "' + check.forbid + '"',
+    };
+  }
+  if (satisfied) return true;
   if (!selectorSeenAnywhere) {
     return { passed: false, detail: 'there is no rule for "' + check.selector + '" in your CSS' };
   }

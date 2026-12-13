@@ -306,6 +306,75 @@ test('empty CSS fails rather than throwing', () => {
   }
 });
 
+// --- findCssRule: forbid ----------------------------------------------------
+//
+// The one thing no other checker can ask: "...and you did not write it like
+// THAT". `!important` makes a broken cascade or a broken breakpoint ladder
+// render correctly, so every computed value a `style` check could read is
+// right and the bug the task is about is untouched.
+
+/** A ladder whose top rung is forced rather than ordered. */
+const IMPORTANT_CSS = [
+  '.price { font-size: 1rem; }',
+  '@media (min-width: 600px) { .price { font-size: 1.25rem !important; } }',
+  '@media (min-width: 1000px) { .price { font-size: 1.5rem; } }',
+].join('\n');
+
+test('forbid rejects a declaration written with the spelling it names', () => {
+  assert.equal(
+    ok(find(IMPORTANT_CSS, { selector: '.price', prop: 'font-size', forbid: '!important' })),
+    false,
+  );
+  // ...and the same check passes once it is taken out.
+  assert.equal(
+    find(IMPORTANT_CSS.replace(' !important', ''), { selector: '.price', prop: 'font-size', forbid: '!important' }),
+    true,
+  );
+});
+
+test('forbid looks at the WHOLE stylesheet, not just the first clean rule', () => {
+  // The reason the walk cannot stop early. A ladder's base rule is clean and
+  // the `!important` is up in a media block, so a check that returned on the
+  // first match would pass the exact stylesheet it exists to reject.
+  const out = find(IMPORTANT_CSS, { selector: '.price', prop: 'font-size', forbid: '!important' });
+  assert.equal(ok(out), false, 'the clean base declaration satisfied the check');
+  assert.match(why(out), /!important/, 'the failure never names what was rejected');
+  assert.match(why(out), /1\.25rem/, 'the failure never quotes the declaration it found');
+});
+
+test('forbid still requires the declaration to be there at all', () => {
+  // It is an extra condition, not a replacement for the question.
+  const missing = find('.price { color: red; }', { selector: '.price', prop: 'font-size', forbid: '!important' });
+  assert.equal(ok(missing), false);
+  assert.match(why(missing), /does not set font-size/);
+});
+
+test('forbid combines with value and media, and keeps rejecting', () => {
+  const check = { selector: '.price', prop: 'font-size', value: '1.25rem', media: 'min-width: 600px', forbid: '!important' };
+  assert.equal(ok(find(IMPORTANT_CSS, check)), false, 'a forced declaration satisfied a media-scoped check');
+  assert.equal(find(IMPORTANT_CSS.replace(' !important', ''), check), true);
+});
+
+test('forbid is case- and space-insensitive, like every other match here', () => {
+  for (const spelling of ['!IMPORTANT', '! important', '!important']) {
+    const css = `.price { font-size: 1rem ${spelling}; }`;
+    assert.equal(
+      ok(find(css, { selector: '.price', prop: 'font-size', forbid: '!important' })),
+      // "! important" with a space is not valid CSS and does not apply, so the
+      // only spellings that must be caught are the two that do.
+      spelling === '! important',
+      `${spelling} was handled wrongly`,
+    );
+  }
+});
+
+test('a check with no forbid is unaffected by any of this', () => {
+  // The old behaviour, pinned: the first matching declaration still wins and
+  // the walk still stops there.
+  assert.equal(find(IMPORTANT_CSS, { selector: '.price', prop: 'font-size' }), true);
+  assert.equal(find(HOVER_CSS, { selector: '.btn:hover', prop: 'background-color' }), true);
+});
+
 // --- gradingWidth -----------------------------------------------------------
 //
 // The rule that keeps the visible preview's own width out of grading. The
@@ -885,6 +954,26 @@ test('link accepts a sourcePrefix, and rejects a non-string one', () => {
   assert.equal(complaints(base), '');
   assert.equal(complaints({ ...base, sourcePrefix: '#' }), '');
   assert.match(complaints({ ...base, sourcePrefix: 1 }), /expected a string like "#"/);
+});
+
+// --- cssRule: the forbid field ----------------------------------------------
+
+test('forbid validates on a cssRule check and nowhere else', () => {
+  assert.equal(complaints({ type: 'cssRule', selector: '.price', prop: 'font-size', forbid: '!important' }), '');
+  assert.match(
+    complaints({ type: 'cssRule', selector: '.price', prop: 'font-size', forbid: '' }),
+    /empty "forbid"/,
+  );
+  // On anything else it is a field nothing reads, which would silently permit
+  // the very thing it was written to reject.
+  assert.match(
+    complaints({ type: 'style', selector: '.price', prop: 'font-size', value: '1rem', forbid: '!important' }),
+    /only a cssRule check reads/,
+  );
+  assert.match(
+    complaints({ type: 'dom', selector: '.price', forbid: '!important' }),
+    /only a cssRule check reads/,
+  );
 });
 
 // --- libs: the authoring guard ----------------------------------------------

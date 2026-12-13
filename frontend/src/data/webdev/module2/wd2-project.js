@@ -358,6 +358,13 @@ const wd2Project = {
   id: 'wd2-project',
   title: 'Style your profile page',
   continuesFrom: 'wd1-project',
+  // Shown on the rubric page once the whole project passes. Authored here
+  // rather than inside ProjectPager: the page Module 1 built and this project
+  // styled is the end of that line, so the sentence must not promise a module
+  // that picks it up next.
+  completeNote:
+    'Your page is styled now, and it is saved. Keep editing if you like: the checklist '
+    + 're-runs every time you press Run.',
   pages: [
     // --- Milestone 1 ---------------------------------------------------------
     {

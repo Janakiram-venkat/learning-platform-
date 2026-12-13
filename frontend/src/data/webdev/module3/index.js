@@ -1,10 +1,8 @@
 // Module 3 — Responsive Design Foundations.
 //
 // The module's shape, from the "Final agreed syllabus" section of
-// CLAUDEwd3-5.md. All six sections and the Module Challenge are written. The
-// Mini Project is still `null`, deliberately — a `null` there is the state
-// WebDevProjectPage reads as "a real place that is not ready yet", and it says
-// so rather than looking broken.
+// CLAUDEwd3-5.md. All six sections, the Module Challenge and the Mini Project
+// are written, which is the whole module.
 //
 // This module is NOT visible in a production build — see MODULE_3_RELEASED in
 // ../index.js, which is the one line the release phase flips.
@@ -36,6 +34,7 @@ import wd3Breakpoints from './wd3-breakpoints';
 import wd3FlexWrap from './wd3-flex-wrap';
 import wd3Grid from './wd3-grid';
 import wd3Challenge from './wd3-challenge';
+import wd3Project from './wd3-project';
 
 /**
  * Every section in the module, written or not.
@@ -71,9 +70,9 @@ export const CHALLENGE = wd3Challenge;
  * Deliberately NOT `continuesFrom` anything. Module 2's project ends with a
  * page that is already responsive by its milestone 5, and this project needs a
  * page that is specifically broken: a 900px fixed-width shell with an image
- * too wide for it and a fixed-width table.
+ * too wide for it and a six-column table.
  */
-export const PROJECT = null;
+export const PROJECT = wd3Project;
 
 export const MODULE = {
   // 103, continuing from Module 2's 102. Not 3: challenge and project

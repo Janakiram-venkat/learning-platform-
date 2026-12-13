@@ -163,8 +163,18 @@ export default function ProjectPager({ project, moduleId, onComplete }) {
           <p className="font-lab text-2xl font-extrabold text-ink">Project complete</p>
           <p className="mx-auto mt-2 max-w-lg text-sm font-semibold text-ink/65">
             Every item on the checklist passes, across all {milestones.length} milestones.
-            This page is yours now — it is saved, and Module 2 picks it up to style with CSS.
-            Keep editing if you like: the checklist re-runs every time you press Run.
+            {' '}
+            {/* What becomes of the page is a fact about the PROJECT, not about
+                the pager: Module 1's page is picked up and styled by Module 2,
+                Module 2's is the end of that line, and Module 3's is a
+                different page altogether. This used to be a literal promising
+                that Module 2 would style it, which was true of exactly one
+                project and silently wrong on every other — the same bug
+                `challengeOutro` and `projectOutro` were extracted to fix. The
+                fallback is deliberately the half that is true of all of them. */}
+            {project.completeNote
+              ?? 'This page is yours now, and it is saved. Keep editing if you like: '
+                + 'the checklist re-runs every time you press Run.'}
           </p>
         </div>
       )}

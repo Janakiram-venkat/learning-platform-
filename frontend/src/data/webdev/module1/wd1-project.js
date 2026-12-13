@@ -187,6 +187,13 @@ const LAZY_ALT = ['image', 'photo', 'picture', 'me', 'my photo', 'cat.jpg', 'mou
 const wd1Project = {
   id: 'wd1-project',
   title: 'Build your personal profile page',
+  // Shown on the rubric page once the whole project passes. Authored here
+  // rather than inside ProjectPager, because what becomes of the page is a fact
+  // about the project: THIS page is the one Module 2's project picks up and
+  // styles, and no other project in the course works that way.
+  completeNote:
+    'This page is yours now — it is saved, and Module 2 picks it up to style with CSS. '
+    + 'Keep editing if you like: the checklist re-runs every time you press Run.',
   pages: [
     // --- Milestone 1 ---------------------------------------------------------
     {

@@ -1651,11 +1651,12 @@ test('Module 3 is still unreleased, and Module 2 has not been released either', 
   assert.match(registry, /MODULE_2_RELEASED\s*=\s*false/, 'Module 2 has been released by a Module 3 change');
 });
 
-test('the module metadata still says six sections, and the challenge and project are unwritten', () => {
-  // The challenge and the project are deliberately not built yet. A `null` here
-  // is the state WebDevChallengePage reads as "a real place that is not ready",
-  // and flipping it early would ship an empty assignment.
-  assert.match(indexSource, /export const CHALLENGE = null/);
+test('the module metadata still says six sections, and the project is unwritten', () => {
+  // The challenge is built and registered — see challenge.test.mjs, which is
+  // where its own shape is asserted. The project is deliberately not built yet,
+  // and a `null` there is the state WebDevProjectPage reads as "a real place
+  // that is not ready"; flipping it early would ship an empty project.
+  assert.match(indexSource, /export const CHALLENGE = wd3Challenge/);
   assert.match(indexSource, /export const PROJECT = null/);
   const list = indexSource.slice(
     indexSource.indexOf('export const SECTIONS'),

@@ -1,10 +1,10 @@
 // Module 3 — Responsive Design Foundations.
 //
 // The module's shape, from the "Final agreed syllabus" section of
-// CLAUDEwd3-5.md. All six sections are written. The Module Challenge and the
-// Mini Project are both still `null`, deliberately and separately — a `null`
-// there is the state WebDevChallengePage and WebDevProjectPage read as "a real
-// place that is not ready yet", and they say so rather than looking broken.
+// CLAUDEwd3-5.md. All six sections and the Module Challenge are written. The
+// Mini Project is still `null`, deliberately — a `null` there is the state
+// WebDevProjectPage reads as "a real place that is not ready yet", and it says
+// so rather than looking broken.
 //
 // This module is NOT visible in a production build — see MODULE_3_RELEASED in
 // ../index.js, which is the one line the release phase flips.
@@ -35,6 +35,7 @@ import wd3Images from './wd3-images';
 import wd3Breakpoints from './wd3-breakpoints';
 import wd3FlexWrap from './wd3-flex-wrap';
 import wd3Grid from './wd3-grid';
+import wd3Challenge from './wd3-challenge';
 
 /**
  * Every section in the module, written or not.
@@ -58,11 +59,8 @@ export const SECTIONS = [
  * course progress counts it, `completedLessons` records it), and this is an
  * assignment, recorded against `module103` in `completedAssignments`. See
  * lib/webdev/challenge.js.
- *
- * `null` until it is written. WebDevChallengePage reads that as "a real place
- * that is not ready yet" and says so, rather than as "not found".
  */
-export const CHALLENGE = null;
+export const CHALLENGE = wd3Challenge;
 
 /**
  * The Mini Project — "Reflow a Fixed Card", four milestones plus a rubric.

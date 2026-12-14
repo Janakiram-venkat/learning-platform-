@@ -28,6 +28,7 @@ import { checkSection } from '../../../lib/webdev/validate.js';
 import { DEFAULT_GRADING_WIDTH, WIDTH_SENSITIVE_CHECKS } from '../../../lib/webdev/sandbox.js';
 import { LIB_NAMES } from '../../../lib/webdev/libs.js';
 import wd4Setup from './wd4-setup.js';
+import wd4Grid from './wd4-grid.js';
 
 // index.js is read as text rather than imported: its own imports are
 // extensionless (Vite resolves those, Node does not), and the registration is
@@ -36,7 +37,7 @@ const indexSource = readFileSync(fileURLToPath(new URL('./index.js', import.meta
 
 const FILE_KEYS = ['html', 'css', 'js'];
 
-const written = [wd4Setup];
+const written = [wd4Setup, wd4Grid];
 const pageOf = (section, id) => section.pages.find((p) => p.id === id);
 const tasksOf = (section) => section.pages.filter((p) => p.type === 'task');
 const proseOf = (page) => (page.blocks || []).filter((b) => b.md).map((b) => b.md).join('\n');
@@ -667,6 +668,168 @@ test('the cost of a framework is stated, not implied', () => {
   assert.match(prose, /wrong answer/, 'the page never says when a framework is the wrong choice');
   assert.match(prose, /still have to learn the CSS|understanding it/,
     'the page never says a framework is not a shortcut past understanding CSS');
+});
+
+// --- Section 2: wd4-grid ----------------------------------------------------
+
+test('wd4-grid is registered, and its title matches the sidebar entry', () => {
+  assert.match(indexSource, /import wd4Grid from '\.\/wd4-grid'/);
+  assert.match(
+    indexSource,
+    /id: 'wd4-grid', title: 'Rows and Twelve Columns', duration: '30 min', section: wd4Grid/,
+  );
+});
+
+test('wd4-grid covers every syllabus bullet', () => {
+  // CLAUDEwd3-5.md Module 4 Section 2: .row and .col, col-6/col-4 and
+  // equal-width auto columns, and what happens past twelve.
+  const ids = wd4Grid.pages.map((p) => p.id);
+  ['p1-row-and-col', 'p3-twelve', 'p6-gutters', 'p8-past-twelve', 'p10-nesting']
+    .forEach((id) => assert.ok(ids.includes(id), `missing the "${id}" page`));
+  const prose = allProse(wd4Grid);
+  ['col-6', 'col-4', 'col-8', 'add up to twelve']
+    .forEach((thing) => assert.ok(prose.includes(thing), `${thing} is never explained`));
+});
+
+test('wd4-grid says what row and col ARE, in one sentence each', () => {
+  // The line between "Bootstrap's way of doing it" and re-teaching Module 2.
+  // A row is a wrapping flex container and a col is a flex item with a basis of
+  // zero; saying so is what makes the classes learnable rather than magic, and
+  // saying more than that would be Module 2 Section 5 again.
+  const prose = proseOf(pageOf(wd4Grid, 'p1-row-and-col'));
+  assert.match(prose, /display: flex/, 'the page never says what a row is');
+  assert.match(prose, /flex: 1 0 0%/, 'the page never says what a col is');
+  assert.match(prose, /Module 2 Section 5/, 'the page never points back at what taught flexbox');
+  assert.match(prose, /Module 3 Section 5/, 'the page never points back at what taught the shorthand');
+});
+
+test('no breakpoint class appears anywhere in wd4-grid', () => {
+  // Section 3's subject. Teaching col-md-6 here would make this section's whole
+  // argument — that an unqualified column is a fraction at every width — both
+  // unnecessary and confusing.
+  authoredHtml(wd4Grid).forEach(([where, html]) => {
+    assert.doesNotMatch(
+      html, /\bcol-(sm|md|lg|xl|xxl)-/,
+      `${where} uses a breakpoint column class, which is Section 3`,
+    );
+  });
+});
+
+test('wd4-grid is honest that its layouts break on a phone', () => {
+  // The section is deliberately incomplete, and a student who does not know
+  // that will reasonably conclude the grid is bad at phones. Both the warning
+  // and the closing quiz have to say so, and both have to name the fix.
+  const warning = pageOf(wd4Grid, 'p3-twelve').blocks
+    .find((b) => b.type === 'warning' && /every width/.test(b.md ?? ''));
+  assert.ok(warning, 'nothing warns that unqualified columns do not reflow');
+  assert.match(warning.md, /125/, 'the warning never gives the measured width of a third of a phone');
+  assert.match(warning.md, /col-12 col-md-4/, 'the warning never names the real spelling');
+  assert.ok(
+    pageOf(wd4Grid, 'p12-quiz-wrap-up').questions.some((q) => /col-4/.test(q.q) && /375/.test(q.explanation)),
+    'the closing quiz never examines the phone problem',
+  );
+});
+
+test('the negative margin is taught with its arithmetic, before the bug it causes', () => {
+  // Section 1 page 7 promised the container's 12 pixels of padding were there
+  // to meet something. This is the something, and the two have to agree.
+  const prose = proseOf(pageOf(wd4Grid, 'p6-gutters'));
+  assert.match(prose, /margin-left: -12px/, 'the negative margin is never written out');
+  assert.match(prose, /24/, 'the page never says where the visible gutter comes from');
+  assert.match(prose, /Section 1 page 7/, 'the page never closes the loop with the container padding');
+  const warning = pageOf(wd4Grid, 'p6-gutters').blocks
+    .find((b) => b.type === 'warning' && /overflow/.test(b.md ?? ''));
+  assert.ok(warning, 'nothing warns about a row outside a container');
+  assert.match(warning.md, /1016/, 'the warning never gives the measured overflow');
+  const taught = wd4Grid.pages.findIndex((p) => p.id === 'p6-gutters');
+  const used = wd4Grid.pages.findIndex((p) => p.id === 'p7-no-row-task');
+  assert.ok(taught < used, 'the gutter arithmetic comes after the task that depends on it');
+});
+
+test('every column task separates a real row from a bare d-flex', () => {
+  // The measurement that makes this module honest: a row gives 320 and any
+  // other flex container gives 312, because only a row has the negative
+  // margin. A floor or a wide tolerance would accept both.
+  ['p2-row-task', 'p7-no-row-task'].forEach((id) => {
+    const c = pageOf(wd4Grid, id).checks
+      .find((x) => x.box === 'width' && x.at === 992 && x.approx === 320);
+    assert.ok(c, `${id} never measures the 320px column width at 992`);
+    assert.ok(c.tolerance != null && c.tolerance < 8,
+      `${id} measures 320 with a tolerance of ${c.tolerance}, which also accepts the 312 a d-flex gives`);
+    assert.ok(c.every, `${id} measures one column rather than all of them`);
+  });
+  assert.ok(
+    pageOf(wd4Grid, 'p7-no-row-task').checks.some((c) => c.selector === '.d-flex' && c.count === 0),
+    'the fix-the-bug task never names d-flex as the wrong answer',
+  );
+});
+
+test('the equal-width columns are a range at 375 and an approx at 992', () => {
+  // An equal-width `col` has a flex-basis of 0, so at 375 the longest word in
+  // the cell can hold it open — measured 122.6 with the titles this section
+  // ships and 125 with short ones. A tight approx there would be grading the
+  // student's font. At 992 there is room and 320 is pure arithmetic.
+  ['p2-row-task', 'p7-no-row-task'].forEach((id) => {
+    const narrow = pageOf(wd4Grid, id).checks.find((c) => c.box === 'width' && c.at === 375);
+    assert.ok(narrow, `${id} never measures at phone width`);
+    assert.equal(narrow.approx, undefined, `${id} grades an equal-width col with approx at 375`);
+    assert.ok(narrow.min && narrow.max, `${id}'s 375 width check is not a range`);
+    assert.ok(narrow.max - narrow.min >= 60, `${id}'s 375 range is too tight to survive another font`);
+    assert.ok(narrow.max < 300, `${id}'s 375 range is so wide that a full-width block would pass`);
+  });
+  // col-N is a straight percentage and IS exact at both widths, which is why
+  // the six-column task can use an approx at 375 where the others cannot.
+  const exact = pageOf(wd4Grid, 'p9-wrap-task').checks.find((c) => c.box === 'width' && c.at === 375);
+  assert.equal(exact.approx, 125, 'the col-4 task does not pin the exact third of a phone screen');
+});
+
+test('the wrapping task is graded by the height of the row', () => {
+  // Width alone cannot tell "six thirds" from "two rows of three": both give
+  // 320. The row's height is what says how many lines there are — 80 for one,
+  // 160 for two, 240 for three — and a rel check cannot describe a wrapped row
+  // at all.
+  const checks = pageOf(wd4Grid, 'p9-wrap-task').checks;
+  const height = checks.find((c) => c.selector === '#films' && c.box === 'height' && c.at === 992);
+  assert.ok(height, 'nothing measures how many lines the row wrapped onto');
+  assert.ok(height.min > 80 && height.max < 240,
+    `a window of ${height.min} to ${height.max} does not separate one line from three`);
+  assert.ok(
+    checks.some((c) => c.selector === '.row' && c.count === 1),
+    'nothing stops two fixed rows of three being used instead of one wrapping row',
+  );
+  assert.ok(
+    checks.some((c) => c.selector === '.film.col' && c.count === 0),
+    'nothing catches a plain col being left on beside the sized one',
+  );
+});
+
+test('the mixing task keeps the two plain columns untouched', () => {
+  // The lesson is "name the one column you care about": sizing all three is a
+  // correct-looking page and three decisions that have to keep agreeing.
+  const checks = pageOf(wd4Grid, 'p11-feature-task').checks;
+  assert.ok(
+    checks.some((c) => c.selector === '.film.col' && c.count === 2),
+    'nothing requires the other two columns to stay as plain cols',
+  );
+  assert.ok(
+    checks.some((c) => c.selector === '.feature.col' && c.count === 0),
+    'nothing catches col and col-6 both being left on the feature',
+  );
+  const others = checks.find((c) => c.selector === '.film.col' && c.approx === 240);
+  assert.ok(others && others.every, 'nothing measures what the plain columns were left with');
+});
+
+test('rows nested inside columns are taught before nothing grades them', () => {
+  // Nesting is real and useful and this section does NOT grade it: the inner
+  // row's numbers are correct geometry but the task would be "copy this shape",
+  // and the Mini Project exercises it in context. So it has to be taught
+  // properly in prose, with the measurement.
+  const prose = proseOf(pageOf(wd4Grid, 'p10-nesting'));
+  assert.match(prose, /320 pixels inside/, 'the nested measurement is never given');
+  assert.match(prose, /starts its count again from twelve|count starts again/,
+    'the page never says the inner row counts its own twelve');
+  assert.match(prose, /container`?[\s\S]{0,12}inside a[\s\S]{0,12}`?container/,
+    'the page never contrasts this with the nesting that does not work');
 });
 
 // --- The module is not released yet -----------------------------------------

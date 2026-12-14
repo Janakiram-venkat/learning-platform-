@@ -1,8 +1,9 @@
 // Module 4 — Bootstrap Grid System.
 //
 // The module's shape, from the "Final agreed syllabus" section of
-// CLAUDEwd3-5.md. Nothing is written yet: every entry in SECTIONS carries
-// `section: null`, which the sidebar shows as "(coming soon)".
+// CLAUDEwd3-5.md. Sections are written one at a time; an entry still carrying
+// `section: null` shows in the sidebar as "(coming soon)". The Module Challenge
+// and the Mini Project come after all six.
 //
 // This module is NOT visible in a production build — see MODULE_4_RELEASED in
 // ../index.js.
@@ -46,6 +47,7 @@
 // introduced. Bootstrap's navbar markup needs them, and Module 1 taught none.
 
 import wd4Setup from './wd4-setup';
+import wd4Grid from './wd4-grid';
 
 /**
  * Every section in the module, written or not.
@@ -54,7 +56,7 @@ import wd4Setup from './wd4-setup';
  */
 export const SECTIONS = [
   { id: 'wd4-setup', title: 'Loading a Framework', duration: '25 min', section: wd4Setup },
-  { id: 'wd4-grid', title: 'Rows and Twelve Columns', duration: '30 min', section: null },
+  { id: 'wd4-grid', title: 'Rows and Twelve Columns', duration: '30 min', section: wd4Grid },
   { id: 'wd4-breakpoints', title: 'Column Sizing per Breakpoint', duration: '30 min', section: null },
   { id: 'wd4-flex-utils', title: 'Grid Plus Flex Utilities', duration: '30 min', section: null },
   { id: 'wd4-visibility', title: 'Responsive Visibility Utilities', duration: '25 min', section: null },

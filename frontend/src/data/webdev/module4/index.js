@@ -50,6 +50,7 @@ import wd4Setup from './wd4-setup';
 import wd4Grid from './wd4-grid';
 import wd4Breakpoints from './wd4-breakpoints';
 import wd4FlexUtils from './wd4-flex-utils';
+import wd4Visibility from './wd4-visibility';
 
 /**
  * Every section in the module, written or not.
@@ -61,7 +62,7 @@ export const SECTIONS = [
   { id: 'wd4-grid', title: 'Rows and Twelve Columns', duration: '30 min', section: wd4Grid },
   { id: 'wd4-breakpoints', title: 'Column Sizing per Breakpoint', duration: '30 min', section: wd4Breakpoints },
   { id: 'wd4-flex-utils', title: 'Grid Plus Flex Utilities', duration: '30 min', section: wd4FlexUtils },
-  { id: 'wd4-visibility', title: 'Responsive Visibility Utilities', duration: '25 min', section: null },
+  { id: 'wd4-visibility', title: 'Responsive Visibility Utilities', duration: '25 min', section: wd4Visibility },
   { id: 'wd4-spacing', title: 'Spacing and Sizing Utilities', duration: '25 min', section: null },
 ];
 

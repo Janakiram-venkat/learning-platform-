@@ -31,6 +31,7 @@ import wd4Setup from './wd4-setup.js';
 import wd4Grid from './wd4-grid.js';
 import wd4Breakpoints from './wd4-breakpoints.js';
 import wd4FlexUtils from './wd4-flex-utils.js';
+import wd4Visibility from './wd4-visibility.js';
 
 // index.js is read as text rather than imported: its own imports are
 // extensionless (Vite resolves those, Node does not), and the registration is
@@ -39,7 +40,7 @@ const indexSource = readFileSync(fileURLToPath(new URL('./index.js', import.meta
 
 const FILE_KEYS = ['html', 'css', 'js'];
 
-const written = [wd4Setup, wd4Grid, wd4Breakpoints, wd4FlexUtils];
+const written = [wd4Setup, wd4Grid, wd4Breakpoints, wd4FlexUtils, wd4Visibility];
 const pageOf = (section, id) => section.pages.find((p) => p.id === id);
 const tasksOf = (section) => section.pages.filter((p) => p.type === 'task');
 const proseOf = (page) => (page.blocks || []).filter((b) => b.md).map((b) => b.md).join('\n');
@@ -1206,6 +1207,163 @@ test('the closing pattern puts the grid outside and the flex inside', () => {
     checks.some((c) => c.type === 'dom' && c.count === 0 && /\.card\.d-flex/.test(c.selector ?? '')),
     'nothing catches the flex classes landing on the column instead of the head',
   );
+});
+
+// --- Section 5: wd4-visibility ----------------------------------------------
+
+test('wd4-visibility is registered, and its title matches the sidebar entry', () => {
+  assert.match(indexSource, /import wd4Visibility from '\.\/wd4-visibility'/);
+  assert.match(
+    indexSource,
+    /id: 'wd4-visibility', title: 'Responsive Visibility Utilities', duration: '25 min', section: wd4Visibility/,
+  );
+});
+
+test('wd4-visibility covers every syllabus bullet', () => {
+  // CLAUDEwd3-5.md Module 4 Section 5: d-none and d-md-block and the pairs that
+  // actually work, the mobile-nav-versus-desktop-nav pattern, and the honest
+  // caveat that hiding content is not responsive design.
+  const ids = wd4Visibility.pages.map((p) => p.id);
+  ['p1-d-none', 'p3-the-pairs', 'p6-invisible', 'p7-the-caveat', 'p9-reflow-instead']
+    .forEach((id) => assert.ok(ids.includes(id), `missing the "${id}" page`));
+  const prose = allProse(wd4Visibility);
+  ['d-none d-md-block', 'd-md-none', 'invisible', 'd-md-flex']
+    .forEach((thing) => assert.ok(prose.includes(thing), `${thing} is never explained`));
+});
+
+test('every visibility check is geometry, never a style check on display', () => {
+  // Decision 6 in CLAUDEwd3-5.md, with no exemption. A hidden element's
+  // getBoundingClientRect is 0 by 0, which says it exactly; the probe element
+  // blockifies display, so a style check could not.
+  wd4Visibility.pages.forEach((page) => {
+    (page.checks || []).forEach((c, i) => {
+      assert.ok(
+        !(c.type === 'style' && /^(display|visibility)$/.test(c.prop ?? '')),
+        `${page.id} check #${i + 1} reads ${c.prop} as a computed value, which the probe element cannot resolve honestly`,
+      );
+    });
+  });
+  // ...and every task that hides something measures a zero box AND a real one.
+  tasksOf(wd4Visibility).forEach((page) => {
+    const boxes = page.checks.filter((c) => c.type === 'layout' && c.box);
+    assert.ok(boxes.length, `${page.id} measures no box at all`);
+    const widths = new Set(boxes.map((c) => c.at));
+    assert.ok(
+      widths.size >= 2,
+      `${page.id} measures the box at one width only, so "hidden everywhere" or "shown everywhere" would pass`,
+    );
+  });
+});
+
+test('every visibility task also checks the class names', () => {
+  // Geometry alone accepts a hand-written `display: none`, which has a zero box
+  // and is not the lesson. Verified against a real variant: the media-query
+  // version fails only on these checks.
+  tasksOf(wd4Visibility).forEach((page) => {
+    assert.ok(
+      page.checks.some((c) => c.type === 'dom' && /d-(none|md-none|md-block|lg-block)/.test(c.selector ?? '')),
+      `${page.id} never checks a visibility class, so hand-written CSS would pass it`,
+    );
+  });
+});
+
+test('the invisible class is named as a wrong route wherever it would be one', () => {
+  // Measured: `.invisible` keeps its box — 351 by 26 pixels, identical to the
+  // visible version — so the max: 0 checks already refuse it. The dom guard is
+  // what explains why, which is the part a student needs.
+  ['p2-hide-task', 'p4-nav-task', 'p10-reflow-task'].forEach((id) => {
+    const guard = pageOf(wd4Visibility, id).checks
+      .find((c) => c.type === 'dom' && /invisible/.test(c.selector ?? '') && c.count === 0);
+    assert.ok(guard, `${id} never names invisible as the wrong answer`);
+    assert.match(guard.message, /box/, `${id}'s invisible guard never says what visibility: hidden leaves behind`);
+  });
+  const prose = proseOf(pageOf(wd4Visibility, 'p6-invisible'));
+  assert.match(prose, /351 by 26|351 by 26 pixels/, 'the measured difference is never given');
+  assert.match(prose, /no infixes|has no infixes/, 'the page never says invisible takes no breakpoint');
+});
+
+test('the d-md-block-without-d-none bug is taught, then graded as a fix', () => {
+  // The exact bug CLAUDEwd3-5.md names for the Module Challenge, taught here
+  // first. Measured: visible at 375 AND at 992, which is why the symptom is
+  // "both navs are showing" rather than anything that looks like hiding.
+  const prose = proseOf(pageOf(wd4Visibility, 'p1-d-none'));
+  assert.match(prose, /visible at EVERY width|visible at every width/,
+    'page 1 never says what d-md-block does on its own');
+  const page = pageOf(wd4Visibility, 'p8-fix-the-pair-task');
+  assert.match(page.starter.html, /class="d-md-block"/, 'the fix-the-bug starter does not contain the documented bug');
+  // `d-md-none` contains `d-none` as a substring, so the word boundary matters.
+  assert.doesNotMatch(page.starter.html, /class="[^"]*d-none/, 'the starter already has the missing class');
+  assert.match(page.solution.html, /d-none d-md-block/, 'the solution is not the paired spelling');
+  assert.ok(
+    page.checks.some((c) => c.type === 'dom' && /d-md-block/.test(c.selector ?? '') && c.count === 1),
+    'nothing stops the student deleting the d-md-block instead of pairing it',
+  );
+});
+
+test('the nav swap grades exactly one nav visible at each width', () => {
+  // Four checks, two per nav, because either one alone is satisfied by a wrong
+  // answer: "the full nav is hidden on a phone" is true of a nav hidden
+  // everywhere.
+  const checks = pageOf(wd4Visibility, 'p4-nav-task').checks;
+  [['#mobile-nav', 375, 'min'], ['#mobile-nav', 992, 'max'],
+    ['#desktop-nav', 375, 'max'], ['#desktop-nav', 992, 'min']]
+    .forEach(([selector, at, mode]) => assert.ok(
+      checks.some((c) => c.selector === selector && c.at === at && c[mode] != null),
+      `nothing checks that ${selector} is ${mode === 'max' ? 'hidden' : 'shown'} at ${at}`,
+    ));
+  assert.ok(
+    checks.some((c) => c.count === 0 && /#mobile-nav\.d-none|#desktop-nav\.d-md-none/.test(c.selector ?? '')),
+    'nothing catches the two navs being given each other\'s classes',
+  );
+});
+
+test('the caveat page states all of what the pattern costs', () => {
+  // An explicit syllabus bullet, and the section would be advertising without
+  // it. Four costs, the rule of thumb, and the forward pointer.
+  const prose = proseOf(pageOf(wd4Visibility, 'p7-the-caveat'));
+  assert.match(prose, /in the page twice/, 'the duplication cost is never named');
+  assert.match(prose, /two things to keep in sync|keep in sync/, 'the maintenance cost is never named');
+  assert.match(prose, /screen reader/, 'the screen-reader question is never raised');
+  assert.match(prose, /painting instruction/, 'the page never says display: none still downloads the content');
+  const warning = pageOf(wd4Visibility, 'p7-the-caveat').blocks
+    .find((b) => b.type === 'warning' && /decoration/.test(b.md ?? ''));
+  assert.ok(warning, 'nothing gives the hide-decoration-never-content rule');
+  assert.match(warning.md, /Module 5 Section 6/, 'the warning never points forward to the accessibility section');
+});
+
+test('reflowing is given as the default and hiding as the exception', () => {
+  // The constructive half. Measured both ways: the hidden sidebar is 0 wide at
+  // 375 and 240 at 992; the reflowed one is 375 and 240 — identical on the
+  // laptop and content on the phone.
+  const prose = proseOf(pageOf(wd4Visibility, 'p9-reflow-instead'));
+  assert.match(prose, /col-12 col-lg-3/, 'the reflow alternative is never shown');
+  assert.match(prose, /Reflowing is the|reflowing is the/, 'the page never states which is the default');
+  assert.match(prose, /would I delete this/, 'the page never gives the question to ask before hiding');
+  ['Module 3 Section 1', 'Module 3 Section 5'].forEach((ref) => assert.ok(
+    prose.includes(ref), `the page never points at ${ref} for the tools it is recommending`,
+  ));
+});
+
+test('the reflow task is a deletion, and refuses the half-done version', () => {
+  // Taking only the d-none off leaves a d-lg-block that says nothing useful,
+  // and it is the thing a student will do. Verified against a real variant:
+  // every geometry check passes and the dom guard is what refuses it.
+  const page = pageOf(wd4Visibility, 'p10-reflow-task');
+  assert.match(page.starter.html, /d-none d-lg-block/, 'the starter is not hiding anything');
+  assert.doesNotMatch(page.solution.html, /d-none|d-lg-block/, 'the solution still hides or reveals something');
+  assert.ok(
+    page.checks.some((c) => c.selector === '.d-none' && c.count === 0),
+    'nothing requires the hiding to be gone',
+  );
+  assert.ok(
+    page.checks.some((c) => c.count === 0 && /d-lg-block/.test(c.selector ?? '')),
+    'nothing catches the leftover d-lg-block',
+  );
+  ['col-12', 'col-lg-3'].forEach((klass) => assert.ok(
+    page.checks.some((c) => c.type === 'dom' && c.selector === `#extras.${klass}` && c.count === 1),
+    `nothing pins the ${klass} that does the actual work`,
+  ));
+  assert.match(page.prompt, /deletion rather than an addition/, 'the prompt never says this is a deletion');
 });
 
 // --- The module is not released yet -----------------------------------------

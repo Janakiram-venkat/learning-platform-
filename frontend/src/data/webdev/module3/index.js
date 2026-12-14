@@ -99,9 +99,15 @@ export const MODULE = {
     'that reflow a card built at one fixed width, in the sidebar.',
   // Shown when the student FINISHES the Mini Project. See projectOutro in
   // lib/webdev/outro.js.
+  // Names no later module on purpose: Module 4 is not released, and a
+  // celebration that points at a module a student cannot open is a promise the
+  // sidebar does not keep. The released-aware "what comes next" sentence is
+  // sectionOutro's job, because the registry can tell it whether the next
+  // module exists and this string cannot.
   projectOutro:
     'That page fits any screen now, and nothing about it is pinned to a number you guessed. ' +
-    'Module 4 picks the same ideas up again with Bootstrap doing the arithmetic for you.',
+    'Everything a framework does for a layout, you have now done by hand — which is the only ' +
+    'order in which either of them makes much sense.',
 };
 
 // Author-time safety net: validate every written section once, on import.

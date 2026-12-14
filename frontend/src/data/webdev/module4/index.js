@@ -52,6 +52,7 @@ import wd4FlexUtils from './wd4-flex-utils';
 import wd4Visibility from './wd4-visibility';
 import wd4Spacing from './wd4-spacing';
 import wd4Challenge from './wd4-challenge';
+import wd4Project from './wd4-project';
 
 /**
  * Every section in the module, written or not.
@@ -85,14 +86,18 @@ export const SECTIONS = [
 export const CHALLENGE = wd4Challenge;
 
 /**
- * The Mini Project — "Responsive Hero Section", five milestones plus a rubric.
- * Recorded against `module104` in `completedProjects`.
+ * The Mini Project — "Responsive hero section", five milestones plus a rubric.
  *
- * Its starter is a semantic HTML hero skeleton carrying ZERO Bootstrap classes,
- * with `libs: ['bootstrap']`, so every milestone is "add the right classes"
- * rather than "write the CSS". No `continuesFrom`.
+ * Kept out of SECTIONS for exactly the reason the challenge is, and recorded
+ * against `module104` in `completedProjects` — see lib/webdev/project.js.
+ *
+ * Its starter is a semantic HTML hero skeleton carrying ZERO Bootstrap classes —
+ * no class attribute at all — with `libs: ['bootstrap']`, so every milestone is
+ * "add the right classes" rather than "write the CSS". No `continuesFrom`:
+ * Module 3's project ends with a hand-written responsive stylesheet, which is
+ * the opposite of what this one needs to start from.
  */
-export const PROJECT = null;
+export const PROJECT = wd4Project;
 
 export const MODULE = {
   // 104. See ../module1/index.js for why these are 10x and not 1-10.
@@ -109,9 +114,18 @@ export const MODULE = {
     'That is Module 4 reviewed: containers, rows, columns per breakpoint, flex utilities, ' +
     'visibility and the spacing scale. The Mini Project is the last piece of the module — five ' +
     'milestones that build a responsive hero section, in the sidebar.',
+  // Shown when the student FINISHES the Mini Project. See projectOutro in
+  // lib/webdev/outro.js.
+  //
+  // Deliberately names no later module. Module 5 is not released, and a
+  // celebration that points at a module a student cannot open is a promise the
+  // sidebar does not keep — the released-aware "what comes next" sentence is
+  // sectionOutro's job, and it only has one because the registry can tell it
+  // whether the next module exists.
   projectOutro:
-    'A hero section that reflows on its own, built out of class names rather than media queries. ' +
-    'Module 5 is where the same page starts to look finished.',
+    'A hero section that reflows on its own, built out of class names rather than media ' +
+    'queries — and there is not one line of CSS in the file. Nothing on it is pinned to a ' +
+    'width you guessed, and nothing in it is a technique you had not already written by hand.',
 };
 
 // Author-time safety net: validate every written section once, on import.

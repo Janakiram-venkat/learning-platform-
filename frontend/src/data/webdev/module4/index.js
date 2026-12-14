@@ -45,13 +45,15 @@
 // elements (<header>, <nav>, <main>, <section>, <footer>, <span>) were
 // introduced. Bootstrap's navbar markup needs them, and Module 1 taught none.
 
+import wd4Setup from './wd4-setup';
+
 /**
  * Every section in the module, written or not.
  *
  * @type {Array<{ id: string, title: string, duration: string, section: object|null }>}
  */
 export const SECTIONS = [
-  { id: 'wd4-setup', title: 'Loading a Framework', duration: '25 min', section: null },
+  { id: 'wd4-setup', title: 'Loading a Framework', duration: '25 min', section: wd4Setup },
   { id: 'wd4-grid', title: 'Rows and Twelve Columns', duration: '30 min', section: null },
   { id: 'wd4-breakpoints', title: 'Column Sizing per Breakpoint', duration: '30 min', section: null },
   { id: 'wd4-flex-utils', title: 'Grid Plus Flex Utilities', duration: '30 min', section: null },

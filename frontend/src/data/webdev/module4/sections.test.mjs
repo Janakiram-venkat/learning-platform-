@@ -30,6 +30,7 @@ import { LIB_NAMES } from '../../../lib/webdev/libs.js';
 import wd4Setup from './wd4-setup.js';
 import wd4Grid from './wd4-grid.js';
 import wd4Breakpoints from './wd4-breakpoints.js';
+import wd4FlexUtils from './wd4-flex-utils.js';
 
 // index.js is read as text rather than imported: its own imports are
 // extensionless (Vite resolves those, Node does not), and the registration is
@@ -38,7 +39,7 @@ const indexSource = readFileSync(fileURLToPath(new URL('./index.js', import.meta
 
 const FILE_KEYS = ['html', 'css', 'js'];
 
-const written = [wd4Setup, wd4Grid, wd4Breakpoints];
+const written = [wd4Setup, wd4Grid, wd4Breakpoints, wd4FlexUtils];
 const pageOf = (section, id) => section.pages.find((p) => p.id === id);
 const tasksOf = (section) => section.pages.filter((p) => p.type === 'task');
 const proseOf = (page) => (page.blocks || []).filter((b) => b.md).map((b) => b.md).join('\n');
@@ -1028,6 +1029,183 @@ test('wd4-breakpoints hands off to Sections 4 and 5 by name', () => {
   assert.match(prose, /Section 4/, 'the closing page never points at the flex utilities');
   assert.match(prose, /Section 5/, 'the closing page never points at the visibility utilities');
   assert.match(prose, /flexbox/, 'the closing page never says what kind of question Section 4 answers');
+});
+
+// --- Section 4: wd4-flex-utils ----------------------------------------------
+
+test('wd4-flex-utils is registered, and its title matches the sidebar entry', () => {
+  assert.match(indexSource, /import wd4FlexUtils from '\.\/wd4-flex-utils'/);
+  assert.match(
+    indexSource,
+    /id: 'wd4-flex-utils', title: 'Grid Plus Flex Utilities', duration: '30 min', section: wd4FlexUtils/,
+  );
+});
+
+test('wd4-flex-utils covers every syllabus bullet', () => {
+  // CLAUDEwd3-5.md Module 4 Section 4: d-flex over Module 2's display: flex,
+  // justify-content-* / align-items- * / order-*, and flex-md-row and friends.
+  const ids = wd4FlexUtils.pages.map((p) => p.id);
+  ['p1-d-flex', 'p2-alignment', 'p4-direction-per-breakpoint', 'p7-order', 'p9-grid-plus-flex']
+    .forEach((id) => assert.ok(ids.includes(id), `missing the "${id}" page`));
+  const prose = allProse(wd4FlexUtils);
+  ['d-flex', 'justify-content-between', 'align-items-center', 'flex-md-row', 'order-first', 'gap-3']
+    .forEach((thing) => assert.ok(prose.includes(thing), `${thing} is never explained`));
+});
+
+test('wd4-flex-utils is a vocabulary, not a flexbox lesson', () => {
+  // Module 2 Section 5 taught flexbox from zero and graded six of its
+  // properties. The line here: each class is given as the declaration it sets,
+  // in a table, with no page explaining what the declaration does.
+  const prose = allProse(wd4FlexUtils);
+  assert.match(prose, /Module 2 Section 5/, 'nothing points back at what taught flexbox');
+  // Each utility family is presented as a class-to-declaration mapping.
+  [['d-flex', 'display: flex'], ['flex-column', 'flex-direction: column'],
+    ['justify-content-between', 'space-between'], ['order-first', 'order: -1']]
+    .forEach(([klass, decl]) => assert.ok(
+      prose.includes(klass) && prose.includes(decl),
+      `${klass} is taught without saying it is ${decl}`,
+    ));
+});
+
+test('the row-against-flex-row collision is called out', () => {
+  // They are one letter apart in the student's head and unrelated in fact, and
+  // the failure mode is a mysterious 12-pixel overhang. Verified in the
+  // browser: a `row` in place of a `d-flex` does NOT put two children on one
+  // line, because `.row > *` sets width: 100% and they wrap.
+  const prose = proseOf(pageOf(wd4FlexUtils, 'p1-d-flex'));
+  assert.match(prose, /`flex-row` is a[\s\S]{0,3}direction utility and `row` is a grid class/,
+    'the two are never distinguished');
+  assert.match(prose, /negative margin/, 'the page never says what a row has that flex-row does not');
+  assert.ok(
+    wd4FlexUtils.pages.filter((p) => p.type === 'quiz')
+      .flatMap((p) => p.questions).some((q) => /flex-row/.test(q.q)),
+    'the collision is never examined',
+  );
+});
+
+test('d-flex is never checked as a style, and always proved by geometry', () => {
+  // The standing rule, and it bites hardest in this section: `d-flex` is the
+  // one class here whose property cannot be read back. Every task that asks for
+  // it proves it with a rel check instead.
+  tasksOf(wd4FlexUtils).forEach((page) => {
+    const asksForFlex = /d-flex/.test(page.solution.html ?? '');
+    if (!asksForFlex) return;
+    assert.ok(
+      page.checks.some((c) => c.type === 'layout' && c.rel),
+      `${page.id} asks for d-flex and never measures whether the children ended up on one line`,
+    );
+    assert.ok(
+      page.checks.some((c) => c.type === 'dom' && /d-flex/.test(c.selector ?? '')),
+      `${page.id} asks for d-flex and never checks the class name`,
+    );
+  });
+});
+
+test('the alignment properties ARE checked as computed values, which is legitimate', () => {
+  // justify-content, align-items, flex-direction and order all report the
+  // authored value back from the real element — verified in the browser. They
+  // are not display, and the blanket "no style checks" reading of the rule
+  // would leave this section with nothing to grade but geometry that cannot
+  // tell centre from space-between.
+  const checks = pageOf(wd4FlexUtils, 'p3-masthead-task').checks;
+  assert.ok(
+    checks.some((c) => c.type === 'style' && c.prop === 'justify-content' && c.value === 'space-between'),
+    'nothing checks the computed justify-content, so centred would pass',
+  );
+  assert.ok(
+    checks.some((c) => c.type === 'style' && c.prop === 'align-items' && c.value === 'center'),
+    'nothing checks the computed align-items, so the most-forgotten class would pass',
+  );
+});
+
+test('every direction task grades the narrow width as stacked and the wide one as a row', () => {
+  const checks = pageOf(wd4FlexUtils, 'p6-direction-task').checks;
+  assert.ok(checks.some((c) => c.rel === 'stacked' && c.at === 375), 'nothing checks the phone column');
+  assert.ok(checks.some((c) => c.rel === 'sameRow' && c.at === 992), 'nothing checks the laptop row');
+  assert.ok(
+    checks.some((c) => c.type === 'dom' && c.selector === '#panels.flex-md-row' && c.count === 1),
+    'nothing requires the infixed direction class',
+  );
+  assert.ok(
+    checks.some((c) => c.type === 'dom' && c.count === 0 && /flex-row|flex-md-column/.test(c.selector ?? '')),
+    'nothing catches the ladder being written upside down',
+  );
+});
+
+test('the gap is graded on both axes, because gap-3 sets the shorthand', () => {
+  // Measured: row-gap and column-gap are both 16 at both widths. Checking one
+  // axis only would accept a gx- or gy- style half-answer.
+  const checks = pageOf(wd4FlexUtils, 'p6-direction-task').checks;
+  assert.ok(
+    checks.some((c) => c.prop === 'row-gap' && c.approx === 16 && c.at === 375),
+    'nothing checks the gap between the stacked panels',
+  );
+  assert.ok(
+    checks.some((c) => c.prop === 'column-gap' && c.approx === 16 && c.at === 992),
+    'nothing checks the gap between the side-by-side panels',
+  );
+  assert.ok(
+    checks.some((c) => c.type === 'dom' && /gap-3/.test(c.selector ?? '')),
+    'nothing requires the gap class, so a margin on the panels would pass',
+  );
+});
+
+test('order admits that its layout cannot be measured, in the page AND the prompt', () => {
+  // A layout check measures a box and compares vertical overlap, and swapping
+  // two columns changes neither — so there is no measurement that can see the
+  // result. The task grades the computed order and the class names, and both
+  // say so rather than implying the grader looked at the picture.
+  const warning = pageOf(wd4FlexUtils, 'p7-order').blocks
+    .find((b) => b.type === 'warning' && /cannot see which column/.test(b.md ?? ''));
+  assert.ok(warning, 'nothing admits the grading limitation');
+  assert.match(warning.md, /keyboard|screen reader/, 'the accessibility half of the warning is missing');
+  assert.match(
+    pageOf(wd4FlexUtils, 'p8-order-task').prompt, /swapping two columns changes no box/,
+    'the prompt never admits what its checks prove',
+  );
+});
+
+test('the order task pins both ends of the ladder exactly', () => {
+  // Measured: order-first is -1 at every width and order-md-last is 6 from 768
+  // up, so the pair is -1 at 375 and 6 at 992 and a tolerance of 0 is safe. A
+  // default tolerance of 1 would let the unstyled 0 pass the -1 check.
+  const checks = pageOf(wd4FlexUtils, 'p8-order-task').checks;
+  const narrow = checks.find((c) => c.selector === '#poster' && c.at === 375 && c.prop === 'order');
+  const wide = checks.find((c) => c.selector === '#poster' && c.at === 992 && c.prop === 'order');
+  assert.ok(narrow && narrow.approx === -1 && narrow.tolerance === 0,
+    'the 375 order check does not pin -1 exactly, so an unstyled 0 would pass it');
+  assert.ok(wide && wide.approx === 6 && wide.tolerance === 0,
+    'the 992 order check does not pin 6 exactly');
+  assert.ok(
+    checks.some((c) => c.selector === '.row > section:first-child#poster' && c.count === 0),
+    'nothing stops the markup being reordered instead, which is the thing order exists to avoid',
+  );
+  assert.ok(
+    checks.some((c) => c.selector === '#story' && c.prop === 'order' && c.approx === 0),
+    'nothing stops both columns being given an order',
+  );
+});
+
+test('the closing pattern puts the grid outside and the flex inside', () => {
+  // The division worth taking away: breakpoints belong to the grid, and the
+  // inside of a cell usually works at any width. Measured on the cards: one
+  // line at 375 and at 992 with no infix anywhere inside the card.
+  const prose = proseOf(pageOf(wd4FlexUtils, 'p9-grid-plus-flex'));
+  assert.match(prose, /breakpoints[\s\S]{0,3}usually belong to the grid/, 'the division is never stated');
+  assert.match(prose, /mt-auto/, 'the push-to-the-bottom pattern is never shown');
+  const checks = pageOf(wd4FlexUtils, 'p10-cards-task').checks;
+  assert.ok(
+    checks.some((c) => c.selector === '.card' && c.box === 'width' && c.approx === 320),
+    'the cards task never pins the grid half it is not supposed to change',
+  );
+  assert.ok(
+    checks.some((c) => c.type === 'style' && c.every && c.prop === 'justify-content'),
+    'the cards task grades one card rather than all three',
+  );
+  assert.ok(
+    checks.some((c) => c.type === 'dom' && c.count === 0 && /\.card\.d-flex/.test(c.selector ?? '')),
+    'nothing catches the flex classes landing on the column instead of the head',
+  );
 });
 
 // --- The module is not released yet -----------------------------------------

@@ -1645,11 +1645,18 @@ test('Module 4 is still unreleased, and no earlier module has been released', ()
   assert.match(registry, /MODULE_2_RELEASED\s*=\s*false/, 'Module 2 has been released by a Module 4 change');
 });
 
-test('the challenge and the project are still unwritten', () => {
-  // Deliberately out of scope for the section phases. A stub that became a
-  // section would be counted as a lesson everywhere in the app.
-  assert.match(indexSource, /export const CHALLENGE = null/);
-  assert.match(indexSource, /export const PROJECT = null/);
+test('the challenge and the project are registered outside SECTIONS', () => {
+  // Whether they are written or not, neither may become a section: a section is
+  // counted as a lesson everywhere in the app (sidebar, course progress,
+  // `completedLessons`), and these two are an assignment and a project. Their
+  // own content rules are tested in challenge.test.mjs and project.test.mjs.
+  const list = indexSource.slice(
+    indexSource.indexOf('export const SECTIONS'),
+    indexSource.indexOf('export const CHALLENGE'),
+  );
+  assert.doesNotMatch(list, /wd4Challenge|wd4Project/, 'the challenge or the project is in SECTIONS');
+  assert.match(indexSource, /export const CHALLENGE = (wd4Challenge|null)/);
+  assert.match(indexSource, /export const PROJECT = (wd4Project|null)/);
 });
 
 test('every written section is registered, and the unwritten ones still say so', () => {

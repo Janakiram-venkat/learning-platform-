@@ -51,6 +51,7 @@ import wd4Breakpoints from './wd4-breakpoints';
 import wd4FlexUtils from './wd4-flex-utils';
 import wd4Visibility from './wd4-visibility';
 import wd4Spacing from './wd4-spacing';
+import wd4Challenge from './wd4-challenge';
 
 /**
  * Every section in the module, written or not.
@@ -67,13 +68,21 @@ export const SECTIONS = [
 ];
 
 /**
- * The Module Challenge — six tasks, pass mark 4, two of them "fix the bug":
- * columns outside a `.row`, and `d-md-none` where `d-none d-md-block` was
- * meant. Recorded against `module104` in `completedAssignments`.
+ * The Module Challenge — six tasks, pass mark 4, two of them "fix the bug".
  *
- * `null` until it is written.
+ * Kept out of SECTIONS for the reason Modules 1-3 keep theirs out: a section
+ * counts as a lesson everywhere else in the app (the sidebar lists it, course
+ * progress counts it, `completedLessons` records it), and this is an
+ * assignment, recorded against `module104` in `completedAssignments`. See
+ * lib/webdev/challenge.js.
+ *
+ * The two bugs are a PAIR THAT COMES TO THIRTEEN and a VISIBILITY PAIR ON THE
+ * WRONG ELEMENTS — deliberately not the two the syllabus first sketched
+ * ("columns outside a row" and "d-md-none where d-none d-md-block was meant"),
+ * because wd4-grid p7 and wd4-visibility p8 already grade exactly those, and a
+ * student who passed the sections would be shown the same puzzle twice.
  */
-export const CHALLENGE = null;
+export const CHALLENGE = wd4Challenge;
 
 /**
  * The Mini Project — "Responsive Hero Section", five milestones plus a rubric.

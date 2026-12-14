@@ -1,9 +1,8 @@
 // Module 4 — Bootstrap Grid System.
 //
 // The module's shape, from the "Final agreed syllabus" section of
-// CLAUDEwd3-5.md. Sections are written one at a time; an entry still carrying
-// `section: null` shows in the sidebar as "(coming soon)". The Module Challenge
-// and the Mini Project come after all six.
+// CLAUDEwd3-5.md. All six sections are written. The Module Challenge and the
+// Mini Project are not, and are still `null` below.
 //
 // This module is NOT visible in a production build — see MODULE_4_RELEASED in
 // ../index.js.
@@ -51,6 +50,7 @@ import wd4Grid from './wd4-grid';
 import wd4Breakpoints from './wd4-breakpoints';
 import wd4FlexUtils from './wd4-flex-utils';
 import wd4Visibility from './wd4-visibility';
+import wd4Spacing from './wd4-spacing';
 
 /**
  * Every section in the module, written or not.
@@ -63,7 +63,7 @@ export const SECTIONS = [
   { id: 'wd4-breakpoints', title: 'Column Sizing per Breakpoint', duration: '30 min', section: wd4Breakpoints },
   { id: 'wd4-flex-utils', title: 'Grid Plus Flex Utilities', duration: '30 min', section: wd4FlexUtils },
   { id: 'wd4-visibility', title: 'Responsive Visibility Utilities', duration: '25 min', section: wd4Visibility },
-  { id: 'wd4-spacing', title: 'Spacing and Sizing Utilities', duration: '25 min', section: null },
+  { id: 'wd4-spacing', title: 'Spacing and Sizing Utilities', duration: '25 min', section: wd4Spacing },
 ];
 
 /**

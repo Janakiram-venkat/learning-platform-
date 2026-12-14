@@ -32,6 +32,7 @@ import wd4Grid from './wd4-grid.js';
 import wd4Breakpoints from './wd4-breakpoints.js';
 import wd4FlexUtils from './wd4-flex-utils.js';
 import wd4Visibility from './wd4-visibility.js';
+import wd4Spacing from './wd4-spacing.js';
 
 // index.js is read as text rather than imported: its own imports are
 // extensionless (Vite resolves those, Node does not), and the registration is
@@ -40,7 +41,7 @@ const indexSource = readFileSync(fileURLToPath(new URL('./index.js', import.meta
 
 const FILE_KEYS = ['html', 'css', 'js'];
 
-const written = [wd4Setup, wd4Grid, wd4Breakpoints, wd4FlexUtils, wd4Visibility];
+const written = [wd4Setup, wd4Grid, wd4Breakpoints, wd4FlexUtils, wd4Visibility, wd4Spacing];
 const pageOf = (section, id) => section.pages.find((p) => p.id === id);
 const tasksOf = (section) => section.pages.filter((p) => p.type === 'task');
 const proseOf = (page) => (page.blocks || []).filter((b) => b.md).map((b) => b.md).join('\n');
@@ -1364,6 +1365,273 @@ test('the reflow task is a deletion, and refuses the half-done version', () => {
     `nothing pins the ${klass} that does the actual work`,
   ));
   assert.match(page.prompt, /deletion rather than an addition/, 'the prompt never says this is a deletion');
+});
+
+// --- Section 6: wd4-spacing -------------------------------------------------
+
+test('wd4-spacing is registered, and its title matches the sidebar entry', () => {
+  assert.match(indexSource, /import wd4Spacing from '\.\/wd4-spacing'/);
+  assert.match(
+    indexSource,
+    /id: 'wd4-spacing', title: 'Spacing and Sizing Utilities', duration: '25 min', section: wd4Spacing/,
+  );
+});
+
+test('wd4-spacing covers every syllabus bullet', () => {
+  // CLAUDEwd3-5.md Module 4 Section 6: the m/p scale with its pixel values,
+  // responsive variants, the g/gx/gy gutters, and w-/h- sizing.
+  const ids = wd4Spacing.pages.map((p) => p.id);
+  ['p1-the-scale', 'p3-responsive-spacing', 'p4-logical-sides', 'p7-gutters', 'p9-sizing']
+    .forEach((id) => assert.ok(ids.includes(id), `missing the "${id}" page`));
+  const prose = allProse(wd4Spacing);
+  ['mt-md-4', 'gx-', 'gy-', 'w-25', 'h-100', 'mx-auto']
+    .forEach((thing) => assert.ok(prose.includes(thing), `${thing} is never explained`));
+});
+
+test('the spacer scale is given with its pixel values', () => {
+  // The whole of what makes it learnable, and every number measured. A table of
+  // rem values alone would leave the student converting in their head.
+  const prose = proseOf(pageOf(wd4Spacing, 'p1-the-scale'));
+  ['0.25rem', '0.5rem', '1rem', '1.5rem', '3rem'].forEach((v) => assert.ok(
+    prose.includes(v), `the scale page never gives ${v}`,
+  ));
+  ['4', '8', '16', '24', '48'].forEach((px) => assert.ok(
+    prose.includes(`**${px}**`), `the scale page never gives ${px} pixels`,
+  ));
+  // ...and the grammar that builds a class name out of it.
+  ['`t`', '`b`', '`s`', '`e`', '`x`', '`y`'].forEach((letter) => assert.ok(
+    prose.includes(letter), `the side letter ${letter} is never given`,
+  ));
+  assert.match(prose, /Module 2 Section 4/, 'nothing points back at what taught margin and padding');
+});
+
+test('the ms-against-ml trap is warned about, since nothing can catch it', () => {
+  // `ml-3` is not a class in Bootstrap 5: it matches nothing and fails in
+  // silence, which makes it the single most common thing to copy off the
+  // internet and have do nothing. No check can refuse a class that is simply
+  // absent, so the warning is the whole of the defence.
+  const warning = pageOf(wd4Spacing, 'p1-the-scale').blocks
+    .find((b) => b.type === 'warning' && /ms-/.test(b.md ?? ''));
+  assert.ok(warning, 'nothing warns about the Bootstrap 4 margin spelling');
+  assert.match(warning.md, /not a class/, 'the warning never says ml- matches nothing');
+  assert.match(warning.md, /silen/, 'the warning never says the failure is silent');
+  assert.match(
+    allProse(wd4Spacing), /right-to-left|Arabic|Hebrew/,
+    'nothing says why the logical sides exist at all',
+  );
+});
+
+test('every spacing task measures the declaration AND something that moved', () => {
+  // `style` with `approx` at a named width is how a spacer is graded — it is a
+  // computed length and reports back exactly. But a class that was typed and
+  // did nothing would pass that alone, so every task pairs it with geometry.
+  ['p2-spacing-task', 'p6-responsive-task', 'p8-gutter-task'].forEach((id) => {
+    const checks = pageOf(wd4Spacing, id).checks;
+    assert.ok(
+      checks.some((c) => c.type === 'style' && /^(margin|padding)/.test(c.prop ?? '') && c.approx != null && c.at != null),
+      `${id} never measures a spacing value at a named width`,
+    );
+    assert.ok(
+      checks.some((c) => c.type === 'layout' && c.box),
+      `${id} never measures anything that the spacing moved`,
+    );
+  });
+});
+
+test('the responsive-spacing task separates the ladder from both flat answers', () => {
+  // Measured: the panel is 87 tall at 375 and 126 at 992 with the ladder; a flat
+  // mt-3 is 94 at 992 and a flat mt-5 is 119.5 at 375. The two height windows
+  // are what refuse those without needing a third grading width.
+  const checks = pageOf(wd4Spacing, 'p6-responsive-task').checks;
+  const narrow = checks.find((c) => c.box === 'height' && c.at === 375);
+  const wide = checks.find((c) => c.box === 'height' && c.at === 992);
+  assert.ok(narrow && narrow.max <= 105, `a 375 ceiling of ${narrow?.max} would accept a flat mt-5`);
+  assert.ok(wide && wide.min >= 100, `a 992 floor of ${wide?.min} would accept a flat mt-3`);
+  assert.ok(
+    checks.some((c) => c.prop === 'margin-top' && c.approx === 16 && c.at === 375),
+    'nothing pins the phone value',
+  );
+  assert.ok(
+    checks.some((c) => c.prop === 'margin-top' && c.approx === 48 && c.at === 992),
+    'nothing pins the laptop value',
+  );
+  assert.ok(
+    checks.some((c) => c.count === 0 && /mt-5|mt-md-3/.test(c.selector ?? '')),
+    'nothing names the near-miss classes',
+  );
+});
+
+test('the gutter page gives the two defaults that explain everything else', () => {
+  // The horizontal gutter is ALREADY 24, so g-4 changes nothing horizontally;
+  // the vertical one is ZERO, which is why a wrapped row has its lines touching.
+  // Both measured, and neither is guessable from the class name.
+  const prose = proseOf(pageOf(wd4Spacing, 'p7-gutters'));
+  assert.match(prose, /default horizontal gutter is already 24/, 'the horizontal default is never given');
+  assert.match(prose, /default vertical gutter is zero/, 'the vertical default is never given');
+  assert.match(prose, /312/, 'the g-0 measurement is never given');
+  assert.match(prose, /Section 2 page 6/, 'nothing connects the gutter back to where it was taken apart');
+});
+
+test('g-5 is warned about rather than graded, with the measurement', () => {
+  // It sets the horizontal gutter to 48, so the row pulls back 24 each side
+  // while its container pads 12 — a row 1008 wide inside a 992 page. No task
+  // asks for it and the largest gutter graded is g-4.
+  const warning = pageOf(wd4Spacing, 'p7-gutters').blocks
+    .find((b) => b.type === 'warning' && /g-5/.test(b.md ?? ''));
+  assert.ok(warning, 'nothing warns that g-5 overflows its container');
+  assert.match(warning.md, /1008/, 'the warning never gives the measured overflow');
+  tasksOf(wd4Spacing).forEach((page) => assert.doesNotMatch(
+    page.solution.html, /\bg-5\b/, `${page.id} asks for g-5, which overflows an ordinary container`,
+  ));
+  assert.ok(
+    pageOf(wd4Spacing, 'p8-gutter-task').checks.some((c) => c.count === 0 && /g-5/.test(c.selector ?? '')),
+    'the gutter task does not refuse g-5',
+  );
+});
+
+test('the gutter task grades both axes and the column width', () => {
+  // Three separate facts, and each one alone is satisfied by a wrong answer:
+  // gy-4 gives the vertical gutter and leaves the columns touching sideways,
+  // and a margin on the cards gives a similar picture with space outside the
+  // first and last.
+  const checks = pageOf(wd4Spacing, 'p8-gutter-task').checks;
+  assert.ok(
+    checks.some((c) => c.selector === '.film' && c.prop === 'padding-left' && c.approx === 12),
+    'nothing grades the horizontal gutter',
+  );
+  assert.ok(
+    checks.some((c) => c.selector === '.film' && c.prop === 'margin-top' && c.approx === 24),
+    'nothing grades the vertical gutter',
+  );
+  assert.ok(
+    checks.some((c) => c.selector === '#films' && c.prop === 'margin-top' && c.approx === -24),
+    'nothing grades the negative margin that cancels it',
+  );
+  const width = checks.find((c) => c.box === 'width' && c.at === 992);
+  assert.ok(width && width.approx === 320 && width.tolerance < 4,
+    'the 320 column width is not pinned tightly enough to refuse the 312 that g-0 gives');
+  assert.match(pageOf(wd4Spacing, 'p8-gutter-task').starter.html, /row g-0/,
+    'the starter does not have its gutters turned off');
+});
+
+test('the sizing classes are distinguished from the spacing scale and the grid', () => {
+  // The numbers look alike and mean different things: w-50 is half and p-5 is
+  // 48 pixels. And w- takes no infix, which is worth knowing before spending
+  // ten minutes looking for w-md-50.
+  const prose = proseOf(pageOf(wd4Spacing, 'p9-sizing'));
+  assert.match(prose, /percentages, not steps|percentage/, 'the page never says these are percentages');
+  assert.match(prose, /no infixes|w-md-50/, 'the page never says the sizing classes take no breakpoint');
+  assert.match(prose, /column class/, 'the page never draws the line against the grid');
+  ['234', '468', '702', '936'].forEach((n) => assert.ok(
+    prose.includes(n), `the sizing page never gives the ${n} measurement`,
+  ));
+});
+
+test('the centring task measures the auto margin itself', () => {
+  // Unusual and worth using: an auto margin resolves to a real number once the
+  // browser has worked it out — measured at 234 each side of a 468px box in a
+  // 936px container — so "is this centred" is a measurement rather than an
+  // inference from the class name.
+  const checks = pageOf(wd4Spacing, 'p10-sizing-task').checks;
+  ['margin-left', 'margin-right'].forEach((prop) => assert.ok(
+    checks.some((c) => c.type === 'style' && c.prop === prop && c.approx === 234 && c.at === 992),
+    `nothing measures the resolved ${prop}, so one-sided centring would pass`,
+  ));
+  const narrow = checks.find((c) => c.box === 'width' && c.at === 375);
+  assert.ok(narrow && narrow.approx === 175.5, 'nothing measures the narrow half, which is what refuses a pixel width');
+  assert.ok(
+    checks.some((c) => c.count === 0 && /col-6/.test(c.selector ?? '')),
+    'nothing catches a column class being used in place of a sizing class',
+  );
+});
+
+test('the section says when to stop using utilities', () => {
+  // The counterweight to a section that is entirely utilities, and it is the
+  // same argument Section 1 page 9 made about the framework as a whole.
+  const prose = proseOf(pageOf(wd4Spacing, 'p11-when-not-to'));
+  assert.match(prose, /wants a name/, 'nothing says when a class list should become a rule');
+  assert.match(prose, /padding on the parent/, 'the padding-over-margin habit is never given');
+});
+
+test('wd4-spacing closes the module and points at what comes next', () => {
+  // The last content page of the last section is the only place that can.
+  const prose = proseOf(pageOf(wd4Spacing, 'p11-when-not-to'));
+  assert.match(prose, /That is Module 4/, 'the closing page never says the module is over');
+  assert.match(prose, /Module Challenge/, 'the closing page never says what comes next');
+  assert.match(prose, /Mini Project/, 'the closing page never mentions the project');
+  assert.match(prose, /Module 5/, 'the closing page never points at the next module');
+  // All six sections are named in the summary, so a reshuffle cannot drop one.
+  ['Loading a framework', 'Rows and twelve columns', 'Column sizing per breakpoint',
+    'Flex utilities', 'Visibility utilities', 'Spacing and sizing']
+    .forEach((title) => assert.ok(prose.includes(title), `the summary never names "${title}"`));
+});
+
+// --- The module is complete ------------------------------------------------
+
+test('all six sections are written, and SECTIONS has no nulls left', () => {
+  const list = indexSource.slice(
+    indexSource.indexOf('export const SECTIONS'),
+    indexSource.indexOf('export const CHALLENGE'),
+  );
+  assert.ok(list.includes('wd4-spacing'), 'SECTIONS could not be found in index.js');
+  assert.doesNotMatch(list, /section: null/, 'a section is still unwritten');
+  assert.equal(written.length, 6, 'the module should have six written sections');
+});
+
+test('no section uses a Bootstrap class a LATER section teaches', () => {
+  // The real prerequisite rule, and it is about what the code DOES rather than
+  // what the prose says. A page may point forward — wd4-grid page 3 promises
+  // that Section 3 will fix the phone problem, and wd4-flex-utils page 9 shows
+  // the mt-auto card pattern as a named preview — but no example, starter or
+  // solution may USE a class the student has not met.
+  //
+  // Read as: by the time you reach section N, everything on the left of its row
+  // is still in the future.
+  const FORWARD = {
+    'wd4-setup': [
+      /\brow\b/, /\bcol(-|")/, /\bd-flex\b/, /\bjustify-content-/, /\bflex-(row|column)\b/,
+      /\bd-none\b/, /\b[mp][tbsexy]?-\d/, /\bg[xy]?-\d/, /\bw-\d/,
+    ],
+    'wd4-grid': [
+      /\bcol-(sm|md|lg|xl|xxl)-/, /\bd-flex\b/, /\bjustify-content-/, /\bflex-(row|column)\b/,
+      /\bd-none\b/, /\b[mp][tbsexy]?-\d/, /\bg[xy]?-\d/, /\bw-\d/,
+    ],
+    'wd4-breakpoints': [
+      /\bd-flex\b/, /\bjustify-content-/, /\bflex-(row|column)\b/,
+      /\bd-none\b/, /\b[mp][tbsexy]?-\d/, /\bg[xy]?-\d/, /\bw-\d/,
+    ],
+    // Section 4 may NAME h-100 and mt-auto in a tip — that is prose. What it may
+    // not do is put a numbered spacer or a gutter into a runnable file.
+    'wd4-flex-utils': [/\bd-none\b/, /\b[mp][tbsexy]?-\d/, /\bg[xy]?-\d/, /\bw-\d/],
+    'wd4-visibility': [/\b[mp][tbsexy]?-\d/, /\bg[xy]?-\d/, /\bw-\d/],
+    'wd4-spacing': [],
+  };
+
+  // THREE DOCUMENTED EXEMPTIONS, all in wd4-setup, and all the same idea: that
+  // section's job is to show what a framework page looks like BEFORE any of it
+  // has been taught. Page 1 opens with a page styled entirely by class names,
+  // page 7 needs a visible box to show that a container is not a layout, and
+  // page 9 puts a utility-class header beside the hand-written equivalent to
+  // make the cost argument. Each of those captions says the classes are
+  // explained later, and none of them is a task.
+  const SHOWCASE = ['p1-what-a-framework', 'p7-what-a-container-is-not', 'p9-the-cost'];
+
+  written.forEach((section) => {
+    const banned = FORWARD[section.id];
+    assert.ok(banned, `${section.id} has no forward-feature list, so nothing is checked`);
+    authoredHtml(section)
+      .filter(([where]) => !SHOWCASE.some((id) => where.startsWith(`${id} `)))
+      .forEach(([where, html]) => {
+      // Only the class attributes: the prose and the comments are allowed to
+      // point forward, and page 1 of wd4-setup shows a Bootstrap page on
+      // purpose before anything has been taught.
+      const classes = [...html.matchAll(/class="([^"]*)"/g)].map((m) => m[1]).join(' ');
+      banned.forEach((pattern) => assert.doesNotMatch(
+        classes, pattern,
+        `${where} uses ${pattern} , which a later section of this module teaches`,
+      ));
+    });
+  });
 });
 
 // --- The module is not released yet -----------------------------------------

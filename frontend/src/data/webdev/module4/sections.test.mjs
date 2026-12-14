@@ -29,6 +29,7 @@ import { DEFAULT_GRADING_WIDTH, WIDTH_SENSITIVE_CHECKS } from '../../../lib/webd
 import { LIB_NAMES } from '../../../lib/webdev/libs.js';
 import wd4Setup from './wd4-setup.js';
 import wd4Grid from './wd4-grid.js';
+import wd4Breakpoints from './wd4-breakpoints.js';
 
 // index.js is read as text rather than imported: its own imports are
 // extensionless (Vite resolves those, Node does not), and the registration is
@@ -37,7 +38,7 @@ const indexSource = readFileSync(fileURLToPath(new URL('./index.js', import.meta
 
 const FILE_KEYS = ['html', 'css', 'js'];
 
-const written = [wd4Setup, wd4Grid];
+const written = [wd4Setup, wd4Grid, wd4Breakpoints];
 const pageOf = (section, id) => section.pages.find((p) => p.id === id);
 const tasksOf = (section) => section.pages.filter((p) => p.type === 'task');
 const proseOf = (page) => (page.blocks || []).filter((b) => b.md).map((b) => b.md).join('\n');
@@ -130,7 +131,15 @@ const MODULE_4_TAGS = new Set(MODULE_3_TAGS);
  * 767/768 boundary, which cannot be graded at any other pair.
  */
 const GRADING_WIDTHS = [375, 992];
-const WIDTH_EXCEPTIONS = {};
+const WIDTH_EXCEPTIONS = {
+  // The one documented exception, and the reason it cannot be avoided:
+  // `col-sm-6` and `col-md-6` are INDISTINGUISHABLE at 375 (neither applies)
+  // and at 992 (both do), so the only widths that can grade the difference are
+  // the ones in between. 767 and 768 are one pixel apart on purpose — the task
+  // IS the min-width boundary. Measured: 540 per card at 767 against 270 for
+  // the bug, and 360 at 768 for both.
+  'p7-boundary-task': [767, 768],
+};
 
 // --- Structure --------------------------------------------------------------
 
@@ -830,6 +839,195 @@ test('rows nested inside columns are taught before nothing grades them', () => {
     'the page never says the inner row counts its own twelve');
   assert.match(prose, /container`?[\s\S]{0,12}inside a[\s\S]{0,12}`?container/,
     'the page never contrasts this with the nesting that does not work');
+});
+
+// --- Section 3: wd4-breakpoints ---------------------------------------------
+
+test('wd4-breakpoints is registered, and its title matches the sidebar entry', () => {
+  assert.match(indexSource, /import wd4Breakpoints from '\.\/wd4-breakpoints'/);
+  assert.match(
+    indexSource,
+    /id: 'wd4-breakpoints', title: 'Column Sizing per Breakpoint', duration: '30 min', section: wd4Breakpoints/,
+  );
+});
+
+test('wd4-breakpoints covers every syllabus bullet', () => {
+  // CLAUDEwd3-5.md Module 4 Section 3: the 576/768/992/1200 ladder, the
+  // col-12 col-md-6 col-lg-4 shape, and the min-width consequence that "below
+  // md" means 767.
+  const ids = wd4Breakpoints.pages.map((p) => p.id);
+  ['p1-the-infix', 'p3-the-four', 'p6-min-width', 'p8-pairing', 'p10-leaving-things-out']
+    .forEach((id) => assert.ok(ids.includes(id), `missing the "${id}" page`));
+  const prose = allProse(wd4Breakpoints);
+  ['col-12 col-md-6 col-lg-4', 'col-sm-6', 'col-md', 'mobile-first']
+    .forEach((thing) => assert.ok(prose.includes(thing), `${thing} is never explained`));
+});
+
+test('wd4-breakpoints gives all four breakpoint numbers and where they came from', () => {
+  const prose = proseOf(pageOf(wd4Breakpoints, 'p3-the-four'));
+  ['576', '768', '992', '1200'].forEach((n) => assert.ok(prose.includes(n), `the ${n} breakpoint is never named`));
+  ['sm', 'md', 'lg', 'xl'].forEach((i) => assert.ok(
+    new RegExp(`\`${i}\``).test(prose), `the ${i} infix is never named`,
+  ));
+  assert.match(prose, /no `xs` infix|There is no `xs`/, 'the page never explains why there is no xs');
+  assert.match(prose, /Module 3 Section 4/, 'nothing says 992 and 1200 were already met as media queries');
+});
+
+test('the min-width rule is stated once and not re-taught', () => {
+  // Module 3 Section 4 taught min-width ladders and graded two conditions. This
+  // section restates the rule in a sentence and spends its pages on the infix.
+  const prose = proseOf(pageOf(wd4Breakpoints, 'p6-min-width'));
+  assert.match(prose, /min-width/, 'the page never states the rule the whole section rests on');
+  assert.match(prose, /767/, 'the page never gives the width "below md" actually means');
+  assert.match(prose, /Module 3 Section 4/, 'the page never points back at what taught the ladder');
+  // ...and nowhere in the module is a media query written out as student code.
+  authoredHtml(wd4Breakpoints).forEach(([where, html]) => assert.doesNotMatch(
+    html, /@media/, `${where} writes a media query, which Module 3 Section 4 already graded`,
+  ));
+});
+
+test('the width switcher is called essential here, and still presentation only', () => {
+  // The preview pane is below every breakpoint this section teaches, so a
+  // correct answer and an empty one look identical in it. That has to be said
+  // outright, in this section, before the first task.
+  const tip = pageOf(wd4Breakpoints, 'p1-the-infix').blocks
+    .find((b) => b.type === 'tip' && /width switcher/i.test(b.md ?? ''));
+  assert.ok(tip, 'the section that most needs the switcher never mentions it');
+  assert.match(tip.md, /470/, 'the tip never says how narrow the preview pane is');
+  assert.match(tip.md, /below `md`|below every breakpoint/, 'the tip never says the pane is below the breakpoints');
+  assert.match(tip.md, /never change a verdict|cannot change a verdict/,
+    'the tip never says the switcher cannot move a verdict');
+  const taughtAt = wd4Breakpoints.pages.findIndex((p) => p.id === 'p1-the-infix');
+  const firstTask = wd4Breakpoints.pages.findIndex((p) => p.type === 'task');
+  assert.ok(taughtAt < firstTask, 'the switcher is pointed out after the first task needs it');
+});
+
+test('every ladder task grades the narrow rung as stacked and the wide one as a row', () => {
+  // The honest pair. A width alone can be reached by a hard-coded number; "the
+  // cards are stacked at 375 and side by side at 992" is the layout itself, and
+  // it is what the infix is for.
+  ['p2-md-task', 'p4-ladder-task', 'p9-sidebar-task'].forEach((id) => {
+    const checks = pageOf(wd4Breakpoints, id).checks;
+    assert.ok(
+      checks.some((c) => c.rel === 'stacked' && c.at === 375),
+      `${id} never checks that the narrow layout is stacked`,
+    );
+    assert.ok(
+      checks.some((c) => c.rel === 'sameRow' && c.at === 992),
+      `${id} never checks that the wide layout is a row`,
+    );
+    assert.ok(
+      checks.some((c) => c.type === 'dom' && /col-(md|lg)-/.test(c.selector ?? '')),
+      `${id} never checks for a breakpoint class, so a hand-written media query would pass`,
+    );
+  });
+});
+
+test('every ladder task refuses a class with no infix in it', () => {
+  // The single most common mistake: `col-6` where `col-md-6` was meant, which
+  // is a half on a phone too. The 375 width check catches it and a dom guard
+  // names it.
+  ['p2-md-task', 'p4-ladder-task'].forEach((id) => {
+    const checks = pageOf(wd4Breakpoints, id).checks;
+    const narrow = checks.find((c) => c.box === 'width' && c.at === 375);
+    assert.ok(narrow && narrow.min >= 300, `${id} does not require full width at 375`);
+    assert.ok(
+      checks.some((c) => c.type === 'dom' && c.count === 0 && /\.col(-\d|\b)/.test(c.selector ?? '')),
+      `${id} has no guard against an unqualified column class`,
+    );
+  });
+});
+
+test('the boundary task is the only one graded at 767 and 768, and says why', () => {
+  // The documented exception in WIDTH_EXCEPTIONS above. Its prompt has to carry
+  // the reason, because a student who sees two unfamiliar widths will otherwise
+  // assume the module changed its mind.
+  const page = pageOf(wd4Breakpoints, 'p7-boundary-task');
+  const widths = new Set(page.checks.filter((c) => c.at != null).map((c) => c.at));
+  assert.deepEqual([...widths].sort((a, b) => a - b), [767, 768]);
+  assert.match(page.prompt, /767/, 'the prompt never names the narrow grading width');
+  assert.match(page.prompt, /768/, 'the prompt never names the wide grading width');
+  assert.match(page.prompt, /indistinguishable|neither applies/,
+    'the prompt never says why 375 and 992 cannot grade this');
+  // ...and no other task in the module borrows those widths.
+  written.flatMap((s) => s.pages).filter((p) => p.id !== 'p7-boundary-task').forEach((p) => {
+    (p.checks || []).forEach((c) => assert.ok(
+      c.at == null || GRADING_WIDTHS.includes(c.at),
+      `${p.id} also grades at ${c.at}, and the boundary widths are one task's exception`,
+    ));
+  });
+});
+
+test('the boundary task cannot be passed by deleting the wide rung', () => {
+  // Taking `col-sm-6` off entirely makes the 767 measurement correct and leaves
+  // a page that never goes two across. The 768 check is what refuses it, and it
+  // is the reason the task needs both widths rather than just the narrow one.
+  const checks = pageOf(wd4Breakpoints, 'p7-boundary-task').checks;
+  const wide = checks.find((c) => c.at === 768 && c.box === 'width');
+  assert.ok(wide && wide.approx === 360, 'nothing pins the half-row width at 768');
+  assert.match(wide.message, /gone altogether/, 'the 768 message never names the deletion route');
+  assert.ok(
+    checks.some((c) => c.type === 'dom' && c.selector === '.film.col-sm-6' && c.count === 0),
+    'nothing catches col-sm-6 being left on beside the fix',
+  );
+  assert.ok(
+    checks.some((c) => c.type === 'dom' && c.selector === '.film.col-md-6' && c.count === 2),
+    'nothing requires the corrected infix',
+  );
+  // The starter really is broken in the documented way.
+  assert.match(pageOf(wd4Breakpoints, 'p7-boundary-task').starter.html, /col-sm-6/,
+    'the starter does not contain the sm/md mix-up');
+});
+
+test('the sm-against-md band is given as a table of measurements', () => {
+  // It is the only way to make "these look identical at the two sizes you
+  // check" land. Both ends of the band and the width in the middle.
+  const prose = proseOf(pageOf(wd4Breakpoints, 'p6-min-width'));
+  ['270', '540', '360'].forEach((n) => assert.ok(
+    prose.includes(n), `the sm/md comparison never gives the ${n} measurement`,
+  ));
+  assert.match(prose, /576 and 767/, 'the page never names the band the bug lives in');
+  const warning = pageOf(wd4Breakpoints, 'p6-min-width').blocks
+    .find((b) => b.type === 'warning' && /up to this width/.test(b.md ?? ''));
+  assert.ok(warning, 'nothing says there is no max-width infix');
+  assert.match(warning.md, /col-6 col-md-12/, 'the warning never shows how to invert a ladder');
+});
+
+test('the pairing rule is stated per breakpoint, not once', () => {
+  // Section 2's "add up to twelve" applies at EVERY rung, and a pair that is
+  // wrong at one rung is a layout that is correct at the other two.
+  const prose = proseOf(pageOf(wd4Breakpoints, 'p8-pairing'));
+  assert.match(prose, /come to twelve/, 'the page never restates the twelve rule');
+  assert.match(prose, /fourteen/, 'the page never shows what a wrong pair does');
+  assert.ok(
+    pageOf(wd4Breakpoints, 'p9-sidebar-task').checks
+      .some((c) => c.selector === '#extras' && c.approx === 240 && /twelve/.test(c.message)),
+    'the sidebar task never explains the pairing in a message',
+  );
+});
+
+test('leaving out col-12 is taught as a nuance and deliberately not graded', () => {
+  // Measured identical at 375, 767, 768 and 992, because Bootstrap's `.row > *`
+  // already sets width: 100%. There is no measurement that could tell them
+  // apart, so the task checks require col-12 as a dom fact and the prose
+  // explains that the reason is the reader rather than the browser.
+  const prose = proseOf(pageOf(wd4Breakpoints, 'p10-leaving-things-out'));
+  assert.match(prose, /identical at every one|identical at every width/,
+    'the page never says the two render the same');
+  assert.match(prose, /width: 100%/, 'the page never gives the reason they render the same');
+  assert.match(prose, /Write it anyway/, 'the page never says what to do about it');
+  ['p4-ladder-task', 'p9-sidebar-task'].forEach((id) => assert.ok(
+    pageOf(wd4Breakpoints, id).checks.some((c) => c.type === 'dom' && /col-12/.test(c.selector ?? '')),
+    `${id} does not require col-12 as a dom fact, which is the only way it can be required`,
+  ));
+});
+
+test('wd4-breakpoints hands off to Sections 4 and 5 by name', () => {
+  // What the grid cannot do: anything inside a column, and not existing at all.
+  const prose = proseOf(pageOf(wd4Breakpoints, 'p10-leaving-things-out'));
+  assert.match(prose, /Section 4/, 'the closing page never points at the flex utilities');
+  assert.match(prose, /Section 5/, 'the closing page never points at the visibility utilities');
+  assert.match(prose, /flexbox/, 'the closing page never says what kind of question Section 4 answers');
 });
 
 // --- The module is not released yet -----------------------------------------

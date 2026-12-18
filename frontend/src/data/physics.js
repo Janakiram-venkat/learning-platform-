@@ -264,6 +264,112 @@ export const WIDGET_BLOCKS = {
     ],
     takeaway: 'Pressure = Force ÷ Area. Its unit is the pascal (Pa), which is N/m². The same force on a smaller area means more pressure.',
   },
+  'phy-force-push-pull': {
+    kind: 'force-arena',
+    mode: 'tug',
+    title: 'Tug of war',
+    hook: 'A push or a pull is a force. It has a size and a direction.',
+    hint: 'Change each team, or switch to same direction. Watch the net force.',
+    teams: [
+      { name: 'Team A', max: 600, start: 300 },
+      { name: 'Team B', max: 600, start: 300 },
+    ],
+    predict: {
+      question: 'Two teams pull a rope in opposite directions with exactly equal strength. What happens?',
+      options: ['Rope moves left', 'Rope moves right', 'Nothing moves'],
+      answer: 2,
+      explain: 'Equal forces in opposite directions cancel out. The net force is zero, so the rope stays put.',
+    },
+    takeaway:
+      'A force is a push or a pull with a size and a direction. Forces in the same direction add up. Forces in opposite directions subtract.',
+  },
+
+  'phy-force-effects': {
+    kind: 'force-arena',
+    mode: 'effects',
+    title: 'What a force can do',
+    hook: 'A force can start a ball, stop it, speed it up, turn it, or squash it.',
+    hint: 'Push, catch or squeeze the ball. The panel names the effect each time.',
+    predict: {
+      question: 'A ball is rolling right. You push it from the right side, toward the left. What can happen?',
+      options: ['It speeds up', 'It slows down or reverses', 'Nothing changes'],
+      answer: 1,
+      explain: 'A push against the motion slows the ball. A big enough push turns it around.',
+    },
+    takeaway:
+      'A force can make an object start moving, stop, speed up, slow down, change direction, or change shape.',
+  },
+
+  'phy-friction-cause': {
+    kind: 'force-arena',
+    mode: 'friction',
+    title: 'Why surfaces grip',
+    hook: 'A book slides across a table and stops. Nobody touched it.',
+    hint: 'Pull the block, then zoom in. Rougher surfaces have bigger bumps and grip harder.',
+    zoom: true,
+    predict: {
+      question: 'A book slides across a table and slowly stops. What stopped it?',
+      options: ['It ran out of push', 'A force from the table surface', 'Gravity pulling it sideways'],
+      answer: 1,
+      explain:
+        'Even a smooth table is bumpy up close. The bumps catch on the book, and that gives a force against the motion: friction.',
+    },
+    takeaway:
+      'Friction is a force between two surfaces in contact. It acts against motion, because the tiny bumps on both surfaces catch on each other.',
+  },
+
+  'phy-friction-types': {
+    kind: 'force-arena',
+    mode: 'friction',
+    title: 'Static, sliding, rolling',
+    hook: 'It is harder to start a heavy box moving than to keep it moving.',
+    hint: 'Pull slowly. Watch the spring balance rise, peak, then drop. Then try rollers.',
+    graph: true,
+    addons: ['rollers', 'bearings'],
+    surfaces: ['wood', 'carpet'],
+    predict: {
+      question: 'Which needs the least pull: dragging a box on the floor, or the same box on rollers?',
+      options: ['Dragging it', 'They are the same', 'On rollers'],
+      answer: 2,
+      explain: 'Rolling friction is much smaller than sliding friction, so rollers cut the pull a lot.',
+    },
+    takeaway:
+      'Static friction (before it moves) is bigger than sliding friction, and rolling friction is smallest. That is why the balance peaks, then drops, and why wheels help.',
+  },
+
+  'phy-friction-control': {
+    kind: 'force-arena',
+    mode: 'friction',
+    title: 'Increase it, reduce it',
+    hook: 'Sometimes we want more friction (shoe soles). Sometimes less (machine parts).',
+    hint: 'Switch things on and compare the pull needed to start moving.',
+    zoom: true,
+    addons: ['grease', 'powder', 'treads', 'rollers', 'bearings'],
+    surfaces: ['wood', 'carpet', 'sandpaper'],
+    predict: {
+      question: 'Which cuts friction the most: powder, grease, or ball bearings?',
+      options: ['Powder', 'Grease', 'Ball bearings'],
+      answer: 2,
+      explain: 'Ball bearings swap sliding for rolling, which beats any lubricant.',
+    },
+    takeaway:
+      'Friction can be increased (rougher surfaces, treads, pressing harder) or reduced (grease, powder, rollers, ball bearings).',
+  },
+
+  'phy-like-unlike': {
+    kind: 'force-arena',
+    mode: 'charges',
+    title: 'Repel or attract?',
+    hook: 'Why does a rubbed balloon push another balloon away?',
+    hint: 'Set each balloon to +, − or neutral. Change the amount of charge.',
+    predict: {
+      question: 'Two balloons are both rubbed with wool and hung side by side. What happens?',
+      options: ['They push apart', 'They pull together', 'Nothing'],
+      answer: 0,
+      explain: 'Both gain the same kind of charge, and like charges repel.',
+    },
+    takeaway: 'Like charges repel. Unlike charges attract. A neutral object shows neither.',
+  },
 };
 
 /**
@@ -370,6 +476,172 @@ export const LESSON_CONTENT = {
       'Convert cm² to m² by dividing by 10,000.',
       'Same force + smaller area = more pressure. That is how blades and pins work.',
       'Same force + bigger area = less pressure. That is how snowshoes and wide straps work.',
+    ],
+  },
+  'phy-force-push-pull': {
+    summary:
+      'Every push and every pull is a force. A force has a size and a direction, and when several forces act on one object, what matters is the total.',
+    sections: [
+      {
+        heading: 'A force is a push or a pull',
+        body: [
+          'Kicking a ball is a push. Opening a drawer is a pull. Both are forces, and we measure force in newtons (N). Lifting a small apple takes about 1 N.',
+          'A force always has two parts: how big it is, and which way it points. Two people pushing a door with the same strength from opposite sides do something very different from two people pushing from the same side.',
+        ],
+      },
+      {
+        heading: 'Forces add and cancel',
+        body: [
+          'When forces point the same way they add. Two friends pushing a stuck car give a bigger total than either one alone.',
+          'When they point opposite ways they subtract. In a tug of war the winning team wins by the difference between the forces, not by its full pull. If the two are equal, the net force is zero and the rope does not move.',
+        ],
+        formula: 'net force  =  bigger force  −  smaller force',
+        formulaNote: 'Use this when the two forces point in opposite directions.',
+      },
+    ],
+    misconception: {
+      heading: 'The trap',
+      body: 'No movement does not mean no force. A perfectly balanced tug of war has two big forces and a net force of zero.',
+    },
+    recap: [
+      'A force is a push or a pull, measured in newtons (N).',
+      'A force has a size and a direction.',
+      'Forces in the same direction add up.',
+      'Forces in opposite directions subtract, and equal ones cancel.',
+    ],
+  },
+
+  'phy-force-effects': {
+    summary:
+      'You cannot see a force, but you can see what it does. It can start an object moving, stop it, speed it up, slow it down, turn it, or change its shape.',
+    sections: [
+      {
+        heading: 'Six things a force can do',
+        body: [
+          'A footballer kicks a still ball and it starts moving. A goalkeeper catches it and it stops. A batter hits a ball that is already flying and it speeds up. A hockey stick sends it off in a new direction. Squeeze a lump of clay and it changes shape instead of moving.',
+        ],
+      },
+      {
+        heading: 'Reading the clues',
+        body: [
+          'If an object was moving and its speed or direction is now different, a force acted on it. If nothing at all changed, either no force acted or the forces cancelled each other out.',
+        ],
+      },
+    ],
+    recap: [
+      'A force can start or stop an object.',
+      'It can speed an object up or slow it down.',
+      'It can change the direction of motion.',
+      'It can change the shape of an object.',
+    ],
+  },
+
+  'phy-friction-cause': {
+    summary:
+      'Surfaces that look smooth are bumpy up close. When two of them slide past each other, the bumps catch, and that catching is the force called friction.',
+    sections: [
+      {
+        heading: 'What friction is',
+        body: [
+          'Friction is a force that acts between two surfaces that touch. It points against the motion, or against the way an object would move if it could.',
+          'It is why a sliding book stops, why you can walk without slipping, and why rubbing your hands together makes them warm.',
+        ],
+      },
+      {
+        heading: 'Why rougher surfaces grip harder',
+        body: [
+          'Zoom in on any surface and you find tiny hills and valleys. The hills of one surface lock into the valleys of the other.',
+          'Rougher surfaces have bigger bumps, so they lock together more and friction is bigger. Pressing the surfaces together harder makes the bumps lock deeper, so friction goes up too.',
+        ],
+      },
+    ],
+    misconception: {
+      heading: 'The trap',
+      body: 'Friction is not only a nuisance. Without it you could not walk, hold a pencil or stop a bicycle.',
+    },
+    recap: [
+      'Friction acts between surfaces that touch.',
+      'It acts against motion.',
+      'It is caused by tiny bumps catching on each other.',
+      'Rougher surfaces and harder pressing mean more friction.',
+    ],
+  },
+
+  'phy-friction-types': {
+    summary:
+      'Friction comes in three kinds. Static friction holds an object still, sliding friction acts once it moves, and rolling friction acts on wheels. They are not equal.',
+    sections: [
+      {
+        heading: 'Static friction is the biggest',
+        body: [
+          'Pull a heavy box with a spring balance. The reading rises while the box stays put, because static friction matches your pull. At one point friction can give no more, the box starts to slide, and the reading drops.',
+          'That peak is the force needed to get the box moving. It is bigger than the force needed to keep it moving.',
+        ],
+      },
+      {
+        heading: 'Rolling friction is the smallest',
+        body: [
+          'A wheel or roller turns instead of dragging, so the touching parts keep changing. That is why rolling friction is far smaller than sliding friction, and why rollers and ball bearings are used to move heavy things.',
+        ],
+      },
+    ],
+    recap: [
+      'Static friction acts before the object moves.',
+      'Sliding friction acts while it slides and is a little smaller.',
+      'Rolling friction is the smallest of the three.',
+      'The spring balance peaks just before the object starts to move.',
+    ],
+  },
+
+  'phy-friction-control': {
+    summary:
+      'Sometimes we need more friction and sometimes less. People change it on purpose with the surface, the pressing force and whatever sits between the surfaces.',
+    sections: [
+      {
+        heading: 'Increasing friction',
+        body: [
+          'Make surfaces rougher. Tyre treads, shoe soles and the grooves on a cricket bat handle all grip better because they add bumps. Pressing the surfaces together harder also raises friction.',
+        ],
+      },
+      {
+        heading: 'Reducing friction',
+        body: [
+          'A thin layer of grease or oil fills the valleys so the surfaces do not lock. Powder on a carrom board does the same job. Better still is swapping sliding for rolling, with rollers, wheels or ball bearings.',
+        ],
+      },
+    ],
+    recap: [
+      'Rougher surfaces and treads increase friction.',
+      'Grease, oil and powder reduce friction.',
+      'Rollers and ball bearings turn sliding into rolling.',
+      'Pressing surfaces together harder increases friction.',
+    ],
+  },
+
+  'phy-like-unlike': {
+    summary:
+      'Charged objects push or pull each other without touching. Whether it is a push or a pull depends on the kinds of charge involved.',
+    sections: [
+      {
+        heading: 'Two kinds of charge',
+        body: [
+          'There are two kinds of electric charge, called positive and negative. An object with equal amounts of both is neutral.',
+          'Rub a balloon on your hair and it picks up extra negative charge. The balloon is now charged.',
+        ],
+      },
+      {
+        heading: 'Like repels, unlike attracts',
+        body: [
+          'Two objects with the same kind of charge push each other apart. Two objects with opposite charges pull together.',
+          'This force works across a gap with no contact, so it is a non-contact force, like gravity and magnetism.',
+        ],
+      },
+    ],
+    recap: [
+      'There are two kinds of charge: positive and negative.',
+      'Like charges repel.',
+      'Unlike charges attract.',
+      'The force acts without the objects touching.',
     ],
   },
 };

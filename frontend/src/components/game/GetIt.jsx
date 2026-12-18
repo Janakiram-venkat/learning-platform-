@@ -12,7 +12,7 @@ function Stage({ children, className = '' }) {
   return (
     <svg
       viewBox={`0 0 ${W} ${H}`}
-      className={`w-full rounded-xl border-2 border-ink bg-[#0B1020] ${className}`}
+      className={`w-full rounded-md border border-line bg-[#0B1020] ${className}`}
       style={{ aspectRatio: `${W} / ${H}`, touchAction: 'none' }}
     >
       {children}
@@ -31,7 +31,7 @@ function Readout({ items }) {
   return (
     <div className="mt-3 flex flex-wrap gap-2">
       {items.map((it) => (
-        <span key={it.label} className="rounded-lg border-2 border-ink bg-white px-3 py-1.5 font-mono text-sm font-bold text-ink">
+        <span key={it.label} className="rounded-md border border-line bg-white px-3 py-1.5 font-mono text-sm font-semibold text-ink">
           {it.label} = <span className="text-pcb">{it.value}</span>
         </span>
       ))}
@@ -78,7 +78,7 @@ function Coordinates({ look = '🐱' }) {
         </Stage>
       </div>
       <Readout items={[{ label: 'x', value: pos.x }, { label: 'y', value: pos.y }]} />
-      <p className="mt-2 text-sm text-ink/60">
+      <p className="mt-2 text-sm text-ink-muted">
         Drag the sprite. Notice <strong>y gets bigger as you go DOWN</strong>, and that surprises everyone at first.
       </p>
     </div>
@@ -121,7 +121,7 @@ function Velocity({ look = '🚀' }) {
       </Stage>
       <div className="mt-3 space-y-2">
         {[['dx (across)', dx, setDx], ['dy (down)', dy, setDy]].map(([label, val, set]) => (
-          <label key={label} className="flex items-center gap-3 text-sm font-bold text-ink">
+          <label key={label} className="flex items-center gap-3 text-sm font-semibold text-ink">
             <span className="w-28 shrink-0">{label}</span>
             <input
               type="range" min="-6" max="6" step="1" value={val}
@@ -132,7 +132,7 @@ function Velocity({ look = '🚀' }) {
           </label>
         ))}
       </div>
-      <p className="mt-2 text-sm text-ink/60">
+      <p className="mt-2 text-sm text-ink-muted">
         Every frame the sprite does <code className="rounded bg-ink/8 px-1">x = x + dx</code>. Slide both to 0 and it stops dead.
       </p>
     </div>
@@ -164,7 +164,7 @@ function FrameStepper({ start = 40, step = 8, lines }) {
           <text x={wrapped} y={H / 2} fontSize="28" textAnchor="middle" dominantBaseline="central">🚀</text>
           <text x="6" y="16" fill="#ffffff80" fontSize="11" fontFamily="monospace">frame {frame}</text>
         </Stage>
-        <div className="rounded-xl border-2 border-ink bg-ink p-3 font-mono text-xs leading-relaxed text-white/85">
+        <div className="rounded-md border border-line bg-ink p-3 font-mono text-xs leading-relaxed text-white/85">
           {code.map((l, i) => (
             <div key={i} className={i === code.length - 1 ? 'rounded bg-signal/25 px-1 text-signal' : 'px-1'}>
               {l}
@@ -180,25 +180,25 @@ function FrameStepper({ start = 40, step = 8, lines }) {
       <div className="mt-3 flex flex-wrap gap-2">
         <button
           onClick={() => setPlaying((p) => !p)}
-          className="lab-btn flex items-center gap-2 rounded-lg border-2 border-ink bg-white px-3 py-2 text-sm font-extrabold text-ink"
+          className="lab-btn flex items-center gap-2 rounded-md border border-pcb bg-white px-3 py-2 text-sm font-semibold text-pcb hover:bg-primary-tint active:bg-primary-tint-pressed"
         >
           {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
           {playing ? 'Pause' : 'Play'}
         </button>
         <button
           onClick={() => { setPlaying(false); setFrame((f) => f + 1); }}
-          className="lab-btn flex items-center gap-2 rounded-lg border-2 border-ink bg-signal px-3 py-2 text-sm font-extrabold text-ink"
+          className="lab-btn flex items-center gap-2 rounded-md bg-pcb px-3 py-2 text-sm font-semibold text-white hover:bg-primary-hover active:bg-primary-pressed"
         >
           <SkipForward className="h-4 w-4" /> One frame
         </button>
         <button
           onClick={() => { setPlaying(false); setFrame(0); }}
-          className="lab-btn flex items-center gap-2 rounded-lg border-2 border-ink bg-white px-3 py-2 text-sm font-extrabold text-ink"
+          className="lab-btn flex items-center gap-2 rounded-md border border-pcb bg-white px-3 py-2 text-sm font-semibold text-pcb hover:bg-primary-tint active:bg-primary-tint-pressed"
         >
           <RotateCcw className="h-4 w-4" /> Reset
         </button>
       </div>
-      <p className="mt-2 text-sm text-ink/60">
+      <p className="mt-2 text-sm text-ink-muted">
         A real game does this <strong>60 times every second</strong>. Press "One frame" a few times: that's all
         movement is: a small change, over and over, too fast to see.
       </p>
@@ -241,18 +241,18 @@ function Collision() {
       >
         <Stage>
           <Grid />
-          <circle cx={target.x} cy={target.y} r={target.r} fill="none" stroke={touching ? '#00C48C' : '#ffffff35'} strokeWidth="2" strokeDasharray="5 4" />
-          <circle cx={pos.x} cy={pos.y} r={r} fill="none" stroke={touching ? '#00C48C' : '#ffffff35'} strokeWidth="2" strokeDasharray="5 4" />
+          <circle cx={target.x} cy={target.y} r={target.r} fill="none" stroke={touching ? '#01D3B8' : '#ffffff35'} strokeWidth="2" strokeDasharray="5 4" />
+          <circle cx={pos.x} cy={pos.y} r={r} fill="none" stroke={touching ? '#01D3B8' : '#ffffff35'} strokeWidth="2" strokeDasharray="5 4" />
           <text x={target.x} y={target.y} fontSize="30" textAnchor="middle" dominantBaseline="central">🍎</text>
           <text x={pos.x} y={pos.y} fontSize="30" textAnchor="middle" dominantBaseline="central">🧺</text>
         </Stage>
       </div>
       <div className="mt-3">
-        <span className={`rounded-lg border-2 border-ink px-3 py-1.5 font-mono text-sm font-bold ${touching ? 'bg-pcb text-white' : 'bg-white text-ink'}`}>
+        <span className={`rounded-md border border-line px-3 py-1.5 font-mono text-sm font-semibold ${touching ? 'bg-pcb text-white' : 'bg-white text-ink'}`}>
           basket.touching(apple) → {touching ? 'True' : 'False'}
         </span>
       </div>
-      <p className="mt-2 text-sm text-ink/60">
+      <p className="mt-2 text-sm text-ink-muted">
         Drag the basket. The dotted rings are the <strong>hitboxes</strong>: the invisible shapes the computer
         actually compares. It never sees the pictures, only the rings.
       </p>
@@ -287,12 +287,12 @@ function Gravity() {
   return (
     <div>
       <Stage>
-        <rect x="0" y="168" width={W} height="32" fill="#5B0DA8" />
+        <rect x="0" y="168" width={W} height="32" fill="#5D06C4" />
         <text ref={frogRef} x={W / 2} y="150" fontSize="28" textAnchor="middle" dominantBaseline="central">🐸</text>
       </Stage>
       <div className="mt-3 space-y-2">
         {[['gravity', g, setG, 0, 3, 0.25], ['jump power', jump, setJump, 4, 22, 1]].map(([label, val, set, min, max, stp]) => (
-          <label key={label} className="flex items-center gap-3 text-sm font-bold text-ink">
+          <label key={label} className="flex items-center gap-3 text-sm font-semibold text-ink">
             <span className="w-28 shrink-0">{label}</span>
             <input
               type="range" min={min} max={max} step={stp} value={val}
@@ -303,7 +303,7 @@ function Gravity() {
           </label>
         ))}
       </div>
-      <p className="mt-2 text-sm text-ink/60">
+      <p className="mt-2 text-sm text-ink-muted">
         Gravity doesn't change position: it changes <strong>speed</strong>, every frame. Low gravity feels like the
         moon; high gravity feels heavy and snappy. This one slider is most of what "game feel" means.
       </p>
@@ -350,7 +350,7 @@ function ListLoop({ mode = 'move', look = '🪨' }) {
             const shown = building ? n <= active || done : true;
             return (
               <g key={n} opacity={shown ? 1 : 0.12}>
-                {on && <circle cx={r.x} cy={r.y + (building ? 0 : 12)} r="22" fill="#FFB40A22" stroke="#FFB40A" strokeWidth="2" />}
+                {on && <circle cx={r.x} cy={r.y + (building ? 0 : 12)} r="22" fill="#FFB40A22" stroke="#FFA90E" strokeWidth="2" />}
                 <text
                   x={r.x}
                   y={r.y + (on && !building ? 12 : 0)}
@@ -367,7 +367,7 @@ function ListLoop({ mode = 'move', look = '🪨' }) {
             {active === -1 ? 'loop finished' : `rocks[${active}]`}
           </text>
         </Stage>
-        <div className="rounded-xl border-2 border-ink bg-ink p-3 font-mono text-xs leading-relaxed text-white/85">
+        <div className="rounded-md border border-line bg-ink p-3 font-mono text-xs leading-relaxed text-white/85">
           {code.map((l, n) => (
             <div key={n} className={n === code.length - 1 && active !== -1 ? 'rounded bg-signal/25 px-1 text-signal' : 'px-1'}>
               {l || ' '}
@@ -380,7 +380,7 @@ function ListLoop({ mode = 'move', look = '🪨' }) {
         </div>
       </div>
 
-      <label className="mt-3 flex items-center gap-3 text-sm font-bold text-ink">
+      <label className="mt-3 flex items-center gap-3 text-sm font-semibold text-ink">
         <span className="w-28 shrink-0">how many rocks</span>
         <input
           type="range" min="1" max="10" step="1" value={count}
@@ -394,7 +394,7 @@ function ListLoop({ mode = 'move', look = '🪨' }) {
         { label: 'rocks on screen', value: count },
         { label: 'lines you wrote', value: code.filter(Boolean).length },
       ]} />
-      <p className="mt-2 text-sm text-ink/60">
+      <p className="mt-2 text-sm text-ink-muted">
         Drag the slider all the way up. The number of rocks changes; the{' '}
         <strong>code does not</strong>. That is the entire reason lists exist.
       </p>
@@ -456,17 +456,17 @@ function Juice({ look = '🐸' }) {
       <Stage>
         <g ref={groupRef}>
           <Grid />
-          <rect x="0" y="168" width={W} height="32" fill="#5B0DA8" />
+          <rect x="0" y="168" width={W} height="32" fill="#5D06C4" />
           <text ref={frogRef} x="0" y="0" fontSize="28" textAnchor="middle" dominantBaseline="central">{look}</text>
         </g>
       </Stage>
       <button
         onClick={() => { shakeFrames.current = 14; }}
-        className="lab-btn mt-3 rounded-lg border-2 border-ink bg-signal px-3 py-2 text-sm font-extrabold text-ink"
+        className="lab-btn mt-3 rounded-md bg-pcb px-3 py-2 text-sm font-semibold text-white hover:bg-primary-hover active:bg-primary-pressed"
       >
         Shake!
       </button>
-      <p className="mt-2 text-sm text-ink/60">
+      <p className="mt-2 text-sm text-ink-muted">
         Watch it stretch tall on the way up and squash flat the instant it lands: that's{' '}
         <code className="rounded bg-ink/8 px-1">scale_x</code> and <code className="rounded bg-ink/8 px-1">scale_y</code>{' '}
         changing, not a different picture. Press <strong>Shake!</strong> for the trick a crash uses on the whole screen.
@@ -486,7 +486,7 @@ function Screens() {
         <Grid />
         {state === 'start' && (
           <g>
-            <text x={W / 2} y="80" fontSize="20" fontWeight="bold" textAnchor="middle" fill="#FFB40A">MAZE ESCAPE</text>
+            <text x={W / 2} y="80" fontSize="20" fontWeight="bold" textAnchor="middle" fill="#FFA90E">MAZE ESCAPE</text>
             <text x={W / 2} y="106" fontSize="12" textAnchor="middle" fill="#ffffffb0">Press SPACE to start</text>
           </g>
         )}
@@ -495,7 +495,7 @@ function Screens() {
         )}
         {state === 'over' && (
           <g>
-            <text x={W / 2} y="90" fontSize="18" fontWeight="bold" textAnchor="middle" fill="#00C48C">You escaped!</text>
+            <text x={W / 2} y="90" fontSize="18" fontWeight="bold" textAnchor="middle" fill="#01D3B8">You escaped!</text>
             <text x={W / 2} y="114" fontSize="12" textAnchor="middle" fill="#ffffffb0">Stars: 2</text>
           </g>
         )}
@@ -505,14 +505,14 @@ function Screens() {
           <button
             key={s}
             onClick={() => setState(s)}
-            className={`lab-btn rounded-lg border-2 border-ink px-3 py-2 text-sm font-extrabold ${state === s ? 'bg-signal text-ink' : 'bg-white text-ink'}`}
+            className={`lab-btn rounded-md border border-line px-3 py-2 text-sm font-bold ${state === s ? 'bg-pcb text-white' : 'bg-white text-ink'}`}
           >
             {s}
           </button>
         ))}
       </div>
       <Readout items={[{ label: 'game.state', value: `"${state}"` }]} />
-      <p className="mt-2 text-sm text-ink/60">
+      <p className="mt-2 text-sm text-ink-muted">
         It's the exact same stage every time: only what your code CHECKS about <code className="rounded bg-ink/8 px-1">game.state</code> decides
         what gets drawn and what update() actually does that frame.
       </p>
@@ -538,11 +538,11 @@ export default function GetIt({ widget, title, beats, config }) {
 
   return (
     <div className="lab-panel p-4 sm:p-5" onPointerDown={mark}>
-      {title && <h3 className="mb-1 font-lab font-bold text-ink">{title}</h3>}
+      {title && <h3 className="mb-1 font-lab font-semibold text-ink">{title}</h3>}
       {beats?.length > 0 && (
         <ul className="mb-4 space-y-1.5">
           {beats.map((b, i) => (
-            <li key={i} className="flex items-start gap-2 text-ink/75">
+            <li key={i} className="flex items-start gap-2 text-ink-muted">
               <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-pcb" />
               <span>{b}</span>
             </li>
@@ -551,7 +551,7 @@ export default function GetIt({ widget, title, beats, config }) {
       )}
       {Widget ? <Widget {...(config || {})} /> : null}
       {Widget && !seen && (
-        <p className="mt-2 text-xs font-bold uppercase tracking-wide text-wire">↑ this one is yours to play with</p>
+        <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-wire">↑ this one is yours to play with</p>
       )}
     </div>
   );

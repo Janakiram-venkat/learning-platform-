@@ -31,9 +31,9 @@ export default function ComparisonLab({ block }) {
   const result = op.fn(a, b);
 
   return (
-    <div className="my-8 overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-[4px_4px_0_rgba(27,27,27,0.9)] [container-type:inline-size]">
-      <div className="border-b-2 border-ink bg-pcb px-4 py-3">
-        <span className="font-lab text-sm font-bold text-white">Comparison Lab</span>
+    <div className="my-8 overflow-hidden rounded-lg border border-line bg-white [container-type:inline-size]">
+      <div className="border-b border-line bg-pcb px-4 py-3">
+        <span className="font-lab text-sm font-semibold text-white">Comparison Lab</span>
       </div>
 
       <div className="p-5">
@@ -44,7 +44,7 @@ export default function ComparisonLab({ block }) {
 
         {/* Every button holds its symbol alone at one fixed height, so the six
             share a width and sit on a clean baseline. */}
-        <p className="ref-tag mb-2 text-ink/55">Comparison operator</p>
+        <p className="ref-tag mb-2 text-ink-muted">Comparison operator</p>
         <div className="mb-6 grid grid-cols-3 gap-2 @min-[26rem]:grid-cols-6">
           {OPS.map(o => {
             const active = o.key === opKey;
@@ -53,32 +53,32 @@ export default function ComparisonLab({ block }) {
                 key={o.key}
                 onClick={() => setOpKey(o.key)}
                 aria-pressed={active}
-                className={`flex h-11 items-center justify-center rounded-lg border-2 transition-colors ${
+                className={`flex h-11 items-center justify-center rounded-md border transition-colors ${
                   active
-                    ? 'border-ink bg-ink text-white'
-                    : 'border-ink/25 bg-white text-ink hover:border-ink hover:bg-paper'
+                    ? 'border-line bg-ink text-white'
+                    : 'border-line bg-white text-ink hover:border-line hover:bg-surface-subtle'
                 }`}
               >
-                <span className="font-mono-lab text-base font-extrabold leading-none">{o.key}</span>
+                <span className="font-mono-lab text-base font-bold leading-none">{o.key}</span>
               </button>
             );
           })}
         </div>
 
         <div className="grid grid-cols-1 gap-3 @min-[34rem]:grid-cols-[3fr_2fr]">
-          <pre className="overflow-x-auto rounded-xl border-2 border-ink bg-well px-4 py-4 font-mono-lab text-sm leading-relaxed text-white/90">
+          <pre className="overflow-x-auto rounded-md border border-line bg-well px-4 py-4 font-mono-lab text-sm leading-relaxed text-white/90">
 {`>>> ${a} ${opKey} ${b}
 ${result ? 'True' : 'False'}`}
           </pre>
-          <div className={`flex min-h-24 flex-col items-center justify-center rounded-xl border-2 border-ink px-4 py-4 text-center ${result ? 'bg-mint' : 'bg-wire'}`}>
+          <div className={`flex min-h-24 flex-col items-center justify-center rounded-md border border-line px-4 py-4 text-center ${result ? 'bg-mint' : 'bg-wire'}`}>
             <p className="ref-tag mb-1 text-white/75">answer</p>
-            <p className="font-mono-lab text-3xl font-extrabold leading-none text-white">
+            <p className="font-mono-lab text-3xl font-bold leading-none text-white">
               {result ? 'True' : 'False'}
             </p>
           </div>
         </div>
 
-        <p className="mt-4 text-sm font-medium leading-relaxed text-ink/70">{op.hint}</p>
+        <p className="mt-4 text-sm font-normal leading-relaxed text-ink-muted">{op.hint}</p>
       </div>
     </div>
   );

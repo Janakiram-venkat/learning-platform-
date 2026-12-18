@@ -49,7 +49,7 @@ export default function RobotBenchWidget({ block }) {
   const rail = (
     <>
       {showSystems && (
-        <div className="flex flex-wrap gap-2 border-b-2 border-ink/10 p-3">
+        <div className="flex flex-wrap gap-2 border-b border-line p-3">
           {SYSTEM_ORDER.map((key) => {
             const sys = SYSTEMS[key];
             const on = highlightSystem === key;
@@ -57,13 +57,13 @@ export default function RobotBenchWidget({ block }) {
               <button
                 key={key}
                 onClick={() => setHighlightSystem(on ? null : key)}
-                className={`flex items-center gap-1.5 rounded-xl border-2 px-3 py-1.5 text-sm font-bold transition-all active:scale-95 ${
-                  on ? 'border-ink text-ink shadow-[2px_2px_0_rgba(27,27,27,0.9)]' : 'border-ink/15 bg-white text-ink/60 hover:border-ink/40'
+                className={`flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-sm font-semibold transition-all active:scale-95 ${
+                  on ? 'border-line text-ink' : 'border-line bg-white text-ink-muted hover:border-line'
                 }`}
                 style={on ? { background: sys.color } : undefined}
               >
                 <span
-                  className="h-2.5 w-2.5 rounded-full ring-1 ring-ink/20"
+                  className="h-2.5 w-2.5 rounded-full ring-1 ring-line"
                   style={{ background: sys.color }}
                 />
                 {sys.label}
@@ -71,7 +71,7 @@ export default function RobotBenchWidget({ block }) {
             );
           })}
           {highlightSystem && (
-            <span className="flex items-center text-sm font-semibold text-ink/60">
+            <span className="flex items-center text-sm font-medium text-ink-muted">
               {SYSTEMS[highlightSystem].blurb}
             </span>
           )}
@@ -83,26 +83,26 @@ export default function RobotBenchWidget({ block }) {
         {selected ? (
           <div className="animate-slide-up">
             <div className="mb-2 flex flex-wrap items-center gap-2">
-              <h3 className="font-lab text-xl font-extrabold text-ink">{selected.label}</h3>
+              <h3 className="font-lab text-xl font-bold text-ink">{selected.label}</h3>
               <span
-                className="inline-flex items-center gap-1 rounded-md border-2 border-ink px-2 py-0.5 text-[11px] font-bold text-ink"
+                className="inline-flex items-center gap-1 rounded-sm border border-line px-2 py-0.5 text-[11px] font-semibold text-ink"
                 style={{ background: SYSTEMS[selected.system].color }}
               >
                 {SYSTEMS[selected.system].emoji} {SYSTEMS[selected.system].label}
               </span>
             </div>
-            <p className="mb-2 font-semibold text-ink/75">{selected.blurb}</p>
-            <p className="text-sm font-medium text-ink/60">{selected.detail}</p>
+            <p className="mb-2 font-medium text-ink-muted">{selected.blurb}</p>
+            <p className="text-sm font-normal text-ink-muted">{selected.detail}</p>
             <button
               onClick={() => setIsolatedId(isolatedId === selected.id ? null : selected.id)}
-              className="mt-3 inline-flex items-center gap-1.5 rounded-lg border-2 border-ink/20 bg-white px-3 py-1.5 text-xs font-bold text-ink/70 transition-colors hover:border-ink hover:text-ink"
+              className="mt-3 inline-flex items-center gap-1.5 rounded-md border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink-muted transition-colors hover:border-line hover:text-ink"
             >
               <Eye className="h-3.5 w-3.5" />
               {isolatedId === selected.id ? 'Show everything again' : 'Show only this part'}
             </button>
           </div>
         ) : (
-          <p className="py-2 text-center text-sm font-semibold text-ink/45">
+          <p className="py-2 text-center text-sm font-medium text-ink-faint">
             Click any part of the robot to find out what it does.
           </p>
         )}
@@ -117,14 +117,14 @@ export default function RobotBenchWidget({ block }) {
       controls={
         <div className="flex items-center gap-2">
           {showViews && (
-            <div className="flex overflow-hidden rounded-lg border-2 border-ink">
+            <div className="flex overflow-hidden rounded-md border border-line">
               {VIEWS.map(({ id, label, Icon }) => (
                 <button
                   key={id}
                   onClick={() => setViewMode(id)}
                   title={label}
-                  className={`flex items-center gap-1 px-2.5 py-1.5 text-xs font-bold transition-colors ${
-                    viewMode === id ? 'bg-ink text-white' : 'bg-white text-ink/65 hover:bg-ink/5'
+                  className={`flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold transition-colors ${
+                    viewMode === id ? 'bg-ink text-white' : 'bg-white text-ink-muted hover:bg-primary-tint'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" /> {label}
@@ -135,7 +135,7 @@ export default function RobotBenchWidget({ block }) {
           <button
             onClick={() => { setResetToken((t) => t + 1); setIsolatedId(null); }}
             title="Put the camera back"
-            className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink/20 bg-white px-3 py-1.5 text-sm font-bold text-ink transition-colors hover:border-ink"
+            className="inline-flex items-center gap-1.5 rounded-md border border-line bg-white px-3 py-1.5 text-sm font-semibold text-ink transition-colors hover:border-line"
           >
             <Home className="h-4 w-4" />
           </button>
@@ -144,7 +144,7 @@ export default function RobotBenchWidget({ block }) {
       side={rail}
       footer={showExplode && (
         <div className="mb-3 flex flex-wrap items-center gap-3">
-          <label className="flex flex-1 items-center gap-3 text-sm font-bold text-ink/70">
+          <label className="flex flex-1 items-center gap-3 text-sm font-semibold text-ink-muted">
             <Layers className="h-4 w-4 shrink-0" /> Take her apart
             <input
               type="range"
@@ -181,7 +181,7 @@ export default function RobotBenchWidget({ block }) {
 
         {/* Name of whatever is under the cursor */}
         {hovered && (
-          <span className="pointer-events-none absolute left-3 top-3 rounded-md border-2 border-ink bg-white/95 px-2 py-1 font-mono-lab text-xs font-bold text-ink">
+          <span className="pointer-events-none absolute left-3 top-3 rounded-sm border border-line bg-white/95 px-2 py-1 font-mono-lab text-xs font-semibold text-ink">
             {hovered.label}
           </span>
         )}

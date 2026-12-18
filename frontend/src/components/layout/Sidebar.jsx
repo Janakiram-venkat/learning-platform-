@@ -23,7 +23,7 @@ export default function Sidebar({ course, currentLessonId, currentProjectKey, on
     return () => window.removeEventListener(PROGRESS_EVENT, refresh);
   }, []);
 
-  if (!course) return <div className="w-full bg-paper border-r-2 border-ink/15 h-full p-4 text-ink/60">Loading…</div>;
+  if (!course) return <div className="w-full bg-surface-subtle border-r border-line h-full p-4 text-ink-muted">Loading…</div>;
 
   const completedLessons = getCompletedLessons();
   const completedAssignments = getCompletedAssignments();
@@ -42,11 +42,11 @@ export default function Sidebar({ course, currentLessonId, currentProjectKey, on
   const progressPercent = totalItems ? Math.round((completedItems / totalItems) * 100) : 0;
 
   return (
-    <div className="w-full bg-paper border-r-2 border-ink/15 h-full flex flex-col overflow-y-auto text-ink">
-      <div className="p-4 border-b-2 border-ink/15">
-        <h2 className="font-lab font-bold text-ink">{course.title}</h2>
+    <div className="w-full bg-surface-subtle border-r border-line h-full flex flex-col overflow-y-auto text-ink">
+      <div className="p-4 border-b border-line">
+        <h2 className="font-lab font-semibold text-ink">{course.title}</h2>
         <div className="mt-3" aria-label={`${progressPercent}% course progress`}>
-          <div className="mb-1.5 flex items-center justify-between text-xs font-bold text-ink/55">
+          <div className="mb-1.5 flex items-center justify-between text-xs font-semibold text-ink-muted">
             <span>Course progress</span>
             <span className="text-pcb">{progressPercent}%</span>
           </div>
@@ -56,7 +56,7 @@ export default function Sidebar({ course, currentLessonId, currentProjectKey, on
               style={{ width: `${progressPercent}%` }}
             />
           </div>
-          <p className="mt-1.5 text-[11px] font-semibold text-ink/45">
+          <p className="mt-1.5 text-[11px] font-medium text-ink-faint">
             {completedItems} of {totalItems} activities complete
           </p>
         </div>
@@ -65,8 +65,8 @@ export default function Sidebar({ course, currentLessonId, currentProjectKey, on
       <div className="p-4 flex flex-col space-y-4">
         {course.modules?.map((module, idx) => (
           <div key={module.moduleId || idx} className="mb-2">
-            <div className="flex items-center text-sm font-semibold text-ink mb-2">
-              <ChevronDown className="w-4 h-4 mr-1 text-ink/45 shrink-0" />
+            <div className="flex items-center text-sm font-medium text-ink mb-2">
+              <ChevronDown className="w-4 h-4 mr-1 text-ink-faint shrink-0" />
               Module {idx + 1}: {module.title}
             </div>
             <div className="pl-5 flex flex-col space-y-1">
@@ -78,9 +78,9 @@ export default function Sidebar({ course, currentLessonId, currentProjectKey, on
                 const icon = isCompleted ? (
                   <CheckCircle2 className="w-4 h-4 mr-2 text-pcb shrink-0" />
                 ) : isLocked ? (
-                  <Lock className="w-4 h-4 mr-2 text-ink/35 shrink-0" />
+                  <Lock className="w-4 h-4 mr-2 text-ink-faint shrink-0" />
                 ) : (
-                  <Circle className="w-4 h-4 mr-2 text-ink/35 shrink-0" />
+                  <Circle className="w-4 h-4 mr-2 text-ink-faint shrink-0" />
                 );
 
                 if (isLocked) {
@@ -88,7 +88,7 @@ export default function Sidebar({ course, currentLessonId, currentProjectKey, on
                     <div
                       key={lesson.lessonId}
                       title="Complete the previous lessons to unlock"
-                      className="flex items-center text-sm p-2 rounded-md text-ink/35 cursor-not-allowed select-none"
+                      className="flex items-center text-sm p-2 rounded-sm text-ink-faint cursor-not-allowed select-none"
                     >
                       {icon}
                       <span className="truncate">{lesson.title}</span>
@@ -101,7 +101,7 @@ export default function Sidebar({ course, currentLessonId, currentProjectKey, on
                     key={lesson.lessonId}
                     to={`/course/${course.courseId}/lesson/${lesson.lessonId}`}
                     onClick={onNavigate}
-                    className={`flex items-center text-sm p-2 rounded-md transition-colors ${isCurrent ? 'bg-pcb/12 text-pcb font-bold' : 'text-ink/65 hover:bg-ink/5'}`}
+                    className={`flex items-center text-sm p-2 rounded-sm transition-colors ${isCurrent ? 'bg-pcb/12 text-pcb font-semibold' : 'text-ink-muted hover:bg-primary-tint'}`}
                   >
                     {icon}
                     <span className="truncate" title={lesson.title}>{lesson.title}</span>
@@ -119,7 +119,7 @@ export default function Sidebar({ course, currentLessonId, currentProjectKey, on
                   return (
                     <div
                       title="Finish all lessons in this module to unlock the challenge"
-                      className="flex items-center text-sm p-2 rounded-md text-gray-400 cursor-not-allowed select-none"
+                      className="flex items-center text-sm p-2 rounded-sm text-gray-400 cursor-not-allowed select-none"
                     >
                       <Lock className="w-4 h-4 mr-2 shrink-0" />
                       <span className="truncate">🎮 Module Challenge</span>
@@ -130,7 +130,7 @@ export default function Sidebar({ course, currentLessonId, currentProjectKey, on
                   <Link
                     to={`/course/${course.courseId}/module/module${getModuleNumericId(module)}/assignment`}
                     onClick={onNavigate}
-                    className={`flex items-center text-sm font-semibold p-2 rounded-md transition-colors ${aDone ? 'text-pcb hover:bg-pcb/10' : 'text-ink hover:bg-signal/20'}`}
+                    className={`flex items-center text-sm font-medium p-2 rounded-sm transition-colors ${aDone ? 'text-pcb hover:bg-pcb/10' : 'text-ink hover:bg-primary-tint'}`}
                   >
                     {aDone
                       ? <CheckCircle2 className="w-4 h-4 mr-2 text-pcb shrink-0" />
@@ -150,7 +150,7 @@ export default function Sidebar({ course, currentLessonId, currentProjectKey, on
                   return (
                     <div
                       title="Finish all lessons in this module to unlock the project"
-                      className="flex items-center text-sm p-2 rounded-md text-gray-400 cursor-not-allowed select-none"
+                      className="flex items-center text-sm p-2 rounded-sm text-gray-400 cursor-not-allowed select-none"
                     >
                       <Lock className="w-4 h-4 mr-2 shrink-0" />
                       <span className="truncate">🛠️ Mini Project</span>
@@ -161,9 +161,9 @@ export default function Sidebar({ course, currentLessonId, currentProjectKey, on
                   <Link
                     to={`/course/${course.courseId}/module/${pKey}/project`}
                     onClick={onNavigate}
-                    className={`flex items-center text-sm font-semibold p-2 rounded-md transition-colors ${
+                    className={`flex items-center text-sm font-medium p-2 rounded-sm transition-colors ${
                       currentProjectKey === pKey
-                        ? 'bg-wire/12 text-wire font-bold'
+                        ? 'bg-wire/12 text-wire font-semibold'
                         : pDone ? 'text-pcb hover:bg-pcb/10' : 'text-wire hover:bg-wire/10'
                     }`}
                   >

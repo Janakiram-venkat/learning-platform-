@@ -59,18 +59,18 @@ export default function SortBins({ block }) {
         checked && (
           <div className="mb-2">
             {passed ? (
-              <p className="flex items-start gap-2 text-sm font-bold text-pcb">
+              <p className="flex items-start gap-2 text-sm font-semibold text-pcb">
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
                 {correctCount}/{cards.length} right{earned ? ` · +${earned} XP` : ''}
               </p>
             ) : (
               <div className="flex flex-wrap items-center gap-3">
-                <p className="flex-1 text-sm font-bold text-ink">
+                <p className="flex-1 text-sm font-semibold text-ink">
                   {correctCount}/{cards.length}. Fix the red ones and try again 💪
                 </p>
                 <button
                   onClick={() => setChecked(false)}
-                  className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-wire px-4 py-1.5 text-sm font-bold text-white"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-line bg-wire px-4 py-1.5 text-sm font-semibold text-white"
                 >
                   <RotateCcw className="h-4 w-4" /> Try again
                 </button>
@@ -82,12 +82,12 @@ export default function SortBins({ block }) {
     >
       <div className="p-4">
         {/* Tray */}
-        <div className="mb-4 min-h-[60px] rounded-2xl border-2 border-dashed border-ink/15 bg-paper/70 p-3">
-          <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-ink/40">
+        <div className="mb-4 min-h-[60px] rounded-lg border border-dashed border-line bg-surface-subtle p-3">
+          <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-ink-faint">
             Drag a card into a bin, or tap a card and then tap a bin
           </p>
           <div className="flex flex-wrap gap-2">
-            {unplaced.length === 0 && <span className="text-sm font-semibold text-ink/40">All cards placed!</span>}
+            {unplaced.length === 0 && <span className="text-sm font-medium text-ink-faint">All cards placed!</span>}
             {unplaced.map((c) => (
               <button
                 key={c.id}
@@ -95,12 +95,12 @@ export default function SortBins({ block }) {
                 onDragStart={onDragStart(c.id)}
                 onDragEnd={onDragEnd}
                 onClick={() => setPicked(picked === c.id ? null : c.id)}
-                className={`flex cursor-grab items-center gap-2 rounded-xl border-2 px-3 py-2 text-sm font-bold transition-all active:scale-95 active:cursor-grabbing ${
+                className={`flex cursor-grab items-center gap-2 rounded-md border px-3 py-2 text-sm font-semibold transition-all active:scale-95 active:cursor-grabbing ${
                   dragId === c.id ? 'opacity-40' : ''
                 } ${
                   picked === c.id
                     ? 'border-pcb bg-pcb/15 text-pcb ring-2 ring-pcb/30'
-                    : 'border-ink/15 bg-white text-ink/75 hover:border-pcb/40'
+                    : 'border-line bg-white text-ink-muted hover:border-pcb/40'
                 }`}
               >
                 <span className="text-lg">{c.emoji}</span> {c.label}
@@ -128,18 +128,18 @@ export default function SortBins({ block }) {
                   onDragEnd();
                 }}
                 disabled={checked || (!picked && !dragId)}
-                className={`flex min-h-[150px] flex-col rounded-2xl border-2 p-3 text-left transition-colors ${
+                className={`flex min-h-[150px] flex-col rounded-lg border p-3 text-left transition-colors ${
                   highlight ? 'border-pcb bg-pcb/15 ring-2 ring-pcb/30'
-                    : armed ? 'border-pcb bg-pcb/8' : 'border-ink/15 bg-white'
+                    : armed ? 'border-pcb bg-pcb/8' : 'border-line bg-white'
                 }`}
               >
-                <span className="mb-2 flex items-center gap-1.5 font-lab font-extrabold text-ink">
+                <span className="mb-2 flex items-center gap-1.5 font-lab font-bold text-ink">
                   <span className="text-xl">{col.emoji}</span> {col.label}
                 </span>
                 <div className="flex flex-1 flex-col gap-1.5">
                   {cards.filter((c) => placements[c.id] === col.id).map((c) => {
                     const right = c.column === col.id;
-                    let cls = 'border-ink/15 bg-paper text-ink/75';
+                    let cls = 'border-line bg-surface-subtle text-ink-muted';
                     if (checked) cls = right ? 'border-pcb/40 bg-pcb/10 text-pcb' : 'border-wire/50 bg-wire/8 text-wire';
                     return (
                       <span
@@ -148,7 +148,7 @@ export default function SortBins({ block }) {
                         onDragStart={(e) => { e.stopPropagation(); onDragStart(c.id)(e); }}
                         onDragEnd={onDragEnd}
                         onClick={(e) => { e.stopPropagation(); unplace(c.id); }}
-                        className={`flex cursor-grab items-center justify-between gap-1 rounded-lg border px-2 py-1.5 text-xs font-bold active:cursor-grabbing ${
+                        className={`flex cursor-grab items-center justify-between gap-1 rounded-md border px-2 py-1.5 text-xs font-semibold active:cursor-grabbing ${
                           dragId === c.id ? 'opacity-40' : ''
                         } ${cls}`}
                       >
@@ -166,7 +166,7 @@ export default function SortBins({ block }) {
         </div>
 
         {note && checked && passed && (
-          <p className="mt-4 flex animate-slide-up items-start gap-2 rounded-xl bg-pcb/8 p-3 text-sm font-medium text-ink ring-1 ring-pcb/20">
+          <p className="mt-4 flex animate-slide-up items-start gap-2 rounded-md bg-pcb/8 p-3 text-sm font-normal text-ink ring-1 ring-pcb/20">
             <Lightbulb className="mt-0.5 h-5 w-5 shrink-0" /> {note}
           </p>
         )}
@@ -175,7 +175,7 @@ export default function SortBins({ block }) {
           <button
             onClick={check}
             disabled={unplaced.length > 0}
-            className="lab-btn mt-4 w-full rounded-xl border-2 border-ink bg-signal px-6 py-3 font-extrabold text-ink disabled:cursor-not-allowed disabled:border-ink/20 disabled:bg-ink/10 disabled:text-ink/40"
+            className="lab-btn mt-4 w-full rounded-md bg-pcb px-6 py-3 font-semibold text-white disabled:cursor-not-allowed disabled:border-line disabled:bg-ink/10 disabled:text-ink-faint hover:bg-primary-hover active:bg-primary-pressed"
           >
             {unplaced.length > 0 ? `Place all cards (${unplaced.length} left)` : 'Check my sorting'}
           </button>

@@ -20,7 +20,7 @@ export default function Points({ block }) {
   return (
     <section>
       {block.title && (
-        <h3 className="font-lab mb-3 text-lg font-extrabold text-ink">{block.title}</h3>
+        <h3 className="font-lab mb-3 text-lg font-bold text-ink">{block.title}</h3>
       )}
       <ul className={`grid grid-cols-1 gap-x-8 gap-y-3 ${twoCol ? '@min-[40rem]:grid-cols-2' : ''}`}>
         {items.map((it, i) => (
@@ -28,15 +28,15 @@ export default function Points({ block }) {
             {it.icon ? (
               <span className="mt-0.5 w-7 shrink-0 text-center text-xl leading-7" aria-hidden>{it.icon}</span>
             ) : (
-              <span className="font-mono-lab mt-1.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-pcb/12 text-[11px] font-bold text-pcb">
+              <span className="font-mono-lab mt-1.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-pcb/12 text-[11px] font-semibold text-pcb">
                 {i + 1}
               </span>
             )}
-            <span className="min-w-0 text-lg leading-relaxed text-ink/80">
+            <span className="min-w-0 text-lg leading-relaxed text-ink-muted">
               {iconList
-                ? <span className="font-bold text-ink"><RichText value={it.text} /></span>
+                ? <span className="font-semibold text-ink"><RichText value={it.text} /></span>
                 : <RichText value={it.text} />}
-              {it.sub && <span className="block text-base text-ink/60"><RichText value={it.sub} /></span>}
+              {it.sub && <span className="block text-base text-ink-muted"><RichText value={it.sub} /></span>}
             </span>
           </li>
         ))}

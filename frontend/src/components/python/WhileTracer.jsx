@@ -67,13 +67,13 @@ export default function WhileTracer({ block }) {
   const updateLine = `    ${variable} = ${variable} ${stepBy < 0 ? '-' : '+'} ${Math.abs(stepBy)}`;
 
   return (
-    <div className="my-8 overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-[4px_4px_0_rgba(27,27,27,0.9)] [container-type:inline-size]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-ink bg-pcb px-4 py-3">
-        <span className="font-lab text-sm font-bold text-white">While Tracer</span>
+    <div className="my-8 overflow-hidden rounded-lg border border-line bg-white [container-type:inline-size]">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-pcb px-4 py-3">
+        <span className="font-lab text-sm font-semibold text-white">While Tracer</span>
         <div className="flex items-center gap-2">
           <button
             onClick={() => setShown(0)}
-            className="rounded-lg border-2 border-white/30 p-1.5 text-white/80 transition-colors hover:border-white hover:bg-white/10"
+            className="rounded-md border border-white/30 p-1.5 text-white/80 transition-colors hover:border-white hover:bg-white/10"
             title="Reset"
           >
             <RotateCcw className="h-4 w-4" />
@@ -81,14 +81,14 @@ export default function WhileTracer({ block }) {
           <button
             onClick={() => setShown(s => Math.min(total, s + 1))}
             disabled={done}
-            className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-white px-3 py-1.5 text-sm font-bold text-ink transition-colors hover:bg-paper disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-md border border-line bg-white px-3 py-1.5 text-sm font-semibold text-ink transition-colors hover:bg-surface-subtle disabled:opacity-50"
           >
             <ChevronRight className="h-4 w-4" /> Step
           </button>
           <button
             onClick={() => setShown(total)}
             disabled={done}
-            className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-signal px-3 py-1.5 text-sm font-bold text-ink transition-colors disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-md bg-pcb px-3 py-1.5 text-sm font-semibold text-white transition-colors disabled:opacity-50 hover:bg-primary-hover active:bg-primary-pressed"
           >
             <Play className="h-4 w-4" /> Run all
           </button>
@@ -97,7 +97,7 @@ export default function WhileTracer({ block }) {
 
       <div className="p-5">
         {/* The code, with the update line dimmed when it is switched off. */}
-        <pre className="mb-4 overflow-x-auto rounded-xl border-2 border-ink bg-well px-4 py-4 font-mono-lab text-sm leading-relaxed text-white/90">
+        <pre className="mb-4 overflow-x-auto rounded-md border border-line bg-well px-4 py-4 font-mono-lab text-sm leading-relaxed text-white/90">
           <span>{`${variable} = ${start}\nwhile ${variable} ${op} ${limit}:\n    print("${say}")\n`}</span>
           <span className={withUpdate ? '' : 'text-white/25 line-through'}>{updateLine}</span>
           <span>{`\nprint("${after}")`}</span>
@@ -107,51 +107,51 @@ export default function WhileTracer({ block }) {
           onClick={() => { setWithUpdate(v => !v); setShown(0); }}
           role="switch"
           aria-checked={withUpdate}
-          className="mb-5 flex w-full items-center justify-between gap-3 rounded-xl border-2 border-ink bg-paper px-3 py-3 text-left transition-colors hover:bg-white"
+          className="mb-5 flex w-full items-center justify-between gap-3 rounded-md border border-line bg-surface-subtle px-3 py-3 text-left transition-colors hover:bg-white"
         >
-          <span className="min-w-0 text-sm font-bold text-ink">
+          <span className="min-w-0 text-sm font-semibold text-ink">
             Keep the line that changes {variable}
           </span>
           <span className="flex shrink-0 items-center gap-2">
-            <span className={`font-mono-lab text-xs font-extrabold ${withUpdate ? 'text-mint-deep' : 'text-wire'}`}>
+            <span className={`font-mono-lab text-xs font-bold ${withUpdate ? 'text-mint-deep' : 'text-wire'}`}>
               {withUpdate ? 'on' : 'off'}
             </span>
-            <span className={`relative h-7 w-12 shrink-0 rounded-full border-2 border-ink transition-colors ${withUpdate ? 'bg-mint' : 'bg-ink/20'}`}>
-              <span className={`absolute top-0.5 h-5 w-5 rounded-full border-2 border-ink bg-white transition-all ${withUpdate ? 'left-[1.4rem]' : 'left-0.5'}`} />
+            <span className={`relative h-7 w-12 shrink-0 rounded-full border border-line transition-colors ${withUpdate ? 'bg-mint' : 'bg-ink/20'}`}>
+              <span className={`absolute top-0.5 h-5 w-5 rounded-full border border-line bg-white transition-all ${withUpdate ? 'left-[1.4rem]' : 'left-0.5'}`} />
             </span>
           </span>
         </button>
 
         {/* Pass-by-pass trace. Columns are fixed so the check, the value and
             the result stay in line as rows appear. */}
-        <p className="ref-tag mb-2 text-ink/55">Pass by pass</p>
-        <div className="mb-4 min-h-24 overflow-hidden rounded-xl border-2 border-ink">
+        <p className="ref-tag mb-2 text-ink-muted">Pass by pass</p>
+        <div className="mb-4 min-h-24 overflow-hidden rounded-md border border-line">
           {visible.length === 0 ? (
-            <p className="px-4 py-5 text-sm font-semibold text-ink/50">
+            <p className="px-4 py-5 text-sm font-medium text-ink-muted">
               Press Step to check the condition for the first time.
             </p>
           ) : (
             visible.map((p) => (
               <div
                 key={p.n}
-                className={`flex flex-wrap items-center gap-x-3 gap-y-1 border-b-2 border-ink/10 px-3 py-2 last:border-b-0 ${p.holds ? 'bg-mint/10' : 'bg-wire/10'}`}
+                className={`flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-line px-3 py-2 last:border-b-0 ${p.holds ? 'bg-mint/10' : 'bg-wire/10'}`}
               >
-                <span className="ref-tag w-14 shrink-0 text-ink/45">pass {p.n}</span>
-                <code className="font-mono-lab text-sm font-bold text-ink">
+                <span className="ref-tag w-14 shrink-0 text-ink-faint">pass {p.n}</span>
+                <code className="font-mono-lab text-sm font-semibold text-ink">
                   {p.value} {op} {limit}
                 </code>
-                <span className={`rounded-md border-2 px-2 py-0.5 ref-tag ${p.holds ? 'border-ink bg-mint text-white' : 'border-wire bg-wire/15 text-wire'}`}>
+                <span className={`rounded-sm border px-2 py-0.5 ref-tag ${p.holds ? 'border-line bg-mint text-white' : 'border-wire bg-wire/15 text-wire'}`}>
                   {p.holds ? 'True' : 'False'}
                 </span>
                 {p.holds ? (
-                  <span className="min-w-0 text-sm font-medium text-ink/70">
+                  <span className="min-w-0 text-sm font-normal text-ink-muted">
                     prints {p.printed}
                     {withUpdate
                       ? `, then ${variable} becomes ${p.next}`
                       : `, ${variable} stays ${p.value}`}
                   </span>
                 ) : (
-                  <span className="text-sm font-medium text-ink/70">loop ends</span>
+                  <span className="text-sm font-normal text-ink-muted">loop ends</span>
                 )}
               </div>
             ))
@@ -159,10 +159,10 @@ export default function WhileTracer({ block }) {
         </div>
 
         {done && capped && (
-          <div className="flex items-start gap-3 rounded-xl border-2 border-wire bg-wire/10 p-4">
+          <div className="flex items-start gap-3 rounded-md border border-wire bg-wire/10 p-4">
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-wire" />
-            <p className="text-sm font-medium leading-relaxed text-ink">
-              <strong className="font-bold">Infinite loop.</strong> {variable} never changes,
+            <p className="text-sm font-normal leading-relaxed text-ink">
+              <strong className="font-semibold">Infinite loop.</strong> {variable} never changes,
               so the condition stays True and the loop never ends. This trace stopped after{' '}
               {SAFETY_CAP} passes, but real Python would keep going until you force it to quit.
               Switch the update line back on to fix it.
@@ -171,7 +171,7 @@ export default function WhileTracer({ block }) {
         )}
 
         {finishedCleanly && (
-          <p className="text-sm font-medium leading-relaxed text-ink/70">
+          <p className="text-sm font-normal leading-relaxed text-ink-muted">
             The condition finally turned False, so the loop stopped and Python moved on to
             print {after}
           </p>

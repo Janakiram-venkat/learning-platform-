@@ -55,18 +55,18 @@ export default function ServoDial({ block }) {
         <div className="flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
           <svg viewBox="0 0 140 90" className="w-56 shrink-0">
             <path d="M10 78 A60 60 0 0 1 130 78" fill="none" stroke="#1B1B1B22" strokeWidth="6" />
-            <circle cx="70" cy="78" r="10" fill="#1B1B1B" />
-            <line x1="70" y1="78" x2={hx} y2={hy} stroke="#5B0DA8" strokeWidth="6" strokeLinecap="round" />
-            <circle cx={hx} cy={hy} r="5" fill="#FFB40A" stroke="#1B1B1B" strokeWidth="1.5" />
+            <circle cx="70" cy="78" r="10" fill="#1A1A2E" />
+            <line x1="70" y1="78" x2={hx} y2={hy} stroke="#5D06C4" strokeWidth="6" strokeLinecap="round" />
+            <circle cx={hx} cy={hy} r="5" fill="#FFA90E" stroke="#1A1A2E" strokeWidth="1.5" />
           </svg>
           <div className="text-center sm:text-left">
-            <p className="font-mono-lab text-lg font-extrabold text-pcb">{Math.round(current)}°</p>
-            <p className="font-mono-lab text-xs font-bold text-ink/50">pulse ≈ {pulseMs} ms</p>
+            <p className="font-mono-lab text-lg font-bold text-pcb">{Math.round(current)}°</p>
+            <p className="font-mono-lab text-xs font-semibold text-ink-muted">pulse ≈ {pulseMs} ms</p>
           </div>
         </div>
 
         <label className="mt-4 block">
-          <span className="mb-1 flex justify-between text-xs font-bold uppercase tracking-wide text-ink/60">
+          <span className="mb-1 flex justify-between text-xs font-semibold uppercase tracking-wide text-ink-muted">
             <span>Commanded angle</span><span className="font-mono-lab text-pcb">{target}°</span>
           </span>
           <input type="range" min="0" max="180" step="1" value={target}
@@ -76,12 +76,12 @@ export default function ServoDial({ block }) {
         <div className="mt-3 flex flex-wrap justify-center gap-2">
           {PRESETS.map((p) => (
             <button key={p} onClick={() => setTarget(p)}
-              className={`rounded-lg border-2 border-ink px-3 py-1.5 text-sm font-bold ${target === p ? 'bg-signal text-ink' : 'bg-white text-ink/70'}`}>
+              className={`rounded-md border border-line px-3 py-1.5 text-sm font-semibold ${target === p ? 'bg-pcb text-white' : 'bg-white text-ink-muted'}`}>
               {p}°
             </button>
           ))}
         </div>
-        <p className="mt-3 text-center text-sm font-semibold text-ink/60">
+        <p className="mt-3 text-center text-sm font-medium text-ink-muted">
           Notice the tiny overshoot before it settles: that's the servo's own feedback loop correcting itself, not a bug.
         </p>
       </div>

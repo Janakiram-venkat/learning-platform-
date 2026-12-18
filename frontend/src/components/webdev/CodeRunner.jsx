@@ -155,24 +155,24 @@ export default function CodeRunner({
   };
 
   const toolBtn =
-    'flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink/60 transition-colors ' +
-    'hover:bg-ink/8 hover:text-ink focus-visible:outline-2 focus-visible:outline-pcb disabled:opacity-40';
+    'flex items-center gap-1 rounded-sm px-2 py-1 text-xs font-semibold text-ink-muted transition-colors ' +
+    'hover:bg-primary-tint hover:text-ink focus-visible:outline-2 focus-visible:outline-pcb disabled:opacity-40';
 
   const paneBtn = (active) =>
-    'flex items-center gap-1.5 border-b-2 px-3 py-2 text-xs font-bold transition-colors ' +
+    'flex items-center gap-1.5 border-b px-3 py-2 text-xs font-semibold transition-colors ' +
     'focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-pcb ' +
-    (active ? 'border-pcb text-pcb' : 'border-transparent text-ink/45 hover:text-ink');
+    (active ? 'border-pcb text-pcb' : 'border-transparent text-ink-faint hover:text-ink');
 
   return (
-    <div className={`relative overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-[4px_4px_0_rgba(27,27,27,0.9)] ${className}`}>
+    <div className={`relative overflow-hidden rounded-lg border border-line bg-white ${className}`}>
       {/* Action bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-ink bg-pcb px-3 py-2">
-        <span className="font-lab text-sm font-bold text-white">{label || 'Try it'}</span>
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-pcb px-3 py-2">
+        <span className="font-lab text-sm font-semibold text-white">{label || 'Try it'}</span>
         <div className="flex items-center gap-2">
           {running && (
             <button
               onClick={stop}
-              className="flex items-center gap-1.5 rounded-lg border-2 border-ink bg-white px-3 py-1.5 text-xs font-extrabold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              className="flex items-center gap-1.5 rounded-md border border-line bg-white px-3 py-1.5 text-xs font-bold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
               <Square className="h-3.5 w-3.5" aria-hidden="true" /> Stop
             </button>
@@ -180,7 +180,7 @@ export default function CodeRunner({
           <button
             onClick={handleRun}
             title="Run (Ctrl/Cmd + Enter)"
-            className="flex items-center gap-1.5 rounded-lg border-2 border-ink bg-signal px-4 py-1.5 text-xs font-extrabold text-ink transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="flex items-center gap-1.5 rounded-md bg-pcb px-4 py-1.5 text-xs font-semibold text-white transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white hover:bg-primary-hover active:bg-primary-pressed"
           >
             <Play className="h-3.5 w-3.5" aria-hidden="true" /> Run
           </button>
@@ -190,8 +190,8 @@ export default function CodeRunner({
       {/* Editor left, output right; stacked on anything narrower than lg. */}
       <div className="flex flex-col lg:flex-row">
         {/* --- Editor --- */}
-        <div className="flex min-w-0 flex-col border-b-2 border-ink/15 lg:w-1/2 lg:border-b-0 lg:border-r-2">
-          <div className="flex shrink-0 flex-wrap items-center justify-between gap-1 border-b border-ink/10 bg-paper px-2 py-1">
+        <div className="flex min-w-0 flex-col border-b border-line lg:w-1/2 lg:border-b-0 lg:border-r">
+          <div className="flex shrink-0 flex-wrap items-center justify-between gap-1 border-b border-line bg-surface-subtle px-2 py-1">
             <div role="tablist" aria-label="Files" className="flex items-center gap-0.5">
               {activeTabs.map((id) => {
                 const meta = TAB_META[id];
@@ -204,8 +204,8 @@ export default function CodeRunner({
                     aria-selected={active}
                     aria-controls={domId('file-editor')}
                     onClick={() => setTab(id)}
-                    className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-pcb ${
-                      active ? 'bg-ink/10 text-ink' : 'text-ink/45 hover:text-ink'
+                    className={`flex items-center gap-1.5 rounded-sm px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-pcb ${
+                      active ? 'bg-ink/10 text-ink' : 'text-ink-faint hover:text-ink'
                     }`}
                   >
                     <span className={`h-2 w-2 rounded-full ${meta.dot}`} aria-hidden="true" />
@@ -218,7 +218,7 @@ export default function CodeRunner({
               <button onClick={() => setFontSize((f) => Math.max(11, f - 1))} className={toolBtn} aria-label="Smaller text">
                 <Minus className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
-              <span className="w-5 text-center text-xs font-bold text-ink/40">{fontSize}</span>
+              <span className="w-5 text-center text-xs font-semibold text-ink-faint">{fontSize}</span>
               <button onClick={() => setFontSize((f) => Math.min(24, f + 1))} className={toolBtn} aria-label="Larger text">
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -235,7 +235,7 @@ export default function CodeRunner({
           </div>
 
           <div id={domId('file-editor')} role="tabpanel" aria-labelledby={domId(`file-tab-${tab}`)} className="h-[280px] lg:h-[340px]">
-            <Suspense fallback={<div className="flex h-full items-center justify-center bg-[#1e1e1e] text-sm font-bold text-white/40">Loading editor…</div>}>
+            <Suspense fallback={<div className="flex h-full items-center justify-center bg-[#1e1e1e] text-sm font-semibold text-white/40">Loading editor…</div>}>
               <MonacoEditor
                 height="100%"
                 path={editorPath(runnerId, TAB_META[tab].label)}
@@ -270,7 +270,7 @@ export default function CodeRunner({
 
         {/* --- Output --- */}
         <div className="flex min-w-0 flex-col lg:w-1/2">
-          <div role="tablist" aria-label="Output" className="flex shrink-0 items-center border-b border-ink/10 bg-paper px-2">
+          <div role="tablist" aria-label="Output" className="flex shrink-0 items-center border-b border-line bg-surface-subtle px-2">
             <button
               role="tab"
               id={domId('pane-tab-preview')}
@@ -296,7 +296,7 @@ export default function CodeRunner({
                 // is the wrong pane to be looking at. Say that something landed.
                 : pane !== 'terminal' && lines.length > 0 && (
                   <span
-                    className="rounded-full bg-pcb px-1.5 text-[10px] font-extrabold leading-4 text-white"
+                    className="rounded-full bg-pcb px-1.5 text-[10px] font-bold leading-4 text-white"
                     aria-label={`${lines.length} new terminal messages`}
                   >
                     {lines.length}
@@ -318,11 +318,11 @@ export default function CodeRunner({
                 <div className="flex h-full flex-col">
                   {/* A mock browser tab. <title> is invisible inside the frame,
                       so without this there is nowhere to see what it does. */}
-                  <div className="flex shrink-0 items-center gap-1.5 border-b border-ink/10 bg-ink/5 px-2 py-1">
-                    <span className="flex max-w-[70%] items-center gap-1.5 rounded-t-md border border-ink/12 border-b-0 bg-white px-2.5 py-1">
+                  <div className="flex shrink-0 items-center gap-1.5 border-b border-line bg-ink/5 px-2 py-1">
+                    <span className="flex max-w-[70%] items-center gap-1.5 rounded-t-sm border border-line border-b-0 bg-white px-2.5 py-1">
                       <span className="h-2 w-2 shrink-0 rounded-sm bg-ink/25" aria-hidden="true" />
-                      <span className="truncate text-[11px] font-bold text-ink/70">
-                        {title ? title : <span className="italic text-ink/35">Untitled page</span>}
+                      <span className="truncate text-[11px] font-semibold text-ink-muted">
+                        {title ? title : <span className="italic text-ink-faint">Untitled page</span>}
                       </span>
                     </span>
                   </div>
@@ -337,8 +337,8 @@ export default function CodeRunner({
                   />
                 </div>
               ) : (
-                <div className="flex h-full items-center justify-center px-6 text-center text-sm font-semibold text-ink/40">
-                  Press&nbsp;<span className="rounded border border-ink/20 bg-paper px-1.5 py-0.5 font-mono-lab text-xs">Run</span>&nbsp;to see your page.
+                <div className="flex h-full items-center justify-center px-6 text-center text-sm font-medium text-ink-faint">
+                  Press&nbsp;<span className="rounded border border-line bg-surface-subtle px-1.5 py-0.5 font-mono-lab text-xs">Run</span>&nbsp;to see your page.
                 </div>
               )}
             </div>

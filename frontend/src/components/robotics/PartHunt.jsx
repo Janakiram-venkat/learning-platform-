@@ -111,17 +111,17 @@ export default function PartHunt({ block }) {
         <div className="flex items-center gap-2">
           {phase === 'playing' && (
             <>
-              <span className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink/20 bg-white px-3 py-1.5 font-mono-lab text-sm font-bold text-ink">
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-line bg-white px-3 py-1.5 font-mono-lab text-sm font-semibold text-ink">
                 <Timer className="h-4 w-4" /> {seconds}s
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink/20 bg-white px-3 py-1.5 font-mono-lab text-sm font-bold text-ink">
+              <span className="inline-flex items-center gap-1.5 rounded-md border border-line bg-white px-3 py-1.5 font-mono-lab text-sm font-semibold text-ink">
                 <Target className="h-4 w-4" /> {found.length}/{targets.length}
               </span>
             </>
           )}
           <button
             onClick={start}
-            className="lab-btn inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-pcb px-4 py-1.5 text-sm font-bold text-white"
+            className="lab-btn inline-flex items-center gap-1.5 rounded-md border border-line bg-pcb px-4 py-1.5 text-sm font-semibold text-white"
           >
             {phase === 'idle' ? <Play className="h-4 w-4" /> : <RotateCcw className="h-4 w-4" />}
             {phase === 'idle' ? 'Start the hunt' : 'New hunt'}
@@ -131,7 +131,7 @@ export default function PartHunt({ block }) {
       side={
         <div className="flex flex-wrap gap-2 p-3 @min-[68rem]:flex-col @min-[68rem]:items-stretch">
           {targets.length === 0 && (
-            <p className="text-sm font-semibold text-ink/45">
+            <p className="text-sm font-medium text-ink-faint">
               Six parts will appear here as you find them.
             </p>
           )}
@@ -142,12 +142,12 @@ export default function PartHunt({ block }) {
             return (
               <span
                 key={id}
-                className={`inline-flex items-center gap-1.5 rounded-lg border-2 px-2.5 py-1 text-xs font-bold transition-all ${
+                className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold transition-all ${
                   isFound
                     ? 'border-pcb bg-pcb/10 text-pcb'
                     : isCurrent
-                      ? 'border-ink bg-signal/30 text-ink'
-                      : 'border-ink/15 bg-white text-ink/30'
+                      ? 'border-line bg-signal/30 text-ink'
+                      : 'border-line bg-white text-ink/30'
                 }`}
               >
                 {isFound && <CheckCircle2 className="h-3.5 w-3.5" />}
@@ -160,21 +160,21 @@ export default function PartHunt({ block }) {
     >
       {/* The instruction bar — the whole game, in one line */}
       <div
-        className={`flex flex-wrap items-center gap-2 border-b-2 border-ink/10 px-4 py-3 transition-colors ${
+        className={`flex flex-wrap items-center gap-2 border-b border-line px-4 py-3 transition-colors ${
           feedback?.kind === 'hit' ? 'bg-pcb/10' : feedback?.kind === 'miss' ? 'bg-wire/8' : ''
         }`}
       >
         {phase === 'idle' && (
-          <p className="font-semibold text-ink/65">
+          <p className="font-medium text-ink-muted">
             Press <b>Start the hunt</b> and a part will be named. Click it on the robot.
           </p>
         )}
         {phase === 'playing' && target && (
           <>
-            <span className="font-lab text-lg font-extrabold text-ink">Find the {target.label}</span>
+            <span className="font-lab text-lg font-bold text-ink">Find the {target.label}</span>
             {hintSystem && (
               <span
-                className="inline-flex items-center gap-1 rounded-md border-2 border-ink px-2 py-0.5 text-[11px] font-bold text-ink"
+                className="inline-flex items-center gap-1 rounded-sm border border-line px-2 py-0.5 text-[11px] font-semibold text-ink"
                 style={{ background: hintSystem.color }}
               >
                 {hintSystem.emoji} it's part of {hintSystem.label}
@@ -183,12 +183,12 @@ export default function PartHunt({ block }) {
           </>
         )}
         {phase === 'done' && (
-          <span className="font-lab text-lg font-extrabold text-ink">
+          <span className="font-lab text-lg font-bold text-ink">
             All six found in {seconds}s · {accuracy}% accuracy{earned ? ` · +${earned} XP` : ''}
           </span>
         )}
         {feedback && phase !== 'done' && (
-          <span className={`ml-auto text-sm font-bold ${feedback.kind === 'hit' ? 'text-pcb' : 'text-wire'}`}>
+          <span className={`ml-auto text-sm font-semibold ${feedback.kind === 'hit' ? 'text-pcb' : 'text-wire'}`}>
             {feedback.text}
           </span>
         )}

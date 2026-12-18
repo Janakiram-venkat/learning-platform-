@@ -37,32 +37,32 @@ export default function DictLookup() {
   };
 
   return (
-    <div className="my-8 overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-[4px_4px_0_rgba(27,27,27,0.9)] [container-type:inline-size]">
-      <div className="border-b-2 border-ink bg-pcb px-4 py-3">
-        <span className="font-lab text-sm font-bold text-white">Dictionary Lookup</span>
+    <div className="my-8 overflow-hidden rounded-lg border border-line bg-white [container-type:inline-size]">
+      <div className="border-b border-line bg-pcb px-4 py-3">
+        <span className="font-lab text-sm font-semibold text-white">Dictionary Lookup</span>
       </div>
 
       <div className="p-5">
-        <pre className="mb-5 overflow-x-auto rounded-xl border-2 border-ink bg-well px-4 py-4 font-mono-lab text-sm leading-relaxed text-white/90">
+        <pre className="mb-5 overflow-x-auto rounded-md border border-line bg-well px-4 py-4 font-mono-lab text-sm leading-relaxed text-white/90">
 {`hero = {\n${pairs.map((p) => `    "${p.k}": ${p.v},`).join('\n')}\n}`}
         </pre>
 
         {/* Two fixed columns rather than a free-form table: the point being made
             is that every row is exactly one key pointing at one value. */}
-        <p className="ref-tag mb-2 text-ink/55">keys on the left, values on the right</p>
-        <div className="mb-5 overflow-hidden rounded-xl border-2 border-ink">
+        <p className="ref-tag mb-2 text-ink-muted">keys on the left, values on the right</p>
+        <div className="mb-5 overflow-hidden rounded-md border border-line">
           {pairs.map((p) => {
             const hit = p.k === lookup;
             return (
               <div
                 key={p.k}
-                className={`grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1.4fr)] items-center gap-2 border-b-2 border-ink/10 px-3 py-2 last:border-b-0 ${
+                className={`grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1.4fr)] items-center gap-2 border-b border-line px-3 py-2 last:border-b-0 ${
                   hit ? 'bg-signal/30' : 'bg-paper'
                 }`}
               >
-                <code className="truncate font-mono-lab text-sm font-extrabold text-pcb">"{p.k}"</code>
-                <span className="select-none font-mono-lab text-sm text-ink/40">to</span>
-                <code className="truncate font-mono-lab text-sm font-extrabold text-ink">{p.v}</code>
+                <code className="truncate font-mono-lab text-sm font-bold text-pcb">"{p.k}"</code>
+                <span className="select-none font-mono-lab text-sm text-ink-faint">to</span>
+                <code className="truncate font-mono-lab text-sm font-bold text-ink">{p.v}</code>
               </div>
             );
           })}
@@ -70,38 +70,38 @@ export default function DictLookup() {
 
         <div className="grid grid-cols-1 gap-5 @min-[34rem]:grid-cols-2">
           <div>
-            <p className="ref-tag mb-1 text-ink/55">look a key up</p>
+            <p className="ref-tag mb-1 text-ink-muted">look a key up</p>
             <div className="flex items-center gap-1">
-              <code className="shrink-0 font-mono-lab text-sm font-extrabold text-ink">hero["</code>
+              <code className="shrink-0 font-mono-lab text-sm font-bold text-ink">hero["</code>
               <input
                 type="text"
                 value={lookup}
                 onChange={(e) => setLookup(e.target.value)}
                 aria-label="key to look up"
-                className="h-11 w-full min-w-0 rounded-xl border-2 border-ink bg-paper px-2 text-center font-mono-lab text-base font-extrabold text-ink outline-none focus:bg-white"
+                className="h-11 w-full min-w-0 rounded-sm border border-line bg-white px-2 text-center font-mono-lab text-base font-bold text-ink outline-none focus:bg-white"
               />
-              <code className="shrink-0 font-mono-lab text-sm font-extrabold text-ink">"]</code>
+              <code className="shrink-0 font-mono-lab text-sm font-bold text-ink">"]</code>
             </div>
             <div
-              className={`mt-2 flex min-h-14 items-center rounded-xl border-2 border-ink px-3 py-2 ${
+              className={`mt-2 flex min-h-14 items-center rounded-md border border-line px-3 py-2 ${
                 found ? 'bg-mint/15' : 'bg-wire/15'
               }`}
             >
-              <code className={`break-words font-mono-lab text-sm font-extrabold ${found ? 'text-mint-deep' : 'text-wire'}`}>
+              <code className={`break-words font-mono-lab text-sm font-bold ${found ? 'text-mint-deep' : 'text-wire'}`}>
                 {found ? found.v : `KeyError: '${lookup}'`}
               </code>
             </div>
             {!found && (
-              <p className="mt-2 text-sm font-medium leading-relaxed text-ink/70">
+              <p className="mt-2 text-sm font-normal leading-relaxed text-ink-muted">
                 A missing key is an error, not an empty answer. Use
-                {' '}<code className="font-mono-lab font-extrabold text-ink">hero.get("{lookup}")</code>{' '}
+                {' '}<code className="font-mono-lab font-bold text-ink">hero.get("{lookup}")</code>{' '}
                 when you would rather get None back than a crash.
               </p>
             )}
           </div>
 
           <div>
-            <p className="ref-tag mb-1 text-ink/55">add or update a pair</p>
+            <p className="ref-tag mb-1 text-ink-muted">add or update a pair</p>
             <div className="grid grid-cols-2 gap-2">
               <input
                 type="text"
@@ -109,7 +109,7 @@ export default function DictLookup() {
                 onChange={(e) => setKeyDraft(e.target.value)}
                 aria-label="key to set"
                 placeholder="key"
-                className="h-11 w-full min-w-0 rounded-xl border-2 border-ink bg-paper px-2 text-center font-mono-lab text-base font-extrabold text-pcb outline-none focus:bg-white"
+                className="h-11 w-full min-w-0 rounded-sm border border-line bg-white px-2 text-center font-mono-lab text-base font-bold text-pcb outline-none focus:bg-white"
               />
               <input
                 type="text"
@@ -117,16 +117,16 @@ export default function DictLookup() {
                 onChange={(e) => setValDraft(e.target.value)}
                 aria-label="value to set"
                 placeholder="value"
-                className="h-11 w-full min-w-0 rounded-xl border-2 border-ink bg-paper px-2 text-center font-mono-lab text-base font-extrabold text-ink outline-none focus:bg-white"
+                className="h-11 w-full min-w-0 rounded-sm border border-line bg-white px-2 text-center font-mono-lab text-base font-bold text-ink outline-none focus:bg-white"
               />
             </div>
             <button
               onClick={assign}
-              className="mt-2 h-12 w-full rounded-xl border-2 border-ink bg-white px-3 font-mono-lab text-xs font-extrabold text-ink transition-colors hover:bg-pcb hover:text-white"
+              className="mt-2 h-12 w-full rounded-md border border-line bg-white px-3 font-mono-lab text-xs font-bold text-ink transition-colors hover:bg-pcb hover:text-white"
             >
               hero["{keyDraft || 'key'}"] = {valDraft || 'value'}
             </button>
-            <p className="mt-2 text-sm font-medium leading-relaxed text-ink/70">
+            <p className="mt-2 text-sm font-normal leading-relaxed text-ink-muted">
               {exists
                 ? `"${keyDraft}" is already in there, so this overwrites its value. A key can only appear once.`
                 : `"${keyDraft || 'That key'}" is not in there yet, so this adds a new pair on the end.`}
@@ -134,7 +134,7 @@ export default function DictLookup() {
           </div>
         </div>
 
-        <p className="mt-5 text-sm font-medium leading-relaxed text-ink/70">
+        <p className="mt-5 text-sm font-normal leading-relaxed text-ink-muted">
           One square bracket does both jobs. With a key that exists you read or
           replace a value, and with a key that does not, reading fails but writing
           creates it.

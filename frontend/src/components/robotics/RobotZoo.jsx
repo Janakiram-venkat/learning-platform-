@@ -48,7 +48,7 @@ function ZooScene({ id, playing, spin, replayToken }) {
       </mesh>
       <mesh position={[0, y + 0.002, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[0.84, 0.93, 48]} />
-        <meshBasicMaterial color="#5B0DA8" toneMapped={false} />
+        <meshBasicMaterial color="#5D06C4" toneMapped={false} />
       </mesh>
 
       <group ref={group}>
@@ -96,13 +96,13 @@ export default function RobotZoo({ block }) {
           <button
             onClick={replay}
             title="Play the move from the start"
-            className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink/20 bg-white px-3 py-1.5 text-sm font-bold text-ink transition-colors hover:border-ink"
+            className="inline-flex items-center gap-1.5 rounded-md border border-line bg-white px-3 py-1.5 text-sm font-semibold text-ink transition-colors hover:border-line"
           >
             <RotateCcw className="h-4 w-4" /> Replay
           </button>
           <button
             onClick={() => setPlaying((p) => !p)}
-            className="lab-btn inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-pcb px-4 py-1.5 text-sm font-bold text-white"
+            className="lab-btn inline-flex items-center gap-1.5 rounded-md border border-line bg-pcb px-4 py-1.5 text-sm font-semibold text-white"
           >
             {playing ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
             {playing ? 'Pause' : 'Play its move'}
@@ -120,14 +120,14 @@ export default function RobotZoo({ block }) {
                 <button
                   key={it.id}
                   onClick={() => pick(i)}
-                  className={`relative flex flex-col items-center gap-1 rounded-xl border-2 p-2 transition-all active:scale-95 ${
+                  className={`relative flex flex-col items-center gap-1 rounded-md border p-2 transition-all active:scale-95 ${
                     active
-                      ? 'border-ink bg-signal/25 shadow-[2px_2px_0_rgba(27,27,27,0.9)]'
-                      : 'border-ink/15 bg-white hover:border-ink/40'
+                      ? 'border-line bg-signal/25'
+                      : 'border-line bg-white hover:border-line'
                   }`}
                 >
                   <span className="text-xl">{it.emoji}</span>
-                  <span className="text-center text-[11px] font-bold leading-tight text-ink/75">{it.name}</span>
+                  <span className="text-center text-[11px] font-semibold leading-tight text-ink-muted">{it.name}</span>
                   {visited.has(i) && !active && (
                     <CheckCircle2 className="absolute right-1 top-1 h-3.5 w-3.5 text-pcb" />
                   )}
@@ -137,21 +137,21 @@ export default function RobotZoo({ block }) {
           </div>
 
           {/* The card for whichever robot is on the turntable */}
-          <div className="border-t-2 border-ink/10 p-4">
+          <div className="border-t border-line p-4">
             <div className="mb-3 flex items-baseline gap-2">
               <span className="text-2xl">{item.emoji}</span>
-              <h3 className="font-lab text-xl font-extrabold text-ink">{item.name}</h3>
+              <h3 className="font-lab text-xl font-bold text-ink">{item.name}</h3>
             </div>
-            <p className="mb-4 font-semibold text-ink/70">{item.tagline}</p>
+            <p className="mb-4 font-medium text-ink-muted">{item.tagline}</p>
             <dl className="grid gap-3 sm:grid-cols-3 @min-[68rem]:grid-cols-1">
               {[
                 ['What it does', item.does],
                 ['Where it works', item.where],
                 ['Why not a human', item.why],
               ].map(([label, value]) => (
-                <div key={label} className="rounded-xl border-2 border-ink/12 bg-paper/60 p-3">
-                  <dt className="mb-1 text-[11px] font-bold uppercase tracking-wide text-pcb">{label}</dt>
-                  <dd className="text-sm font-semibold text-ink/75">{value}</dd>
+                <div key={label} className="rounded-md border border-line bg-surface-subtle p-3">
+                  <dt className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-pcb">{label}</dt>
+                  <dd className="text-sm font-medium text-ink-muted">{value}</dd>
                 </div>
               ))}
             </dl>

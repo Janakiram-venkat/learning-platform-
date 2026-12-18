@@ -28,11 +28,11 @@ export default function Diagram({ block, language }) {
   if (!Body) return null;
 
   return (
-    <figure className="rounded-2xl border border-ink/15 bg-white p-5 sm:p-6">
-      {block.title && <p className="ref-tag mb-4 text-ink/55">{block.title}</p>}
+    <figure className="rounded-lg border border-line bg-white p-5 sm:p-6">
+      {block.title && <p className="ref-tag mb-4 text-ink-muted">{block.title}</p>}
       <Body block={block} language={language} />
       {block.caption && (
-        <figcaption className="mt-4 text-center text-sm leading-relaxed text-ink/60">
+        <figcaption className="mt-4 text-center text-sm leading-relaxed text-ink-muted">
           <RichText value={block.caption} />
         </figcaption>
       )}
@@ -61,35 +61,35 @@ function Anatomy({ block }) {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-end justify-center gap-x-1 gap-y-4 rounded-xl bg-well px-4 py-6">
+      <div className="flex flex-wrap items-end justify-center gap-x-1 gap-y-4 rounded-md bg-well px-4 py-6">
         {shaped.map((p, i) => (p.label ? (
           <button
             key={i}
             onClick={() => setActive(i)}
-            className={`group flex flex-col items-center gap-2 rounded-lg px-1 pb-1 transition-opacity ${active === i ? '' : 'opacity-75 hover:opacity-100'}`}
+            className={`group flex flex-col items-center gap-2 rounded-md px-1 pb-1 transition-opacity ${active === i ? '' : 'opacity-75 hover:opacity-100'}`}
           >
-            <span className={`font-mono-lab whitespace-pre rounded-md border-b-2 px-1.5 py-1 text-xl font-bold text-white sm:text-2xl ${p.color.ring} ${active === i ? 'bg-white/10' : ''}`}>
+            <span className={`font-mono-lab whitespace-pre rounded-sm border-b px-1.5 py-1 text-xl font-semibold text-white sm:text-2xl ${p.color.ring} ${active === i ? 'bg-white/10' : ''}`}>
               {p.code}
             </span>
-            <span className={`text-[11px] font-bold uppercase tracking-wide ${p.color.label}`}>
+            <span className={`text-[11px] font-semibold uppercase tracking-wide ${p.color.label}`}>
               {p.label}
             </span>
           </button>
         ) : (
-          <span key={i} className="font-mono-lab whitespace-pre pb-7 text-xl font-bold text-white/60 sm:text-2xl">{p.code}</span>
+          <span key={i} className="font-mono-lab whitespace-pre pb-7 text-xl font-semibold text-white/60 sm:text-2xl">{p.code}</span>
         )))}
       </div>
 
       {current?.note && (
-        <div key={active} className={`rounded-lg border-l-4 bg-paper px-4 py-3 ${current.color.ring}`}>
+        <div key={active} className={`rounded-md border-l-4 bg-surface-subtle px-4 py-3 ${current.color.ring}`}>
           <p className="text-base leading-relaxed text-ink">
-            <span className={`font-mono-lab mr-2 font-extrabold ${current.color.text}`}>{current.code.trim()}</span>
+            <span className={`font-mono-lab mr-2 font-bold ${current.color.text}`}>{current.code.trim()}</span>
             <RichText value={current.note} />
           </p>
         </div>
       )}
       {shaped.some((p) => p.note) && (
-        <p className="text-center text-xs font-semibold text-ink/45">Tap each coloured part to learn what it does.</p>
+        <p className="text-center text-xs font-medium text-ink-faint">Tap each coloured part to learn what it does.</p>
       )}
     </div>
   );
@@ -107,16 +107,16 @@ function Boxes({ block }) {
   return (
     <div className="flex flex-wrap items-end justify-center gap-6">
       {(block.items || []).map((it, i) => {
-        const tint = TYPE_TINT[it.type] || 'bg-paper border-ink text-ink';
+        const tint = TYPE_TINT[it.type] || 'bg-surface-subtle border-line text-ink';
         return (
           <div key={i} className="flex flex-col items-center">
-            <span className="font-mono-lab mb-[-2px] rounded-t-lg border-2 border-b-0 border-ink bg-signal px-3 py-1 text-sm font-extrabold text-ink">
+            <span className="font-mono-lab mb-[-2px] rounded-t-md border border-b-0 border-line bg-signal px-3 py-1 text-sm font-bold text-ink">
               {it.name}
             </span>
-            <span className={`font-mono-lab flex min-h-16 min-w-24 items-center justify-center rounded-xl border-2 px-4 py-3 text-xl font-extrabold ${tint}`}>
+            <span className={`font-mono-lab flex min-h-16 min-w-24 items-center justify-center rounded-md border px-4 py-3 text-xl font-bold ${tint}`}>
               {it.value}
             </span>
-            {it.type && <span className="ref-tag mt-2 text-ink/50">{it.type}</span>}
+            {it.type && <span className="ref-tag mt-2 text-ink-muted">{it.type}</span>}
           </div>
         );
       })}
@@ -131,11 +131,11 @@ function Flow({ block }) {
       {steps.map((s, i) => (
         <li key={i} className="contents">
           <div
-            className="flex flex-1 flex-col items-center gap-1.5 rounded-xl bg-paper px-3 py-4 text-center"
+            className="flex flex-1 flex-col items-center gap-1.5 rounded-md bg-paper px-3 py-4 text-center"
           >
             {s.icon && <span className="text-3xl leading-none" aria-hidden>{s.icon}</span>}
-            <span className="font-lab font-extrabold text-ink"><RichText value={s.label} /></span>
-            {s.detail && <span className="text-sm leading-relaxed text-ink/65"><RichText value={s.detail} /></span>}
+            <span className="font-lab font-bold text-ink"><RichText value={s.label} /></span>
+            {s.detail && <span className="text-sm leading-relaxed text-ink-muted"><RichText value={s.detail} /></span>}
           </div>
           {i < steps.length - 1 && (
             <span className="flex items-center justify-center text-ink/30" aria-hidden>
@@ -162,18 +162,18 @@ function Compare({ block, language }) {
         const tone = TONES[it.tone] || TONES.neutral;
         const Icon = tone.Icon;
         return (
-          <div key={i} className="flex flex-col overflow-hidden rounded-xl border border-ink/15">
-            <div className={`font-lab flex items-center gap-2 px-4 py-2 text-sm font-extrabold ${tone.head}`}>
+          <div key={i} className="flex flex-col overflow-hidden rounded-md border border-line">
+            <div className={`font-lab flex items-center gap-2 px-4 py-2 text-sm font-bold ${tone.head}`}>
               {Icon && <Icon className="h-5 w-5" />}
               {it.title}
             </div>
             <div className="flex flex-1 flex-col gap-3 bg-white p-4">
               {it.code && (
-                <pre className="font-mono-lab overflow-x-auto rounded-lg bg-well px-3 py-2.5 text-sm leading-relaxed text-white/90">
+                <pre className="font-mono-lab overflow-x-auto rounded-md bg-well px-3 py-2.5 text-sm leading-relaxed text-white/90">
                   {highlight(it.code, language)}
                 </pre>
               )}
-              {it.text && <p className="text-sm leading-relaxed text-ink/75"><RichText value={it.text} /></p>}
+              {it.text && <p className="text-sm leading-relaxed text-ink-muted"><RichText value={it.text} /></p>}
             </div>
           </div>
         );

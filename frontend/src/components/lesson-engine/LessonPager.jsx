@@ -130,10 +130,10 @@ export default function LessonPager({ section, onSectionComplete, completeLabel 
       <span ref={topRef} aria-hidden="true" />
 
       {/* Header: where you are in the section */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-ink/10 pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
         <div className="min-w-0">
-          <p className="ref-tag text-ink/45">{section.title}</p>
-          <p className="text-sm font-bold text-ink/60">
+          <p className="ref-tag text-ink-faint">{section.title}</p>
+          <p className="text-sm font-semibold text-ink-muted">
             Page {index + 1} of {pages.length}
           </p>
         </div>
@@ -163,9 +163,9 @@ export default function LessonPager({ section, onSectionComplete, completeLabel 
       </div>
 
       {/* Footer navigation */}
-      <div className="flex flex-col gap-3 border-t-2 border-ink/10 pt-6">
+      <div className="flex flex-col gap-3 border-t border-line pt-6">
         {!pageSatisfied && (
-          <p className="flex items-center gap-2 text-sm font-semibold text-wire">
+          <p className="flex items-center gap-2 text-sm font-medium text-wire">
             <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
             {page.type === 'quiz'
               ? 'Answer every question correctly to carry on.'
@@ -173,7 +173,7 @@ export default function LessonPager({ section, onSectionComplete, completeLabel 
           </p>
         )}
         {isLast && !allRequiredDone && (
-          <p className="flex items-center gap-2 text-sm font-semibold text-wire">
+          <p className="flex items-center gap-2 text-sm font-medium text-wire">
             <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
             Finish every task and quiz in this section to complete it.
           </p>
@@ -183,7 +183,7 @@ export default function LessonPager({ section, onSectionComplete, completeLabel 
           <button
             onClick={goBack}
             disabled={index === 0}
-            className="flex items-center gap-2 rounded-xl border-2 border-ink px-5 py-3 font-bold text-ink transition-colors hover:bg-ink/5 disabled:cursor-not-allowed disabled:border-ink/20 disabled:text-ink/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pcb"
+            className="flex items-center gap-2 rounded-md border border-line px-5 py-3 font-semibold text-ink transition-colors hover:bg-primary-tint disabled:cursor-not-allowed disabled:border-line disabled:text-ink/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pcb"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back
           </button>
@@ -192,7 +192,7 @@ export default function LessonPager({ section, onSectionComplete, completeLabel 
             <button
               onClick={finish}
               disabled={!allRequiredDone}
-              className="lab-btn flex items-center gap-2 rounded-xl border-2 border-ink bg-signal px-8 py-4 text-lg font-extrabold text-ink disabled:cursor-not-allowed disabled:border-ink/20 disabled:bg-ink/10 disabled:text-ink/40 disabled:shadow-none"
+              className="lab-btn flex items-center gap-2 rounded-md bg-pcb px-8 py-4 text-lg font-semibold text-white disabled:cursor-not-allowed disabled:border-line disabled:bg-ink/10 disabled:text-ink-faint disabled:shadow-none hover:bg-primary-hover active:bg-primary-pressed"
             >
               {allRequiredDone
                 ? <CheckCircle2 className="h-5 w-5" aria-hidden="true" />
@@ -203,7 +203,7 @@ export default function LessonPager({ section, onSectionComplete, completeLabel 
             <button
               onClick={goNext}
               disabled={!pageSatisfied}
-              className="lab-btn flex items-center gap-2 rounded-xl border-2 border-ink bg-pcb px-7 py-3 font-extrabold text-white disabled:cursor-not-allowed disabled:border-ink/20 disabled:bg-ink/10 disabled:text-ink/40 disabled:shadow-none"
+              className="lab-btn flex items-center gap-2 rounded-md border border-line bg-pcb px-7 py-3 font-bold text-white disabled:cursor-not-allowed disabled:border-line disabled:bg-ink/10 disabled:text-ink-faint disabled:shadow-none"
             >
               {!pageSatisfied && <Lock className="h-4 w-4" aria-hidden="true" />}
               Next <ArrowRight className="h-4 w-4" aria-hidden="true" />

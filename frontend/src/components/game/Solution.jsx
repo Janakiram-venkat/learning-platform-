@@ -24,10 +24,10 @@ export default function Solution({ code, onUseCode }) {
 
   return (
     <div className="lab-panel p-4 sm:p-5">
-      <h3 className="mb-1 flex items-center gap-2 font-lab font-bold text-ink">
+      <h3 className="mb-1 flex items-center gap-2 font-lab font-semibold text-ink">
         <FileCode2 className="h-5 w-5 text-pcb" /> One way to write it
       </h3>
-      <p className="mb-4 text-sm text-ink/55">
+      <p className="mb-4 text-sm text-ink-muted">
         There's never only one right answer: the check watches what your game <em>does</em>, not how you
         typed it. Have a go yourself first, but if you're stuck, reading this and then running it counts
         as learning too.
@@ -36,39 +36,39 @@ export default function Solution({ code, onUseCode }) {
       {!shown ? (
         <button
           onClick={() => setShown(true)}
-          className="lab-btn flex items-center gap-2 rounded-xl border-2 border-ink bg-white px-4 py-2.5 font-extrabold text-ink"
+          className="lab-btn flex items-center gap-2 rounded-md border border-pcb bg-white px-4 py-2.5 font-semibold text-pcb hover:bg-primary-tint active:bg-primary-tint-pressed"
         >
           <Eye className="h-4 w-4" /> Show me the solution
         </button>
       ) : (
         <>
-          <pre className="max-h-80 overflow-auto rounded-xl border-2 border-ink bg-ink p-4 font-mono text-xs leading-relaxed text-white/90">
+          <pre className="max-h-80 overflow-auto rounded-md border border-line bg-ink p-4 font-mono text-xs leading-relaxed text-white/90">
             {code}
           </pre>
           <div className="mt-3 flex flex-wrap gap-2">
             {onUseCode && (
               <button
                 onClick={() => onUseCode(code)}
-                className="lab-btn flex items-center gap-2 rounded-xl border-2 border-ink bg-signal px-4 py-2.5 font-extrabold text-ink"
+                className="lab-btn flex items-center gap-2 rounded-md bg-pcb px-4 py-2.5 font-semibold text-white hover:bg-primary-hover active:bg-primary-pressed"
               >
                 <CornerDownLeft className="h-4 w-4" /> Put this in my editor
               </button>
             )}
             <button
               onClick={copy}
-              className="lab-btn flex items-center gap-2 rounded-xl border-2 border-ink bg-white px-4 py-2.5 font-extrabold text-ink"
+              className="lab-btn flex items-center gap-2 rounded-md border border-pcb bg-white px-4 py-2.5 font-semibold text-pcb hover:bg-primary-tint active:bg-primary-tint-pressed"
             >
               {copied ? <Check className="h-4 w-4 text-pcb" /> : <Copy className="h-4 w-4" />}
               {copied ? 'Copied' : 'Copy'}
             </button>
             <button
               onClick={() => setShown(false)}
-              className="lab-btn flex items-center gap-2 rounded-xl border-2 border-ink bg-white px-4 py-2.5 font-extrabold text-ink"
+              className="lab-btn flex items-center gap-2 rounded-md border border-pcb bg-white px-4 py-2.5 font-semibold text-pcb hover:bg-primary-tint active:bg-primary-tint-pressed"
             >
               <EyeOff className="h-4 w-4" /> Hide it again
             </button>
           </div>
-          <p className="mt-3 text-sm text-ink/55">
+          <p className="mt-3 text-sm text-ink-muted">
             Try changing a number in it and pressing Play: poking at working code is one of the fastest
             ways to work out what each part was holding up.
           </p>

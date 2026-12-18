@@ -155,7 +155,7 @@ export default function ProjectPage() {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-4 py-24">
         <div className="animate-float text-5xl">🛠️</div>
-        <p className="font-lab text-lg font-semibold text-ink/65">Loading your project...</p>
+        <p className="font-lab text-lg font-medium text-ink-muted">Loading your project...</p>
       </div>
     );
   }
@@ -164,8 +164,8 @@ export default function ProjectPage() {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-4 py-24 text-center">
         <span className="text-5xl">🚧</span>
-        <p className="font-lab text-lg font-semibold text-ink/65">This project isn't ready yet.</p>
-        <Link to="/" className="lab-btn rounded-xl border-2 border-ink bg-signal px-5 py-2.5 font-extrabold text-ink">Back to Quests</Link>
+        <p className="font-lab text-lg font-medium text-ink-muted">This project isn't ready yet.</p>
+        <Link to="/" className="lab-btn rounded-md bg-pcb px-5 py-2.5 font-semibold text-white hover:bg-primary-hover active:bg-primary-pressed">Back to Quests</Link>
       </div>
     );
   }
@@ -192,14 +192,14 @@ export default function ProjectPage() {
       <FeedbackModal open={feedbackOpen} courseId={courseId} onClose={closeFeedback} />
 
       {/* Mobile-only top bar to open the lesson list */}
-      <div className="flex items-center gap-3 border-b-2 border-ink/15 bg-paper px-4 py-3 lg:hidden">
+      <div className="flex items-center gap-3 border-b border-line bg-surface-subtle px-4 py-3 lg:hidden">
         <button
           onClick={() => setSidebarOpen(true)}
-          className="flex items-center gap-2 rounded-lg border-2 border-ink px-3 py-2 text-sm font-bold text-ink active:scale-95"
+          className="flex items-center gap-2 rounded-md border border-line px-3 py-2 text-sm font-semibold text-ink active:scale-95"
         >
           <Menu className="h-4 w-4" /> Lessons
         </button>
-        <span className="truncate text-sm font-semibold text-ink/55">{course?.title}</span>
+        <span className="truncate text-sm font-medium text-ink-muted">{course?.title}</span>
       </div>
 
       {/* Backdrop for the mobile drawer */}
@@ -219,7 +219,7 @@ export default function ProjectPage() {
       >
         <button
           onClick={() => setSidebarOpen(false)}
-          className="absolute right-2 top-2 z-10 rounded-md p-1.5 text-ink/55 hover:bg-ink/10 lg:hidden"
+          className="absolute right-2 top-2 z-10 rounded-sm p-1.5 text-ink-muted hover:bg-primary-tint lg:hidden"
           aria-label="Close lessons"
         >
           <X className="h-5 w-5" />
@@ -237,15 +237,15 @@ export default function ProjectPage() {
         <div className="mx-auto w-full max-w-[86rem]">
           {/* Header: chip + title + brief blurb sit inline so wide screens don't
               waste vertical space with a stacked heading block. */}
-          <div className="mb-6 flex flex-wrap items-center gap-4 border-b-2 border-ink/10 pb-6">
-            <span className="flex h-14 w-14 items-center justify-center rounded-xl border-2 border-ink bg-white text-3xl shadow-[3px_3px_0_rgba(27,27,27,0.9)]">
+          <div className="mb-6 flex flex-wrap items-center gap-4 border-b border-line pb-6">
+            <span className="flex h-14 w-14 items-center justify-center rounded-md border border-line bg-white text-3xl">
               {project.emoji || '🛠️'}
             </span>
             <div className="min-w-0 flex-1">
               <p className="ref-tag text-pcb">Mini Project · {moduleId.toUpperCase()}</p>
-              <h1 className="font-lab text-2xl font-extrabold text-ink sm:text-3xl">{project.title}</h1>
+              <h1 className="font-lab text-2xl font-bold text-ink sm:text-3xl">{project.title}</h1>
             </div>
-            <p className="w-full text-ink/75 leading-relaxed @min-[42rem]:w-auto @min-[42rem]:max-w-md @min-[42rem]:text-base">
+            <p className="w-full text-ink-muted leading-relaxed @min-[42rem]:w-auto @min-[42rem]:max-w-md @min-[42rem]:text-base">
               {project.brief}
             </p>
           </div>
@@ -259,28 +259,28 @@ export default function ProjectPage() {
             {/* Left: The problem spec (dense reading, so it gets the room) */}
             {problem && (
               <div className="lab-panel p-5 sm:p-6 @min-[64rem]:col-span-3">
-                <h3 className="mb-3 flex items-center gap-2 font-lab font-bold text-ink">
+                <h3 className="mb-3 flex items-center gap-2 font-lab font-semibold text-ink">
                   <Target className="h-5 w-5 text-pcb" /> The problem
                 </h3>
-                <p className="text-lg leading-relaxed text-ink/80"><RichText value={problem.goal} /></p>
+                <p className="text-lg leading-relaxed text-ink-muted"><RichText value={problem.goal} /></p>
 
                 {problem.example && (
-                  <div className="mt-4 rounded-xl border-2 border-ink/15 bg-white p-4">
-                    <p className="ref-tag mb-3 text-ink/45">Example</p>
+                  <div className="mt-4 rounded-md border border-line bg-white p-4">
+                    <p className="ref-tag mb-3 text-ink-faint">Example</p>
                     <div className="grid grid-cols-1 gap-4 @min-[36rem]:grid-cols-2">
                       <div>
-                        <p className="ref-tag mb-2 text-ink/55">{shellMode ? 'You run' : 'Person types'}</p>
+                        <p className="ref-tag mb-2 text-ink-muted">{shellMode ? 'You run' : 'Person types'}</p>
                         <div className="flex flex-wrap gap-1.5">
                           {(problem.example.typed || []).map((t, i) => (
-                            <code key={i} className="rounded-md bg-paper px-2 py-1 font-mono-lab text-sm text-pcb ring-2 ring-ink/15">{t}</code>
+                            <code key={i} className="rounded-sm bg-surface-subtle px-2 py-1 font-mono-lab text-sm text-pcb ring-2 ring-line">{t}</code>
                           ))}
                         </div>
                       </div>
                       <div>
-                        <p className="ref-tag mb-2 text-ink/55">{shellMode ? 'Terminal shows' : 'Bot prints'}</p>
+                        <p className="ref-tag mb-2 text-ink-muted">{shellMode ? 'Terminal shows' : 'Bot prints'}</p>
                         <div className="space-y-1">
                           {(problem.example.output || []).map((o, i) => (
-                            <div key={i} className="whitespace-pre-wrap break-all rounded-md bg-well px-2 py-1 font-mono-lab text-sm text-white/90">{o}</div>
+                            <div key={i} className="whitespace-pre-wrap break-all rounded-sm bg-well px-2 py-1 font-mono-lab text-sm text-white/90">{o}</div>
                           ))}
                         </div>
                       </div>
@@ -291,7 +291,7 @@ export default function ProjectPage() {
                 {problem.rules?.length > 0 && (
                   <ul className="mt-4 space-y-2">
                     {problem.rules.map((r, i) => (
-                      <li key={i} className="flex items-start gap-2 text-ink/75">
+                      <li key={i} className="flex items-start gap-2 text-ink-muted">
                         <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-pcb" />
                         <span><RichText value={r} /></span>
                       </li>
@@ -312,14 +312,14 @@ export default function ProjectPage() {
             }>
               {project.steps?.length > 0 && (
                 <div className="lab-panel p-5 sm:p-6">
-                  <h3 className="mb-4 flex items-center gap-2 font-lab font-bold text-ink">
+                  <h3 className="mb-4 flex items-center gap-2 font-lab font-semibold text-ink">
                     <Hammer className="h-5 w-5 text-pcb" /> Your mission
                   </h3>
                   <ol className="space-y-3">
                     {project.steps.map((s, i) => (
                       <li key={i} className="flex items-start gap-3">
-                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 border-ink bg-signal text-xs font-extrabold text-ink">{i + 1}</span>
-                        <span className="text-ink/75"><RichText value={s} /></span>
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-sm border border-line bg-signal text-xs font-bold text-ink">{i + 1}</span>
+                        <span className="text-ink-muted"><RichText value={s} /></span>
                       </li>
                     ))}
                   </ol>
@@ -328,20 +328,20 @@ export default function ProjectPage() {
 
               {hints.length > 0 && (
                 <div className="lab-panel p-5 sm:p-6">
-                  <h3 className="mb-1 flex items-center gap-2 font-lab font-bold text-ink">
+                  <h3 className="mb-1 flex items-center gap-2 font-lab font-semibold text-ink">
                     <Lightbulb className="h-5 w-5 fill-signal text-ink" /> Stuck? Take a hint
                   </h3>
-                  <p className="mb-4 text-sm text-ink/55">
+                  <p className="mb-4 text-sm text-ink-muted">
                     Try it on your own first. Hints are here whenever you want one.
                   </p>
 
                   <ol className="space-y-3">
                     {hints.slice(0, hintsShown).map((h, i) => (
-                      <li key={i} className="flex items-start gap-3 rounded-xl border-2 border-ink/15 bg-white p-3">
-                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 border-ink bg-signal text-xs font-extrabold text-ink">
+                      <li key={i} className="flex items-start gap-3 rounded-md border border-line bg-white p-3">
+                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-sm border border-line bg-signal text-xs font-bold text-ink">
                           {i + 1}
                         </span>
-                        <span className="text-ink/80"><RichText value={h} /></span>
+                        <span className="text-ink-muted"><RichText value={h} /></span>
                       </li>
                     ))}
                   </ol>
@@ -349,14 +349,14 @@ export default function ProjectPage() {
                   {hintsShown < hints.length ? (
                     <button
                       onClick={() => setHintsShown(n => n + 1)}
-                      className={`lab-btn flex items-center gap-2 rounded-xl border-2 border-ink bg-white px-4 py-2.5 font-extrabold text-ink ${hintsShown > 0 ? 'mt-3' : ''}`}
+                      className={`lab-btn flex items-center gap-2 rounded-md border border-line bg-white px-4 py-2.5 font-bold text-ink ${hintsShown > 0 ? 'mt-3' : ''}`}
                     >
                       <Lightbulb className="h-4 w-4" />
                       {hintsShown === 0 ? 'Show a hint' : 'Show another hint'}
-                      <span className="text-ink/45">({hints.length - hintsShown} left)</span>
+                      <span className="text-ink-faint">({hints.length - hintsShown} left)</span>
                     </button>
                   ) : (
-                    <p className="mt-3 text-sm font-semibold text-ink/50">That's every hint: you've got this!</p>
+                    <p className="mt-3 text-sm font-medium text-ink-muted">That's every hint: you've got this!</p>
                   )}
                 </div>
               )}
@@ -367,7 +367,7 @@ export default function ProjectPage() {
               lives in while iterating, so it gets the horizontal room to lay
               its cases out side by side once there is space. */}
           <div className="lab-panel p-5 sm:p-6">
-            <h3 className="mb-4 flex items-center gap-2 font-lab font-bold text-ink">
+            <h3 className="mb-4 flex items-center gap-2 font-lab font-semibold text-ink">
               <ListChecks className="h-5 w-5 text-pcb" />
               {hasTests ? (shellMode ? 'Test cases · your commands must pass them all' : 'Test cases · your bot must pass them all') : 'Goals to pass'}
             </h3>
@@ -380,9 +380,9 @@ export default function ProjectPage() {
                     ? 'border-pcb bg-pcb/8'
                     : passed === false
                       ? 'border-wire bg-wire/8'
-                      : 'border-ink/15 bg-white';
+                      : 'border-line bg-white';
                   return (
-                    <li key={i} className={`rounded-xl border-2 p-4 ${paint}`}>
+                    <li key={i} className={`rounded-md border p-4 ${paint}`}>
                       <div className="flex items-center gap-2">
                         {passed === true ? (
                           <CheckCircle2 className="h-5 w-5 shrink-0 text-pcb" />
@@ -391,23 +391,23 @@ export default function ProjectPage() {
                         ) : (
                           <Circle className="h-5 w-5 shrink-0 text-ink/30" />
                         )}
-                        <span className="font-lab font-extrabold text-ink">Test {i + 1}: {t.name}</span>
+                        <span className="font-lab font-bold text-ink">Test {i + 1}: {t.name}</span>
                       </div>
                       <div className="mt-3 space-y-2 text-sm">
                         {(t.input || []).length > 0 && <div>
-                          <p className="ref-tag mb-1 text-ink/55">We type</p>
+                          <p className="ref-tag mb-1 text-ink-muted">We type</p>
                           <div className="flex flex-wrap gap-1.5">
                             {(t.input || []).map((val, j) => (
-                              <code key={j} className="rounded-md bg-paper px-2 py-0.5 font-mono-lab text-pcb ring-2 ring-ink/15">{val}</code>
+                              <code key={j} className="rounded-sm bg-surface-subtle px-2 py-0.5 font-mono-lab text-pcb ring-2 ring-line">{val}</code>
                             ))}
                           </div>
                         </div>}
                         {Array.isArray(t.expect) && (
                           <div>
-                            <p className="ref-tag mb-1 text-ink/55">{shellMode ? 'Terminal must show' : 'Bot must say'}</p>
+                            <p className="ref-tag mb-1 text-ink-muted">{shellMode ? 'Terminal must show' : 'Bot must say'}</p>
                             <div className="space-y-1">
                               {t.expect.map((e, j) => (
-                                <div key={j} className="rounded-md bg-well px-2 py-1 font-mono-lab text-xs text-white/90">{e}</div>
+                                <div key={j} className="rounded-sm bg-well px-2 py-1 font-mono-lab text-xs text-white/90">{e}</div>
                               ))}
                             </div>
                           </div>
@@ -422,10 +422,10 @@ export default function ProjectPage() {
                 {(project.checks || []).map((c, i) => {
                   const passed = checkResults?.[i];
                   return (
-                    <li key={i} className={`flex items-center gap-3 rounded-xl border-2 p-3 ${
+                    <li key={i} className={`flex items-center gap-3 rounded-md border p-3 ${
                       passed === true ? 'border-pcb bg-pcb/8'
                         : passed === false ? 'border-wire bg-wire/8'
-                        : 'border-ink/15 bg-white'
+                        : 'border-line bg-white'
                     }`}>
                       {passed === true ? (
                         <CheckCircle2 className="h-5 w-5 shrink-0 text-pcb" />
@@ -434,7 +434,7 @@ export default function ProjectPage() {
                       ) : (
                         <Circle className="h-5 w-5 shrink-0 text-ink/30" />
                       )}
-                      <span className="font-medium text-ink">{c.label}</span>
+                      <span className="font-normal text-ink">{c.label}</span>
                     </li>
                   );
                 })}
@@ -442,26 +442,26 @@ export default function ProjectPage() {
             )}
 
             {goalResults && !allPassed && (
-              <p className="mt-4 rounded-xl border-2 border-signal bg-signal/15 p-3 text-sm font-semibold text-ink">
+              <p className="mt-4 rounded-md border border-signal bg-signal/15 p-3 text-sm font-medium text-ink">
                 Almost! Some goals aren't met yet. Tweak your code and check again.
               </p>
             )}
             {allPassed && (
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                <p className="flex items-center gap-2 rounded-xl border-2 border-pcb bg-pcb/10 px-3 py-2 text-sm font-bold text-ink">
+                <p className="flex items-center gap-2 rounded-md border border-pcb bg-pcb/10 px-3 py-2 text-sm font-semibold text-ink">
                   <Trophy className="h-4 w-4 text-pcb" /> All goals passed. Project complete!
                 </p>
                 {nextLessonId ? (
                   <Link
                     to={`/course/${courseId}/lesson/${nextLessonId}`}
-                    className="lab-btn flex items-center justify-center gap-2 rounded-xl border-2 border-ink bg-signal px-6 py-3 font-extrabold text-ink"
+                    className="lab-btn flex items-center justify-center gap-2 rounded-md bg-pcb px-6 py-3 font-semibold text-white hover:bg-primary-hover active:bg-primary-pressed"
                   >
                     Continue learning <ArrowRight className="h-5 w-5" />
                   </Link>
                 ) : (
                   <Link
                     to="/"
-                    className="lab-btn flex items-center justify-center gap-2 rounded-xl border-2 border-ink bg-signal px-6 py-3 font-extrabold text-ink"
+                    className="lab-btn flex items-center justify-center gap-2 rounded-md bg-pcb px-6 py-3 font-semibold text-white hover:bg-primary-hover active:bg-primary-pressed"
                   >
                     Back to quests <ArrowRight className="h-5 w-5" />
                   </Link>
@@ -473,11 +473,11 @@ export default function ProjectPage() {
       </div>
 
       {/* Editor + output */}
-      <div className="z-10 flex w-full flex-col border-t-2 border-ink bg-paper shadow-2xl lg:h-full lg:w-[600px] lg:border-l-2 lg:border-l-ink lg:border-t-0">
-        <div className="flex h-[55vh] flex-col border-b-2 border-ink/15 bg-paper p-4 sm:p-5 lg:h-[60%]">
+      <div className="z-10 flex w-full flex-col border-t border-line bg-surface-subtle shadow-2xl lg:h-full lg:w-[600px] lg:border-l lg:border-l-ink lg:border-t-0">
+        <div className="flex h-[55vh] flex-col border-b border-line bg-surface-subtle p-4 sm:p-5 lg:h-[60%]">
           <div className="mb-4 flex shrink-0 items-center justify-between">
-            <h3 className="flex items-center font-lab text-lg font-extrabold text-ink">
-              <span className="mr-2 h-3 w-3 rounded-full bg-pcb ring-2 ring-ink/20"></span>
+            <h3 className="flex items-center font-lab text-lg font-bold text-ink">
+              <span className="mr-2 h-3 w-3 rounded-full bg-pcb ring-2 ring-line"></span>
               Build here
             </h3>
             <div className="flex gap-2">
@@ -485,14 +485,14 @@ export default function ProjectPage() {
                 onClick={runCode}
                 disabled={runner.running}
                 title="Run (Ctrl/Cmd + Enter)"
-                className="lab-btn flex items-center rounded-lg border-2 border-ink bg-white px-4 py-2.5 font-extrabold text-ink disabled:opacity-60"
+                className="lab-btn flex items-center rounded-md border border-pcb bg-white px-4 py-2.5 font-semibold text-pcb disabled:opacity-60 hover:bg-primary-tint active:bg-primary-tint-pressed"
               >
                 <Play className="mr-2 h-5 w-5" /> {runner.running ? 'Running…' : 'Run'}
               </button>
               <button
                 onClick={handleCheck}
                 disabled={runner.running || checking}
-                className="lab-btn flex items-center rounded-lg border-2 border-ink bg-signal px-4 py-2.5 font-extrabold text-ink disabled:opacity-60"
+                className="lab-btn flex items-center rounded-md bg-pcb px-4 py-2.5 font-semibold text-white disabled:opacity-60 hover:bg-primary-hover active:bg-primary-pressed"
               >
                 {checking ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <CheckCircle2 className="mr-2 h-5 w-5" />}
                 Check project
@@ -511,8 +511,8 @@ export default function ProjectPage() {
           </div>
         </div>
 
-        <div className="flex h-[40vh] flex-col gap-3 bg-paper p-4 sm:p-5 lg:h-[40%]">
-          <div className="min-h-0 flex-1 overflow-hidden rounded-xl border-2 border-ink">
+        <div className="flex h-[40vh] flex-col gap-3 bg-surface-subtle p-4 sm:p-5 lg:h-[40%]">
+          <div className="min-h-0 flex-1 overflow-hidden rounded-md border border-line">
             <Terminal
               lines={runner.lines}
               running={runner.running}

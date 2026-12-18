@@ -43,27 +43,27 @@ export default function PwmSim({ block }) {
       <div className="p-4">
         <div className="flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
           <div
-            className="h-20 w-20 shrink-0 rounded-full border-2 border-ink"
+            className="h-20 w-20 shrink-0 rounded-full border border-line"
             style={{
-              backgroundColor: '#0097F8',
+              backgroundColor: '#029FEE',
               animation: duty === 0 ? 'none' : duty === 100 ? 'none' : `${animName} ${period}s steps(1,jump-none) infinite`,
               opacity: duty === 0 ? 0.08 : duty === 100 ? 1 : undefined,
-              boxShadow: duty > 0 ? '0 0 16px #0097F8' : 'none',
+              boxShadow: duty > 0 ? '0 0 16px #029FEE' : 'none',
             }}
           />
           <div className="min-w-0 flex-1">
-            <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-xl border-2 border-ink/12 bg-well">
+            <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-md border border-line bg-well">
               <text x="4" y="12" fontSize="8" fill="#ffffff60" fontFamily="monospace">HIGH</text>
               <text x="4" y={H - 4} fontSize="8" fill="#ffffff60" fontFamily="monospace">LOW</text>
-              <path d={wave} fill="none" stroke="#FFB40A" strokeWidth="2.5" strokeLinejoin="round" />
+              <path d={wave} fill="none" stroke="#FFA90E" strokeWidth="2.5" strokeLinejoin="round" />
             </svg>
-            <p className="mt-1 text-center font-mono-lab text-xs text-ink/50">one period, drawn to scale</p>
+            <p className="mt-1 text-center font-mono-lab text-xs text-ink-muted">one period, drawn to scale</p>
           </div>
         </div>
 
         <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="block">
-            <span className="mb-1 flex justify-between text-xs font-bold uppercase tracking-wide text-ink/60">
+            <span className="mb-1 flex justify-between text-xs font-semibold uppercase tracking-wide text-ink-muted">
               <span>Duty cycle</span><span className="font-mono-lab text-pcb">{duty}%</span>
             </span>
             <input
@@ -73,7 +73,7 @@ export default function PwmSim({ block }) {
             />
           </label>
           <label className="block">
-            <span className="mb-1 flex justify-between text-xs font-bold uppercase tracking-wide text-ink/60">
+            <span className="mb-1 flex justify-between text-xs font-semibold uppercase tracking-wide text-ink-muted">
               <span>Frequency</span><span className="font-mono-lab text-pcb">{freq} Hz</span>
             </span>
             <input
@@ -83,7 +83,7 @@ export default function PwmSim({ block }) {
             />
           </label>
         </div>
-        <p className="mt-3 text-center text-sm font-semibold text-ink/60">
+        <p className="mt-3 text-center text-sm font-medium text-ink-muted">
           {freq <= 3
             ? "Slow enough to see: that's not really a dimmer LED, it's a fast blinker."
             : 'At this speed the flicker blends into what looks like a steady, dimmed brightness.'}

@@ -15,7 +15,7 @@ const LINE_STYLE = {
   warn: 'text-signal',
   sys: 'text-white/35 italic',
   // A command echoed in the Git simulator's transcript.
-  cmd: 'text-white font-semibold',
+  cmd: 'text-white font-medium',
 };
 
 // `shell` turns the panel into a command prompt (the Git course): the prompt
@@ -44,7 +44,7 @@ export default function Terminal({ lines, running, waiting, onSubmit, emptyHint,
   const hasContent = lines.length > 0 || running || waiting;
 
   return (
-    <div className="flex h-full flex-col overflow-hidden rounded-md bg-well font-mono-lab text-sm">
+    <div className="flex h-full flex-col overflow-hidden rounded-sm bg-well font-mono-lab text-sm">
       <div className="flex shrink-0 items-center justify-between border-b border-white/10 px-4 py-2 text-white/45">
         <span className="flex items-center gap-1.5">
           <TerminalSquare className="h-4 w-4" /> Terminal

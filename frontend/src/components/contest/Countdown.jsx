@@ -6,7 +6,7 @@ export default function Countdown({ contest, phase, now }) {
   if (!contest || !phase) return null;
   if (phase === 'ended') {
     return (
-      <span className="flex items-center gap-1.5 rounded-lg border-2 border-ink bg-ink/10 px-3 py-1.5 font-lab text-sm font-extrabold text-ink/70">
+      <span className="flex items-center gap-1.5 rounded-md border border-line bg-ink/10 px-3 py-1.5 font-lab text-sm font-bold text-ink-muted">
         <Clock className="h-4 w-4" /> Ended
       </span>
     );
@@ -16,8 +16,8 @@ export default function Countdown({ contest, phase, now }) {
   const urgent = phase === 'live' && left < 5 * 60 * 1000;
   return (
     <span
-      className={`flex items-center gap-1.5 rounded-lg border-2 border-ink px-3 py-1.5 font-lab text-sm font-extrabold tabular-nums ${
-        urgent ? 'animate-pulse bg-wire text-white' : phase === 'live' ? 'bg-signal text-ink' : 'bg-white text-ink'
+      className={`flex items-center gap-1.5 rounded-md border border-line px-3 py-1.5 font-lab text-sm font-bold tabular-nums ${
+        urgent ? 'animate-pulse bg-wire text-white' : phase === 'live' ? 'bg-pcb text-white' : 'bg-white text-ink'
       }`}
       aria-live="off"
     >

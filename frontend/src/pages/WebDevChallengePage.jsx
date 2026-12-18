@@ -63,14 +63,14 @@ export default function WebDevChallengePage() {
       />
 
       {/* Mobile-only bar to open the section list */}
-      <div className="flex items-center gap-3 border-b-2 border-ink/15 bg-paper px-4 py-3 lg:hidden">
+      <div className="flex items-center gap-3 border-b border-line bg-surface-subtle px-4 py-3 lg:hidden">
         <button
           onClick={() => setSidebarOpen(true)}
-          className="flex items-center gap-2 rounded-lg border-2 border-ink px-3 py-2 text-sm font-bold text-ink active:scale-95"
+          className="flex items-center gap-2 rounded-md border border-line px-3 py-2 text-sm font-semibold text-ink active:scale-95"
         >
           <Menu className="h-4 w-4" aria-hidden="true" /> Sections
         </button>
-        <span className="truncate text-sm font-semibold text-ink/55">{course.title}</span>
+        <span className="truncate text-sm font-medium text-ink-muted">{course.title}</span>
       </div>
 
       {sidebarOpen && (
@@ -87,7 +87,7 @@ export default function WebDevChallengePage() {
       >
         <button
           onClick={() => setSidebarOpen(false)}
-          className="absolute right-2 top-2 z-10 rounded-md p-1.5 text-ink/55 hover:bg-ink/10 lg:hidden"
+          className="absolute right-2 top-2 z-10 rounded-sm p-1.5 text-ink-muted hover:bg-primary-tint lg:hidden"
           aria-label="Close sections"
         >
           <X className="h-5 w-5" aria-hidden="true" />
@@ -96,7 +96,7 @@ export default function WebDevChallengePage() {
       </div>
 
       <main className="bench-grid min-w-0 flex-1 overflow-y-auto p-4 sm:p-8">
-        <div className="mx-auto w-full max-w-5xl rounded-2xl border-2 border-ink bg-white p-5 shadow-[4px_4px_0_rgba(27,27,27,0.9)] sm:p-10">
+        <div className="mx-auto w-full max-w-5xl rounded-lg border border-line bg-white p-5 sm:p-10">
           {ready ? (
             <ChallengePager
               challenge={challenge}
@@ -106,10 +106,10 @@ export default function WebDevChallengePage() {
           ) : known ? (
             <div className="flex flex-col items-center justify-center gap-4 py-20 text-center">
               <Construction className="h-12 w-12 text-ink/30" aria-hidden="true" />
-              <h1 className="font-lab text-2xl font-extrabold text-ink">
+              <h1 className="font-lab text-2xl font-bold text-ink">
                 Module {moduleNumber} Challenge
               </h1>
-              <p className="max-w-md text-ink/60">
+              <p className="max-w-md text-ink-muted">
                 This challenge is still being written. The sections of Module {moduleNumber} that
                 are ready are in the sidebar.
               </p>
@@ -117,13 +117,13 @@ export default function WebDevChallengePage() {
           ) : (
             <div className="flex flex-col items-center justify-center gap-4 py-20 text-center">
               <PartyPopper className="h-12 w-12 text-ink/30" aria-hidden="true" />
-              <h1 className="font-lab text-2xl font-extrabold text-ink">Challenge not found</h1>
-              <p className="text-ink/60">
+              <h1 className="font-lab text-2xl font-bold text-ink">Challenge not found</h1>
+              <p className="text-ink-muted">
                 There is no web-dev module challenge with the id “{moduleId}”.
               </p>
               <Link
                 to="/course/webdev/lesson/wd1-intro"
-                className="lab-btn rounded-xl border-2 border-ink bg-signal px-6 py-3 font-extrabold text-ink"
+                className="lab-btn rounded-md bg-pcb px-6 py-3 font-semibold text-white hover:bg-primary-hover active:bg-primary-pressed"
               >
                 Start Module 1
               </Link>

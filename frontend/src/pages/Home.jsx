@@ -29,7 +29,7 @@ const MODES = {
     file: 'main.py',
     Icon: PythonIcon,
     accent: 'text-signal',
-    led: '#FFB40A',
+    led: '#FFA90E',
     screen: (
       <>
         <div className="text-white/35">$ run main.py</div>
@@ -45,7 +45,7 @@ const MODES = {
     file: 'vision.py',
     Icon: AiIcon,
     accent: 'text-led',
-    led: '#0097F8',
+    led: '#029FEE',
     screen: (
       <>
         <div className="text-white/35">$ classify photo.jpg</div>
@@ -60,7 +60,7 @@ const MODES = {
     file: 'index.html',
     Icon: WebIcon,
     accent: 'text-magenta',
-    led: '#BD16BB',
+    led: '#B316BB',
     // The "screen" here isn't a terminal: it's a fake browser preview that
     // renders live under the code. Reinforces that web builds you something
     // you can see, unlike the other modes' terminal-first runs.
@@ -69,9 +69,9 @@ const MODES = {
         <div className="text-white/35">$ open index.html</div>
         <div className="text-white/80">&lt;<span className="text-[#E86FE0]">h1</span>&gt;<span className="text-signal">Hello</span>&lt;/<span className="text-[#E86FE0]">h1</span>&gt;</div>
         <div className="text-white/80">&lt;<span className="text-[#E86FE0]">button</span>&gt;<span className="text-signal">Click me</span>&lt;/<span className="text-[#E86FE0]">button</span>&gt;</div>
-        <div className="mt-2 rounded border border-white/15 bg-paper px-2 py-1.5 text-ink">
-          <span className="font-lab text-sm font-extrabold">Hello</span>
-          <span className="ml-2 inline-flex rounded border border-ink bg-signal px-1.5 py-0.5 text-[0.62rem] font-extrabold">Click me</span>
+        <div className="mt-2 rounded border border-white/15 bg-surface-subtle px-2 py-1.5 text-ink">
+          <span className="font-lab text-sm font-bold">Hello</span>
+          <span className="ml-2 inline-flex rounded border border-line bg-signal px-1.5 py-0.5 text-[0.62rem] font-bold">Click me</span>
         </div>
       </>
     ),
@@ -81,7 +81,7 @@ const MODES = {
     file: 'rover.py',
     Icon: RoboticsIcon,
     accent: 'text-wire',
-    led: '#E63C22',
+    led: '#FE632A',
     screen: (
       <>
         <div className="text-white/35">$ connect rover</div>
@@ -105,17 +105,17 @@ function PocketLabDevice() {
     <div className="lab-panel-pcb w-full max-w-md p-4 sm:p-5">
       {/* Device top strip: brand plate + status LEDs */}
       <div className="mb-3 flex items-center justify-between">
-        <span className="ref-tag rounded-md bg-ink px-2 py-1 text-signal">POCKET&nbsp;LAB · UNIT&nbsp;01</span>
+        <span className="ref-tag rounded-sm bg-ink px-2 py-1 text-signal">POCKET&nbsp;LAB · UNIT&nbsp;01</span>
         <div className="flex items-center gap-1.5">
-          <span className="led led-pulse" style={{ color: '#FFB40A' }} />
-          <span className="led" style={{ color: '#0097F8' }} />
-          <span className="led" style={{ color: '#BD16BB' }} />
-          <span className="led" style={{ color: '#E63C22' }} />
+          <span className="led led-pulse" style={{ color: '#FFA90E' }} />
+          <span className="led" style={{ color: '#029FEE' }} />
+          <span className="led" style={{ color: '#B316BB' }} />
+          <span className="led" style={{ color: '#FE632A' }} />
         </div>
       </div>
 
       {/* The screen: terminal that re-keys per mode so power-on replays */}
-      <div className="rounded-lg border-2 border-ink bg-well p-4 shadow-inner">
+      <div className="rounded-md border border-line bg-well p-4 shadow-inner">
         <div className="mb-2 flex items-center justify-between border-b border-white/10 pb-2">
           <span className="font-mono-lab text-[0.7rem] text-white/45">{active.file}</span>
           <span className={`font-mono-lab text-[0.7rem] ${active.accent}`}>● {active.tag} MODE</span>
@@ -128,7 +128,7 @@ function PocketLabDevice() {
 
       {/* The switch bank: flip one to run it. Four subjects, one row on
           desktop; wraps to 2×2 on the smallest screens. */}
-      <div className="mt-4 rounded-lg border-2 border-ink bg-ink/90 p-3">
+      <div className="mt-4 rounded-md border border-line bg-ink/90 p-3">
         <div className="mb-2.5 ref-tag text-white/45">Subject select: flip a switch</div>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
           {MODE_ORDER.map((key) => {
@@ -139,14 +139,14 @@ function PocketLabDevice() {
                 key={key}
                 onClick={() => setMode(key)}
                 aria-pressed={on}
-                className="group flex flex-col items-center gap-2 rounded-lg border-2 border-white/15 bg-white/5 px-2 py-2.5 outline-none transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-signal"
+                className="group flex flex-col items-center gap-2 rounded-md border border-white/15 bg-white/5 px-2 py-2.5 outline-none transition-colors hover:bg-white/10 focus-visible:ring-2 focus-visible:ring-signal"
               >
                 <m.Icon className={`h-6 w-6 transition-colors ${on ? m.accent : 'text-white/45'}`} />
                 <span className={`ref-tag transition-colors ${on ? 'text-white' : 'text-white/45'}`}>{m.tag}</span>
                 {/* Physical toggle track + knob */}
                 <span
-                  className="relative h-6 w-11 rounded-full border-2 border-ink transition-colors"
-                  style={{ background: on ? m.led : '#2b3a31' }}
+                  className="relative h-6 w-11 rounded-full border border-line transition-colors"
+                  style={{ background: on ? m.led : '#33334A' }}
                 >
                   <span
                     className="switch-knob absolute left-0 top-1/2 h-4 w-4 rounded-full bg-ink"
@@ -190,7 +190,7 @@ function useTimers() {
 // A little dark "screen" like the hero device, shared by the three sims.
 function SimScreen({ file, tag, accent, children }) {
   return (
-    <div className="rounded-lg border-2 border-ink bg-well p-3.5 shadow-inner">
+    <div className="rounded-md border border-line bg-well p-3.5 shadow-inner">
       <div className="mb-2 flex items-center justify-between border-b border-white/10 pb-2">
         <span className="font-mono-lab text-[0.68rem] text-white/45">{file}</span>
         <span className={`font-mono-lab text-[0.68rem] ${accent}`}>● {tag}</span>
@@ -206,7 +206,7 @@ function SimButton({ running, done, onRun, label }) {
     <button
       onClick={onRun}
       disabled={running}
-      className="lab-btn inline-flex items-center gap-2 rounded-lg border-2 border-ink bg-signal px-4 py-2 text-sm font-extrabold text-ink disabled:opacity-60"
+      className="lab-btn inline-flex items-center gap-2 rounded-md bg-pcb px-4 py-2 text-sm font-semibold text-white disabled:opacity-60 hover:bg-primary-hover active:bg-primary-pressed"
     >
       {done ? <RotateCcw className="h-4 w-4" /> : <Play className="h-4 w-4" />}
       {running ? 'Running…' : done ? 'Run again' : label}
@@ -248,7 +248,7 @@ function CodeSim() {
             <span
               key={i}
               className="led transition-colors duration-150"
-              style={{ color: i < lit ? '#FFB40A' : '#3a4a41' }}
+              style={{ color: i < lit ? '#FFA90E' : '#3D3D55' }}
             />
           ))}
           <span className="ml-auto text-mint">
@@ -345,7 +345,7 @@ function BuildSim() {
               <div key={s.k} className="flex items-center gap-2">
                 <span
                   className={`led transition-colors ${on ? '' : 'opacity-30'}`}
-                  style={{ color: on ? '#00C48C' : '#4b5a51' }}
+                  style={{ color: on ? '#01D3B8' : '#4B4B63' }}
                 />
                 <span className={on ? 'text-white/85' : 'text-white/40'}>{s.label}</span>
                 {on && <CheckCircle2 className="ml-auto h-3.5 w-3.5 text-mint animate-slide-up" />}
@@ -365,9 +365,9 @@ function BuildSim() {
 // Accents reuse the hero device's four LED colors so the sequence reads as
 // the same machine booting: signal yellow → LED cyan → magenta → wire red.
 const STEPS = [
-  { n: '01', Icon: MousePointerClick, led: '#FFB40A', title: 'Pick something you like', desc: 'Python, AI, web, games, robotics. Every subject opens as its own lab, with no setup and nothing to download.' },
-  { n: '02', Icon: Code2, led: '#0097F8', title: 'Make it, then learn it', desc: 'Write code, train a model, drive a robot, design a page. Hit Run and the thing you imagined starts doing something.' },
-  { n: '03', Icon: Trophy, led: '#E63C22', title: 'Make it your own', desc: 'Change the rules, add your own ideas, and keep a game, a website, a mini-AI or a robot that nobody else built quite the same way.' },
+  { n: '01', Icon: MousePointerClick, led: '#5D06C4', title: 'Pick something you like', desc: 'Python, AI, web, games, robotics. Every subject opens as its own lab, with no setup and nothing to download.' },
+  { n: '02', Icon: Code2, led: '#0369A1', title: 'Make it, then learn it', desc: 'Write code, train a model, drive a robot, design a page. Hit Run and the thing you imagined starts doing something.' },
+  { n: '03', Icon: Trophy, led: '#C2410C', title: 'Make it your own', desc: 'Change the rules, add your own ideas, and keep a game, a website, a mini-AI or a robot that nobody else built quite the same way.' },
 ];
 
 // Field notes as lab-notebook entries. Rewritten to cover the wider surface
@@ -380,8 +380,8 @@ const NOTES = [
 
 function Eyebrow({ children }) {
   return (
-    <span className="mb-4 inline-flex items-center gap-2 rounded-md border-2 border-ink bg-white px-3 py-1 ref-tag text-ink">
-      <span className="led" style={{ color: '#5B0DA8' }} />
+    <span className="mb-4 inline-flex items-center gap-2 rounded-sm border border-line bg-white px-3 py-1 ref-tag text-ink">
+      <span className="led" style={{ color: '#5D06C4' }} />
       {children}
     </span>
   );
@@ -393,17 +393,17 @@ function Eyebrow({ children }) {
 // idea and hand traffic over.
 const PILLARS = [
   {
-    Icon: Wand2, led: '#FFB40A',
+    Icon: Wand2, led: '#5D06C4',
     title: 'A blank canvas with tools',
     body: 'Nothing here is a lecture. You write it, run it, break it and fix it, and the learning turns up while you are busy making something.',
   },
   {
-    Icon: Sparkles, led: '#0097F8',
+    Icon: Sparkles, led: '#0369A1',
     title: 'Follow your own curiosity',
     body: 'Python, AI, web, games and robotics are open today, with physics and chemistry wiring in next. Start anywhere, wander, go deep where it gets fun.',
   },
   {
-    Icon: Trophy, led: '#E63C22',
+    Icon: Trophy, led: '#C2410C',
     title: 'Everything you make is yours',
     body: 'Games, websites, tiny AIs, robots you programmed. You keep them, you can keep changing them, and you can show them to anyone.',
   },
@@ -422,16 +422,16 @@ export default function Home() {
   return (
     <div className="flex flex-col items-center overflow-hidden bg-paper text-ink">
       {/* ============ Hero ============ */}
-      <section className="bench-grid w-full border-b-2 border-ink/10">
+      <section className="bench-grid w-full border-b border-line">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-6 py-16 sm:py-24 lg:grid-cols-[1.05fr_0.95fr]">
           <div>
             <Eyebrow>Your bench · your ideas</Eyebrow>
-            <h1 className="font-lab text-[2.6rem] font-extrabold leading-[1.02] tracking-tight sm:text-6xl">
+            <h1 className="font-lab text-[2.6rem] font-bold leading-[1.02] tracking-tight sm:text-6xl">
               Build whatever
               <br />
-              you can <span className="text-pcb">imagine</span>.
+              you can imagine.
             </h1>
-            <p className="mt-6 max-w-xl text-lg font-semibold text-ink/70">
+            <p className="mt-6 max-w-xl text-lg font-medium text-ink-muted">
               Pocket Lab is an open workbench for curious makers. Games,
               robots, websites, AI experiments: you pick what to make, and the
               lab teaches you what you need along the way. Everything runs live
@@ -442,7 +442,7 @@ export default function Home() {
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
               <Link
                 to="/courses"
-                className="lab-btn group inline-flex items-center justify-center gap-2 rounded-xl border-2 border-ink bg-signal px-7 py-3.5 text-lg font-extrabold text-ink"
+                className="lab-btn group inline-flex items-center justify-center gap-2 rounded-md bg-pcb px-7 py-3.5 text-lg font-semibold text-white hover:bg-primary-hover active:bg-primary-pressed"
               >
                 <Power className="h-5 w-5" />
                 Start building
@@ -450,7 +450,7 @@ export default function Home() {
               </Link>
               <a
                 href="#workshop"
-                className="lab-btn inline-flex items-center justify-center gap-2 rounded-xl border-2 border-ink bg-white px-7 py-3.5 text-lg font-extrabold text-ink"
+                className="lab-btn inline-flex items-center justify-center gap-2 rounded-md border border-pcb bg-white px-7 py-3.5 text-lg font-semibold text-pcb hover:bg-primary-tint active:bg-primary-tint-pressed"
               >
                 What is Pocket Lab?
               </a>
@@ -459,9 +459,9 @@ export default function Home() {
             {/* Readout gauges */}
             <div className="mt-10 flex flex-wrap gap-3">
               {READOUTS.map(({ k, v }) => (
-                <div key={k} className="rounded-lg border-2 border-ink bg-white px-4 py-2">
-                  <div className="font-lab text-2xl font-extrabold leading-none">{v}</div>
-                  <div className="ref-tag mt-1 text-ink/55">{k}</div>
+                <div key={k} className="rounded-md border border-line bg-white px-4 py-2">
+                  <div className="font-lab text-2xl font-bold leading-none">{v}</div>
+                  <div className="ref-tag mt-1 text-ink-muted">{k}</div>
                 </div>
               ))}
             </div>
@@ -484,16 +484,16 @@ export default function Home() {
             {/* Left column: the pitch. Copy first, then the CTA to /courses. */}
             <div>
               <Eyebrow>About the lab</Eyebrow>
-              <h2 className="font-lab mb-4 text-3xl font-extrabold sm:text-4xl">
+              <h2 className="font-lab mb-4 text-3xl font-bold sm:text-4xl">
                 A place to make things, not just study them.
               </h2>
-              <p className="mb-4 max-w-xl text-lg font-semibold text-ink/70">
+              <p className="mb-4 max-w-xl text-lg font-medium text-ink-muted">
                 It's a blank canvas that fits in a browser tab. Every subject
                 opens as its own lab, with a code editor, a live preview and one
                 Run button, so the idea in your head starts existing within
                 minutes.
               </p>
-              <p className="mb-8 max-w-xl text-base font-semibold text-ink/60">
+              <p className="mb-8 max-w-xl text-base font-medium text-ink-muted">
                 Chase whatever you are curious about. The full catalogue lives
                 on the Courses page: pick a subject, open it, and start making
                 something that is yours.
@@ -501,14 +501,14 @@ export default function Home() {
               <div className="flex flex-col gap-3 sm:flex-row">
                 <Link
                   to="/courses"
-                  className="lab-btn group inline-flex items-center justify-center gap-2 rounded-xl border-2 border-ink bg-ink px-6 py-3 text-lg font-extrabold text-white transition-colors hover:bg-pcb"
+                  className="lab-btn group inline-flex items-center justify-center gap-2 rounded-md bg-pcb px-6 py-3 text-lg font-semibold text-white transition-colors hover:bg-primary-hover active:bg-primary-pressed"
                 >
                   Browse all subjects
                   <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
                 </Link>
                 <a
                   href="#how-it-works"
-                  className="lab-btn inline-flex items-center justify-center gap-2 rounded-xl border-2 border-ink bg-white px-6 py-3 text-lg font-extrabold text-ink"
+                  className="lab-btn inline-flex items-center justify-center gap-2 rounded-md border border-pcb bg-white px-6 py-3 text-lg font-semibold text-pcb hover:bg-primary-tint active:bg-primary-tint-pressed"
                 >
                   How it works
                 </a>
@@ -528,14 +528,14 @@ export default function Home() {
                   />
                   <span
                     aria-hidden
-                    className="ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border-2 border-ink text-white"
+                    className="ml-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-line text-white"
                     style={{ background: led }}
                   >
                     <Icon className="h-5 w-5" />
                   </span>
                   <div className="min-w-0">
-                    <h3 className="font-lab mb-1 text-lg font-bold">{title}</h3>
-                    <p className="text-sm font-semibold leading-relaxed text-ink/65">{body}</p>
+                    <h3 className="font-lab mb-1 text-lg font-semibold">{title}</h3>
+                    <p className="text-sm font-medium leading-relaxed text-ink-muted">{body}</p>
                   </div>
                 </div>
               ))}
@@ -545,11 +545,11 @@ export default function Home() {
       </section>
 
       {/* ============ How it works (a real 3-step sequence) ============ */}
-      <section id="how-it-works" className="bench-grid w-full scroll-mt-20 border-y-2 border-ink/10 py-20 sm:py-24">
+      <section id="how-it-works" className="bench-grid w-full scroll-mt-20 border-y border-line py-20 sm:py-24">
         <div className="mx-auto max-w-6xl px-6">
           <Eyebrow>Startup sequence</Eyebrow>
-          <h2 className="font-lab mb-3 text-3xl font-extrabold sm:text-4xl">Three steps to your first build</h2>
-          <p className="mb-12 max-w-2xl text-lg font-semibold text-ink/65">
+          <h2 className="font-lab mb-3 text-3xl font-bold sm:text-4xl">Three steps to your first build</h2>
+          <p className="mb-12 max-w-2xl text-lg font-medium text-ink-muted">
             Open a tab, pick whatever sounds fun, and you are building
             something of your own inside ten minutes.
           </p>
@@ -566,18 +566,18 @@ export default function Home() {
                 <div className="lab-panel lab-lift h-full p-6">
                   <div className="mb-4 flex items-center gap-3">
                     <span
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border-2 border-ink font-lab text-lg font-extrabold text-ink"
+                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md font-lab text-lg font-bold text-white"
                       style={{ background: led }}
                     >
                       {n}
                     </span>
-                    <span className="ref-tag inline-flex items-center gap-1.5 text-ink/45">
+                    <span className="ref-tag inline-flex items-center gap-1.5 text-ink-faint">
                       <span className="led" style={{ color: led }} /> Step {n}
                     </span>
-                    <Icon className="ml-auto h-5 w-5 text-ink/55 transition-colors group-hover:text-ink" />
+                    <Icon className="ml-auto h-5 w-5 text-ink-muted transition-colors group-hover:text-ink" />
                   </div>
-                  <h3 className="font-lab mb-2 text-xl font-bold">{title}</h3>
-                  <p className="font-semibold text-ink/65">{desc}</p>
+                  <h3 className="font-lab mb-2 text-xl font-semibold">{title}</h3>
+                  <p className="font-medium text-ink-muted">{desc}</p>
                 </div>
               </div>
             ))}
@@ -589,8 +589,8 @@ export default function Home() {
       <section className="w-full bg-paper py-20 sm:py-24">
         <div className="mx-auto max-w-6xl px-6">
           <Eyebrow>Have a go, right now</Eyebrow>
-          <h2 className="font-lab mb-3 text-3xl font-extrabold sm:text-4xl">Play with three benches, no account needed</h2>
-          <p className="mb-12 max-w-2xl text-lg font-semibold text-ink/65">
+          <h2 className="font-lab mb-3 text-3xl font-bold sm:text-4xl">Play with three benches, no account needed</h2>
+          <p className="mb-12 max-w-2xl text-lg font-medium text-ink-muted">
             Every subject on Pocket Lab runs a loop like these: you make a
             change, you press Run, the machine reacts. Try all three right
             here and see how it feels.
@@ -599,37 +599,37 @@ export default function Home() {
           <div className="grid gap-6 md:grid-cols-3">
             <div className="lab-panel flex flex-col p-6">
               <div className="mb-5 flex items-center justify-between">
-                <span className="flex h-12 w-12 items-center justify-center rounded-lg border-2 border-ink bg-pcb text-white">
+                <span className="flex h-12 w-12 items-center justify-center rounded-md border border-line bg-pcb text-white">
                   <PythonIcon className="h-7 w-7" />
                 </span>
-                <span className="ref-tag text-ink/45">BENCH-01</span>
+                <span className="ref-tag text-ink-faint">BENCH-01</span>
               </div>
-              <h3 className="font-lab mb-2 text-xl font-bold">Loops that light up</h3>
-              <p className="mb-5 font-semibold text-ink/65">A real Python loop, five LEDs, one click.</p>
+              <h3 className="font-lab mb-2 text-xl font-semibold">Loops that light up</h3>
+              <p className="mb-5 font-medium text-ink-muted">A real Python loop, five LEDs, one click.</p>
               <div className="mt-auto"><CodeSim /></div>
             </div>
 
             <div className="lab-panel flex flex-col p-6">
               <div className="mb-5 flex items-center justify-between">
-                <span className="flex h-12 w-12 items-center justify-center rounded-lg border-2 border-ink bg-led text-white">
+                <span className="flex h-12 w-12 items-center justify-center rounded-md border border-line bg-led text-white">
                   <AiIcon className="h-7 w-7" />
                 </span>
-                <span className="ref-tag text-ink/45">BENCH-02</span>
+                <span className="ref-tag text-ink-faint">BENCH-02</span>
               </div>
-              <h3 className="font-lab mb-2 text-xl font-bold">Train a tiny model</h3>
-              <p className="mb-5 font-semibold text-ink/65">Feed it examples, watch confidence climb, get a guess.</p>
+              <h3 className="font-lab mb-2 text-xl font-semibold">Train a tiny model</h3>
+              <p className="mb-5 font-medium text-ink-muted">Feed it examples, watch confidence climb, get a guess.</p>
               <div className="mt-auto"><AiSim /></div>
             </div>
 
             <div className="lab-panel flex flex-col p-6">
               <div className="mb-5 flex items-center justify-between">
-                <span className="flex h-12 w-12 items-center justify-center rounded-lg border-2 border-ink bg-wire text-white">
+                <span className="flex h-12 w-12 items-center justify-center rounded-md border border-line bg-wire text-white">
                   <GameIcon className="h-7 w-7" />
                 </span>
-                <span className="ref-tag text-ink/45">BENCH-03</span>
+                <span className="ref-tag text-ink-faint">BENCH-03</span>
               </div>
-              <h3 className="font-lab mb-2 text-xl font-bold">Build & ship</h3>
-              <p className="mb-5 font-semibold text-ink/65">Code → test → ship, three green lights in a row.</p>
+              <h3 className="font-lab mb-2 text-xl font-semibold">Build & ship</h3>
+              <p className="mb-5 font-medium text-ink-muted">Code → test → ship, three green lights in a row.</p>
               <div className="mt-auto"><BuildSim /></div>
             </div>
           </div>
@@ -641,10 +641,10 @@ export default function Home() {
         <div className="mx-auto grid max-w-6xl items-center gap-8 px-6 md:grid-cols-[1fr_minmax(0,380px)]">
           <div>
             <Eyebrow>Front door · start here</Eyebrow>
-            <h2 className="font-lab mb-3 text-3xl font-extrabold sm:text-4xl">
+            <h2 className="font-lab mb-3 text-3xl font-bold sm:text-4xl">
               New to all this? Python first <span aria-hidden>🐍</span>
             </h2>
-            <p className="mb-6 max-w-xl text-lg font-semibold text-ink/65">
+            <p className="mb-6 max-w-xl text-lg font-medium text-ink-muted">
               Python is the front door to everything else here: AI needs it,
               games use it, robotics runs on it. Twenty short levels take you
               from your first line to a program that is entirely your own
@@ -656,14 +656,14 @@ export default function Home() {
                 'Every lesson ships a working, editable example',
                 'Finish with a mini-project that is yours to keep and change',
               ].map((item) => (
-                <li key={item} className="flex items-center gap-2.5 font-semibold text-ink/75">
+                <li key={item} className="flex items-center gap-2.5 font-medium text-ink-muted">
                   <CheckCircle2 className="h-5 w-5 shrink-0 text-pcb" /> {item}
                 </li>
               ))}
             </ul>
             <Link
               to="/course/python/lesson/intro"
-              className="lab-btn inline-flex items-center gap-2 rounded-xl border-2 border-ink bg-signal px-6 py-3 font-extrabold text-ink"
+              className="lab-btn inline-flex items-center gap-2 rounded-md bg-pcb px-6 py-3 font-semibold text-white hover:bg-primary-hover active:bg-primary-pressed"
             >
               <Rocket className="h-5 w-5" /> Open Python bench
             </Link>
@@ -671,7 +671,7 @@ export default function Home() {
 
           {/* A second little terminal: a different demo than the hero device */}
           <div className="lab-panel overflow-hidden p-0">
-            <div className="flex items-center justify-between border-b-2 border-ink bg-ink px-4 py-2.5">
+            <div className="flex items-center justify-between border-b border-line bg-ink px-4 py-2.5">
               <span className="font-mono-lab text-[0.72rem] text-white/50">guess.py</span>
               <span className="ref-tag text-signal">PROJECT 01</span>
             </div>
@@ -690,23 +690,23 @@ export default function Home() {
       <section className="w-full bg-paper py-20 sm:py-24">
         <div className="mx-auto max-w-6xl px-6">
           <Eyebrow>Field notes</Eyebrow>
-          <h2 className="font-lab mb-12 text-3xl font-extrabold sm:text-4xl">What young makers built here</h2>
+          <h2 className="font-lab mb-12 text-3xl font-bold sm:text-4xl">What young makers built here</h2>
 
           <div className="grid gap-6 md:grid-cols-3">
             {NOTES.map(({ quote, name, age, subject, ref }) => (
               <figure key={ref} className="lab-panel lab-lift flex h-full flex-col p-6">
                 <div className="mb-3 flex items-center justify-between">
-                  <span className="ref-tag text-ink/45">{ref}</span>
+                  <span className="ref-tag text-ink-faint">{ref}</span>
                   <span className="ref-tag text-pcb">{subject}</span>
                 </div>
-                <blockquote className="mb-5 flex-1 font-semibold text-ink/80">“{quote}”</blockquote>
-                <figcaption className="flex items-center gap-3 border-t-2 border-dashed border-ink/15 pt-4">
-                  <span className="flex h-10 w-10 items-center justify-center rounded-lg border-2 border-ink bg-pcb font-lab font-bold text-white">
+                <blockquote className="mb-5 flex-1 font-medium text-ink-muted">“{quote}”</blockquote>
+                <figcaption className="flex items-center gap-3 border-t border-dashed border-line pt-4">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-md border border-line bg-pcb font-lab font-semibold text-white">
                     {name[0]}
                   </span>
                   <div>
-                    <div className="font-lab font-bold">{name}</div>
-                    <div className="ref-tag text-ink/50">Age {age}</div>
+                    <div className="font-lab font-semibold">{name}</div>
+                    <div className="ref-tag text-ink-muted">Age {age}</div>
                   </div>
                 </figcaption>
               </figure>
@@ -716,22 +716,22 @@ export default function Home() {
       </section>
 
       {/* ============ Footer ============ */}
-      <footer className="w-full border-t-2 border-ink bg-white">
+      <footer className="w-full border-t border-line bg-white">
         <div className="mx-auto flex max-w-6xl flex-col items-center gap-6 px-6 py-12 sm:flex-row sm:justify-between">
           <div className="flex flex-col items-center gap-3 sm:items-start">
             <img src={logo} alt="Pocket Lab" className="h-9 w-auto" />
-            <p className="font-semibold text-ink/60">A pocket-sized lab for every subject worth building.</p>
+            <p className="font-medium text-ink-muted">A pocket-sized lab for every subject worth building.</p>
           </div>
           <nav className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 ref-tag">
-            <Link to="/courses" className="text-ink/60 transition-colors hover:text-pcb">Courses</Link>
-            <Link to="/course/python/lesson/intro" className="text-ink/60 transition-colors hover:text-pcb">Python</Link>
-            <Link to="/course/ai/lesson/intro" className="text-ink/60 transition-colors hover:text-pcb">AI</Link>
-            <Link to="/course/webdev/lesson/wd1-intro" className="text-ink/60 transition-colors hover:text-pcb">Web</Link>
-            <Link to="/course/gamedev/games" className="text-ink/60 transition-colors hover:text-pcb">Games</Link>
-            <Link to="/course/robotics/lesson/robot-intro" className="text-ink/60 transition-colors hover:text-pcb">Robotics</Link>
+            <Link to="/courses" className="text-ink-muted transition-colors hover:text-pcb">Courses</Link>
+            <Link to="/course/python/lesson/intro" className="text-ink-muted transition-colors hover:text-pcb">Python</Link>
+            <Link to="/course/ai/lesson/intro" className="text-ink-muted transition-colors hover:text-pcb">AI</Link>
+            <Link to="/course/webdev/lesson/wd1-intro" className="text-ink-muted transition-colors hover:text-pcb">Web</Link>
+            <Link to="/course/gamedev/games" className="text-ink-muted transition-colors hover:text-pcb">Games</Link>
+            <Link to="/course/robotics/lesson/robot-intro" className="text-ink-muted transition-colors hover:text-pcb">Robotics</Link>
           </nav>
         </div>
-        <div className="border-t-2 border-ink/10 py-5 text-center ref-tag text-ink/45">
+        <div className="border-t border-line py-5 text-center ref-tag text-ink-faint">
           © {new Date().getFullYear()} Pocket Lab · built with 💚 for young makers
         </div>
       </footer>

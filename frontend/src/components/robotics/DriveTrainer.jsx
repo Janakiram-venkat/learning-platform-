@@ -66,23 +66,23 @@ export default function DriveTrainer({ block }) {
       title={title}
       hint={hint}
       controls={
-        <button onClick={reset} className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-white px-3 py-1.5 text-xs font-bold text-ink">
+        <button onClick={reset} className="inline-flex items-center gap-1.5 rounded-md border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink">
           <RotateCcw className="h-3.5 w-3.5" /> Reset
         </button>
       }
     >
       <div ref={ref} className="p-4">
-        <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-xl border-2 border-ink/12 bg-well">
-          {tracePath && <path d={tracePath} fill="none" stroke="#0097F8" strokeWidth="2" opacity="0.6" />}
+        <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-md border border-line bg-well">
+          {tracePath && <path d={tracePath} fill="none" stroke="#029FEE" strokeWidth="2" opacity="0.6" />}
           <g transform={`translate(${pose.x} ${pose.y}) rotate(${(pose.heading * 180) / Math.PI})`}>
-            <rect x="-14" y="-10" width="28" height="20" rx="3" fill="#5B0DA8" stroke="#F7F7F7" strokeWidth="1.5" />
-            <polygon points="14,0 4,-6 4,6" fill="#FFB40A" />
+            <rect x="-14" y="-10" width="28" height="20" rx="3" fill="#5D06C4" stroke="#F7F7F7" strokeWidth="1.5" />
+            <polygon points="14,0 4,-6 4,6" fill="#FFA90E" />
           </g>
         </svg>
 
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="block">
-            <span className="mb-1 flex justify-between text-xs font-bold uppercase tracking-wide text-ink/60">
+            <span className="mb-1 flex justify-between text-xs font-semibold uppercase tracking-wide text-ink-muted">
               <span>Left wheel</span><span className="font-mono-lab text-pcb">{left}</span>
             </span>
             <input type="range" min="-100" max="100" step="5" value={left}
@@ -90,7 +90,7 @@ export default function DriveTrainer({ block }) {
               className="h-2 w-full cursor-grab accent-pcb active:cursor-grabbing" />
           </label>
           <label className="block">
-            <span className="mb-1 flex justify-between text-xs font-bold uppercase tracking-wide text-ink/60">
+            <span className="mb-1 flex justify-between text-xs font-semibold uppercase tracking-wide text-ink-muted">
               <span>Right wheel</span><span className="font-mono-lab text-pcb">{right}</span>
             </span>
             <input type="range" min="-100" max="100" step="5" value={right}
@@ -98,7 +98,7 @@ export default function DriveTrainer({ block }) {
               className="h-2 w-full cursor-grab accent-pcb active:cursor-grabbing" />
           </label>
         </div>
-        <p className="mt-3 text-center text-sm font-semibold text-ink/60">
+        <p className="mt-3 text-center text-sm font-medium text-ink-muted">
           Try: both sliders equal → straight. Opposite signs, equal size → spin on the spot. One at zero → arcs around that wheel.
         </p>
       </div>

@@ -131,24 +131,24 @@ function PressureScale({ pa, pinnedPa, scale }) {
   const pinPos = pinnedPa ? scalePos(pinnedPa) : null;
 
   return (
-    <div className="border-t-2 border-ink/10 bg-white px-4 py-4">
+    <div className="border-t border-line bg-white px-4 py-4">
       <div className="mb-2 flex items-baseline justify-between">
-        <p className="ref-tag text-ink/50">Where that sits in real life</p>
-        <p className="font-mono-lab text-[10px] text-ink/35">log scale · 100 Pa → 1 GPa</p>
+        <p className="ref-tag text-ink-muted">Where that sits in real life</p>
+        <p className="font-mono-lab text-[10px] text-ink-faint">log scale · 100 Pa → 1 GPa</p>
       </div>
 
       {/* The live value rides above the bar so it never collides with the
           landmark labels stacked below it. */}
       <div className="relative mb-1.5 h-5">
         <span
-          className="absolute -translate-x-1/2 whitespace-nowrap rounded border-2 border-ink bg-ink px-1.5 py-0.5 font-mono-lab text-[10px] font-bold text-signal transition-[left] duration-300"
+          className="absolute -translate-x-1/2 whitespace-nowrap rounded border border-line bg-ink px-1.5 py-0.5 font-mono-lab text-[10px] font-semibold text-signal transition-[left] duration-300"
           style={{ left: `${pos * 100}%` }}
         >
           {fmtPressure(pa)}
         </span>
       </div>
 
-      <div className="relative h-3 rounded-full border-2 border-ink bg-gradient-to-r from-[#0097F8] via-[#FFB40A] to-[#E63C22]">
+      <div className="relative h-3 rounded-full border border-line bg-gradient-to-r from-[#029FEE] via-[#FFA90E] to-[#FE632A]">
         {/* Landmark ticks */}
         {scale.map((s) => (
           <span
@@ -161,7 +161,7 @@ function PressureScale({ pa, pinnedPa, scale }) {
         {/* Pinned value, hollow */}
         {pinPos !== null && (
           <span
-            className="absolute -top-2 h-7 w-1 -translate-x-1/2 rounded-full border-2 border-ink bg-white"
+            className="absolute -top-2 h-7 w-1 -translate-x-1/2 rounded-full border border-line bg-white"
             style={{ left: `${pinPos * 100}%` }}
             title={`Pinned · ${fmtPressure(pinnedPa)}`}
           />
@@ -169,7 +169,7 @@ function PressureScale({ pa, pinnedPa, scale }) {
 
         {/* Live value, filled */}
         <span
-          className="absolute -top-2.5 h-8 w-1.5 -translate-x-1/2 rounded-full border-2 border-ink bg-ink transition-[left] duration-300"
+          className="absolute -top-2.5 h-8 w-1.5 -translate-x-1/2 rounded-full border border-line bg-ink transition-[left] duration-300"
           style={{ left: `${pos * 100}%` }}
         />
       </div>
@@ -192,7 +192,7 @@ function PressureScale({ pa, pinnedPa, scale }) {
                 style={{ left: `${left}%`, top: 0, height: `${topRem + 0.2}rem` }}
               />
               <span
-                className="absolute -translate-x-1/2 whitespace-nowrap font-mono-lab text-[9px] leading-tight text-ink/55"
+                className="absolute -translate-x-1/2 whitespace-nowrap font-mono-lab text-[9px] leading-tight text-ink-muted"
                 style={{ left: `${left}%`, top: `${topRem + 0.25}rem` }}
               >
                 {s.label}
@@ -234,7 +234,7 @@ function PressureLab({ title, hint, object, faces, presets, scale }) {
       <button
         type="button"
         onClick={() => setRun((r) => r + 1)}
-        className="rounded-lg border-2 border-ink bg-white px-3 py-1 font-lab text-xs font-extrabold text-ink"
+        className="rounded-md border border-line bg-white px-3 py-1 font-lab text-xs font-bold text-ink"
       >
         ▶ Press again
       </button>
@@ -244,8 +244,8 @@ function PressureLab({ title, hint, object, faces, presets, scale }) {
         onClick={() => setSlow((s) => !s)}
         className={
           slow
-            ? 'rounded-lg border-2 border-ink bg-ink px-3 py-1 font-lab text-xs font-extrabold text-white'
-            : 'rounded-lg border-2 border-ink bg-white px-3 py-1 font-lab text-xs font-extrabold text-ink'
+            ? 'rounded-md border border-line bg-ink px-3 py-1 font-lab text-xs font-bold text-white'
+            : 'rounded-md border border-line bg-white px-3 py-1 font-lab text-xs font-bold text-ink'
         }
       >
         0.25× slow
@@ -255,8 +255,8 @@ function PressureLab({ title, hint, object, faces, presets, scale }) {
         onClick={() => setPinned(pinned ? null : { force, area, pa })}
         className={
           pinned
-            ? 'rounded-lg border-2 border-ink bg-ink px-3 py-1 font-lab text-xs font-extrabold text-white'
-            : 'rounded-lg border-2 border-ink bg-white px-3 py-1 font-lab text-xs font-extrabold text-ink'
+            ? 'rounded-md border border-line bg-ink px-3 py-1 font-lab text-xs font-bold text-white'
+            : 'rounded-md border border-line bg-white px-3 py-1 font-lab text-xs font-bold text-ink'
         }
       >
         {pinned ? '✕ Clear pin' : '📌 Pin this'}
@@ -267,9 +267,9 @@ function PressureLab({ title, hint, object, faces, presets, scale }) {
   const side = (
     <div className="space-y-4 p-4">
       {/* --- The formula, with this run's numbers in it --- */}
-      <div className="rounded-xl border-2 border-ink bg-well p-3 text-center">
+      <div className="rounded-md border border-line bg-well p-3 text-center">
         <p className="font-mono-lab text-[11px] uppercase tracking-[0.18em] text-white/50">Pressure</p>
-        <p className="font-lab text-3xl font-extrabold text-signal">{fmtPressure(pa)}</p>
+        <p className="font-lab text-3xl font-bold text-signal">{fmtPressure(pa)}</p>
         <div className="mt-2 border-t border-white/10 pt-2">
           <p className="font-mono-lab text-xs text-white/70">
             P = {force} N ÷ {fmtAreaM2(area)} m²
@@ -282,22 +282,22 @@ function PressureLab({ title, hint, object, faces, presets, scale }) {
 
       {/* --- Nearest everyday landmark --- */}
       {near && (
-        <div className="rounded-xl border-2 border-ink/20 bg-paper px-3 py-2 text-center">
-          <p className="ref-tag text-ink/45">Closest everyday thing</p>
-          <p className="font-lab text-sm font-extrabold text-ink">{near.label}</p>
+        <div className="rounded-md border border-line bg-surface-subtle px-3 py-2 text-center">
+          <p className="ref-tag text-ink-faint">Closest everyday thing</p>
+          <p className="font-lab text-sm font-bold text-ink">{near.label}</p>
         </div>
       )}
 
       {/* --- Comparison against the pinned run --- */}
       {pinned && (
-        <div className="rounded-xl border-2 border-ink bg-signal/20 px-3 py-2.5">
-          <p className="ref-tag mb-1 text-ink/55">Vs your pin</p>
-          <p className="font-lab text-lg font-extrabold text-ink">{ratio}</p>
-          <p className="mt-1 font-mono-lab text-[10px] leading-relaxed text-ink/55">
+        <div className="rounded-md border border-line bg-signal/20 px-3 py-2.5">
+          <p className="ref-tag mb-1 text-ink-muted">Vs your pin</p>
+          <p className="font-lab text-lg font-bold text-ink">{ratio}</p>
+          <p className="mt-1 font-mono-lab text-[10px] leading-relaxed text-ink-muted">
             pinned: {pinned.force} N on {fmtArea(pinned.area)} cm² = {fmtPressure(pinned.pa)}
           </p>
           {pinned.force === force && pinned.area !== area && (
-            <p className="mt-1.5 text-[11px] font-bold leading-relaxed text-ink/70">
+            <p className="mt-1.5 text-[11px] font-semibold leading-relaxed text-ink-muted">
               Same force, different area. All of the change is the area.
             </p>
           )}
@@ -306,7 +306,7 @@ function PressureLab({ title, hint, object, faces, presets, scale }) {
 
       {faces.length > 0 && (
         <div>
-          <p className="mb-1 text-xs font-bold uppercase tracking-wide text-ink/60">{object.name} face</p>
+          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-muted">{object.name} face</p>
           <div className="flex flex-wrap gap-2">
             {faces.map((f) => {
               const on = force === object.weightN && area === f.areaCm2;
@@ -320,8 +320,8 @@ function PressureLab({ title, hint, object, faces, presets, scale }) {
                   }}
                   className={
                     on
-                      ? 'rounded-lg border-2 border-ink bg-signal px-3 py-1.5 font-lab text-sm font-extrabold text-ink'
-                      : 'rounded-lg border-2 border-ink/30 bg-white px-3 py-1.5 font-lab text-sm font-bold text-ink/70'
+                      ? 'rounded-md bg-pcb px-3 py-1.5 text-sm font-semibold text-white hover:bg-primary-hover active:bg-primary-pressed'
+                      : 'rounded-md border border-line bg-white px-3 py-1.5 font-lab text-sm font-semibold text-ink-muted'
                   }
                 >
                   {f.label} · {f.areaCm2} cm²
@@ -333,7 +333,7 @@ function PressureLab({ title, hint, object, faces, presets, scale }) {
       )}
 
       <label className="block">
-        <span className="mb-1 flex justify-between text-xs font-bold uppercase tracking-wide text-ink/60">
+        <span className="mb-1 flex justify-between text-xs font-semibold uppercase tracking-wide text-ink-muted">
           <span>Force</span>
           <span className="font-mono-lab text-pcb">{force} N</span>
         </span>
@@ -345,7 +345,7 @@ function PressureLab({ title, hint, object, faces, presets, scale }) {
       </label>
 
       <label className="block">
-        <span className="mb-1 flex justify-between text-xs font-bold uppercase tracking-wide text-ink/60">
+        <span className="mb-1 flex justify-between text-xs font-semibold uppercase tracking-wide text-ink-muted">
           <span>Contact area</span>
           <span className="font-mono-lab text-pcb">{fmtArea(area)} cm²</span>
         </span>
@@ -358,7 +358,7 @@ function PressureLab({ title, hint, object, faces, presets, scale }) {
 
       {presets.length > 0 && (
         <div>
-          <p className="mb-1 text-xs font-bold uppercase tracking-wide text-ink/60">Try one</p>
+          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-muted">Try one</p>
           <div className="flex flex-wrap gap-2">
             {presets.map((p) => (
               <button
@@ -368,7 +368,7 @@ function PressureLab({ title, hint, object, faces, presets, scale }) {
                   setForce(p.forceN);
                   setArea(p.areaCm2);
                 }}
-                className="rounded-full border-2 border-ink/30 bg-white px-3 py-1 text-xs font-bold text-ink/70 hover:border-ink hover:text-ink"
+                className="rounded-full border border-line bg-white px-3 py-1 text-xs font-semibold text-ink-muted hover:border-line hover:text-ink"
               >
                 {p.label}
               </button>
@@ -404,10 +404,10 @@ function PressureLab({ title, hint, object, faces, presets, scale }) {
             </>
           )}
 
-          <rect x={CX - half} y={top} width={bw} height={bh} rx="2" fill="#B5472F" stroke="#1B1B1B" strokeWidth="2" />
-          <rect x={CX - half} y={bottom - 3} width={bw} height="3" fill="#FFB40A" />
-          <line x1={CX} y1={top - 4 - arrow} x2={CX} y2={top - 12} stroke="#E63C22" strokeWidth="3" strokeLinecap="round" />
-          <polygon points={`${CX - 7},${top - 12} ${CX + 7},${top - 12} ${CX},${top - 3}`} fill="#E63C22" />
+          <rect x={CX - half} y={top} width={bw} height={bh} rx="2" fill="#B5472F" stroke="#1A1A2E" strokeWidth="2" />
+          <rect x={CX - half} y={bottom - 3} width={bw} height="3" fill="#FFA90E" />
+          <line x1={CX} y1={top - 4 - arrow} x2={CX} y2={top - 12} stroke="#FE632A" strokeWidth="3" strokeLinecap="round" />
+          <polygon points={`${CX - 7},${top - 12} ${CX + 7},${top - 12} ${CX},${top - 3}`} fill="#FE632A" />
           <text x={CX + 14} y={top - 4 - arrow / 2} fontSize="11" fill="#ffffffcc" fontFamily="monospace">
             F = {force} N
           </text>
@@ -437,7 +437,7 @@ export default function ForceArena({ block }) {
   if (mode !== 'pressure') {
     return (
       <WidgetShell title={title}>
-        <p className="p-6 text-center font-semibold text-ink/60">This force-arena mode is not built yet.</p>
+        <p className="p-6 text-center font-medium text-ink-muted">This force-arena mode is not built yet.</p>
       </WidgetShell>
     );
   }

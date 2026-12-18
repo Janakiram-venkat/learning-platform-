@@ -163,7 +163,7 @@ function Run({ mode, obstacleX, runToken, onFinish }) {
         <RobotBot
           speedRef={speedRef}
           turnRef={turnRef}
-          led={mode === 'robot' ? '#0097F8' : '#E63C22'}
+          led={mode === 'robot' ? '#029FEE' : '#FE632A'}
         />
       </group>
       {Array.from({ length: TRACE_POINTS }).map((_, i) => (
@@ -176,7 +176,7 @@ function Run({ mode, obstacleX, runToken, onFinish }) {
         >
           <circleGeometry args={[0.045, 10]} />
           <meshBasicMaterial
-            color={mode === 'robot' ? '#0097F8' : '#E63C22'}
+            color={mode === 'robot' ? '#029FEE' : '#FE632A'}
             transparent
             opacity={0.55}
             toneMapped={false}
@@ -269,11 +269,11 @@ function Goal() {
     <group position={[GOAL_X + 0.15, 0, 0]}>
       <mesh ref={ring} position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[0.22, 0.34, 40]} />
-        <meshBasicMaterial color="#FFB40A" transparent opacity={0.35} depthWrite={false} toneMapped={false} />
+        <meshBasicMaterial color="#FFA90E" transparent opacity={0.35} depthWrite={false} toneMapped={false} />
       </mesh>
       <mesh ref={chevron} position={[0, 0.3, 0]}>
         <coneGeometry args={[0.1, 0.24, 4]} />
-        <meshStandardMaterial color="#FFB40A" emissive="#FFB40A" emissiveIntensity={0.6} />
+        <meshStandardMaterial color="#FFA90E" emissive="#FFA90E" emissiveIntensity={0.6} />
       </mesh>
     </group>
   );
@@ -296,7 +296,7 @@ function Room({ obstacleX, mode, runToken, onFinish }) {
         <planeGeometry args={[14, 14]} />
         <meshStandardMaterial {...mat} roughness={0.95} metalness={0.04} />
       </mesh>
-      <gridHelper args={[14, 28, '#5B0DA8', '#2A1250']} position={[0, 0.002, 0]}>
+      <gridHelper args={[14, 28, '#5D06C4', '#2A1250']} position={[0, 0.002, 0]}>
         <lineBasicMaterial attach="material" vertexColors transparent opacity={0.32} />
       </gridHelper>
 
@@ -338,13 +338,13 @@ export default function MachineVsRobot() {
       hint="Move the box, then run it again. The fixed program crashes somewhere new every time. The robot gets there every time."
       controls={
         <div className="flex items-center gap-2">
-          <div className="flex overflow-hidden rounded-lg border-2 border-ink">
+          <div className="flex overflow-hidden rounded-md border border-line">
             {MODES.map((m) => (
               <button
                 key={m.id}
                 onClick={() => { setMode(m.id); setResult(null); }}
-                className={`px-3 py-1.5 text-sm font-bold transition-colors ${
-                  mode === m.id ? 'bg-ink text-white' : 'bg-white text-ink/65 hover:bg-ink/5'
+                className={`px-3 py-1.5 text-sm font-semibold transition-colors ${
+                  mode === m.id ? 'bg-ink text-white' : 'bg-white text-ink-muted hover:bg-primary-tint'
                 }`}
               >
                 {m.emoji} {m.label}
@@ -353,7 +353,7 @@ export default function MachineVsRobot() {
           </div>
           <button
             onClick={run}
-            className="lab-btn inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-pcb px-4 py-1.5 text-sm font-bold text-white"
+            className="lab-btn inline-flex items-center gap-1.5 rounded-md border border-line bg-pcb px-4 py-1.5 text-sm font-semibold text-white"
           >
             <Play className="h-4 w-4" /> Run
           </button>
@@ -361,16 +361,16 @@ export default function MachineVsRobot() {
       }
       side={
         <div className="p-3">
-          <p className="mb-2 font-mono-lab text-xs text-ink/55">
+          <p className="mb-2 font-mono-lab text-xs text-ink-muted">
             {current.emoji} {current.blurb}
           </p>
           <div
-            className={`rounded-xl border-2 p-3 text-sm font-semibold transition-colors ${
+            className={`rounded-md border p-3 text-sm font-medium transition-colors ${
               result
                 ? result.crashed
                   ? 'border-wire bg-wire/10 text-ink'
                   : 'border-pcb bg-pcb/10 text-ink'
-                : 'border-ink/15 bg-white text-ink/45'
+                : 'border-line bg-white text-ink-faint'
             }`}
           >
             {!result && 'Press Run to send it across the room.'}
@@ -383,7 +383,7 @@ export default function MachineVsRobot() {
       }
       footer={
         <div className="mb-3 flex flex-wrap items-center gap-3">
-          <label className="flex flex-1 items-center gap-3 text-sm font-bold text-ink/70">
+          <label className="flex flex-1 items-center gap-3 text-sm font-semibold text-ink-muted">
             Move the box
             <input
               type="range"
@@ -397,7 +397,7 @@ export default function MachineVsRobot() {
           </label>
           <button
             onClick={() => { setObstacleX(0.2); setResult(null); }}
-            className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink/20 bg-white px-3 py-1.5 text-xs font-bold text-ink/70 transition-colors hover:border-ink hover:text-ink"
+            className="inline-flex items-center gap-1.5 rounded-md border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink-muted transition-colors hover:border-line hover:text-ink"
           >
             <RotateCcw className="h-3.5 w-3.5" /> Reset
           </button>

@@ -131,14 +131,14 @@ export default function ProjectPager({ project, moduleId, onComplete }) {
       <span ref={topRef} aria-hidden="true" />
 
       {/* Header: where you are, and how much of the page is signed off */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-ink/10 pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
         <div className="min-w-0">
-          <p className="ref-tag text-ink/45">{project.title}</p>
-          <p className="text-sm font-bold text-ink/60">
+          <p className="ref-tag text-ink-faint">{project.title}</p>
+          <p className="text-sm font-semibold text-ink-muted">
             {isRubric
               ? 'Final checklist'
               : `Milestone ${milestoneNumber} of ${milestones.length}`}
-            <span className="text-ink/40"> · {progress.passed} of {progress.total} done</span>
+            <span className="text-ink-faint"> · {progress.passed} of {progress.total} done</span>
           </p>
         </div>
         <ProgressDots
@@ -157,11 +157,11 @@ export default function ProjectPager({ project, moduleId, onComplete }) {
         <div
           role="status"
           aria-live="polite"
-          className="animate-slide-up rounded-2xl border-2 border-pcb bg-pcb/8 p-6 text-center"
+          className="animate-slide-up rounded-lg border border-pcb bg-pcb/8 p-6 text-center"
         >
           <Trophy className="mx-auto mb-2 h-10 w-10 text-pcb" aria-hidden="true" />
-          <p className="font-lab text-2xl font-extrabold text-ink">Project complete</p>
-          <p className="mx-auto mt-2 max-w-lg text-sm font-semibold text-ink/65">
+          <p className="font-lab text-2xl font-bold text-ink">Project complete</p>
+          <p className="mx-auto mt-2 max-w-lg text-sm font-medium text-ink-muted">
             Every item on the checklist passes, across all {milestones.length} milestones.
             This page is yours now — it is saved, and Module 2 picks it up to style with CSS.
             Keep editing if you like: the checklist re-runs every time you press Run.
@@ -187,16 +187,16 @@ export default function ProjectPager({ project, moduleId, onComplete }) {
       </div>
 
       {/* Footer navigation */}
-      <div className="flex flex-col gap-3 border-t-2 border-ink/10 pt-6">
+      <div className="flex flex-col gap-3 border-t border-line pt-6">
         {!passed && !isRubric && (
-          <p className="flex items-center gap-2 text-sm font-semibold text-wire">
+          <p className="flex items-center gap-2 text-sm font-medium text-wire">
             <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
             Pass every check on this milestone to unlock the next one. Your page is saved as
             you type, and you can come back and change it at any point.
           </p>
         )}
         {!passed && isRubric && (
-          <p className="flex items-center gap-2 text-sm font-semibold text-wire">
+          <p className="flex items-center gap-2 text-sm font-medium text-wire">
             <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
             Every item has to pass at once. An item from an earlier milestone failing here means
             something on the page got broken or deleted along the way — fix it right in the editor.
@@ -207,7 +207,7 @@ export default function ProjectPager({ project, moduleId, onComplete }) {
           <button
             onClick={goBack}
             disabled={index === 0}
-            className="flex items-center gap-2 rounded-xl border-2 border-ink px-5 py-3 font-bold text-ink transition-colors hover:bg-ink/5 disabled:cursor-not-allowed disabled:border-ink/20 disabled:text-ink/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pcb"
+            className="flex items-center gap-2 rounded-md border border-line px-5 py-3 font-semibold text-ink transition-colors hover:bg-primary-tint disabled:cursor-not-allowed disabled:border-line disabled:text-ink/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pcb"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back
           </button>
@@ -216,9 +216,9 @@ export default function ProjectPager({ project, moduleId, onComplete }) {
             <button
               onClick={goNext}
               disabled={!passed}
-              className={`lab-btn flex items-center gap-2 rounded-xl border-2 border-ink font-extrabold disabled:cursor-not-allowed disabled:border-ink/20 disabled:bg-ink/10 disabled:text-ink/40 disabled:shadow-none ${
+              className={`lab-btn flex items-center gap-2 rounded-md border border-line font-bold disabled:cursor-not-allowed disabled:border-line disabled:bg-ink/10 disabled:text-ink-faint disabled:shadow-none ${
                 nextIsRubric
-                  ? 'bg-signal px-8 py-4 text-lg text-ink'
+                  ? 'bg-pcb px-8 py-4 text-lg text-white hover:bg-primary-hover'
                   : 'bg-pcb px-7 py-3 text-white'
               }`}
             >

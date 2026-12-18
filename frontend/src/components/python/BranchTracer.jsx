@@ -60,9 +60,9 @@ export default function BranchTracer({ block }) {
   const elseState = winner === -1 ? 'run' : 'never';
 
   return (
-    <div className="my-8 overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-[4px_4px_0_rgba(27,27,27,0.9)] [container-type:inline-size]">
-      <div className="border-b-2 border-ink bg-pcb px-4 py-3">
-        <span className="font-lab text-sm font-bold text-white">Branch Tracer</span>
+    <div className="my-8 overflow-hidden rounded-lg border border-line bg-white [container-type:inline-size]">
+      <div className="border-b border-line bg-pcb px-4 py-3">
+        <span className="font-lab text-sm font-semibold text-white">Branch Tracer</span>
       </div>
 
       <div className="p-5">
@@ -72,8 +72,8 @@ export default function BranchTracer({ block }) {
 
         {/* The chain. Each line keeps its place and its indent whatever its
             state, so nothing shifts as the student turns the dial. */}
-        <p className="ref-tag mb-2 text-ink/55">What Python does</p>
-        <div className="mb-5 overflow-hidden rounded-xl border-2 border-ink">
+        <p className="ref-tag mb-2 text-ink-muted">What Python does</p>
+        <div className="mb-5 overflow-hidden rounded-md border border-line">
           {branches.map((br, i) => {
             const st = stateFor(i);
             const keyword = i === 0 ? 'if' : 'elif';
@@ -97,17 +97,17 @@ export default function BranchTracer({ block }) {
 
         {/* Output */}
         <div className="grid grid-cols-1 gap-3 @min-[34rem]:grid-cols-[3fr_2fr]">
-          <pre className="overflow-x-auto rounded-xl border-2 border-ink bg-well px-4 py-4 font-mono-lab text-sm leading-relaxed text-white/90">
+          <pre className="overflow-x-auto rounded-md border border-line bg-well px-4 py-4 font-mono-lab text-sm leading-relaxed text-white/90">
 {`>>> ${variable} = ${value}
 ${output}`}
           </pre>
-          <div className="flex min-h-20 flex-col items-center justify-center rounded-xl border-2 border-ink bg-signal px-4 py-4 text-center">
-            <p className="ref-tag mb-1 text-ink/60">prints</p>
-            <p className="font-mono-lab text-lg font-extrabold leading-tight text-ink break-words">{output}</p>
+          <div className="flex min-h-20 flex-col items-center justify-center rounded-md border border-line bg-signal px-4 py-4 text-center">
+            <p className="ref-tag mb-1 text-ink-muted">prints</p>
+            <p className="font-mono-lab text-lg font-bold leading-tight text-ink break-words">{output}</p>
           </div>
         </div>
 
-        <p className="mt-4 text-sm font-medium leading-relaxed text-ink/70">
+        <p className="mt-4 text-sm font-normal leading-relaxed text-ink-muted">
           Python checks the conditions from top to bottom and stops at the first True one.
           Everything below the winner is never even looked at.
         </p>
@@ -125,17 +125,17 @@ function BranchLines({ state, head, body, result }) {
   const textTone =
     state === 'run' ? 'text-ink'
       : state === 'never' ? 'text-ink/30'
-      : 'text-ink/45';
+      : 'text-ink-faint';
   const chipTone =
-    state === 'run' ? 'bg-mint text-white border-ink'
-      : state === 'never' ? 'bg-ink/10 text-ink/40 border-ink/20'
+    state === 'run' ? 'bg-mint text-white border-line'
+      : state === 'never' ? 'bg-ink/10 text-ink-faint border-line'
       : 'bg-wire/15 text-wire border-wire/40';
 
   return (
-    <div className={`border-b-2 border-ink/10 px-3 py-2 last:border-b-0 ${rowBg}`}>
+    <div className={`border-b border-line px-3 py-2 last:border-b-0 ${rowBg}`}>
       <div className="flex items-center justify-between gap-3">
-        <code className={`min-w-0 font-mono-lab text-sm font-bold ${textTone}`}>{head}</code>
-        <span className={`shrink-0 rounded-md border-2 px-2 py-0.5 ref-tag ${chipTone}`}>{result}</span>
+        <code className={`min-w-0 font-mono-lab text-sm font-semibold ${textTone}`}>{head}</code>
+        <span className={`shrink-0 rounded-sm border px-2 py-0.5 ref-tag ${chipTone}`}>{result}</span>
       </div>
       <code className={`mt-1 block pl-6 font-mono-lab text-sm ${textTone}`}>{body}</code>
     </div>

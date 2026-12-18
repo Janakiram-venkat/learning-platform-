@@ -20,7 +20,7 @@ export default function RunnableExample({ files, tabs = ['html'], caption, label
     <figure className="m-0">
       <CodeRunner label={label || 'Example'} starter={files} tabs={tabs} autoRun />
       {caption && (
-        <figcaption className="mt-2 px-1 text-sm italic leading-relaxed text-ink/55">
+        <figcaption className="mt-2 px-1 text-sm italic leading-relaxed text-ink-muted">
           {caption}
         </figcaption>
       )}

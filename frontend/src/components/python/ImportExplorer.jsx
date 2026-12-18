@@ -41,13 +41,13 @@ export default function ImportExplorer() {
   const mod = MODULES[name];
 
   return (
-    <div className="my-8 overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-[4px_4px_0_rgba(27,27,27,0.9)] [container-type:inline-size]">
-      <div className="border-b-2 border-ink bg-pcb px-4 py-3">
-        <span className="font-lab text-sm font-bold text-white">Import Explorer</span>
+    <div className="my-8 overflow-hidden rounded-lg border border-line bg-white [container-type:inline-size]">
+      <div className="border-b border-line bg-pcb px-4 py-3">
+        <span className="font-lab text-sm font-semibold text-white">Import Explorer</span>
       </div>
 
       <div className="p-5">
-        <p className="ref-tag mb-2 text-ink/55">pick a module</p>
+        <p className="ref-tag mb-2 text-ink-muted">pick a module</p>
         <div className="mb-5 grid grid-cols-3 gap-2">
           {ORDER.map((key) => {
             const active = key === name;
@@ -56,26 +56,26 @@ export default function ImportExplorer() {
                 key={key}
                 onClick={() => setName(key)}
                 aria-pressed={active}
-                className={`flex h-11 items-center justify-center rounded-xl border-2 px-2 transition-colors ${
+                className={`flex h-11 items-center justify-center rounded-md border px-2 transition-colors ${
                   active
-                    ? 'border-ink bg-ink text-white'
-                    : 'border-ink/25 bg-white text-ink hover:border-ink hover:bg-paper'
+                    ? 'border-line bg-ink text-white'
+                    : 'border-line bg-white text-ink hover:border-line hover:bg-surface-subtle'
                 }`}
               >
-                <span className="truncate font-mono-lab text-sm font-extrabold leading-none">{key}</span>
+                <span className="truncate font-mono-lab text-sm font-bold leading-none">{key}</span>
               </button>
             );
           })}
         </div>
 
-        <p className="mb-5 text-sm font-medium leading-relaxed text-ink/70">{mod.blurb}</p>
+        <p className="mb-5 text-sm font-normal leading-relaxed text-ink-muted">{mod.blurb}</p>
 
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-ink bg-paper px-4 py-3">
-          <p className="text-sm font-medium text-ink/75">Write the import line</p>
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-md border border-line bg-surface-subtle px-4 py-3">
+          <p className="text-sm font-normal text-ink-muted">Write the import line</p>
           <button
             onClick={() => setImported(!imported)}
             aria-pressed={imported}
-            className={`h-10 rounded-xl border-2 border-ink px-4 font-mono-lab text-xs font-extrabold transition-colors ${
+            className={`h-10 rounded-md border border-line px-4 font-mono-lab text-xs font-bold transition-colors ${
               imported ? 'bg-ink text-white' : 'bg-wire text-white'
             }`}
           >
@@ -83,24 +83,24 @@ export default function ImportExplorer() {
           </button>
         </div>
 
-        <pre className="mb-5 overflow-x-auto rounded-xl border-2 border-ink bg-well px-4 py-4 font-mono-lab text-sm leading-relaxed text-white/90">
+        <pre className="mb-5 overflow-x-auto rounded-md border border-line bg-well px-4 py-4 font-mono-lab text-sm leading-relaxed text-white/90">
 {imported ? `import ${name}` : `# import ${name}   <- missing`}
         </pre>
 
         {/* Each tool keeps its own row whether the import is there or not, so
             the NameError lands in the same place the answer would have. */}
-        <div className="overflow-hidden rounded-xl border-2 border-ink">
+        <div className="overflow-hidden rounded-md border border-line">
           {mod.tools.map((t) => (
-            <div key={t.call} className="border-b-2 border-ink/10 bg-paper px-3 py-3 last:border-b-0">
-              <code className="break-words font-mono-lab text-sm font-extrabold text-ink">{t.call}</code>
+            <div key={t.call} className="border-b border-line bg-surface-subtle px-3 py-3 last:border-b-0">
+              <code className="break-words font-mono-lab text-sm font-bold text-ink">{t.call}</code>
               <p
-                className={`mt-1 break-words font-mono-lab text-sm font-extrabold ${
+                className={`mt-1 break-words font-mono-lab text-sm font-bold ${
                   imported ? 'text-mint-deep' : 'text-wire'
                 }`}
               >
                 {imported ? t.run(runs) : `NameError: name '${name}' is not defined`}
               </p>
-              <p className="mt-1 text-sm font-medium leading-relaxed text-ink/60">{t.note}</p>
+              <p className="mt-1 text-sm font-normal leading-relaxed text-ink-muted">{t.note}</p>
             </div>
           ))}
         </div>
@@ -108,12 +108,12 @@ export default function ImportExplorer() {
         <button
           onClick={() => setRuns(runs + 1)}
           disabled={!imported}
-          className="mt-4 h-12 w-full rounded-xl border-2 border-ink bg-ink px-4 font-lab text-sm font-bold text-white transition-colors hover:bg-pcb disabled:cursor-not-allowed disabled:border-ink/20 disabled:bg-ink/10 disabled:text-ink/30"
+          className="mt-4 h-12 w-full rounded-md bg-pcb px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:border-line disabled:bg-ink/10 disabled:text-ink/30 active:bg-primary-pressed"
         >
           Run it again
         </button>
 
-        <p className="mt-4 text-sm font-medium leading-relaxed text-ink/70">
+        <p className="mt-4 text-sm font-normal leading-relaxed text-ink-muted">
           {imported
             ? name === 'random'
               ? 'Press Run a few times. The random results change every run, which is the entire point of the module.'

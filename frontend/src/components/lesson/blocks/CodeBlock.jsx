@@ -37,7 +37,7 @@ export default function CodeBlock({ block, language, onTry }) {
   };
 
   return (
-    <figure className="overflow-hidden rounded-xl bg-well">
+    <figure className="overflow-hidden rounded-md bg-well">
       <div className="flex items-center justify-between gap-3 border-b border-white/10 px-4 py-2">
         <span className="flex items-center gap-2">
           <span className="flex gap-1.5" aria-hidden>
@@ -50,7 +50,7 @@ export default function CodeBlock({ block, language, onTry }) {
         <span className="flex items-center gap-1.5">
           <button
             onClick={handleCopy}
-            className="rounded-md p-1.5 text-white/50 transition-colors hover:bg-white/10 hover:text-white"
+            className="rounded-sm p-1.5 text-white/50 transition-colors hover:bg-white/10 hover:text-white"
             title="Copy code"
             aria-label="Copy code"
           >
@@ -59,7 +59,7 @@ export default function CodeBlock({ block, language, onTry }) {
           {onTry && (
             <button
               onClick={handleTry}
-              className="inline-flex items-center gap-1.5 rounded-md border border-signal/60 bg-signal px-2.5 py-1 text-xs font-extrabold text-ink transition-colors hover:bg-white"
+              className="inline-flex items-center gap-1.5 rounded-sm border border-signal/60 bg-signal px-2.5 py-1 text-xs font-bold text-ink transition-colors hover:bg-white"
               title="Put this code in the editor"
             >
               {tried ? <Check className="h-3.5 w-3.5" /> : <SquarePen className="h-3.5 w-3.5" />}
@@ -74,7 +74,7 @@ export default function CodeBlock({ block, language, onTry }) {
       </pre>
 
       {output && (
-        <div className="border-t-2 border-dashed border-white/15 bg-black/30 px-5 py-3">
+        <div className="border-t border-dashed border-white/15 bg-black/30 px-5 py-3">
           <p className="ref-tag mb-1.5 text-white/40">Output</p>
           <pre className="font-mono-lab text-sm leading-relaxed text-mint">{output.join('\n')}</pre>
         </div>

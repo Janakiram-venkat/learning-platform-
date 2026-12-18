@@ -40,10 +40,10 @@ export default function TrainingLab({ block }) {
     <WidgetShell title={title} hint={hint}>
       <div className="p-4">
         <div className="mb-3">
-          <div className="mb-1 flex justify-between text-xs font-bold uppercase tracking-wide text-ink/50">
+          <div className="mb-1 flex justify-between text-xs font-semibold uppercase tracking-wide text-ink-muted">
             <span>Training accuracy</span><span className="font-mono-lab text-pcb">{accuracy}%</span>
           </div>
-          <div className="h-2.5 w-full overflow-hidden rounded-full border border-ink/20 bg-white">
+          <div className="h-2.5 w-full overflow-hidden rounded-full border border-line bg-white">
             <div className="h-full bg-pcb transition-all" style={{ width: `${accuracy}%` }} />
           </div>
         </div>
@@ -52,11 +52,11 @@ export default function TrainingLab({ block }) {
           {CARDS.map((c) => {
             const picked = labels[c.id];
             return (
-              <div key={c.id} className="flex flex-col items-center gap-1 rounded-xl border-2 border-ink/12 bg-white p-2">
+              <div key={c.id} className="flex flex-col items-center gap-1 rounded-md border border-line bg-white p-2">
                 <span className="text-2xl">{c.emoji}</span>
                 <div className="flex gap-1">
-                  <button onClick={() => label(c.id, 'cat')} className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${picked === 'cat' ? 'bg-signal text-ink' : 'bg-paper text-ink/50'}`}>Cat</button>
-                  <button onClick={() => label(c.id, 'dog')} className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${picked === 'dog' ? 'bg-signal text-ink' : 'bg-paper text-ink/50'}`}>Dog</button>
+                  <button onClick={() => label(c.id, 'cat')} className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${picked === 'cat' ? 'bg-pcb text-white' : 'bg-paper text-ink-muted'}`}>Cat</button>
+                  <button onClick={() => label(c.id, 'dog')} className={`rounded px-1.5 py-0.5 text-[10px] font-semibold ${picked === 'dog' ? 'bg-pcb text-white' : 'bg-paper text-ink-muted'}`}>Dog</button>
                 </div>
                 {picked && (picked === c.truth
                   ? <Check className="h-3 w-3 text-pcb" />
@@ -67,19 +67,19 @@ export default function TrainingLab({ block }) {
         </div>
 
         {allDone && !showMystery && (
-          <button onClick={reveal} className="lab-btn mt-4 w-full rounded-xl border-2 border-ink bg-pcb px-6 py-2.5 font-extrabold text-white">
+          <button onClick={reveal} className="lab-btn mt-4 w-full rounded-md border border-line bg-pcb px-6 py-2.5 font-bold text-white">
             Now test it on a new image
           </button>
         )}
 
         {showMystery && (
-          <div className="mt-4 rounded-2xl border-2 border-wire/40 bg-wire/5 p-4 text-center">
+          <div className="mt-4 rounded-lg border border-wire/40 bg-wire/5 p-4 text-center">
             <span className="text-4xl">{MYSTERY.emoji}</span>
-            <p className="mt-2 font-mono-lab text-sm font-bold text-wire">
+            <p className="mt-2 font-mono-lab text-sm font-semibold text-wire">
               model guess: "{MYSTERY.looksLike}" · actually: {MYSTERY.truth}
               {earned ? ` · +${earned} XP` : ''}
             </p>
-            <p className="mt-2 text-sm font-semibold text-ink/70">
+            <p className="mt-2 text-sm font-medium text-ink-muted">
               None of your training cards looked quite like this one. A model can only be as good as the examples it learned from: this is exactly what "data quality is the whole game" means.
             </p>
           </div>

@@ -51,7 +51,7 @@ const CLS = {
   comment: 'text-mute italic',
   string: 'text-mint',
   number: 'text-signal',
-  keyword: 'text-[#E58BFF] font-bold',
+  keyword: 'text-[#E58BFF] font-semibold',
   builtin: 'text-led',
 };
 

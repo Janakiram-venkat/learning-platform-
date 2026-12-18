@@ -10,13 +10,13 @@ export default function RewardsStage({ stage, courseId, moduleId, course }) {
     <div className="relative text-center">
       <ConfettiBurst />
       <div className="relative">
-        <div className="mx-auto mb-6 flex h-28 w-28 items-center justify-center rounded-full border-2 border-ink bg-pcb shadow-lg animate-[badgePop_0.6s_cubic-bezier(0.34,1.56,0.64,1)_0.1s_both]">
+        <div className="mx-auto mb-6 flex h-28 w-28 items-center justify-center rounded-full border border-line bg-pcb shadow-lg animate-[badgePop_0.6s_cubic-bezier(0.34,1.56,0.64,1)_0.1s_both]">
           <Award className="h-14 w-14 text-white drop-shadow" strokeWidth={2.5} />
         </div>
-        <h2 className="font-lab text-3xl font-extrabold text-[#1B1B1B]">{stage.title}</h2>
+        <h2 className="font-lab text-3xl font-bold text-[#1A1A2E]">{stage.title}</h2>
         <div className="mx-auto mt-5 max-w-sm space-y-2">
           {stage.messages.map((m, i) => (
-            <p key={i} className="rounded-xl bg-white p-3 font-bold text-ink/75 shadow-sm ring-1 ring-ink/12 animate-slide-up" style={{ animationDelay: `${i * 0.12}s` }}>
+            <p key={i} className="rounded-md bg-white p-3 font-semibold text-ink-muted shadow-sm ring-1 ring-line animate-slide-up" style={{ animationDelay: `${i * 0.12}s` }}>
               {m}
             </p>
           ))}
@@ -24,14 +24,14 @@ export default function RewardsStage({ stage, courseId, moduleId, course }) {
         {nextLessonId ? (
           <Link
             to={`/course/${courseId}/lesson/${nextLessonId}`}
-            className="mt-7 inline-flex items-center gap-2 rounded-2xl border-2 border-ink bg-pcb px-7 py-3.5 font-extrabold text-white shadow-md transition-transform hover:scale-[1.02] active:scale-95"
+            className="mt-7 inline-flex items-center gap-2 rounded-lg border border-line bg-pcb px-7 py-3.5 font-bold text-white shadow-md transition-transform hover:scale-[1.02] active:scale-95"
           >
             Continue Learning <ArrowRight className="h-5 w-5" />
           </Link>
         ) : (
           <Link
             to="/"
-            className="mt-7 inline-flex items-center gap-2 rounded-2xl border-2 border-ink bg-pcb px-7 py-3.5 font-extrabold text-white shadow-md transition-transform hover:scale-[1.02] active:scale-95"
+            className="mt-7 inline-flex items-center gap-2 rounded-lg border border-line bg-pcb px-7 py-3.5 font-bold text-white shadow-md transition-transform hover:scale-[1.02] active:scale-95"
           >
             Back to Quests <ArrowRight className="h-5 w-5" />
           </Link>

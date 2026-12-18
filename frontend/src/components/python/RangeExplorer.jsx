@@ -46,9 +46,9 @@ export default function RangeExplorer({ block }) {
       : `range(${stop})`;
 
   return (
-    <div className="my-8 overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-[4px_4px_0_rgba(27,27,27,0.9)] [container-type:inline-size]">
-      <div className="border-b-2 border-ink bg-pcb px-4 py-3">
-        <span className="font-lab text-sm font-bold text-white">Range Explorer</span>
+    <div className="my-8 overflow-hidden rounded-lg border border-line bg-white [container-type:inline-size]">
+      <div className="border-b border-line bg-pcb px-4 py-3">
+        <span className="font-lab text-sm font-semibold text-white">Range Explorer</span>
       </div>
 
       <div className="p-5">
@@ -58,14 +58,14 @@ export default function RangeExplorer({ block }) {
           <NumberDial label="step" value={step} onChange={setStep} />
         </div>
 
-        <p className="ref-tag mb-2 text-ink/55">Numbers the loop gets</p>
-        <div className={`mb-5 min-h-16 rounded-xl border-2 border-ink p-3 ${error ? 'bg-wire/10' : 'bg-paper'}`}>
+        <p className="ref-tag mb-2 text-ink-muted">Numbers the loop gets</p>
+        <div className={`mb-5 min-h-16 rounded-md border border-line p-3 ${error ? 'bg-wire/10' : 'bg-paper'}`}>
           {error ? (
-            <p className="px-1 py-2 text-sm font-bold text-wire">
+            <p className="px-1 py-2 text-sm font-semibold text-wire">
               ValueError: range() arg 3 must not be zero
             </p>
           ) : values.length === 0 ? (
-            <p className="px-1 py-2 text-sm font-semibold text-ink/50">
+            <p className="px-1 py-2 text-sm font-medium text-ink-muted">
               No numbers at all. The loop body never runs even once.
             </p>
           ) : (
@@ -73,13 +73,13 @@ export default function RangeExplorer({ block }) {
               {values.map((v, i) => (
                 <span
                   key={i}
-                  className="flex h-9 min-w-9 items-center justify-center rounded-md border-2 border-ink bg-white px-2 font-mono-lab text-sm font-extrabold text-ink"
+                  className="flex h-9 min-w-9 items-center justify-center rounded-sm border border-line bg-white px-2 font-mono-lab text-sm font-bold text-ink"
                 >
                   {v}
                 </span>
               ))}
               {clipped && (
-                <span className="flex h-9 items-center px-1 font-mono-lab text-sm font-bold text-ink/45">
+                <span className="flex h-9 items-center px-1 font-mono-lab text-sm font-semibold text-ink-faint">
                   and more
                 </span>
               )}
@@ -88,22 +88,22 @@ export default function RangeExplorer({ block }) {
         </div>
 
         <div className="grid grid-cols-1 gap-3 @min-[34rem]:grid-cols-[3fr_2fr]">
-          <pre className="overflow-x-auto rounded-xl border-2 border-ink bg-well px-4 py-4 font-mono-lab text-sm leading-relaxed text-white/90">
+          <pre className="overflow-x-auto rounded-md border border-line bg-well px-4 py-4 font-mono-lab text-sm leading-relaxed text-white/90">
 {`for i in ${call}:
     print(i)`}
           </pre>
-          <div className="flex min-h-20 flex-col items-center justify-center rounded-xl border-2 border-ink bg-signal px-4 py-4 text-center">
-            <p className="ref-tag mb-1 text-ink/60">loop runs</p>
-            <p className="font-mono-lab text-3xl font-extrabold leading-none text-ink">
+          <div className="flex min-h-20 flex-col items-center justify-center rounded-md border border-line bg-signal px-4 py-4 text-center">
+            <p className="ref-tag mb-1 text-ink-muted">loop runs</p>
+            <p className="font-mono-lab text-3xl font-bold leading-none text-ink">
               {error ? '0' : values.length}{clipped ? '+' : ''}
             </p>
-            <p className="mt-1 text-xs font-bold text-ink/60">
+            <p className="mt-1 text-xs font-semibold text-ink-muted">
               {values?.length === 1 && !clipped ? 'time' : 'times'}
             </p>
           </div>
         </div>
 
-        <p className="mt-4 text-sm font-medium leading-relaxed text-ink/70">
+        <p className="mt-4 text-sm font-normal leading-relaxed text-ink-muted">
           range stops <strong>before</strong> the stop number, never on it. That is why
           range(5) gives 0 to 4, which is five numbers starting at zero.
         </p>

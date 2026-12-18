@@ -22,16 +22,16 @@
  */
 export default function WidgetShell({ title, hint, controls, footer, side, children }) {
   return (
-    <div className="my-8 overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-[4px_4px_0_rgba(27,27,27,0.9)]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-ink bg-signal px-4 py-3">
-        <span className="font-lab text-sm font-bold text-ink">{title}</span>
+    <div className="my-8 overflow-hidden rounded-lg border border-line bg-white">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface-subtle px-4 py-3">
+        <span className="font-lab text-sm font-semibold text-ink">{title}</span>
         {controls}
       </div>
 
       {side ? (
         <div className="grid @min-[68rem]:grid-cols-[minmax(0,1fr)_21rem]">
           <div className="min-w-0">{children}</div>
-          <div className="min-w-0 border-t-2 border-ink/10 @min-[68rem]:max-h-[min(64vh,680px)] @min-[68rem]:overflow-y-auto @min-[68rem]:border-l-2 @min-[68rem]:border-t-0">
+          <div className="min-w-0 border-t border-line @min-[68rem]:max-h-[min(64vh,680px)] @min-[68rem]:overflow-y-auto @min-[68rem]:border-l-2 @min-[68rem]:border-t-0">
             {side}
           </div>
         </div>
@@ -40,9 +40,9 @@ export default function WidgetShell({ title, hint, controls, footer, side, child
       )}
 
       {(hint || footer) && (
-        <div className="border-t-2 border-ink/10 bg-paper/60 px-4 py-3">
+        <div className="border-t border-line bg-surface-subtle px-4 py-3">
           {footer}
-          {hint && <p className="text-sm font-semibold text-ink/60">{hint}</p>}
+          {hint && <p className="text-sm font-medium text-ink-muted">{hint}</p>}
         </div>
       )}
     </div>

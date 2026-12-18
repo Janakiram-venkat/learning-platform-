@@ -23,30 +23,30 @@ export default function SliceViewer({ block }) {
   const text = `${useStart ? from : ''}:${useStop ? to : ''}`;
 
   return (
-    <div className="my-8 overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-[4px_4px_0_rgba(27,27,27,0.9)] [container-type:inline-size]">
-      <div className="border-b-2 border-ink bg-pcb px-4 py-3">
-        <span className="font-lab text-sm font-bold text-white">Slice Viewer</span>
+    <div className="my-8 overflow-hidden rounded-lg border border-line bg-white [container-type:inline-size]">
+      <div className="border-b border-line bg-pcb px-4 py-3">
+        <span className="font-lab text-sm font-semibold text-white">Slice Viewer</span>
       </div>
 
       <div className="p-5">
         {/* Tiles carry their own index label, so the numbers cannot drift out of
             line with the letters at any container width. */}
-        <p className="ref-tag mb-2 text-ink/55">every letter, and its index</p>
+        <p className="ref-tag mb-2 text-ink-muted">every letter, and its index</p>
         <div className="mb-5 flex flex-wrap gap-1.5">
           {word.split('').map((ch, n) => {
             const inside = n >= from && n < to;
             return (
               <div
                 key={n}
-                className={`flex w-12 flex-col items-center rounded-lg border-2 py-1 ${
-                  inside ? 'border-ink bg-signal' : 'border-ink/20 bg-paper'
+                className={`flex w-12 flex-col items-center rounded-md border py-1 ${
+                  inside ? 'border-line bg-signal' : 'border-line bg-surface-subtle'
                 }`}
               >
-                <span className={`ref-tag ${inside ? 'text-ink/60' : 'text-ink/35'}`}>{n}</span>
-                <span className={`font-mono-lab text-lg font-extrabold leading-tight ${inside ? 'text-ink' : 'text-ink/35'}`}>
+                <span className={`ref-tag ${inside ? 'text-ink-muted' : 'text-ink-faint'}`}>{n}</span>
+                <span className={`font-mono-lab text-lg font-bold leading-tight ${inside ? 'text-ink' : 'text-ink-faint'}`}>
                   {ch === ' ' ? '·' : ch}
                 </span>
-                <span className={`ref-tag ${inside ? 'text-ink/45' : 'text-ink/25'}`}>{n - word.length}</span>
+                <span className={`ref-tag ${inside ? 'text-ink-faint' : 'text-ink/25'}`}>{n - word.length}</span>
               </div>
             );
           })}
@@ -73,24 +73,24 @@ export default function SliceViewer({ block }) {
           />
         </div>
 
-        <pre className="mb-5 overflow-x-auto rounded-xl border-2 border-ink bg-well px-4 py-4 font-mono-lab text-sm leading-relaxed text-white/90">
+        <pre className="mb-5 overflow-x-auto rounded-md border border-line bg-well px-4 py-4 font-mono-lab text-sm leading-relaxed text-white/90">
 {`word = "${word}"
 print(word[${text}])`}
         </pre>
 
         <div className="grid grid-cols-1 gap-3 @min-[30rem]:grid-cols-[3fr_2fr]">
-          <div className="flex min-h-20 items-center rounded-xl border-2 border-ink bg-mint/15 px-4 py-3">
-            <code className="break-words font-mono-lab text-xl font-extrabold text-mint-deep">
+          <div className="flex min-h-20 items-center rounded-md border border-line bg-mint/15 px-4 py-3">
+            <code className="break-words font-mono-lab text-xl font-bold text-mint-deep">
               {piece ? `"${piece}"` : '"" (an empty string)'}
             </code>
           </div>
-          <div className="flex min-h-20 flex-col items-center justify-center rounded-xl border-2 border-ink bg-paper px-4 py-3 text-center">
-            <p className="ref-tag mb-1 text-ink/55">letters taken</p>
-            <p className="font-mono-lab text-3xl font-extrabold leading-none text-ink">{piece.length}</p>
+          <div className="flex min-h-20 flex-col items-center justify-center rounded-md border border-line bg-surface-subtle px-4 py-3 text-center">
+            <p className="ref-tag mb-1 text-ink-muted">letters taken</p>
+            <p className="font-mono-lab text-3xl font-bold leading-none text-ink">{piece.length}</p>
           </div>
         </div>
 
-        <p className="mt-4 text-sm font-medium leading-relaxed text-ink/70">
+        <p className="mt-4 text-sm font-normal leading-relaxed text-ink-muted">
           {useStop && to < word.length
             ? `The slice stops before index ${to}, so "${word[to]}" is the first letter left out. Count the highlighted tiles and you get ${piece.length}, which is ${to} minus ${from}.`
             : piece.length === 0
@@ -106,12 +106,12 @@ function Handle({ label, value, on, setOn, onChange, max, offNote }) {
   return (
     <div>
       <div className="mb-1 flex items-center justify-between gap-2">
-        <p className="ref-tag text-ink/55">{label}</p>
+        <p className="ref-tag text-ink-muted">{label}</p>
         <button
           onClick={() => setOn(!on)}
           aria-pressed={!on}
-          className={`rounded-md border-2 px-2 py-0.5 ref-tag transition-colors ${
-            on ? 'border-ink/25 bg-white text-ink/55 hover:border-ink' : 'border-ink bg-ink text-white'
+          className={`rounded-sm border px-2 py-0.5 ref-tag transition-colors ${
+            on ? 'border-line bg-white text-ink-muted hover:border-line' : 'border-line bg-ink text-white'
           }`}
         >
           left out
@@ -125,9 +125,9 @@ function Handle({ label, value, on, setOn, onChange, max, offNote }) {
         max={max}
         onChange={(e) => onChange(Number(e.target.value) || 0)}
         aria-label={label}
-        className="h-12 w-full rounded-xl border-2 border-ink bg-paper px-3 text-center font-mono-lab text-xl font-extrabold text-ink outline-none [-moz-appearance:textfield] focus:bg-white disabled:border-ink/20 disabled:bg-ink/5 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        className="h-12 w-full rounded-sm border border-line bg-white px-3 text-center font-mono-lab text-xl font-bold text-ink outline-none [-moz-appearance:textfield] focus:bg-white disabled:border-line disabled:bg-ink/5 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
       />
-      {!on && <p className="mt-1 text-sm font-medium leading-relaxed text-ink/60">{offNote}</p>}
+      {!on && <p className="mt-1 text-sm font-normal leading-relaxed text-ink-muted">{offNote}</p>}
     </div>
   );
 }

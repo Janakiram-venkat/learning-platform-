@@ -26,12 +26,12 @@ export default function XPBadge() {
 
   return (
     <div
-      className={`hidden items-center gap-1.5 rounded-lg border-2 border-ink bg-signal px-3 py-1.5 text-sm font-extrabold text-ink sm:flex ${pop ? 'animate-pop' : ''}`}
+      className={`hidden items-center gap-1.5 rounded-sm bg-accent px-2.5 py-1 text-xs font-semibold text-ink sm:flex ${pop ? 'animate-pop' : ''}`}
       title={`Level ${level} · ${xp} XP`}
     >
       <Zap className="h-4 w-4 fill-ink" />
       <span>Lv {level}</span>
-      <span className="text-ink/40">·</span>
+      <span className="text-ink/50">·</span>
       <span>{xp} XP</span>
     </div>
   );

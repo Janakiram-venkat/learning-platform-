@@ -33,7 +33,7 @@ export default function QuickCheck({ block, language }) {
   const reset = () => { setWrong([]); setSolved(false); setRevealed(false); setLastPick(null); };
 
   return (
-    <section className="overflow-hidden rounded-2xl border-2 border-led/30 bg-led/[0.04]">
+    <section className="overflow-hidden rounded-lg border border-led/30 bg-led/[0.04]">
       <div className="flex items-center justify-between gap-3 px-5 pt-4">
         <span className="ref-tag flex items-center gap-1.5 text-led-deep">
           <HelpCircle className="h-4 w-4" /> Quick check
@@ -41,7 +41,7 @@ export default function QuickCheck({ block, language }) {
         {touched && (
           <button
             onClick={reset}
-            className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink/50 hover:bg-ink/5 hover:text-ink"
+            className="inline-flex items-center gap-1 rounded-sm px-2 py-1 text-xs font-semibold text-ink-muted hover:bg-primary-tint hover:text-ink"
           >
             <RotateCcw className="h-3.5 w-3.5" /> Start over
           </button>
@@ -49,10 +49,10 @@ export default function QuickCheck({ block, language }) {
       </div>
 
       <div className="space-y-4 px-5 pb-5 pt-2">
-        <p className="font-lab text-lg font-extrabold text-ink"><RichText value={block.question} /></p>
+        <p className="font-lab text-lg font-bold text-ink"><RichText value={block.question} /></p>
 
         {block.code && (
-          <pre className="font-mono-lab overflow-x-auto rounded-lg border-2 border-ink bg-well px-4 py-3 text-sm leading-relaxed text-white/90">
+          <pre className="font-mono-lab overflow-x-auto rounded-md border border-line bg-well px-4 py-3 text-sm leading-relaxed text-white/90">
             {highlight(block.code, language)}
           </pre>
         )}
@@ -61,16 +61,16 @@ export default function QuickCheck({ block, language }) {
           {(block.options || []).map((opt, i) => {
             const isAnswer = i === block.answer;
             const missed = wrong.includes(i);
-            let cls = 'border-ink/15 bg-white hover:border-ink/50';
+            let cls = 'border-line bg-white hover:border-line';
             if (done && isAnswer) cls = `border-mint-deep bg-mint/15 ${solved ? 'animate-correct' : ''}`;
-            else if (missed) cls = `border-wire/60 bg-wire/5 text-ink/50 line-through ${lastPick === i ? 'animate-shake' : ''}`;
-            else if (done) cls = 'border-ink/10 bg-white opacity-60';
+            else if (missed) cls = `border-wire/60 bg-wire/5 text-ink-muted line-through ${lastPick === i ? 'animate-shake' : ''}`;
+            else if (done) cls = 'border-line bg-white opacity-60';
             return (
               <button
                 key={i}
                 onClick={() => pick(i)}
                 disabled={done || missed}
-                className={`flex items-center justify-between gap-3 rounded-xl border-2 px-4 py-3 text-left font-semibold text-ink transition-colors disabled:cursor-default ${cls}`}
+                className={`flex items-center justify-between gap-3 rounded-md border px-4 py-3 text-left font-medium text-ink transition-colors disabled:cursor-default ${cls}`}
               >
                 <span className="font-mono-lab text-sm"><RichText value={opt} /></span>
                 {done && isAnswer && <CheckCircle2 className="h-5 w-5 shrink-0 text-mint-deep" />}
@@ -81,12 +81,12 @@ export default function QuickCheck({ block, language }) {
         </div>
 
         {!done && wrong.length > 0 && (
-          <div key={wrong.length} className="animate-slide-up flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-signal bg-signal/15 p-4">
-            <p className="text-base font-semibold text-ink">Not quite. Have another go!</p>
+          <div key={wrong.length} className="animate-slide-up flex flex-wrap items-center justify-between gap-3 rounded-md border border-signal bg-signal/15 p-4">
+            <p className="text-base font-medium text-ink">Not quite. Have another go!</p>
             {wrong.length >= 2 && (
               <button
                 onClick={() => setRevealed(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-white px-3 py-1.5 text-sm font-bold text-ink hover:bg-paper"
+                className="inline-flex items-center gap-1.5 rounded-md border border-line bg-white px-3 py-1.5 text-sm font-semibold text-ink hover:bg-surface-subtle"
               >
                 <Eye className="h-4 w-4" /> Show answer
               </button>
@@ -95,9 +95,9 @@ export default function QuickCheck({ block, language }) {
         )}
 
         {done && (
-          <div className={`animate-slide-up rounded-xl border-2 p-4 ${solved ? 'border-mint-deep/40 bg-mint/10' : 'border-ink/20 bg-paper'}`}>
+          <div className={`animate-slide-up rounded-md border p-4 ${solved ? 'border-mint-deep/40 bg-mint/10' : 'border-line bg-surface-subtle'}`}>
             <p className="text-base leading-relaxed text-ink">
-              <span className="font-extrabold">{solved ? (wrong.length ? 'Got it! ' : 'Yes! ') : 'Here it is. '}</span>
+              <span className="font-bold">{solved ? (wrong.length ? 'Got it! ' : 'Yes! ') : 'Here it is. '}</span>
               {block.explain && <RichText value={block.explain} />}
             </p>
           </div>

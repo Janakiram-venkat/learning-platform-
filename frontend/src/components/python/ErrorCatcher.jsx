@@ -51,25 +51,25 @@ export default function ErrorCatcher() {
         : 'You cannot divide by zero.';
 
   return (
-    <div className="my-8 overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-[4px_4px_0_rgba(27,27,27,0.9)] [container-type:inline-size]">
-      <div className="border-b-2 border-ink bg-pcb px-4 py-3">
-        <span className="font-lab text-sm font-bold text-white">Error Catcher</span>
+    <div className="my-8 overflow-hidden rounded-lg border border-line bg-white [container-type:inline-size]">
+      <div className="border-b border-line bg-pcb px-4 py-3">
+        <span className="font-lab text-sm font-semibold text-white">Error Catcher</span>
       </div>
 
       <div className="p-5">
-        <p className="ref-tag mb-2 text-ink/55">what the user types</p>
+        <p className="ref-tag mb-2 text-ink-muted">what the user types</p>
         <div className="mb-5 grid grid-cols-1 gap-3 @min-[26rem]:grid-cols-2">
           <Typed label="first number" value={first} onChange={setFirst} />
           <Typed label="second number" value={second} onChange={setSecond} />
         </div>
 
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-ink bg-paper px-4 py-3">
-          <p className="text-sm font-medium text-ink/75">Name the errors you are catching</p>
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-md border border-line bg-surface-subtle px-4 py-3">
+          <p className="text-sm font-normal text-ink-muted">Name the errors you are catching</p>
           <button
             onClick={() => setSpecific(!specific)}
             aria-pressed={specific}
-            className={`h-10 rounded-xl border-2 border-ink px-4 font-mono-lab text-xs font-extrabold transition-colors ${
-              specific ? 'bg-ink text-white' : 'bg-white text-ink hover:bg-signal/30'
+            className={`h-10 rounded-md border border-line px-4 font-mono-lab text-xs font-bold transition-colors ${
+              specific ? 'bg-ink text-white' : 'bg-white text-ink hover:bg-primary-tint'
             }`}
           >
             {specific ? 'on' : 'off'}
@@ -79,7 +79,7 @@ export default function ErrorCatcher() {
         {/* One row per line of the try block, each marked with what became of
             it. Rows keep their place whatever happens, so the cut-off point is
             the only thing that moves. */}
-        <div className="mb-3 overflow-hidden rounded-xl border-2 border-ink bg-well">
+        <div className="mb-3 overflow-hidden rounded-md border border-line bg-well">
           {LINES.map((line, n) => {
             const state =
               n === 0 ? 'ran'
@@ -90,7 +90,7 @@ export default function ErrorCatcher() {
             return (
               <div
                 key={n}
-                className={`flex flex-wrap items-center gap-x-3 border-b-2 border-white/10 px-3 py-1.5 last:border-b-0 ${
+                className={`flex flex-wrap items-center gap-x-3 border-b border-white/10 px-3 py-1.5 last:border-b-0 ${
                   state === 'raised' ? 'bg-wire/30' : ''
                 }`}
               >
@@ -102,7 +102,7 @@ export default function ErrorCatcher() {
                   {line}
                 </code>
                 <span
-                  className={`shrink-0 rounded-md border-2 px-2 py-0.5 ref-tag ${
+                  className={`shrink-0 rounded-sm border px-2 py-0.5 ref-tag ${
                     state === 'ran'
                       ? 'border-mint bg-mint/20 text-mint'
                       : state === 'raised'
@@ -118,21 +118,21 @@ export default function ErrorCatcher() {
         </div>
 
         {r.error && (
-          <div className="mb-3 rounded-xl border-2 border-ink bg-wire/15 px-4 py-3">
-            <p className="ref-tag mb-1 text-ink/55">the error Python raised</p>
-            <code className="break-words font-mono-lab text-sm font-extrabold text-wire">
+          <div className="mb-3 rounded-md border border-line bg-wire/15 px-4 py-3">
+            <p className="ref-tag mb-1 text-ink-muted">the error Python raised</p>
+            <code className="break-words font-mono-lab text-sm font-bold text-wire">
               {r.error}: {r.detail}
             </code>
           </div>
         )}
 
-        <div className="mb-5 overflow-hidden rounded-xl border-2 border-ink bg-well">
+        <div className="mb-5 overflow-hidden rounded-md border border-line bg-well">
           {(specific ? ['except ValueError:', 'except ZeroDivisionError:'] : ['except:']).map((clause) => {
             const hit = caught === clause;
             return (
               <div
                 key={clause}
-                className={`flex flex-wrap items-center gap-x-3 border-b-2 border-white/10 px-3 py-1.5 last:border-b-0 ${
+                className={`flex flex-wrap items-center gap-x-3 border-b border-white/10 px-3 py-1.5 last:border-b-0 ${
                   hit ? 'bg-signal/25' : ''
                 }`}
               >
@@ -140,8 +140,8 @@ export default function ErrorCatcher() {
                   {clause}
                 </code>
                 <span
-                  className={`shrink-0 rounded-md border-2 px-2 py-0.5 ref-tag ${
-                    hit ? 'border-signal bg-signal text-ink' : 'border-white/20 bg-white/5 text-white/35'
+                  className={`shrink-0 rounded-sm border px-2 py-0.5 ref-tag ${
+                    hit ? 'border-signal bg-pcb text-white' : 'border-white/20 bg-white/5 text-white/35'
                   }`}
                 >
                   {hit ? 'catches it' : 'not this one'}
@@ -151,12 +151,12 @@ export default function ErrorCatcher() {
           })}
         </div>
 
-        <p className="ref-tag mb-1 text-ink/55">what the user sees</p>
-        <pre className="overflow-x-auto rounded-xl border-2 border-ink bg-well px-4 py-3 font-mono-lab text-sm font-extrabold text-signal">
+        <p className="ref-tag mb-1 text-ink-muted">what the user sees</p>
+        <pre className="overflow-x-auto rounded-md border border-line bg-well px-4 py-3 font-mono-lab text-sm font-bold text-signal">
 {message}
         </pre>
 
-        <p className="mt-4 text-sm font-medium leading-relaxed text-ink/70">
+        <p className="mt-4 text-sm font-normal leading-relaxed text-ink-muted">
           {r.error
             ? specific
               ? 'Naming the error lets you say something useful about it. A bare except would have caught this too, but it could only offer one vague message for every possible problem.'
@@ -171,13 +171,13 @@ export default function ErrorCatcher() {
 function Typed({ label, value, onChange }) {
   return (
     <div>
-      <p className="ref-tag mb-1 text-ink/45">{label}</p>
+      <p className="ref-tag mb-1 text-ink-faint">{label}</p>
       <input
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         aria-label={label}
-        className="h-12 w-full rounded-xl border-2 border-ink bg-paper px-3 text-center font-mono-lab text-xl font-extrabold text-ink outline-none focus:bg-white"
+        className="h-12 w-full rounded-sm border border-line bg-white px-3 text-center font-mono-lab text-xl font-bold text-ink outline-none focus:bg-white"
       />
     </div>
   );

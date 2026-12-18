@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Award, X, RotateCcw, PartyPopper } from 'lucide-react';
 
 // A small confetti burst rendered with pure CSS — no extra dependencies.
-const CONFETTI_COLORS = ['#FFB40A', '#5B0DA8', '#E63C22', '#0097F8', '#1B1B1B', '#00C48C'];
+const CONFETTI_COLORS = ['#FFA90E', '#5D06C4', '#FE632A', '#029FEE', '#1A1A2E', '#01D3B8'];
 const CONFETTI_PIECES = Array.from({ length: 40 }, (_, i) => i);
 
 export default function Celebration({ open, title, message, badge, onClose, variant = 'success' }) {
@@ -48,7 +48,7 @@ export default function Celebration({ open, title, message, badge, onClose, vari
       >
         <button
           onClick={onClose}
-          className="absolute right-4 top-4 text-ink/40 transition-colors hover:text-ink"
+          className="absolute right-4 top-4 text-ink-faint transition-colors hover:text-ink"
           aria-label="Close"
         >
           <X className="h-5 w-5" />
@@ -56,7 +56,7 @@ export default function Celebration({ open, title, message, badge, onClose, vari
 
         {/* Icon disc */}
         <div
-          className={`mx-auto mb-6 flex h-24 w-24 items-center justify-center rounded-2xl border-2 border-ink shadow-lg animate-[badgePop_0.6s_cubic-bezier(0.34,1.56,0.64,1)_0.15s_both] ${
+          className={`mx-auto mb-6 flex h-24 w-24 items-center justify-center rounded-lg border border-line shadow-lg animate-[badgePop_0.6s_cubic-bezier(0.34,1.56,0.64,1)_0.15s_both] ${
             isRetry ? 'bg-wire' : isLesson ? 'bg-pcb' : 'bg-signal'
           }`}
         >
@@ -69,11 +69,11 @@ export default function Celebration({ open, title, message, badge, onClose, vari
           )}
         </div>
 
-        <h2 className="font-lab mb-2 text-2xl font-extrabold text-ink">{title}</h2>
-        <p className="mb-5 text-ink/65">{message}</p>
+        <h2 className="font-lab mb-2 text-2xl font-bold text-ink">{title}</h2>
+        <p className="mb-5 text-ink-muted">{message}</p>
 
         {badge && !isRetry && (
-          <div className="inline-flex items-center gap-2 rounded-lg border-2 border-ink bg-signal/25 px-4 py-2 text-sm font-bold text-ink">
+          <div className="inline-flex items-center gap-2 rounded-md border border-line bg-signal/25 px-4 py-2 text-sm font-semibold text-ink">
             <Award className="h-4 w-4" />
             Badge earned: {badge}
           </div>
@@ -82,7 +82,7 @@ export default function Celebration({ open, title, message, badge, onClose, vari
         {isRetry && (
           <button
             onClick={onClose}
-            className="lab-btn inline-flex items-center gap-2 rounded-xl border-2 border-ink bg-signal px-6 py-2.5 font-extrabold text-ink"
+            className="lab-btn inline-flex items-center gap-2 rounded-md bg-pcb px-6 py-2.5 font-semibold text-white hover:bg-primary-hover active:bg-primary-pressed"
           >
             <RotateCcw className="h-4 w-4" />
             Try Again

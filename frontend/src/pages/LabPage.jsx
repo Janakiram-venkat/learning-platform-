@@ -25,7 +25,7 @@ export default function LabPage() {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-4 py-24">
         <div className="animate-float text-5xl">🤖</div>
-        <p className="font-lab text-lg font-semibold text-ink/65">Booting up the lab...</p>
+        <p className="font-lab text-lg font-medium text-ink-muted">Booting up the lab...</p>
       </div>
     );
   }
@@ -34,8 +34,8 @@ export default function LabPage() {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-4 py-24 text-center">
         <span className="text-5xl">🚧</span>
-        <p className="font-lab text-lg font-semibold text-ink/65">This lab isn't ready yet.</p>
-        <Link to="/" className="lab-btn rounded-xl border-2 border-ink bg-signal px-5 py-2.5 font-extrabold text-ink">Back to Quests</Link>
+        <p className="font-lab text-lg font-medium text-ink-muted">This lab isn't ready yet.</p>
+        <Link to="/" className="lab-btn rounded-md bg-pcb px-5 py-2.5 font-semibold text-white hover:bg-primary-hover active:bg-primary-pressed">Back to Quests</Link>
       </div>
     );
   }

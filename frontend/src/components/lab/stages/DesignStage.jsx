@@ -17,17 +17,17 @@ export default function DesignStage({ stage, onComplete }) {
   if (done) {
     return (
       <div>
-        <div className="relative overflow-hidden rounded-3xl border-2 border-ink/15 bg-pcb/8 p-6 shadow-lg animate-bounce-in">
+        <div className="relative overflow-hidden rounded-lg border border-line bg-pcb/8 p-6 shadow-lg animate-bounce-in">
           <div className="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-pcb/20 blur-2xl" />
-          <p className="mb-1 text-xs font-bold uppercase tracking-wide text-pcb">AI Concept Card</p>
-          <h3 className="mb-4 font-lab text-2xl font-extrabold text-[#1B1B1B]">🤖 {form.name}</h3>
+          <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-pcb">AI Concept Card</p>
+          <h3 className="mb-4 font-lab text-2xl font-bold text-[#1A1A2E]">🤖 {form.name}</h3>
           {stage.fields.filter((f) => f.key !== 'name').map((f) => (
             <div key={f.key} className="mb-3">
-              <p className="text-xs font-bold uppercase tracking-wide text-pcb">{f.label}</p>
-              <p className="font-semibold text-ink/75">{form[f.key]}</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-pcb">{f.label}</p>
+              <p className="font-medium text-ink-muted">{form[f.key]}</p>
             </div>
           ))}
-          <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-pcb/15 px-3 py-1 text-xs font-bold text-pcb">
+          <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-pcb/15 px-3 py-1 text-xs font-semibold text-pcb">
             <CheckCircle2 className="h-4 w-4" /> Saved to your profile
           </p>
         </div>
@@ -41,12 +41,12 @@ export default function DesignStage({ stage, onComplete }) {
       <div className="space-y-4">
         {stage.fields.map((f) => (
           <div key={f.key}>
-            <label className="mb-1 block text-sm font-bold text-ink/75">{f.label}</label>
+            <label className="mb-1 block text-sm font-semibold text-ink-muted">{f.label}</label>
             <input
               value={form[f.key] || ''}
               onChange={(e) => setForm((p) => ({ ...p, [f.key]: e.target.value }))}
               placeholder={f.placeholder}
-              className="w-full rounded-xl border border-ink/20 bg-white p-3 text-ink shadow-inner focus:border-pcb focus:outline-none focus:ring-2 focus:ring-pcb/30"
+              className="w-full rounded-md border border-line bg-white p-3 text-ink shadow-inner focus:border-pcb focus:outline-none focus:ring-2 focus:ring-pcb/30"
             />
           </div>
         ))}
@@ -54,7 +54,7 @@ export default function DesignStage({ stage, onComplete }) {
       {stage.example && (
         <button
           onClick={() => setForm(stage.example)}
-          className="mt-3 text-sm font-bold text-pcb hover:underline"
+          className="mt-3 text-sm font-semibold text-pcb hover:underline"
         >
           Need ideas? Load an example ➔
         </button>
@@ -62,7 +62,7 @@ export default function DesignStage({ stage, onComplete }) {
       <button
         onClick={submit}
         disabled={!filled}
-        className="mt-6 w-full rounded-2xl border-2 border-ink bg-pcb px-6 py-3.5 font-extrabold text-white shadow-md transition-transform enabled:hover:scale-[1.02] active:scale-95 disabled:opacity-40"
+        className="mt-6 w-full rounded-lg border border-line bg-pcb px-6 py-3.5 font-bold text-white shadow-md transition-transform enabled:hover:scale-[1.02] active:scale-95 disabled:opacity-40"
       >
         Create My Concept Card ✨
       </button>

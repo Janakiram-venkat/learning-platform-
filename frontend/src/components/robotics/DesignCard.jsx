@@ -40,23 +40,23 @@ export default function DesignCard({ block }) {
     return (
       <WidgetShell title={title} hint="Saved to your profile. You can change your mind at any time, and real engineers redesign constantly.">
         <div className="p-4">
-          <div className="relative animate-bounce-in overflow-hidden rounded-2xl border-2 border-ink/12 bg-pcb/8 p-5">
+          <div className="relative animate-bounce-in overflow-hidden rounded-lg border border-line bg-pcb/8 p-5">
             <div className="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-pcb/20 blur-2xl" />
-            <p className="mb-1 text-xs font-bold uppercase tracking-wide text-pcb">{cardLabel}</p>
-            <h3 className="mb-4 font-lab text-2xl font-extrabold text-ink">{cardEmoji} {form.name}</h3>
+            <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-pcb">{cardLabel}</p>
+            <h3 className="mb-4 font-lab text-2xl font-bold text-ink">{cardEmoji} {form.name}</h3>
             {fields.filter((f) => f.key !== 'name').map((f) => (
               <div key={f.key} className="mb-3">
-                <p className="text-[11px] font-bold uppercase tracking-wide text-pcb">{f.label}</p>
-                <p className="font-semibold text-ink/75">{form[f.key]}</p>
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-pcb">{f.label}</p>
+                <p className="font-medium text-ink-muted">{form[f.key]}</p>
               </div>
             ))}
-            <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-pcb/15 px-3 py-1 text-xs font-bold text-pcb">
+            <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-pcb/15 px-3 py-1 text-xs font-semibold text-pcb">
               <CheckCircle2 className="h-4 w-4" /> Saved{earned ? ` · +${earned} XP` : ''}
             </p>
           </div>
           <button
             onClick={() => setDone(false)}
-            className="mt-3 text-sm font-bold text-pcb hover:underline"
+            className="mt-3 text-sm font-semibold text-pcb hover:underline"
           >
             ← Edit my robot
           </button>
@@ -70,12 +70,12 @@ export default function DesignCard({ block }) {
       <div className="space-y-4 p-4">
         {fields.map((f) => (
           <div key={f.key}>
-            <label className="mb-1 block text-sm font-bold text-ink/75">{f.label}</label>
+            <label className="mb-1 block text-sm font-semibold text-ink-muted">{f.label}</label>
             <input
               value={form[f.key] || ''}
               onChange={(e) => setForm((p) => ({ ...p, [f.key]: e.target.value }))}
               placeholder={f.placeholder}
-              className="w-full rounded-xl border-2 border-ink/15 bg-white p-3 font-semibold text-ink shadow-inner focus:border-pcb focus:outline-none focus:ring-2 focus:ring-pcb/25"
+              className="w-full rounded-md border border-line bg-white p-3 font-medium text-ink shadow-inner focus:border-pcb focus:outline-none focus:ring-2 focus:ring-pcb/25"
             />
           </div>
         ))}
@@ -83,7 +83,7 @@ export default function DesignCard({ block }) {
         {example && (
           <button
             onClick={() => setForm(example)}
-            className="text-sm font-bold text-pcb hover:underline"
+            className="text-sm font-semibold text-pcb hover:underline"
           >
             Need ideas? Load an example ➔
           </button>
@@ -92,7 +92,7 @@ export default function DesignCard({ block }) {
         <button
           onClick={submit}
           disabled={!filled}
-          className="lab-btn flex w-full items-center justify-center gap-2 rounded-xl border-2 border-ink bg-signal px-6 py-3 font-extrabold text-ink disabled:cursor-not-allowed disabled:border-ink/20 disabled:bg-ink/10 disabled:text-ink/40"
+          className="lab-btn flex w-full items-center justify-center gap-2 rounded-md bg-pcb px-6 py-3 font-semibold text-white disabled:cursor-not-allowed disabled:border-line disabled:bg-ink/10 disabled:text-ink-faint hover:bg-primary-hover active:bg-primary-pressed"
         >
           <Sparkles className="h-5 w-5" /> Create my concept card
         </button>

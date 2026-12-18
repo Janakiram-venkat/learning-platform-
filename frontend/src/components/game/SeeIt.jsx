@@ -56,9 +56,9 @@ function MiniStage({ spec, label, tone }) {
 
   return (
     <div className="flex-1">
-      <p className={`mb-2 text-center ref-tag ${tone === 'after' ? 'text-pcb' : 'text-ink/45'}`}>{label}</p>
+      <p className={`mb-2 text-center ref-tag ${tone === 'after' ? 'text-pcb' : 'text-ink-faint'}`}>{label}</p>
       <div
-        className="relative overflow-hidden rounded-xl border-2 border-ink"
+        className="relative overflow-hidden rounded-md border border-line"
         style={{ background: spec?.background || '#0B1020', aspectRatio: `${STAGE_W} / ${STAGE_H}` }}
       >
         {spec?.ground && (
@@ -84,7 +84,7 @@ function MiniStage({ spec, label, tone }) {
           );
         })}
         {spec?.caption && (
-          <span className="absolute left-2 top-1.5 font-mono text-[10px] font-bold text-white/70">
+          <span className="absolute left-2 top-1.5 font-mono text-[10px] font-semibold text-white/70">
             {spec.caption}
           </span>
         )}
@@ -97,8 +97,8 @@ export default function SeeIt({ before, after, note }) {
   if (!before && !after) return null;
   return (
     <div className="lab-panel p-4 sm:p-5">
-      <h3 className="mb-1 font-lab font-bold text-ink">See what you're about to build</h3>
-      <p className="mb-4 text-sm text-ink/55">Left is your game now. Right is your game after this step.</p>
+      <h3 className="mb-1 font-lab font-semibold text-ink">See what you're about to build</h3>
+      <p className="mb-4 text-sm text-ink-muted">Left is your game now. Right is your game after this step.</p>
       <div className="flex items-stretch gap-3">
         <MiniStage spec={before} label="NOW" tone="before" />
         <div className="flex items-center">
@@ -106,7 +106,7 @@ export default function SeeIt({ before, after, note }) {
         </div>
         <MiniStage spec={after} label="AFTER THIS STEP" tone="after" />
       </div>
-      {note && <p className="mt-4 text-ink/75">{note}</p>}
+      {note && <p className="mt-4 text-ink-muted">{note}</p>}
     </div>
   );
 }

@@ -170,13 +170,13 @@ function Transducer({ z }) {
   );
 }
 
-export default function RobotBot({ speedRef, turnRef, led = '#0097F8', scale = 1 }) {
+export default function RobotBot({ speedRef, turnRef, led = '#029FEE', scale = 1 }) {
   const leftWheel = useRef();
   const rightWheel = useRef();
   const ledMat = useRef();
 
-  const shell = paintedShell('#5B0DA8');
-  const battery = mouldedPlastic('#1B1B1B');
+  const shell = paintedShell('#5D06C4');
+  const battery = mouldedPlastic('#1A1A2E');
   const housing = mouldedPlastic('#1a2622');
   const board = circuitBoard();
   const alu = brushedAlu();
@@ -313,7 +313,7 @@ export default function RobotBot({ speedRef, turnRef, led = '#0097F8', scale = 1
         <sphereGeometry args={[0.016, 16, 16]} />
         <meshStandardMaterial
           ref={ledMat}
-          color={led || '#1B1B1B'}
+          color={led || '#1A1A2E'}
           emissive={led || '#000000'}
           emissiveIntensity={led ? 2.2 : 0}
           toneMapped={false}

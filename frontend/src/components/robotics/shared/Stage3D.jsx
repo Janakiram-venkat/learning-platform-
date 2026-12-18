@@ -55,7 +55,7 @@ export default function Stage3D({
       {!supported ? (
         <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center">
           <span className="text-3xl">🤖</span>
-          <p className="max-w-sm text-sm font-semibold text-white/70">
+          <p className="max-w-sm text-sm font-medium text-white/70">
             {fallback || "This device cannot show 3D, so here is the short version. Everything below still works."}
           </p>
         </div>
@@ -88,7 +88,7 @@ export default function Stage3D({
           */}
           <Environment resolution={128}>
             <Lightformer intensity={2.4} position={[0, 5, 1]} scale={[9, 5, 1]} rotation={[Math.PI / 2, 0, 0]} color="#f6f4fa" />
-            <Lightformer intensity={1.1} position={[-5, 2, 1]} scale={[1, 7, 1]} rotation={[0, Math.PI / 2, 0]} color="#0097F8" />
+            <Lightformer intensity={1.1} position={[-5, 2, 1]} scale={[1, 7, 1]} rotation={[0, Math.PI / 2, 0]} color="#029FEE" />
             <Lightformer intensity={0.9} position={[5, 2, -1]} scale={[1, 7, 1]} rotation={[0, -Math.PI / 2, 0]} color="#9fe8d0" />
             <Lightformer intensity={0.5} position={[0, -3, 0]} scale={[9, 9, 1]} rotation={[-Math.PI / 2, 0, 0]} color="#140A22" />
           </Environment>
@@ -113,7 +113,7 @@ export default function Stage3D({
           />
           {/* Rim light from behind: separates the robot from a dark floor. */}
           <directionalLight position={[-3, 2.5, -4]} intensity={0.9} color="#7fd8f0" />
-          <pointLight position={[-4, 2, -3]} intensity={12} color="#0097F8" distance={14} />
+          <pointLight position={[-4, 2, -3]} intensity={12} color="#029FEE" distance={14} />
           <Suspense fallback={null}>{children}</Suspense>
           <ContactShadows position={[0, 0.001, 0]} opacity={0.62} blur={1.6} scale={12} far={2.5} resolution={512} />
           {orbit && (

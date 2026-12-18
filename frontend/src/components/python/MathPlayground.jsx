@@ -53,9 +53,9 @@ export default function MathPlayground({ block }) {
   const errored = raw === null;
 
   return (
-    <div className="my-8 overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-[4px_4px_0_rgba(27,27,27,0.9)] [container-type:inline-size]">
-      <div className="border-b-2 border-ink bg-signal px-4 py-3">
-        <span className="font-lab text-sm font-bold text-ink">Math Playground</span>
+    <div className="my-8 overflow-hidden rounded-lg border border-line bg-white [container-type:inline-size]">
+      <div className="border-b border-line bg-surface-subtle px-4 py-3">
+        <span className="font-lab text-sm font-semibold text-ink">Math Playground</span>
       </div>
 
       <div className="p-5">
@@ -67,7 +67,7 @@ export default function MathPlayground({ block }) {
         {/* Operator picker. Every button holds the symbol alone, so all seven
             share one width and sit on a clean baseline. Mixing icons into some
             of them (and not others) made the row ragged. */}
-        <p className="ref-tag mb-2 text-ink/55">Operator</p>
+        <p className="ref-tag mb-2 text-ink-muted">Operator</p>
         <div className="mb-6 grid grid-cols-4 gap-2 @min-[26rem]:grid-cols-7">
           {OPS.map(o => {
             const active = o.key === opKey;
@@ -76,32 +76,32 @@ export default function MathPlayground({ block }) {
                 key={o.key}
                 onClick={() => setOpKey(o.key)}
                 aria-pressed={active}
-                className={`flex h-11 items-center justify-center rounded-lg border-2 transition-colors ${
+                className={`flex h-11 items-center justify-center rounded-md border transition-colors ${
                   active
-                    ? 'border-ink bg-ink text-white'
-                    : 'border-ink/25 bg-white text-ink hover:border-ink hover:bg-paper'
+                    ? 'border-line bg-ink text-white'
+                    : 'border-line bg-white text-ink hover:border-line hover:bg-surface-subtle'
                 }`}
               >
-                <span className="font-mono-lab text-base font-extrabold leading-none">{o.key}</span>
+                <span className="font-mono-lab text-base font-bold leading-none">{o.key}</span>
               </button>
             );
           })}
         </div>
 
         <div className="grid grid-cols-1 gap-3 @min-[34rem]:grid-cols-[3fr_2fr]">
-          <pre className="overflow-x-auto rounded-xl border-2 border-ink bg-well px-4 py-4 font-mono-lab text-sm leading-relaxed text-white/90">
+          <pre className="overflow-x-auto rounded-md border border-line bg-well px-4 py-4 font-mono-lab text-sm leading-relaxed text-white/90">
 {`>>> ${a} ${opKey} ${b}
 ${shown}`}
           </pre>
-          <div className={`flex min-h-24 flex-col items-center justify-center rounded-xl border-2 border-ink px-4 py-4 text-center ${errored ? 'bg-wire' : 'bg-pcb'}`}>
+          <div className={`flex min-h-24 flex-col items-center justify-center rounded-md border border-line px-4 py-4 text-center ${errored ? 'bg-wire' : 'bg-pcb'}`}>
             <p className="ref-tag mb-1 text-white/70">result</p>
-            <p className="font-mono-lab text-3xl font-extrabold leading-none text-white break-all">
+            <p className="font-mono-lab text-3xl font-bold leading-none text-white break-all">
               {shown}
             </p>
           </div>
         </div>
 
-        <p className="mt-4 text-sm font-medium leading-relaxed text-ink/70">
+        <p className="mt-4 text-sm font-normal leading-relaxed text-ink-muted">
           {errored
             ? 'Python cannot divide by zero. Change the second number to anything but 0.'
             : HINTS[opKey]}

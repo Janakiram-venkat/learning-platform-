@@ -70,10 +70,10 @@ export default function PicturePack({ forceOpen = false }) {
         className="flex w-full items-center gap-2 text-left"
       >
         <Palette className="h-5 w-5 shrink-0 text-pcb" />
-        <span className="flex-1 font-lab font-bold text-ink">Pictures you can use</span>
-        <ChevronDown className={`no-print h-5 w-5 shrink-0 text-ink/35 transition-transform ${shown ? 'rotate-180' : ''}`} />
+        <span className="flex-1 font-lab font-semibold text-ink">Pictures you can use</span>
+        <ChevronDown className={`no-print h-5 w-5 shrink-0 text-ink-faint transition-transform ${shown ? 'rotate-180' : ''}`} />
       </button>
-      <p className="mt-1 text-sm text-ink/55">
+      <p className="mt-1 text-sm text-ink-muted">
         Your keyboard can't type an emoji, so every picture has a name you <em>can</em> type.
         Write <code className="rounded bg-ink/8 px-1 font-mono">Sprite("dog", x=100, y=100)</code> and
         you get a 🐶.
@@ -84,17 +84,17 @@ export default function PicturePack({ forceOpen = false }) {
           <div className="mt-4 space-y-4">
             {GROUPS.map((g) => (
               <div key={g.label}>
-                <p className="ref-tag mb-2 text-ink/45">{g.label}</p>
+                <p className="ref-tag mb-2 text-ink-faint">{g.label}</p>
                 <div className="flex flex-wrap gap-1.5">
                   {g.items.map(([name, char]) => (
                     <button
                       key={name}
                       onClick={() => copy(name)}
                       title={`Copy "${name}"`}
-                      className="flex items-center gap-1.5 rounded-lg border-2 border-ink/15 bg-white px-2 py-1 transition-colors hover:border-ink hover:bg-paper"
+                      className="flex items-center gap-1.5 rounded-md border border-line bg-white px-2 py-1 transition-colors hover:border-line hover:bg-surface-subtle"
                     >
                       <span className="text-base leading-none">{char}</span>
-                      <span className="font-mono text-xs font-bold text-ink/70">
+                      <span className="font-mono text-xs font-semibold text-ink-muted">
                         {copied === name ? 'copied!' : name}
                       </span>
                       {copied === name && <Check className="h-3 w-3 text-pcb" />}
@@ -104,7 +104,7 @@ export default function PicturePack({ forceOpen = false }) {
               </div>
             ))}
           </div>
-          <p className="mt-4 rounded-xl bg-paper p-3 text-sm text-ink/70">
+          <p className="mt-4 rounded-md bg-surface-subtle p-3 text-sm text-ink-muted">
             Click any picture to copy its name. The code you were given already has the emoji typed in
             for you: both styles work, so you can mix them freely.
           </p>

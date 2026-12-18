@@ -143,8 +143,8 @@ export default function GamePage() {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-4 py-24 text-center">
         <span className="text-5xl">🕹️</span>
-        <p className="font-lab text-lg font-semibold text-ink/65">This step isn't built yet.</p>
-        <Link to={`/course/${courseId}/games`} className="lab-btn rounded-xl border-2 border-ink bg-signal px-5 py-2.5 font-extrabold text-ink">
+        <p className="font-lab text-lg font-medium text-ink-muted">This step isn't built yet.</p>
+        <Link to={`/course/${courseId}/games`} className="lab-btn rounded-md bg-pcb px-5 py-2.5 font-semibold text-white hover:bg-primary-hover active:bg-primary-pressed">
           Back to the games
         </Link>
       </div>
@@ -177,17 +177,17 @@ export default function GamePage() {
         {!step ? (
           <div className="flex flex-col items-center justify-center gap-4 py-24">
             <div className="animate-float text-5xl">🎮</div>
-            <p className="font-lab text-lg font-semibold text-ink/65">Loading your game…</p>
+            <p className="font-lab text-lg font-medium text-ink-muted">Loading your game…</p>
           </div>
         ) : (
         <div className="mx-auto max-w-2xl space-y-4">
           {/* Step map — always visible, so the whole game is in view */}
           <div>
             <div className="mb-3 flex flex-wrap items-center gap-4">
-              <Link to={`/course/${courseId}/games`} className="inline-flex items-center gap-1.5 text-sm font-bold text-ink/50 hover:text-pcb">
+              <Link to={`/course/${courseId}/games`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-muted hover:text-pcb">
                 <LayoutGrid className="h-4 w-4" /> All games
               </Link>
-              <Link to={`/course/${courseId}/reference`} className="inline-flex items-center gap-1.5 text-sm font-bold text-ink/50 hover:text-pcb">
+              <Link to={`/course/${courseId}/reference`} className="inline-flex items-center gap-1.5 text-sm font-semibold text-ink-muted hover:text-pcb">
                 <BookOpen className="h-4 w-4" /> Library reference
               </Link>
             </div>
@@ -195,7 +195,7 @@ export default function GamePage() {
               <span className="text-4xl">{module.emoji || '🎮'}</span>
               <div className="min-w-0">
                 <p className="ref-tag text-pcb">{module.title} · Step {idx + 1} of {totalSteps}</p>
-                <h1 className="font-lab text-2xl font-extrabold text-ink sm:text-3xl">{step.title}</h1>
+                <h1 className="font-lab text-2xl font-bold text-ink sm:text-3xl">{step.title}</h1>
               </div>
             </div>
             <div className="mt-4 flex gap-1.5">
@@ -203,7 +203,7 @@ export default function GamePage() {
                 <span
                   key={i}
                   title={s.title}
-                  className={`h-2 flex-1 rounded-full border border-ink/20 ${
+                  className={`h-2 flex-1 rounded-full border border-line ${
                     isGameStepCompleted(moduleId, i) ? 'bg-pcb' : i === idx ? 'bg-signal' : 'bg-ink/10'
                   }`}
                 />
@@ -237,14 +237,14 @@ export default function GamePage() {
 
           {/* Beat 4 — Build it */}
           <div className="lab-panel p-4 sm:p-5">
-            <h3 className="mb-3 font-lab font-bold text-ink">Your turn</h3>
-            <p className="text-lg leading-relaxed text-ink/75">{step.brief}</p>
+            <h3 className="mb-3 font-lab font-semibold text-ink">Your turn</h3>
+            <p className="text-lg leading-relaxed text-ink-muted">{step.brief}</p>
             {step.todo?.length > 0 && (
               <ol className="mt-4 space-y-2">
                 {step.todo.map((t, i) => (
                   <li key={i} className="flex items-start gap-3">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 border-ink bg-signal text-xs font-extrabold text-ink">{i + 1}</span>
-                    <span className="text-ink/75">{t}</span>
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-sm border border-line bg-signal text-xs font-bold text-ink">{i + 1}</span>
+                    <span className="text-ink-muted">{t}</span>
                   </li>
                 ))}
               </ol>
@@ -260,29 +260,29 @@ export default function GamePage() {
           {/* Hints */}
           {hints.length > 0 && (
             <div className="lab-panel p-4 sm:p-5">
-              <h3 className="mb-1 flex items-center gap-2 font-lab font-bold text-ink">
+              <h3 className="mb-1 flex items-center gap-2 font-lab font-semibold text-ink">
                 <Lightbulb className="h-5 w-5 fill-signal text-ink" /> Stuck? Take a hint
               </h3>
-              <p className="mb-4 text-sm text-ink/55">Try it on your own first: hints are here whenever you want one.</p>
+              <p className="mb-4 text-sm text-ink-muted">Try it on your own first: hints are here whenever you want one.</p>
               <ol className="space-y-3">
                 {hints.slice(0, hintsShown).map((h, i) => (
-                  <li key={i} className="flex items-start gap-3 rounded-xl border-2 border-ink/15 bg-white p-3">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 border-ink bg-signal text-xs font-extrabold text-ink">{i + 1}</span>
-                    <span className="text-ink/80">{h}</span>
+                  <li key={i} className="flex items-start gap-3 rounded-md border border-line bg-white p-3">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-sm border border-line bg-signal text-xs font-bold text-ink">{i + 1}</span>
+                    <span className="text-ink-muted">{h}</span>
                   </li>
                 ))}
               </ol>
               {hintsShown < hints.length ? (
                 <button
                   onClick={() => setHintsShown((n) => n + 1)}
-                  className={`lab-btn flex items-center gap-2 rounded-xl border-2 border-ink bg-white px-4 py-2.5 font-extrabold text-ink ${hintsShown > 0 ? 'mt-3' : ''}`}
+                  className={`lab-btn flex items-center gap-2 rounded-md border border-line bg-white px-4 py-2.5 font-bold text-ink ${hintsShown > 0 ? 'mt-3' : ''}`}
                 >
                   <Lightbulb className="h-4 w-4" />
                   {hintsShown === 0 ? 'Show a hint' : 'Show another hint'}
-                  <span className="text-ink/45">({hints.length - hintsShown} left)</span>
+                  <span className="text-ink-faint">({hints.length - hintsShown} left)</span>
                 </button>
               ) : (
-                <p className="mt-3 text-sm font-semibold text-ink/50">That's every hint: you've got this! 💪</p>
+                <p className="mt-3 text-sm font-medium text-ink-muted">That's every hint: you've got this! 💪</p>
               )}
             </div>
           )}
@@ -293,10 +293,10 @@ export default function GamePage() {
           {/* Beat 5 — what "done" means */}
           {openEnded ? (
             <div className="lab-panel p-4 sm:p-5">
-              <h3 className="mb-1 flex items-center gap-2 font-lab font-bold text-ink">
+              <h3 className="mb-1 flex items-center gap-2 font-lab font-semibold text-ink">
                 <ListChecks className="h-5 w-5 text-pcb" /> Check yourself off
               </h3>
-              <p className="mb-4 text-sm text-ink/55">
+              <p className="mb-4 text-sm text-ink-muted">
                 There's no auto-grader for an idea that's entirely yours: you decide when each of these is
                 true. Be honest with yourself; the badge means more that way.
               </p>
@@ -310,7 +310,7 @@ export default function GamePage() {
                         className="flex w-full items-center gap-3 text-left"
                       >
                         {checked ? <CheckCircle2 className="h-5 w-5 shrink-0 text-pcb" /> : <Circle className="h-5 w-5 shrink-0 text-ink/20" />}
-                        <span className={`font-medium ${checked ? 'text-pcb' : 'text-ink/65'}`}>{m}</span>
+                        <span className={`font-normal ${checked ? 'text-pcb' : 'text-ink-muted'}`}>{m}</span>
                       </button>
                     </li>
                   );
@@ -320,7 +320,7 @@ export default function GamePage() {
               <button
                 onClick={handleMarkComplete}
                 disabled={checkedMilestones.size < step.milestones.length}
-                className="lab-btn mt-4 flex items-center gap-2 rounded-xl border-2 border-ink bg-signal px-4 py-2.5 font-extrabold text-ink disabled:opacity-50"
+                className="lab-btn mt-4 flex items-center gap-2 rounded-md bg-pcb px-4 py-2.5 font-semibold text-white disabled:opacity-50 hover:bg-primary-hover active:bg-primary-pressed"
               >
                 <Trophy className="h-4 w-4" />
                 {checkedMilestones.size < step.milestones.length
@@ -330,10 +330,10 @@ export default function GamePage() {
             </div>
           ) : (
             <div className="lab-panel p-4 sm:p-5">
-              <h3 className="mb-1 flex items-center gap-2 font-lab font-bold text-ink">
+              <h3 className="mb-1 flex items-center gap-2 font-lab font-semibold text-ink">
                 <ListChecks className="h-5 w-5 text-pcb" /> Your game must…
               </h3>
-              <p className="mb-4 text-sm text-ink/55">
+              <p className="mb-4 text-sm text-ink-muted">
                 We play your game for a few seconds and watch what happens. However you wrote it, if it does these
                 things, it passes.
               </p>
@@ -345,7 +345,7 @@ export default function GamePage() {
                       {passed === true ? <CheckCircle2 className="h-5 w-5 shrink-0 text-pcb" />
                         : passed === false ? <XCircle className="h-5 w-5 shrink-0 text-wire" />
                         : <Circle className="h-5 w-5 shrink-0 text-ink/20" />}
-                      <span className={`font-medium ${passed === true ? 'text-pcb' : passed === false ? 'text-wire' : 'text-ink/65'}`}>
+                      <span className={`font-normal ${passed === true ? 'text-pcb' : passed === false ? 'text-wire' : 'text-ink-muted'}`}>
                         {r.label}
                       </span>
                     </li>
@@ -354,12 +354,12 @@ export default function GamePage() {
               </ul>
 
               {results && !allPassed && (
-                <p className="mt-4 rounded-xl bg-signal/10 p-3 text-sm font-medium text-signal-deep ring-1 ring-signal/20">
+                <p className="mt-4 rounded-md bg-signal/10 p-3 text-sm font-normal text-signal-deep ring-1 ring-signal/20">
                   Not there yet: fix the red ones and check again. 💪
                 </p>
               )}
               {allPassed && (
-                <p className="mt-4 flex items-center gap-2 rounded-xl bg-mint/10 p-3 text-sm font-bold text-mint-deep ring-1 ring-mint/20">
+                <p className="mt-4 flex items-center gap-2 rounded-md bg-mint/10 p-3 text-sm font-semibold text-mint-deep ring-1 ring-mint/20">
                   <Trophy className="h-4 w-4" /> All good! Step complete!
                 </p>
               )}
@@ -371,7 +371,7 @@ export default function GamePage() {
             {idx > 0 ? (
               <Link
                 to={`/course/${courseId}/module/${moduleId}/step/${idx - 1}`}
-                className="lab-btn flex items-center gap-2 rounded-xl border-2 border-ink bg-white px-4 py-2.5 font-extrabold text-ink"
+                className="lab-btn flex items-center gap-2 rounded-md border border-pcb bg-white px-4 py-2.5 font-semibold text-pcb hover:bg-primary-tint active:bg-primary-tint-pressed"
               >
                 <ArrowLeft className="h-4 w-4" /> Previous
               </Link>
@@ -379,7 +379,7 @@ export default function GamePage() {
             {!isLast && isGameStepCompleted(moduleId, idx) && (
               <Link
                 to={`/course/${courseId}/module/${moduleId}/step/${idx + 1}`}
-                className="lab-btn flex items-center gap-2 rounded-xl border-2 border-ink bg-signal px-4 py-2.5 font-extrabold text-ink"
+                className="lab-btn flex items-center gap-2 rounded-md bg-pcb px-4 py-2.5 font-semibold text-white hover:bg-primary-hover active:bg-primary-pressed"
               >
                 Next step <ArrowRight className="h-4 w-4" />
               </Link>
@@ -390,24 +390,24 @@ export default function GamePage() {
       </div>
 
       {/* Stage + editor */}
-      <div ref={editorPanelRef} className="z-10 flex w-full flex-col border-t-2 border-ink bg-white lg:h-full lg:w-[560px] lg:border-l-2 lg:border-t-0">
-        <div className="shrink-0 border-b-2 border-ink/10 bg-gray-50 p-3">
+      <div ref={editorPanelRef} className="z-10 flex w-full flex-col border-t border-line bg-white lg:h-full lg:w-[560px] lg:border-l lg:border-t-0">
+        <div className="shrink-0 border-b border-line bg-gray-50 p-3">
           <GameCanvas
             width={runner.stageSize?.width || step?.stage?.width || 480}
             height={runner.stageSize?.height || step?.stage?.height || 360}
           />
           {runner.booting && (
-            <p className="mt-2 text-center text-xs font-semibold text-ink/50">
+            <p className="mt-2 text-center text-xs font-medium text-ink-muted">
               Booting the Python runtime (one-time download)…
             </p>
           )}
           {runner.error && (
-            <pre className="mt-3 max-h-32 overflow-auto whitespace-pre-wrap rounded-xl border-2 border-wire/40 bg-wire/5 p-3 font-mono text-xs text-wire">
+            <pre className="mt-3 max-h-32 overflow-auto whitespace-pre-wrap rounded-md border border-wire/40 bg-wire/5 p-3 font-mono text-xs text-wire">
               {runner.error}
             </pre>
           )}
           {runner.output && !runner.error && (
-            <pre className="mt-3 max-h-24 overflow-auto whitespace-pre-wrap rounded-xl border-2 border-ink/10 bg-white p-2 font-mono text-xs text-ink/70">
+            <pre className="mt-3 max-h-24 overflow-auto whitespace-pre-wrap rounded-md border border-line bg-white p-2 font-mono text-xs text-ink-muted">
               {runner.output}
             </pre>
           )}
@@ -415,14 +415,14 @@ export default function GamePage() {
 
         <div className="flex min-h-[45vh] flex-1 flex-col bg-gray-50 px-3 pb-3">
           <div className="mb-2 flex shrink-0 flex-wrap items-center justify-between gap-2">
-            <h3 className="flex items-center font-lab text-lg font-extrabold text-ink">
+            <h3 className="flex items-center font-lab text-lg font-bold text-ink">
               <span className="mr-2 h-3 w-3 rounded-full bg-pcb" /> game.py
             </h3>
             <div className="flex gap-2">
               {runner.running ? (
                 <button
                   onClick={runner.stop}
-                  className="lab-btn flex items-center rounded-lg border-2 border-ink bg-white px-4 py-2.5 font-extrabold text-ink"
+                  className="lab-btn flex items-center rounded-md border border-pcb bg-white px-4 py-2.5 font-semibold text-pcb hover:bg-primary-tint active:bg-primary-tint-pressed"
                 >
                   <Square className="mr-2 h-4 w-4" /> Stop
                 </button>
@@ -431,7 +431,7 @@ export default function GamePage() {
                   onClick={handleRun}
                   disabled={runner.checking || !step}
                   title="Run (Ctrl/Cmd + Enter)"
-                  className="lab-btn flex items-center rounded-lg border-2 border-ink bg-white px-4 py-2.5 font-extrabold text-ink disabled:opacity-60"
+                  className="lab-btn flex items-center rounded-md border border-pcb bg-white px-4 py-2.5 font-semibold text-pcb disabled:opacity-60 hover:bg-primary-tint active:bg-primary-tint-pressed"
                 >
                   <Play className="mr-2 h-5 w-5" /> Play
                 </button>
@@ -440,7 +440,7 @@ export default function GamePage() {
                 <button
                   onClick={handleCheck}
                   disabled={runner.checking || !step}
-                  className="lab-btn flex items-center rounded-lg border-2 border-ink bg-signal px-4 py-2.5 font-extrabold text-ink disabled:opacity-60"
+                  className="lab-btn flex items-center rounded-md bg-pcb px-4 py-2.5 font-semibold text-white disabled:opacity-60 hover:bg-primary-hover active:bg-primary-pressed"
                 >
                   {runner.checking ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <CheckCircle2 className="mr-2 h-5 w-5" />}
                   Check

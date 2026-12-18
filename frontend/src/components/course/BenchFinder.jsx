@@ -96,35 +96,35 @@ function Result({ ranked, onRetake }) {
 
   return (
     <div className="relative">
-      <span className="mb-4 inline-flex items-center gap-2 rounded-md border-2 border-ink bg-signal px-3 py-1 ref-tag text-ink">
+      <span className="mb-4 inline-flex items-center gap-2 rounded-sm border border-line bg-signal px-3 py-1 ref-tag text-ink">
         <Check className="h-3.5 w-3.5" /> Your bench
       </span>
 
-      <div className="mx-auto mb-6 flex max-w-md items-center gap-4 rounded-xl border-2 border-ink bg-white p-5 text-left">
+      <div className="mx-auto mb-6 flex max-w-md items-center gap-4 rounded-md border border-line bg-white p-5 text-left">
         <span
           aria-hidden
-          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg border-2 border-ink text-white"
+          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-md border border-line text-white"
           style={{ background: best.track.led }}
         >
           {Icon ? <Icon className="h-8 w-8" /> : null}
         </span>
         <div>
-          <p className="ref-tag text-ink/45">{best.track.ref}</p>
-          <h3 className="font-lab text-xl font-bold text-ink">{best.track.title}</h3>
-          <p className="font-semibold text-ink/65">{best.track.desc}</p>
+          <p className="ref-tag text-ink-faint">{best.track.ref}</p>
+          <h3 className="font-lab text-xl font-semibold text-ink">{best.track.title}</h3>
+          <p className="font-medium text-ink-muted">{best.track.desc}</p>
         </div>
       </div>
 
       {bestLocked && (
-        <p className="mx-auto mb-6 flex max-w-md items-center justify-center gap-2 ref-tag text-white/80">
+        <p className="mx-auto mb-6 flex max-w-md items-center justify-center gap-2 ref-tag text-ink-muted">
           <Lock className="h-3.5 w-3.5" />
           Opens after {gate.required} Python modules ({gate.done} done)
         </p>
       )}
 
       {second && (
-        <p className="mx-auto mb-8 max-w-xl font-semibold text-white/85">
-          Also worth a look: <span className="font-extrabold text-white">{second.track.title}</span>.
+        <p className="mx-auto mb-8 max-w-xl font-medium text-ink-muted">
+          Also worth a look: <span className="font-semibold text-ink">{second.track.title}</span>.
           Nothing is locked in, you can switch benches whenever you like.
         </p>
       )}
@@ -132,14 +132,14 @@ function Result({ ranked, onRetake }) {
       <div className="flex flex-wrap items-center justify-center gap-3">
         <Link
           to={cta.to}
-          className="lab-btn inline-flex items-center gap-2 rounded-xl border-2 border-ink bg-signal px-8 py-3.5 text-lg font-extrabold text-ink"
+          className="lab-btn inline-flex items-center gap-2 rounded-md bg-pcb px-8 py-3.5 text-lg font-semibold text-white hover:bg-primary-hover active:bg-primary-pressed"
         >
           Start with {cta.title} <ArrowRight className="h-5 w-5" />
         </Link>
         <button
           type="button"
           onClick={onRetake}
-          className="inline-flex items-center gap-2 rounded-xl border-2 border-white/60 px-5 py-3 font-extrabold text-white transition-colors hover:bg-white/10"
+          className="inline-flex items-center gap-2 rounded-md border border-pcb px-5 py-3 font-semibold text-pcb transition-colors hover:bg-primary-tint"
         >
           <RotateCcw className="h-4 w-4" /> Answer again
         </button>
@@ -169,26 +169,24 @@ export default function BenchFinder() {
   const restart = () => { setPicked([]); setStep(0); };
 
   return (
-    <div className="lab-panel-pcb relative overflow-hidden px-8 py-12 text-center">
-      <div className="pointer-events-none absolute inset-0 opacity-15"
-        style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.6) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.6) 1px,transparent 1px)', backgroundSize: '28px 28px' }} />
+    <div className="lab-panel relative overflow-hidden px-8 py-12 text-center">
 
       {step === null && (
         <div className="relative">
-          <span className="mb-4 inline-flex items-center gap-2 rounded-md border-2 border-ink bg-signal px-3 py-1 ref-tag text-ink">
+          <span className="mb-4 inline-flex items-center gap-2 rounded-sm border border-line bg-signal px-3 py-1 ref-tag text-ink">
             <Power className="h-3.5 w-3.5" /> Power on
           </span>
-          <h2 className="font-lab mb-3 text-2xl font-extrabold text-white sm:text-3xl">
+          <h2 className="font-lab mb-3 text-2xl font-bold text-ink sm:text-3xl">
             Not sure where to start?
           </h2>
-          <p className="mx-auto mb-8 max-w-xl text-lg font-semibold text-white/85">
+          <p className="mx-auto mb-8 max-w-xl text-lg font-medium text-ink-muted">
             Answer {QUESTIONS.length} quick questions about what you want to
             make, and we will point you at the bench that fits.
           </p>
           <button
             type="button"
             onClick={restart}
-            className="lab-btn inline-flex items-center gap-2 rounded-xl border-2 border-ink bg-signal px-8 py-3.5 text-lg font-extrabold text-ink"
+            className="lab-btn inline-flex items-center gap-2 rounded-md bg-pcb px-8 py-3.5 text-lg font-semibold text-white hover:bg-primary-hover active:bg-primary-pressed"
           >
             Find my bench <ArrowRight className="h-5 w-5" />
           </button>
@@ -197,10 +195,10 @@ export default function BenchFinder() {
 
       {question && (
         <div className="relative">
-          <span className="mb-4 inline-flex items-center gap-2 rounded-md border-2 border-ink bg-signal px-3 py-1 ref-tag text-ink">
+          <span className="mb-4 inline-flex items-center gap-2 rounded-sm border border-line bg-signal px-3 py-1 ref-tag text-ink">
             Question {step + 1} of {QUESTIONS.length}
           </span>
-          <h2 className="font-lab mb-8 text-2xl font-extrabold text-white sm:text-3xl">
+          <h2 className="font-lab mb-8 text-2xl font-bold text-ink sm:text-3xl">
             {question.prompt}
           </h2>
 
@@ -210,7 +208,7 @@ export default function BenchFinder() {
                 key={option.label}
                 type="button"
                 onClick={() => answer(option)}
-                className="group flex items-center justify-between gap-3 rounded-xl border-2 border-ink bg-white px-5 py-4 text-left font-extrabold text-ink transition-colors hover:bg-signal"
+                className="group flex items-center justify-between gap-3 rounded-md border border-line bg-white px-5 py-4 text-left font-bold text-ink transition-colors hover:bg-primary-tint"
               >
                 {option.label}
                 <ArrowRight className="h-4 w-4 shrink-0 opacity-40 transition-transform group-hover:translate-x-0.5 group-hover:opacity-100" />
@@ -221,7 +219,7 @@ export default function BenchFinder() {
           <button
             type="button"
             onClick={() => (step === 0 ? setStep(null) : setStep(step - 1))}
-            className="ref-tag text-white/70 underline decoration-white/40 underline-offset-4 hover:text-white"
+            className="ref-tag text-ink-muted underline decoration-white/40 underline-offset-4 hover:text-ink"
           >
             {step === 0 ? 'Never mind' : 'Back'}
           </button>

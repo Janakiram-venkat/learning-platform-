@@ -28,14 +28,14 @@ export default function ObjectBuilder() {
     setLog([...log, { from: d.var, text: `${d.name} is a ${d.breed}` }].slice(-5));
 
   return (
-    <div className="my-8 overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-[4px_4px_0_rgba(27,27,27,0.9)] [container-type:inline-size]">
-      <div className="border-b-2 border-ink bg-pcb px-4 py-3">
-        <span className="font-lab text-sm font-bold text-white">Object Builder</span>
+    <div className="my-8 overflow-hidden rounded-lg border border-line bg-white [container-type:inline-size]">
+      <div className="border-b border-line bg-pcb px-4 py-3">
+        <span className="font-lab text-sm font-semibold text-white">Object Builder</span>
       </div>
 
       <div className="p-5">
-        <p className="ref-tag mb-2 text-ink/55">the blueprint, written once</p>
-        <pre className="mb-5 overflow-x-auto rounded-xl border-2 border-ink bg-well px-4 py-4 font-mono-lab text-sm leading-relaxed text-white/90">
+        <p className="ref-tag mb-2 text-ink-muted">the blueprint, written once</p>
+        <pre className="mb-5 overflow-x-auto rounded-md border border-line bg-well px-4 py-4 font-mono-lab text-sm leading-relaxed text-white/90">
 {`class Dog:
     def __init__(self, name, breed):
         self.name = name
@@ -50,11 +50,11 @@ export default function ObjectBuilder() {
 
         {/* Two cards, same shape, different values: the visual argument that a
             class is a stamp and each object is its own stamped copy. */}
-        <p className="ref-tag mb-2 text-ink/55">two objects stamped out of it</p>
+        <p className="ref-tag mb-2 text-ink-muted">two objects stamped out of it</p>
         <div className="mb-5 grid grid-cols-1 gap-4 @min-[34rem]:grid-cols-2">
           {dogs.map((d, i) => (
-            <div key={d.var} className="rounded-xl border-2 border-ink bg-paper p-4">
-              <code className="font-mono-lab text-sm font-extrabold text-pcb">{d.var}</code>
+            <div key={d.var} className="rounded-md border border-line bg-surface-subtle p-4">
+              <code className="font-mono-lab text-sm font-bold text-pcb">{d.var}</code>
               <div className="mt-3 space-y-2">
                 <Field label="self.name" value={d.name} onChange={(v) => edit(i, 'name', v)} />
                 <Field label="self.breed" value={d.breed} onChange={(v) => edit(i, 'breed', v)} />
@@ -62,13 +62,13 @@ export default function ObjectBuilder() {
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <button
                   onClick={() => bark(d)}
-                  className="h-11 rounded-xl border-2 border-ink bg-white px-2 font-mono-lab text-xs font-extrabold text-ink transition-colors hover:bg-pcb hover:text-white"
+                  className="h-11 rounded-md border border-line bg-white px-2 font-mono-lab text-xs font-bold text-ink transition-colors hover:bg-pcb hover:text-white"
                 >
                   {d.var}.bark()
                 </button>
                 <button
                   onClick={() => describe(d)}
-                  className="h-11 rounded-xl border-2 border-ink bg-white px-2 font-mono-lab text-xs font-extrabold text-ink transition-colors hover:bg-pcb hover:text-white"
+                  className="h-11 rounded-md border border-line bg-white px-2 font-mono-lab text-xs font-bold text-ink transition-colors hover:bg-pcb hover:text-white"
                 >
                   {d.var}.describe()
                 </button>
@@ -77,8 +77,8 @@ export default function ObjectBuilder() {
           ))}
         </div>
 
-        <p className="ref-tag mb-1 text-ink/55">output</p>
-        <div className="min-h-28 rounded-xl border-2 border-ink bg-well px-4 py-3">
+        <p className="ref-tag mb-1 text-ink-muted">output</p>
+        <div className="min-h-28 rounded-md border border-line bg-well px-4 py-3">
           {log.length === 0 ? (
             <p className="font-mono-lab text-sm text-white/40">
               Press a button above. Both objects share the same method.
@@ -87,16 +87,16 @@ export default function ObjectBuilder() {
             log.map((line, i) => (
               <div key={i} className="flex flex-wrap items-baseline gap-2">
                 <span className="ref-tag shrink-0 text-white/35">{line.from}</span>
-                <code className="font-mono-lab text-sm font-extrabold text-signal">{line.text}</code>
+                <code className="font-mono-lab text-sm font-bold text-signal">{line.text}</code>
               </div>
             ))
           )}
         </div>
 
-        <p className="mt-4 text-sm font-medium leading-relaxed text-ink/70">
-          The <code className="font-mono-lab font-extrabold text-ink">bark</code> method
+        <p className="mt-4 text-sm font-normal leading-relaxed text-ink-muted">
+          The <code className="font-mono-lab font-bold text-ink">bark</code> method
           is written once and never mentions Buddy or Max. It says{' '}
-          <code className="font-mono-lab font-extrabold text-ink">self.name</code>, and
+          <code className="font-mono-lab font-bold text-ink">self.name</code>, and
           self means whichever object you called it on. Change a name above and that
           object's line changes with it, while the other is untouched.
         </p>
@@ -108,13 +108,13 @@ export default function ObjectBuilder() {
 function Field({ label, value, onChange }) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <code className="w-24 shrink-0 font-mono-lab text-xs font-extrabold text-ink/55">{label}</code>
+      <code className="w-24 shrink-0 font-mono-lab text-xs font-bold text-ink-muted">{label}</code>
       <input
         type="text"
         value={value}
         onChange={(e) => onChange(e.target.value)}
         aria-label={label}
-        className="h-10 min-w-0 flex-1 rounded-lg border-2 border-ink bg-white px-2 font-mono-lab text-sm font-extrabold text-ink outline-none focus:bg-signal/20"
+        className="h-10 min-w-0 flex-1 rounded-md border border-line bg-white px-2 font-mono-lab text-sm font-bold text-ink outline-none focus:bg-signal/20"
       />
     </div>
   );

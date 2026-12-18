@@ -18,13 +18,13 @@ import { API_GROUPS as GROUPS } from '../game/stageApi';
 function Item({ sig, what, example, note }) {
   const [open, setOpen] = useState(false);
   return (
-    <li className="rounded-xl border-2 border-ink/15 bg-white p-3">
-      <code className="block overflow-x-auto whitespace-pre rounded-lg bg-ink px-3 py-2 font-mono text-xs leading-relaxed text-signal">
+    <li className="rounded-md border border-line bg-white p-3">
+      <code className="block overflow-x-auto whitespace-pre rounded-md bg-ink px-3 py-2 font-mono text-xs leading-relaxed text-signal">
         {sig}
       </code>
-      <p className="mt-2 text-ink/80">{what}</p>
+      <p className="mt-2 text-ink-muted">{what}</p>
       {example && (
-        <pre className="mt-2 overflow-x-auto rounded-lg border-2 border-ink/10 bg-paper px-3 py-2 font-mono text-xs leading-relaxed text-ink/75">
+        <pre className="mt-2 overflow-x-auto rounded-md border border-line bg-surface-subtle px-3 py-2 font-mono text-xs leading-relaxed text-ink-muted">
           {example}
         </pre>
       )}
@@ -33,12 +33,12 @@ function Item({ sig, what, example, note }) {
           <button
             onClick={() => setOpen((o) => !o)}
             aria-expanded={open}
-            className="mt-2 inline-flex items-center gap-1 text-xs font-extrabold uppercase tracking-wide text-pcb"
+            className="mt-2 inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wide text-pcb"
           >
             Why it works like that
             <ChevronDown className={`h-3.5 w-3.5 transition-transform ${open ? 'rotate-180' : ''}`} />
           </button>
-          {open && <p className="mt-2 leading-relaxed text-ink/70">{note}</p>}
+          {open && <p className="mt-2 leading-relaxed text-ink-muted">{note}</p>}
         </>
       )}
     </li>
@@ -63,32 +63,32 @@ export default function GameReference() {
       <div className="mx-auto max-w-3xl">
         <Link
           to={`/course/${courseId}/games`}
-          className="mb-3 inline-flex items-center gap-1.5 text-sm font-bold text-ink/50 hover:text-pcb"
+          className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-ink-muted hover:text-pcb"
         >
           <ArrowLeft className="h-4 w-4" /> All games
         </Link>
 
         <div className="mb-6">
           <p className="ref-tag text-pcb">Reference</p>
-          <h1 className="font-lab text-3xl font-extrabold text-ink">The stage library</h1>
-          <p className="mt-2 text-lg text-ink/65">
+          <h1 className="font-lab text-3xl font-bold text-ink">The stage library</h1>
+          <p className="mt-2 text-lg text-ink-muted">
             Every tool your games are built from. This page is always here: you are not expected to
             remember any of it.
           </p>
         </div>
 
         <div className="lab-panel mb-5 p-5">
-          <h2 className="mb-1 flex items-center gap-2 font-lab font-bold text-ink">
+          <h2 className="mb-1 flex items-center gap-2 font-lab font-semibold text-ink">
             <BookOpen className="h-5 w-5 text-pcb" /> Where these come from
           </h2>
-          <p className="text-ink/75">
+          <p className="text-ink-muted">
             Python starts out knowing almost nothing about graphics, so every game begins by asking for
             the tools it needs by name. That is what the first line of your program does:
           </p>
-          <pre className="mt-3 overflow-x-auto rounded-lg bg-ink px-3 py-2 font-mono text-xs text-signal">
+          <pre className="mt-3 overflow-x-auto rounded-md bg-ink px-3 py-2 font-mono text-xs text-signal">
             from stage import Game, Sprite, Box, Text, Ball, random_number
           </pre>
-          <p className="mt-3 text-ink/75">
+          <p className="mt-3 text-ink-muted">
             <strong>stage</strong> is the small library written for this course: the one whose whole
             source you can read at the bottom of this page. Ask for a tool you did not import and Python
             says <code className="rounded bg-ink/8 px-1 font-mono">NameError</code>: it has genuinely
@@ -96,7 +96,7 @@ export default function GameReference() {
           </p>
           <Link
             to="/manual"
-            className="mt-4 inline-flex items-center gap-2 rounded-xl border-2 border-ink bg-paper px-3 py-2 text-sm font-extrabold text-ink hover:bg-signal/30"
+            className="mt-4 inline-flex items-center gap-2 rounded-md border border-line bg-surface-subtle px-3 py-2 text-sm font-bold text-ink hover:bg-primary-tint"
           >
             <Gamepad2 className="h-4 w-4 text-pcb" /> Want recipes and whole games too? Read the full manual
           </Link>
@@ -105,8 +105,8 @@ export default function GameReference() {
         <div className="space-y-5">
           {GROUPS.map((g) => (
             <section key={g.id} className="lab-panel p-5">
-              <h2 className="font-lab text-xl font-extrabold text-ink">{g.title}</h2>
-              {g.blurb && <p className="mb-4 mt-1 text-sm text-ink/55">{g.blurb}</p>}
+              <h2 className="font-lab text-xl font-bold text-ink">{g.title}</h2>
+              {g.blurb && <p className="mb-4 mt-1 text-sm text-ink-muted">{g.blurb}</p>}
               <ul className="space-y-2.5">
                 {g.items.map((it) => <Item key={it.sig} {...it} />)}
               </ul>
@@ -116,10 +116,10 @@ export default function GameReference() {
 
         {/* The library itself — no black boxes */}
         <section className="lab-panel mt-5 p-5">
-          <h2 className="flex items-center gap-2 font-lab text-xl font-extrabold text-ink">
+          <h2 className="flex items-center gap-2 font-lab text-xl font-bold text-ink">
             <Code2 className="h-5 w-5 text-pcb" /> The library's own code
           </h2>
-          <p className="mt-1 text-ink/75">
+          <p className="mt-1 text-ink-muted">
             Everything above is written in ordinary Python: the same Python you have been writing. It is
             about 500 lines, and there is nothing magic in any of them. Reading the tools you use is one
             of the best habits a programmer can pick up.
@@ -127,14 +127,14 @@ export default function GameReference() {
           <div className="mt-3 flex flex-wrap gap-2">
             <button
               onClick={() => setShowSource((s) => !s)}
-              className="lab-btn flex items-center gap-2 rounded-xl border-2 border-ink bg-signal px-4 py-2.5 font-extrabold text-ink"
+              className="lab-btn flex items-center gap-2 rounded-md bg-pcb px-4 py-2.5 font-semibold text-white hover:bg-primary-hover active:bg-primary-pressed"
             >
               <Code2 className="h-4 w-4" /> {showSource ? 'Hide stage.py' : 'Read stage.py'}
             </button>
             {showSource && (
               <button
                 onClick={copySource}
-                className="lab-btn flex items-center gap-2 rounded-xl border-2 border-ink bg-white px-4 py-2.5 font-extrabold text-ink"
+                className="lab-btn flex items-center gap-2 rounded-md border border-pcb bg-white px-4 py-2.5 font-semibold text-pcb hover:bg-primary-tint active:bg-primary-tint-pressed"
               >
                 {copied ? <Check className="h-4 w-4 text-pcb" /> : <Copy className="h-4 w-4" />}
                 {copied ? 'Copied' : 'Copy it all'}
@@ -142,7 +142,7 @@ export default function GameReference() {
             )}
           </div>
           {showSource && (
-            <pre className="mt-3 max-h-[32rem] overflow-auto rounded-xl border-2 border-ink bg-ink p-4 font-mono text-[11px] leading-relaxed text-white/85">
+            <pre className="mt-3 max-h-[32rem] overflow-auto rounded-md border border-line bg-ink p-4 font-mono text-[11px] leading-relaxed text-white/85">
               {STAGE_SOURCE}
             </pre>
           )}

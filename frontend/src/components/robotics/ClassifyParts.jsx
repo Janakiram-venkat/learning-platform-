@@ -35,7 +35,7 @@ export default function ClassifyParts({ block }) {
       controls={checked && (
         <button
           onClick={() => { setChecked(false); setAnswers({}); }}
-          className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink/20 bg-white px-3 py-1.5 text-sm font-bold text-ink transition-colors hover:border-ink"
+          className="inline-flex items-center gap-1.5 rounded-md border border-line bg-white px-3 py-1.5 text-sm font-semibold text-ink transition-colors hover:border-line"
         >
           <RotateCcw className="h-4 w-4" /> Start over
         </button>
@@ -47,28 +47,28 @@ export default function ClassifyParts({ block }) {
             const chosen = answers[t.id];
             const right = chosen === t.answer;
             return (
-              <li key={t.id} className="rounded-2xl border-2 border-ink/12 bg-white p-3">
+              <li key={t.id} className="rounded-lg border border-line bg-white p-3">
                 <div className="mb-2 flex items-center gap-2">
                   <span className="text-xl">{t.emoji}</span>
-                  <span className="font-bold text-ink">{t.label}</span>
+                  <span className="font-semibold text-ink">{t.label}</span>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {options.map((o) => {
                     const sel = chosen === o.id;
                     let cls = sel
                       ? 'border-pcb bg-pcb/15 text-pcb'
-                      : 'border-ink/15 bg-white text-ink/65 hover:border-pcb/40';
+                      : 'border-line bg-white text-ink-muted hover:border-pcb/40';
                     if (checked) {
                       if (o.id === t.answer) cls = 'border-pcb bg-pcb/10 text-pcb';
                       else if (sel) cls = 'border-wire bg-wire/8 text-wire';
-                      else cls = 'border-ink/15 bg-white text-ink/35';
+                      else cls = 'border-line bg-white text-ink-faint';
                     }
                     return (
                       <button
                         key={o.id}
                         disabled={checked}
                         onClick={() => setAnswers((p) => ({ ...p, [t.id]: o.id }))}
-                        className={`flex items-center gap-1.5 rounded-xl border-2 px-4 py-1.5 text-sm font-bold transition-all active:scale-95 ${cls}`}
+                        className={`flex items-center gap-1.5 rounded-md border px-4 py-1.5 text-sm font-semibold transition-all active:scale-95 ${cls}`}
                       >
                         <span>{o.emoji}</span> {o.label}
                       </button>
@@ -76,8 +76,8 @@ export default function ClassifyParts({ block }) {
                   })}
                 </div>
                 {checked && (
-                  <p className={`mt-3 flex animate-slide-up items-start gap-2 rounded-xl p-3 text-sm font-medium ${
-                    right ? 'bg-pcb/10 text-ink ring-1 ring-pcb/20' : 'bg-signal/15 text-ink ring-1 ring-ink/15'
+                  <p className={`mt-3 flex animate-slide-up items-start gap-2 rounded-md p-3 text-sm font-normal ${
+                    right ? 'bg-pcb/10 text-ink ring-1 ring-pcb/20' : 'bg-signal/15 text-ink ring-1 ring-line'
                   }`}>
                     <Lightbulb className="mt-0.5 h-4 w-4 shrink-0" />
                     <span><b>{right ? 'Yes. ' : 'Not quite. '}</b>{t.explain}</span>
@@ -92,12 +92,12 @@ export default function ClassifyParts({ block }) {
           <button
             onClick={reveal}
             disabled={!allAnswered}
-            className="lab-btn mt-4 w-full rounded-xl border-2 border-ink bg-signal px-6 py-3 font-extrabold text-ink disabled:cursor-not-allowed disabled:border-ink/20 disabled:bg-ink/10 disabled:text-ink/40"
+            className="lab-btn mt-4 w-full rounded-md bg-pcb px-6 py-3 font-semibold text-white disabled:cursor-not-allowed disabled:border-line disabled:bg-ink/10 disabled:text-ink-faint hover:bg-primary-hover active:bg-primary-pressed"
           >
             {allAnswered ? 'Check my answers' : 'Place every part to check'}
           </button>
         ) : (
-          <p className="mt-4 rounded-xl bg-pcb/8 p-3 text-center text-sm font-bold text-pcb ring-1 ring-pcb/20">
+          <p className="mt-4 rounded-md bg-pcb/8 p-3 text-center text-sm font-semibold text-pcb ring-1 ring-pcb/20">
             {correctCount}/{tasks.length} in the right box{earned ? ` · +${earned} XP` : ''} 🧠
           </p>
         )}

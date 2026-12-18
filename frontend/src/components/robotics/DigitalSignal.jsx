@@ -40,36 +40,36 @@ export default function DigitalSignal({ block }) {
   return (
     <WidgetShell title={title} hint={hint}>
       <div className="p-4">
-        <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-xl border-2 border-ink/12 bg-well">
+        <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-md border border-line bg-well">
           <line x1="0" y1={H - 16} x2={W} y2={H - 16} stroke="#ffffff20" strokeWidth="1" />
           <line x1="0" y1="16" x2={W} y2="16" stroke="#ffffff20" strokeWidth="1" />
           <text x="4" y="12" fontSize="8" fill="#ffffff60" fontFamily="monospace">HIGH</text>
           <text x="4" y={H - 4} fontSize="8" fill="#ffffff60" fontFamily="monospace">LOW</text>
-          <path d={d} fill="none" stroke="#0097F8" strokeWidth="2.5" strokeLinejoin="round" />
+          <path d={d} fill="none" stroke="#029FEE" strokeWidth="2.5" strokeLinejoin="round" />
         </svg>
 
         <div className="mt-4 flex flex-wrap items-center justify-center gap-4">
           <button
             onClick={toggle}
-            className={`rounded-2xl border-2 border-ink px-6 py-3 font-extrabold transition-colors ${
-              level ? 'bg-signal text-ink' : 'bg-white text-ink/70'
+            className={`rounded-lg border border-line px-6 py-3 font-bold transition-colors ${
+              level ? 'bg-pcb text-white' : 'bg-white text-ink-muted'
             }`}
           >
             Pin is {level ? 'HIGH (3.3V)' : 'LOW (0V)'}. Tap to flip.
           </button>
           <div className="flex items-center gap-2">
             <span
-              className="h-8 w-8 rounded-full border-2 border-ink transition-all"
+              className="h-8 w-8 rounded-full border border-line transition-all"
               style={{
-                backgroundColor: level ? '#0097F8' : '#1B1B1B',
-                boxShadow: level ? '0 0 12px #0097F8' : 'none',
+                backgroundColor: level ? '#029FEE' : '#1A1A2E',
+                boxShadow: level ? '0 0 12px #029FEE' : 'none',
               }}
             />
-            <span className="text-sm font-bold text-ink/60">onboard LED</span>
+            <span className="text-sm font-semibold text-ink-muted">onboard LED</span>
           </div>
         </div>
 
-        <p className="mt-3 text-center text-sm font-semibold text-ink/60">
+        <p className="mt-3 text-center text-sm font-medium text-ink-muted">
           A GPIO pin only ever reports one of two states: there's no "in between" reading.
         </p>
       </div>

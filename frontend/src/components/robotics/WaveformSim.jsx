@@ -63,41 +63,41 @@ export default function WaveformSim({ block }) {
       <div className="p-4">
         <div className="mb-4 flex justify-center gap-2">
           <button onClick={() => setMode('speaker')}
-            className={`rounded-xl border-2 border-ink px-4 py-2 text-sm font-bold ${mode === 'speaker' ? 'bg-signal text-ink' : 'bg-white text-ink/70'}`}>
+            className={`rounded-md border border-line px-4 py-2 text-sm font-semibold ${mode === 'speaker' ? 'bg-pcb text-white' : 'bg-white text-ink-muted'}`}>
             🔊 Speaker
           </button>
           <button onClick={() => setMode('mic')}
-            className={`rounded-xl border-2 border-ink px-4 py-2 text-sm font-bold ${mode === 'mic' ? 'bg-signal text-ink' : 'bg-white text-ink/70'}`}>
+            className={`rounded-md border border-line px-4 py-2 text-sm font-semibold ${mode === 'mic' ? 'bg-pcb text-white' : 'bg-white text-ink-muted'}`}>
             🎙️ Microphone
           </button>
         </div>
 
-        <svg viewBox={`0 0 ${W} ${H}`} className="w-full overflow-hidden rounded-xl border-2 border-ink/12 bg-well">
+        <svg viewBox={`0 0 ${W} ${H}`} className="w-full overflow-hidden rounded-md border border-line bg-well">
           <g style={{ animation: `wavescroll ${scrollDur}s linear infinite` }}>
-            <path d={path} fill="none" stroke="#0097F8" strokeWidth="2.5" />
-            <path d={path} transform={`translate(${W} 0)`} fill="none" stroke="#0097F8" strokeWidth="2.5" />
+            <path d={path} fill="none" stroke="#029FEE" strokeWidth="2.5" />
+            <path d={path} transform={`translate(${W} 0)`} fill="none" stroke="#029FEE" strokeWidth="2.5" />
           </g>
         </svg>
 
         {mode === 'speaker' ? (
           <>
             <label className="mt-4 block">
-              <span className="mb-1 flex justify-between text-xs font-bold uppercase tracking-wide text-ink/60">
+              <span className="mb-1 flex justify-between text-xs font-semibold uppercase tracking-wide text-ink-muted">
                 <span>Frequency</span><span className="font-mono-lab text-pcb">{freq} Hz</span>
               </span>
               <input type="range" min="100" max="1200" step="20" value={freq}
                 onChange={(e) => setFreq(Number(e.target.value))}
                 className="h-2 w-full cursor-grab accent-pcb active:cursor-grabbing" />
             </label>
-            <button onClick={playTone} className="lab-btn mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl border-2 border-ink bg-pcb px-6 py-2.5 font-extrabold text-white">
+            <button onClick={playTone} className="lab-btn mt-3 inline-flex w-full items-center justify-center gap-2 rounded-md border border-line bg-pcb px-6 py-2.5 font-bold text-white">
               <Volume2 className="h-4 w-4" /> Play tone
             </button>
-            <p className="mt-3 text-center text-sm font-semibold text-ink/60">
+            <p className="mt-3 text-center text-sm font-medium text-ink-muted">
               A speaker just reverses a microphone: an electrical wave pushes a membrane, and the membrane pushes air.
             </p>
           </>
         ) : (
-          <p className="mt-4 text-center text-sm font-semibold text-ink/60">
+          <p className="mt-4 text-center text-sm font-medium text-ink-muted">
             A microphone's membrane vibrates with incoming sound, and that vibration becomes exactly this kind of wobbly, irregular wave: nothing like a clean tone.
           </p>
         )}

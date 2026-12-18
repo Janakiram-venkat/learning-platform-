@@ -8,7 +8,7 @@ export default function ContentPage({ page }) {
   return (
     <div className="space-y-6">
       {page.title && (
-        <h2 className="font-lab text-2xl font-extrabold text-ink sm:text-3xl">{page.title}</h2>
+        <h2 className="font-lab text-2xl font-bold text-ink sm:text-3xl">{page.title}</h2>
       )}
       {(page.blocks || []).map((block, i) => (
         <BlockRenderer key={i} block={block} />

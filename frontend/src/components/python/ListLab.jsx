@@ -39,13 +39,13 @@ export default function ListLab({ block }) {
   };
 
   return (
-    <div className="my-8 overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-[4px_4px_0_rgba(27,27,27,0.9)] [container-type:inline-size]">
-      <div className="border-b-2 border-ink bg-pcb px-4 py-3">
-        <span className="font-lab text-sm font-bold text-white">List Lab</span>
+    <div className="my-8 overflow-hidden rounded-lg border border-line bg-white [container-type:inline-size]">
+      <div className="border-b border-line bg-pcb px-4 py-3">
+        <span className="font-lab text-sm font-semibold text-white">List Lab</span>
       </div>
 
       <div className="p-5">
-        <p className="ref-tag mb-2 text-ink/55">what kind of collection</p>
+        <p className="ref-tag mb-2 text-ink-muted">what kind of collection</p>
         <div className="mb-5 grid grid-cols-2 gap-2">
           {['list', 'tuple'].map((k) => {
             const active = k === kind;
@@ -54,13 +54,13 @@ export default function ListLab({ block }) {
                 key={k}
                 onClick={() => { setKind(k); setBlocked(null); }}
                 aria-pressed={active}
-                className={`flex h-12 items-center justify-center rounded-xl border-2 transition-colors ${
+                className={`flex h-12 items-center justify-center rounded-md border transition-colors ${
                   active
-                    ? 'border-ink bg-ink text-white'
-                    : 'border-ink/25 bg-white text-ink hover:border-ink hover:bg-paper'
+                    ? 'border-line bg-ink text-white'
+                    : 'border-line bg-white text-ink hover:border-line hover:bg-surface-subtle'
                 }`}
               >
-                <span className="font-mono-lab text-base font-extrabold leading-none">
+                <span className="font-mono-lab text-base font-bold leading-none">
                   {k === 'list' ? '[ ] list' : '( ) tuple'}
                 </span>
               </button>
@@ -68,33 +68,33 @@ export default function ListLab({ block }) {
           })}
         </div>
 
-        <pre className="mb-5 overflow-x-auto rounded-xl border-2 border-ink bg-well px-4 py-4 font-mono-lab text-sm leading-relaxed text-white/90">
+        <pre className="mb-5 overflow-x-auto rounded-md border border-line bg-well px-4 py-4 font-mono-lab text-sm leading-relaxed text-white/90">
 {`toys = ${literal}`}
         </pre>
 
         {/* Each slot carries its own index labels so the numbers sit under the
             value they belong to, rather than in a separate legend. */}
-        <p className="ref-tag mb-2 text-ink/55">the slots, and their index numbers</p>
+        <p className="ref-tag mb-2 text-ink-muted">the slots, and their index numbers</p>
         <div className="mb-5 flex flex-wrap gap-2">
           {items.map((t, i) => {
             const hit = inRange && (i === idx || i === items.length + idx);
             return (
               <div
                 key={`${t}-${i}`}
-                className={`flex min-w-24 flex-1 flex-col items-center rounded-xl border-2 px-3 py-2 ${
-                  hit ? 'border-ink bg-signal' : 'border-ink/25 bg-paper'
+                className={`flex min-w-24 flex-1 flex-col items-center rounded-md border px-3 py-2 ${
+                  hit ? 'border-line bg-signal' : 'border-line bg-surface-subtle'
                 }`}
               >
-                <span className="ref-tag text-ink/45">index {i}</span>
-                <span className="my-1 break-words text-center font-mono-lab text-sm font-extrabold text-ink">
+                <span className="ref-tag text-ink-faint">index {i}</span>
+                <span className="my-1 break-words text-center font-mono-lab text-sm font-bold text-ink">
                   {t}
                 </span>
-                <span className="ref-tag text-ink/35">or {i - items.length}</span>
+                <span className="ref-tag text-ink-faint">or {i - items.length}</span>
               </div>
             );
           })}
           {items.length === 0 && (
-            <p className="w-full rounded-xl border-2 border-dashed border-ink/25 px-3 py-4 text-center text-sm font-medium text-ink/45">
+            <p className="w-full rounded-md border border-dashed border-line px-3 py-4 text-center text-sm font-normal text-ink-faint">
               The collection is empty. Every index is out of range.
             </p>
           )}
@@ -102,37 +102,37 @@ export default function ListLab({ block }) {
 
         <div className="mb-5 grid grid-cols-1 gap-4 @min-[32rem]:grid-cols-2">
           <div>
-            <p className="ref-tag mb-1 text-ink/55">read one slot</p>
+            <p className="ref-tag mb-1 text-ink-muted">read one slot</p>
             <div className="flex items-center gap-2">
-              <code className="shrink-0 font-mono-lab text-sm font-extrabold text-ink">toys[</code>
+              <code className="shrink-0 font-mono-lab text-sm font-bold text-ink">toys[</code>
               <input
                 type="number"
                 value={idx}
                 onChange={(e) => setIdx(Number(e.target.value) || 0)}
                 aria-label="index to read"
-                className="h-11 w-full min-w-0 rounded-xl border-2 border-ink bg-paper px-2 text-center font-mono-lab text-lg font-extrabold text-ink outline-none [-moz-appearance:textfield] focus:bg-white [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                className="h-11 w-full min-w-0 rounded-sm border border-line bg-white px-2 text-center font-mono-lab text-lg font-bold text-ink outline-none [-moz-appearance:textfield] focus:bg-white [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
               />
-              <code className="shrink-0 font-mono-lab text-sm font-extrabold text-ink">]</code>
+              <code className="shrink-0 font-mono-lab text-sm font-bold text-ink">]</code>
             </div>
             <div
-              className={`mt-2 flex min-h-12 items-center rounded-xl border-2 border-ink px-3 py-2 ${
+              className={`mt-2 flex min-h-12 items-center rounded-md border border-line px-3 py-2 ${
                 inRange ? 'bg-mint/15' : 'bg-wire/15'
               }`}
             >
-              <code className={`break-words font-mono-lab text-sm font-extrabold ${inRange ? 'text-mint-deep' : 'text-wire'}`}>
+              <code className={`break-words font-mono-lab text-sm font-bold ${inRange ? 'text-mint-deep' : 'text-wire'}`}>
                 {inRange ? `"${picked}"` : `IndexError: ${kind} index out of range`}
               </code>
             </div>
           </div>
 
           <div>
-            <p className="ref-tag mb-1 text-ink/55">change it</p>
+            <p className="ref-tag mb-1 text-ink-muted">change it</p>
             <input
               type="text"
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               aria-label="item to append"
-              className="h-11 w-full rounded-xl border-2 border-ink bg-paper px-3 font-mono-lab text-sm font-extrabold text-ink outline-none focus:bg-white"
+              className="h-11 w-full rounded-sm border border-line bg-white px-3 font-mono-lab text-sm font-bold text-ink outline-none focus:bg-white"
             />
             <div className="mt-2 grid grid-cols-2 gap-2">
               <button
@@ -142,7 +142,7 @@ export default function ListLab({ block }) {
                     "AttributeError: 'tuple' object has no attribute 'append'",
                   )
                 }
-                className="h-12 rounded-xl border-2 border-ink bg-white px-2 font-mono-lab text-xs font-extrabold text-ink transition-colors hover:bg-pcb hover:text-white"
+                className="h-12 rounded-md border border-line bg-white px-2 font-mono-lab text-xs font-bold text-ink transition-colors hover:bg-pcb hover:text-white"
               >
                 .append()
               </button>
@@ -153,7 +153,7 @@ export default function ListLab({ block }) {
                     "AttributeError: 'tuple' object has no attribute 'pop'",
                   )
                 }
-                className="h-12 rounded-xl border-2 border-ink bg-white px-2 font-mono-lab text-xs font-extrabold text-ink transition-colors hover:bg-pcb hover:text-white"
+                className="h-12 rounded-md border border-line bg-white px-2 font-mono-lab text-xs font-bold text-ink transition-colors hover:bg-pcb hover:text-white"
               >
                 .pop()
               </button>
@@ -162,23 +162,23 @@ export default function ListLab({ block }) {
         </div>
 
         <div className="grid grid-cols-1 gap-3 @min-[28rem]:grid-cols-2">
-          <div className="flex min-h-20 flex-col items-center justify-center rounded-xl border-2 border-ink bg-signal px-4 py-3 text-center">
-            <p className="ref-tag mb-1 text-ink/60">len(toys)</p>
-            <p className="font-mono-lab text-3xl font-extrabold leading-none text-ink">{items.length}</p>
+          <div className="flex min-h-20 flex-col items-center justify-center rounded-md border border-line bg-signal px-4 py-3 text-center">
+            <p className="ref-tag mb-1 text-ink-muted">len(toys)</p>
+            <p className="font-mono-lab text-3xl font-bold leading-none text-ink">{items.length}</p>
           </div>
-          <div className="flex min-h-20 flex-col items-center justify-center rounded-xl border-2 border-ink bg-paper px-4 py-3 text-center">
-            <p className="ref-tag mb-1 text-ink/55">last valid index</p>
-            <p className="font-mono-lab text-3xl font-extrabold leading-none text-ink">
+          <div className="flex min-h-20 flex-col items-center justify-center rounded-md border border-line bg-surface-subtle px-4 py-3 text-center">
+            <p className="ref-tag mb-1 text-ink-muted">last valid index</p>
+            <p className="font-mono-lab text-3xl font-bold leading-none text-ink">
               {items.length ? items.length - 1 : 'none'}
             </p>
           </div>
         </div>
 
-        <div className="mt-4 min-h-12 rounded-xl border-2 border-ink bg-paper px-4 py-3">
+        <div className="mt-4 min-h-12 rounded-md border border-line bg-surface-subtle px-4 py-3">
           {blocked ? (
-            <code className="break-words font-mono-lab text-sm font-extrabold text-wire">{blocked}</code>
+            <code className="break-words font-mono-lab text-sm font-bold text-wire">{blocked}</code>
           ) : (
-            <p className="text-sm font-medium leading-relaxed text-ink/70">
+            <p className="text-sm font-normal leading-relaxed text-ink-muted">
               {locked
                 ? 'A tuple is locked once it is made. Try appending and Python refuses, which is the whole reason to choose a tuple for values that should never change.'
                 : 'The last index is always one less than the length, because counting starts at 0. That is the single most common off by one mistake in Python.'}

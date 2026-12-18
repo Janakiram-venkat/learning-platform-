@@ -41,23 +41,23 @@ export default function QuizPage({ page, passed, onPass }) {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center gap-3">
-        <span className="flex items-center gap-1.5 rounded-full border-2 border-ink bg-signal px-3 py-1 text-xs font-extrabold text-ink">
+        <span className="flex items-center gap-1.5 rounded-full border border-line bg-signal px-3 py-1 text-xs font-bold text-ink">
           <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" /> Knowledge check
         </span>
         {(passed || allCorrect) && (
-          <span className="flex items-center gap-1.5 text-sm font-bold text-pcb">
+          <span className="flex items-center gap-1.5 text-sm font-semibold text-pcb">
             <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Passed
           </span>
         )}
       </div>
 
       {page.title && (
-        <h2 className="font-lab text-2xl font-extrabold text-ink sm:text-3xl">{page.title}</h2>
+        <h2 className="font-lab text-2xl font-bold text-ink sm:text-3xl">{page.title}</h2>
       )}
 
-      <div className="overflow-hidden rounded-2xl border-2 border-ink shadow-[4px_4px_0_rgba(27,27,27,0.9)]">
-        <div className="border-b-2 border-ink bg-signal px-5 py-4">
-          <h3 className="font-lab text-lg font-bold text-ink">
+      <div className="overflow-hidden rounded-lg border border-line">
+        <div className="border-b border-line bg-surface-subtle px-5 py-4">
+          <h3 className="font-lab text-lg font-semibold text-ink">
             {questions.length} question{questions.length === 1 ? '' : 's'}
           </h3>
         </div>
@@ -69,23 +69,23 @@ export default function QuizPage({ page, passed, onPass }) {
 
             return (
               <fieldset key={qIdx} className="border-0 p-0">
-                <legend className="mb-4 text-lg font-bold text-ink">
-                  <span className="text-ink/40">{qIdx + 1}.</span> {q.q}
+                <legend className="mb-4 text-lg font-semibold text-ink">
+                  <span className="text-ink-faint">{qIdx + 1}.</span> {q.q}
                 </legend>
 
                 <div className="grid grid-cols-1 items-start gap-3">
                   {q.options.map((opt, oIdx) => {
                     const picked = chosen === oIdx;
-                    let cls = picked ? 'border-pcb bg-pcb/8' : 'border-ink/15 hover:bg-ink/5';
+                    let cls = picked ? 'border-pcb bg-pcb/8' : 'border-line hover:bg-primary-tint';
                     if (graded) {
                       if (oIdx === q.answerIndex) cls = 'border-pcb bg-pcb/10';
                       else if (picked) cls = 'border-wire bg-wire/8';
-                      else cls = 'border-ink/15 opacity-70';
+                      else cls = 'border-line opacity-70';
                     }
                     return (
                       <label
                         key={oIdx}
-                        className={`flex cursor-pointer items-center gap-4 rounded-xl border-2 p-4 transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-pcb ${cls}`}
+                        className={`flex cursor-pointer items-center gap-4 rounded-md border p-4 transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-pcb ${cls}`}
                       >
                         <input
                           type="radio"
@@ -94,7 +94,7 @@ export default function QuizPage({ page, passed, onPass }) {
                           checked={picked}
                           onChange={() => choose(qIdx, oIdx)}
                         />
-                        <span className="flex-1 font-medium text-ink">{opt}</span>
+                        <span className="flex-1 font-normal text-ink">{opt}</span>
                         {graded && oIdx === q.answerIndex && (
                           <CheckCircle2 className="h-5 w-5 shrink-0 text-pcb" aria-hidden="true" />
                         )}
@@ -108,13 +108,13 @@ export default function QuizPage({ page, passed, onPass }) {
 
                 {graded && (
                   <div
-                    className={`animate-slide-up mt-4 flex items-start gap-3 rounded-xl border-2 p-4 ${
+                    className={`animate-slide-up mt-4 flex items-start gap-3 rounded-md border p-4 ${
                       isCorrect ? 'border-pcb/30 bg-pcb/8' : 'border-signal bg-signal/15'
                     }`}
                   >
                     <Lightbulb className="mt-0.5 h-5 w-5 shrink-0 text-ink" aria-hidden="true" />
                     <div className="text-sm text-ink">
-                      <span className="font-bold">{isCorrect ? 'Correct. ' : 'Not quite. '}</span>
+                      <span className="font-semibold">{isCorrect ? 'Correct. ' : 'Not quite. '}</span>
                       <Markdown md={q.explanation} className="inline [&_p]:mb-0 [&_p]:inline" />
                     </div>
                   </div>
@@ -123,17 +123,17 @@ export default function QuizPage({ page, passed, onPass }) {
             );
           })}
 
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-ink/10 pt-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
             <button
               onClick={submit}
               disabled={!answeredAll}
-              className="lab-btn rounded-xl border-2 border-ink bg-pcb px-8 py-3 font-extrabold text-white disabled:cursor-not-allowed disabled:border-ink/20 disabled:bg-ink/10 disabled:text-ink/40 disabled:shadow-none"
+              className="lab-btn rounded-md border border-line bg-pcb px-8 py-3 font-bold text-white disabled:cursor-not-allowed disabled:border-line disabled:bg-ink/10 disabled:text-ink-faint disabled:shadow-none"
             >
               {graded ? 'Check again' : 'Check answers'}
             </button>
 
             {!answeredAll && (
-              <span className="text-sm font-semibold text-ink/50">
+              <span className="text-sm font-medium text-ink-muted">
                 Answer every question to check.
               </span>
             )}
@@ -141,7 +141,7 @@ export default function QuizPage({ page, passed, onPass }) {
               <span
                 role="status"
                 aria-live="polite"
-                className={`font-lab flex items-center gap-2 rounded-lg border-2 border-ink px-4 py-2 text-lg font-extrabold text-ink ${
+                className={`font-lab flex items-center gap-2 rounded-md border border-line px-4 py-2 text-lg font-bold text-ink ${
                   allCorrect ? 'bg-pcb/20' : 'bg-signal/25'
                 }`}
               >

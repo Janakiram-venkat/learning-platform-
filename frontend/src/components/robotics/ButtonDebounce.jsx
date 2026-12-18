@@ -54,31 +54,31 @@ export default function ButtonDebounce({ block }) {
       <div className="p-4">
         <button
           onClick={() => setPressCount((c) => c + 1)}
-          className="lab-btn mx-auto mb-4 block rounded-2xl border-2 border-ink bg-signal px-8 py-3 font-extrabold text-ink active:scale-95"
+          className="lab-btn mx-auto mb-4 block rounded-lg bg-pcb px-8 py-3 font-semibold text-white active:scale-95 hover:bg-primary-hover active:bg-primary-pressed"
         >
           Press the button
         </button>
 
-        <p className="mb-1 text-xs font-bold uppercase tracking-wide text-ink/50">Raw signal (real mechanical bounce)</p>
-        <svg key={`raw-${pressCount}`} viewBox={`0 0 300 ${H}`} className="w-full rounded-lg border-2 border-ink/12 bg-well">
-          <path d={rawPath} fill="none" stroke="#E63C22" strokeWidth="2.5" className="animate-slide-up" />
+        <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-muted">Raw signal (real mechanical bounce)</p>
+        <svg key={`raw-${pressCount}`} viewBox={`0 0 300 ${H}`} className="w-full rounded-md border border-line bg-well">
+          <path d={rawPath} fill="none" stroke="#FE632A" strokeWidth="2.5" className="animate-slide-up" />
         </svg>
-        <p className="mt-1 text-xs font-semibold text-ink/50">{rawCount} separate HIGH edges: a naive counter would think the button was pressed {rawCount} times.</p>
+        <p className="mt-1 text-xs font-medium text-ink-muted">{rawCount} separate HIGH edges: a naive counter would think the button was pressed {rawCount} times.</p>
 
-        <p className="mb-1 mt-4 text-xs font-bold uppercase tracking-wide text-ink/50">Debounced signal (what your code should trust)</p>
-        <svg key={`db-${pressCount}-${debounceMs}`} viewBox={`0 0 300 ${H}`} className="w-full rounded-lg border-2 border-ink/12 bg-well">
-          <path d={debouncedPath} fill="none" stroke="#0097F8" strokeWidth="2.5" className="animate-slide-up" />
+        <p className="mb-1 mt-4 text-xs font-semibold uppercase tracking-wide text-ink-muted">Debounced signal (what your code should trust)</p>
+        <svg key={`db-${pressCount}-${debounceMs}`} viewBox={`0 0 300 ${H}`} className="w-full rounded-md border border-line bg-well">
+          <path d={debouncedPath} fill="none" stroke="#029FEE" strokeWidth="2.5" className="animate-slide-up" />
         </svg>
 
         <label className="mt-4 block">
-          <span className="mb-1 flex justify-between text-xs font-bold uppercase tracking-wide text-ink/60">
+          <span className="mb-1 flex justify-between text-xs font-semibold uppercase tracking-wide text-ink-muted">
             <span>Debounce window</span><span className="font-mono-lab text-pcb">{debounceMs} ms</span>
           </span>
           <input type="range" min="0" max="30" step="2" value={debounceMs}
             onChange={(e) => setDebounceMs(Number(e.target.value))}
             className="h-2 w-full cursor-grab accent-pcb active:cursor-grabbing" />
         </label>
-        <p className="mt-3 text-center text-sm font-semibold text-ink/60">
+        <p className="mt-3 text-center text-sm font-medium text-ink-muted">
           {clean ? 'Long enough: the bounce is fully hidden, one clean press.' : 'Too short: some of the bounce still leaks through.'}
         </p>
       </div>

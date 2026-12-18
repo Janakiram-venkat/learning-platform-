@@ -29,13 +29,13 @@ export default function InheritanceTree() {
   const output = c.own === 'override' ? speakLine : c.says(name);
 
   return (
-    <div className="my-8 overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-[4px_4px_0_rgba(27,27,27,0.9)] [container-type:inline-size]">
-      <div className="border-b-2 border-ink bg-pcb px-4 py-3">
-        <span className="font-lab text-sm font-bold text-white">Inheritance Tree</span>
+    <div className="my-8 overflow-hidden rounded-lg border border-line bg-white [container-type:inline-size]">
+      <div className="border-b border-line bg-pcb px-4 py-3">
+        <span className="font-lab text-sm font-semibold text-white">Inheritance Tree</span>
       </div>
 
       <div className="p-5">
-        <pre className="mb-5 overflow-x-auto rounded-xl border-2 border-ink bg-well px-4 py-4 font-mono-lab text-sm leading-relaxed text-white/90">
+        <pre className="mb-5 overflow-x-auto rounded-md border border-line bg-well px-4 py-4 font-mono-lab text-sm leading-relaxed text-white/90">
 {`class Animal:
     def __init__(self, name):
         self.name = name
@@ -57,20 +57,20 @@ ${override ? '\n    def speak(self):\n        print(self.name + " says Woof!")\n
 buddy = Dog("${name}")`}
         </pre>
 
-        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-ink bg-paper px-4 py-3">
-          <p className="text-sm font-medium text-ink/75">Give Dog its own speak() method</p>
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-md border border-line bg-surface-subtle px-4 py-3">
+          <p className="text-sm font-normal text-ink-muted">Give Dog its own speak() method</p>
           <button
             onClick={() => setOverride(!override)}
             aria-pressed={override}
-            className={`h-10 rounded-xl border-2 border-ink px-4 font-mono-lab text-xs font-extrabold transition-colors ${
-              override ? 'bg-ink text-white' : 'bg-white text-ink hover:bg-signal/30'
+            className={`h-10 rounded-md border border-line px-4 font-mono-lab text-xs font-bold transition-colors ${
+              override ? 'bg-ink text-white' : 'bg-white text-ink hover:bg-primary-tint'
             }`}
           >
             {override ? 'on' : 'off'}
           </button>
         </div>
 
-        <p className="ref-tag mb-2 text-ink/55">call a method on buddy</p>
+        <p className="ref-tag mb-2 text-ink-muted">call a method on buddy</p>
         <div className="mb-5 grid grid-cols-2 gap-2 @min-[32rem]:grid-cols-4">
           {CALLS.map((m, i) => {
             const active = i === picked;
@@ -79,13 +79,13 @@ buddy = Dog("${name}")`}
                 key={m.call}
                 onClick={() => setPicked(i)}
                 aria-pressed={active}
-                className={`flex h-11 items-center justify-center rounded-xl border-2 px-2 transition-colors ${
+                className={`flex h-11 items-center justify-center rounded-md border px-2 transition-colors ${
                   active
-                    ? 'border-ink bg-ink text-white'
-                    : 'border-ink/25 bg-white text-ink hover:border-ink hover:bg-paper'
+                    ? 'border-line bg-ink text-white'
+                    : 'border-line bg-white text-ink hover:border-line hover:bg-surface-subtle'
                 }`}
               >
-                <span className="truncate font-mono-lab text-xs font-extrabold leading-none">
+                <span className="truncate font-mono-lab text-xs font-bold leading-none">
                   buddy.{m.call}
                 </span>
               </button>
@@ -104,8 +104,8 @@ buddy = Dog("${name}")`}
             note={foundInChild ? 'Found it here, so Python stops looking.' : 'Not here. Python checks the parent next.'}
           />
           <div className="flex items-center gap-2 pl-4">
-            <span className="font-mono-lab text-lg leading-none text-ink/40">↓</span>
-            <span className="ref-tag text-ink/45">
+            <span className="font-mono-lab text-lg leading-none text-ink-faint">↓</span>
+            <span className="ref-tag text-ink-faint">
               {foundInChild ? 'never needed' : 'inherits from'}
             </span>
           </div>
@@ -119,12 +119,12 @@ buddy = Dog("${name}")`}
           />
         </div>
 
-        <p className="ref-tag mb-1 text-ink/55">output</p>
-        <pre className="overflow-x-auto rounded-xl border-2 border-ink bg-well px-4 py-3 font-mono-lab text-sm font-extrabold text-signal">
+        <p className="ref-tag mb-1 text-ink-muted">output</p>
+        <pre className="overflow-x-auto rounded-md border border-line bg-well px-4 py-3 font-mono-lab text-sm font-bold text-signal">
 {output}
         </pre>
 
-        <p className="mt-4 text-sm font-medium leading-relaxed text-ink/70">
+        <p className="mt-4 text-sm font-normal leading-relaxed text-ink-muted">
           Python always checks the child class first and only then the parent. That
           one rule covers both halves of inheritance: a method the child does not
           have is borrowed from the parent, and a method it does have wins.
@@ -137,23 +137,23 @@ buddy = Dog("${name}")`}
 function ClassBox({ title, methods, looking, hit, note, dim }) {
   return (
     <div
-      className={`rounded-xl border-2 px-4 py-3 ${
-        hit ? 'border-ink bg-mint/15' : dim ? 'border-ink/20 bg-ink/[0.04]' : 'border-ink bg-paper'
+      className={`rounded-md border px-4 py-3 ${
+        hit ? 'border-line bg-mint/15' : dim ? 'border-line bg-ink/[0.04]' : 'border-line bg-surface-subtle'
       }`}
     >
-      <code className={`font-mono-lab text-sm font-extrabold ${dim ? 'text-ink/40' : 'text-ink'}`}>{title}</code>
+      <code className={`font-mono-lab text-sm font-bold ${dim ? 'text-ink-faint' : 'text-ink'}`}>{title}</code>
       <div className="mt-2 flex flex-wrap gap-1.5">
         {methods.map((m) => {
           const match = m === looking;
           return (
             <span
               key={m}
-              className={`rounded-md border-2 px-2 py-0.5 font-mono-lab text-xs font-extrabold ${
+              className={`rounded-sm border px-2 py-0.5 font-mono-lab text-xs font-bold ${
                 match && hit
-                  ? 'border-ink bg-signal text-ink'
+                  ? 'border-line bg-pcb text-white'
                   : dim
-                    ? 'border-ink/15 bg-white/50 text-ink/35'
-                    : 'border-ink/20 bg-white text-ink/60'
+                    ? 'border-line bg-white/50 text-ink-faint'
+                    : 'border-line bg-white text-ink-muted'
               }`}
             >
               {m}()
@@ -161,7 +161,7 @@ function ClassBox({ title, methods, looking, hit, note, dim }) {
           );
         })}
       </div>
-      <p className={`mt-2 text-sm font-medium leading-relaxed ${dim ? 'text-ink/40' : 'text-ink/70'}`}>{note}</p>
+      <p className={`mt-2 text-sm font-normal leading-relaxed ${dim ? 'text-ink-faint' : 'text-ink-muted'}`}>{note}</p>
     </div>
   );
 }

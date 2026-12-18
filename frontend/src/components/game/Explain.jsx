@@ -8,31 +8,31 @@ import { BookOpen, ChevronDown } from 'lucide-react';
 // learner who wants the depth can ask for it line by line.
 function Line({ code, what, why, open, onToggle }) {
   return (
-    <li className="overflow-hidden rounded-xl border-2 border-ink/15 bg-white">
+    <li className="overflow-hidden rounded-md border border-line bg-white">
       <button
         onClick={onToggle}
         aria-expanded={open}
-        className="flex w-full items-start gap-3 p-3 text-left transition-colors hover:bg-paper"
+        className="flex w-full items-start gap-3 p-3 text-left transition-colors hover:bg-surface-subtle"
       >
         <div className="min-w-0 flex-1">
-          <pre className="overflow-x-auto whitespace-pre rounded-lg bg-ink px-3 py-2 font-mono text-xs leading-relaxed text-signal">
+          <pre className="overflow-x-auto whitespace-pre rounded-md bg-ink px-3 py-2 font-mono text-xs leading-relaxed text-signal">
             {code}
           </pre>
-          <p className="mt-2 text-ink/80">{what}</p>
+          <p className="mt-2 text-ink-muted">{what}</p>
           {!open && why && (
-            <span className="mt-1.5 inline-flex items-center gap-1 text-xs font-extrabold uppercase tracking-wide text-pcb">
+            <span className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wide text-pcb">
               Why it works like that
             </span>
           )}
         </div>
         {why && (
           <ChevronDown
-            className={`mt-1 h-5 w-5 shrink-0 text-ink/35 transition-transform ${open ? 'rotate-180' : ''}`}
+            className={`mt-1 h-5 w-5 shrink-0 text-ink-faint transition-transform ${open ? 'rotate-180' : ''}`}
           />
         )}
       </button>
       {open && why && (
-        <p className="border-t-2 border-ink/10 bg-paper px-3 py-3 leading-relaxed text-ink/75">
+        <p className="border-t border-line bg-surface-subtle px-3 py-3 leading-relaxed text-ink-muted">
           {why}
         </p>
       )}
@@ -46,10 +46,10 @@ export default function Explain({ title, intro, lines }) {
 
   return (
     <div className="lab-panel p-4 sm:p-5">
-      <h3 className="mb-1 flex items-center gap-2 font-lab font-bold text-ink">
+      <h3 className="mb-1 flex items-center gap-2 font-lab font-semibold text-ink">
         <BookOpen className="h-5 w-5 text-pcb" /> {title || 'What the code is doing'}
       </h3>
-      {intro && <p className="mb-4 text-sm text-ink/55">{intro}</p>}
+      {intro && <p className="mb-4 text-sm text-ink-muted">{intro}</p>}
       <ul className="space-y-2.5">
         {lines.map((l, i) => (
           <Line

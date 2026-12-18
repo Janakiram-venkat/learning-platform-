@@ -116,12 +116,12 @@ export default function ChallengePager({ challenge, moduleId, onResult }) {
       <span ref={topRef} aria-hidden="true" />
 
       {/* Header: where you are, and how you are doing */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-ink/10 pb-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
         <div className="min-w-0">
-          <p className="ref-tag text-ink/45">{challenge.title}</p>
-          <p className="text-sm font-bold text-ink/60">
+          <p className="ref-tag text-ink-faint">{challenge.title}</p>
+          <p className="text-sm font-semibold text-ink-muted">
             {onResultScreen ? 'Your result' : `Task ${index + 1} of ${pages.length}`}
-            <span className="text-ink/40"> · {score.passed} of {score.total} passed</span>
+            <span className="text-ink-faint"> · {score.passed} of {score.total} passed</span>
           </p>
         </div>
         {/* Every task is reachable at all times — nothing here is gated — so the
@@ -161,8 +161,8 @@ export default function ChallengePager({ challenge, moduleId, onResult }) {
       {/* Footer navigation. Deliberately never disabled on a failed task: you
           can always move on, and always come back. */}
       {!onResultScreen && (
-        <div className="flex flex-col gap-3 border-t-2 border-ink/10 pt-6">
-          <p className="text-sm font-semibold text-ink/50">
+        <div className="flex flex-col gap-3 border-t border-line pt-6">
+          <p className="text-sm font-medium text-ink-muted">
             Stuck on this one? Move on and come back to it — you need{' '}
             {score.passMark} of {score.total} to pass, and every task can be retried.
           </p>
@@ -170,7 +170,7 @@ export default function ChallengePager({ challenge, moduleId, onResult }) {
             <button
               onClick={goBack}
               disabled={index === 0}
-              className="flex items-center gap-2 rounded-xl border-2 border-ink px-5 py-3 font-bold text-ink transition-colors hover:bg-ink/5 disabled:cursor-not-allowed disabled:border-ink/20 disabled:text-ink/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pcb"
+              className="flex items-center gap-2 rounded-md border border-line px-5 py-3 font-semibold text-ink transition-colors hover:bg-primary-tint disabled:cursor-not-allowed disabled:border-line disabled:text-ink/30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pcb"
             >
               <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back
             </button>
@@ -178,14 +178,14 @@ export default function ChallengePager({ challenge, moduleId, onResult }) {
             {isLastTask ? (
               <button
                 onClick={goNext}
-                className="lab-btn flex items-center gap-2 rounded-xl border-2 border-ink bg-signal px-8 py-4 text-lg font-extrabold text-ink"
+                className="lab-btn flex items-center gap-2 rounded-md bg-pcb px-8 py-4 text-lg font-semibold text-white hover:bg-primary-hover active:bg-primary-pressed"
               >
                 <ClipboardCheck className="h-5 w-5" aria-hidden="true" /> See my result
               </button>
             ) : (
               <button
                 onClick={goNext}
-                className="lab-btn flex items-center gap-2 rounded-xl border-2 border-ink bg-pcb px-7 py-3 font-extrabold text-white"
+                className="lab-btn flex items-center gap-2 rounded-md border border-line bg-pcb px-7 py-3 font-bold text-white"
               >
                 {done.has(page.id) && <CheckCircle2 className="h-4 w-4" aria-hidden="true" />}
                 Next task <ArrowRight className="h-4 w-4" aria-hidden="true" />

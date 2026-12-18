@@ -13,9 +13,9 @@ import { useAuth } from '../context/AuthContext';
 import { fmtDateTime } from '../lib/contestTime';
 
 const SAVE_LABEL = {
-  idle: { icon: Cloud, text: 'Not saved yet', cls: 'text-ink/45' },
-  unsaved: { icon: Cloud, text: 'Unsaved changes', cls: 'text-ink/55' },
-  saving: { icon: Loader2, text: 'Saving…', cls: 'text-ink/55', spin: true },
+  idle: { icon: Cloud, text: 'Not saved yet', cls: 'text-ink-faint' },
+  unsaved: { icon: Cloud, text: 'Unsaved changes', cls: 'text-ink-muted' },
+  saving: { icon: Loader2, text: 'Saving…', cls: 'text-ink-muted', spin: true },
   saved: { icon: CheckCircle2, text: 'All changes saved', cls: 'text-pcb' },
   error: { icon: CloudOff, text: 'Not saved', cls: 'text-wire' },
 };
@@ -24,7 +24,7 @@ function SaveStatus({ state, error }) {
   const s = SAVE_LABEL[state] || SAVE_LABEL.idle;
   const Icon = s.icon;
   return (
-    <span className={`flex items-center gap-1.5 text-sm font-bold ${s.cls}`} title={error || undefined}>
+    <span className={`flex items-center gap-1.5 text-sm font-semibold ${s.cls}`} title={error || undefined}>
       <Icon className={`h-4 w-4 ${s.spin ? 'animate-spin' : ''}`} />
       <span className="hidden sm:inline">{s.text}</span>
     </span>
@@ -38,23 +38,23 @@ function SubmitDialog({ open, submitting, onCancel, onConfirm }) {
   return (
     <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/50 p-4" role="dialog" aria-modal="true">
       <div className="lab-panel w-full max-w-md bg-white p-6">
-        <h2 className="flex items-center gap-2 font-lab text-xl font-extrabold text-ink">
+        <h2 className="flex items-center gap-2 font-lab text-xl font-bold text-ink">
           <Send className="h-5 w-5" /> Submit your game?
         </h2>
-        <p className="mt-3 text-ink/75">
+        <p className="mt-3 text-ink-muted">
           This locks in exactly what's in your editor right now. You <strong>won't be able to change it</strong> afterwards.
         </p>
-        <p className="mt-2 text-sm font-semibold text-ink/55">
+        <p className="mt-2 text-sm font-medium text-ink-muted">
           Not ready? You don't have to submit early: whatever is saved when the time runs out still counts.
         </p>
         <div className="mt-6 flex justify-end gap-3">
-          <button onClick={onCancel} disabled={submitting} className="lab-btn rounded-xl border-2 border-ink bg-white px-4 py-2.5 font-extrabold text-ink">
+          <button onClick={onCancel} disabled={submitting} className="lab-btn rounded-md border border-pcb bg-white px-4 py-2.5 font-semibold text-pcb hover:bg-primary-tint active:bg-primary-tint-pressed">
             Keep working
           </button>
           <button
             onClick={onConfirm}
             disabled={submitting}
-            className="lab-btn flex items-center gap-2 rounded-xl border-2 border-ink bg-signal px-4 py-2.5 font-extrabold text-ink disabled:opacity-60"
+            className="lab-btn flex items-center gap-2 rounded-md bg-pcb px-4 py-2.5 font-semibold text-white disabled:opacity-60 hover:bg-primary-hover active:bg-primary-pressed"
           >
             {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Submit for good
           </button>
@@ -72,13 +72,13 @@ function WaitingRoom({ contest, phase, now }) {
       <Hourglass className="h-14 w-14 text-pcb" />
       <div>
         <p className="ref-tag text-pcb">Game dev contest</p>
-        <h1 className="font-lab text-3xl font-extrabold text-ink">{contest.title}</h1>
+        <h1 className="font-lab text-3xl font-bold text-ink">{contest.title}</h1>
       </div>
       <Countdown contest={contest} phase={phase} now={now} />
-      <p className="max-w-md font-semibold text-ink/60">
+      <p className="max-w-md font-medium text-ink-muted">
         Starts {fmtDateTime(contest.start_at)}. The theme is revealed the moment it begins: this page opens by itself, no need to refresh.
       </p>
-      <Link to="/contests" className="text-sm font-bold text-ink/50 hover:text-pcb">← All contests</Link>
+      <Link to="/contests" className="text-sm font-semibold text-ink-muted hover:text-pcb">← All contests</Link>
     </div>
   );
 }
@@ -102,8 +102,8 @@ export default function ContestPage() {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-4 py-24 text-center">
         <span className="text-5xl">🏁</span>
-        <p className="font-lab text-lg font-semibold text-ink/65">{entry.loadError}</p>
-        <Link to="/contests" className="lab-btn rounded-xl border-2 border-ink bg-signal px-5 py-2.5 font-extrabold text-ink">
+        <p className="font-lab text-lg font-medium text-ink-muted">{entry.loadError}</p>
+        <Link to="/contests" className="lab-btn rounded-md bg-pcb px-5 py-2.5 font-semibold text-white hover:bg-primary-hover active:bg-primary-pressed">
           All contests
         </Link>
       </div>
@@ -112,7 +112,7 @@ export default function ContestPage() {
 
   if (!contest) {
     return (
-      <div className="flex flex-1 items-center justify-center py-24 font-lab font-bold text-ink/60">
+      <div className="flex flex-1 items-center justify-center py-24 font-lab font-semibold text-ink-muted">
         <Loader2 className="mr-2 h-5 w-5 animate-spin" /> Loading contest…
       </div>
     );
@@ -130,18 +130,18 @@ export default function ContestPage() {
       />
 
       {/* Top bar: what, how long, saved?, and the two big actions */}
-      <header className="flex shrink-0 flex-wrap items-center gap-3 border-b-2 border-ink bg-white px-4 py-3">
-        <Link to="/contests" className="flex items-center text-ink/50 hover:text-pcb" aria-label="All contests">
+      <header className="flex shrink-0 flex-wrap items-center gap-3 border-b border-line bg-white px-4 py-3">
+        <Link to="/contests" className="flex items-center text-ink-muted hover:text-pcb" aria-label="All contests">
           <ArrowLeft className="h-5 w-5" />
         </Link>
         <div className="mr-auto min-w-0">
           <p className="ref-tag text-pcb">Game dev contest</p>
-          <h1 className="truncate font-lab text-lg font-extrabold text-ink sm:text-xl">{contest.title}</h1>
+          <h1 className="truncate font-lab text-lg font-bold text-ink sm:text-xl">{contest.title}</h1>
         </div>
         <Countdown contest={contest} phase={phase} now={entry.now} />
         {!locked && <SaveStatus state={entry.saveState} error={entry.saveError} />}
         {runner.running ? (
-          <button onClick={runner.stop} className="lab-btn flex items-center rounded-lg border-2 border-ink bg-white px-4 py-2 font-extrabold text-ink">
+          <button onClick={runner.stop} className="lab-btn flex items-center rounded-md border border-pcb bg-white px-4 py-2 font-semibold text-pcb hover:bg-primary-tint active:bg-primary-tint-pressed">
             <Square className="mr-2 h-4 w-4" /> Stop
           </button>
         ) : (
@@ -149,20 +149,20 @@ export default function ContestPage() {
             onClick={handleRun}
             disabled={!entry.entryLoaded}
             title="Run (Ctrl/Cmd + Enter)"
-            className="lab-btn flex items-center rounded-lg border-2 border-ink bg-white px-4 py-2 font-extrabold text-ink disabled:opacity-60"
+            className="lab-btn flex items-center rounded-md border border-pcb bg-white px-4 py-2 font-semibold text-pcb disabled:opacity-60 hover:bg-primary-tint active:bg-primary-tint-pressed"
           >
             <Play className="mr-2 h-4 w-4" /> Play
           </button>
         )}
         {entry.submittedAt ? (
-          <span className="flex items-center gap-1.5 rounded-lg border-2 border-pcb bg-pcb/10 px-3 py-2 text-sm font-extrabold text-pcb">
+          <span className="flex items-center gap-1.5 rounded-md border border-pcb bg-pcb/10 px-3 py-2 text-sm font-bold text-pcb">
             <Lock className="h-4 w-4" /> Submitted
           </span>
         ) : phase === 'live' && (
           <button
             onClick={() => setConfirmOpen(true)}
             disabled={!entry.entryLoaded}
-            className="lab-btn flex items-center rounded-lg border-2 border-ink bg-signal px-4 py-2 font-extrabold text-ink disabled:opacity-60"
+            className="lab-btn flex items-center rounded-md bg-pcb px-4 py-2 font-semibold text-white disabled:opacity-60 hover:bg-primary-hover active:bg-primary-pressed"
           >
             <Send className="mr-2 h-4 w-4" /> Submit
           </button>
@@ -171,8 +171,8 @@ export default function ContestPage() {
 
       {/* Why the editor is read-only, when it is */}
       {(entry.submittedAt || phase === 'ended' || (entry.saveState === 'error' && entry.saveError)) && (
-        <div className={`shrink-0 border-b-2 px-4 py-2 text-sm font-bold ${
-          entry.saveState === 'error' && !locked ? 'border-wire/30 bg-wire/10 text-wire' : 'border-ink/10 bg-paper text-ink/65'
+        <div className={`shrink-0 border-b px-4 py-2 text-sm font-semibold ${
+          entry.saveState === 'error' && !locked ? 'border-wire/30 bg-wire/10 text-wire' : 'border-line bg-surface-subtle text-ink-muted'
         }`}>
           {entry.submittedAt
             ? `Submitted ${fmtDateTime(entry.submittedAt)}. Your entry is locked in. You can still play it.`
@@ -199,19 +199,19 @@ export default function ContestPage() {
         </section>
 
         {/* Screen + brief */}
-        <aside className="flex w-full flex-col gap-3 overflow-y-auto border-t-2 border-ink bg-paper p-3 lg:w-[540px] lg:border-l-2 lg:border-t-0">
+        <aside className="flex w-full flex-col gap-3 overflow-y-auto border-t border-line bg-surface-subtle p-3 lg:w-[540px] lg:border-l lg:border-t-0">
           <div className="shrink-0">
             <GameCanvas width={runner.stageSize?.width || 480} height={runner.stageSize?.height || 360} />
             {runner.booting && (
-              <p className="mt-2 text-center text-xs font-semibold text-ink/50">Booting the Python runtime (one-time download)…</p>
+              <p className="mt-2 text-center text-xs font-medium text-ink-muted">Booting the Python runtime (one-time download)…</p>
             )}
             {runner.error && (
-              <pre className="mt-3 max-h-40 overflow-auto whitespace-pre-wrap rounded-xl border-2 border-wire/40 bg-wire/5 p-3 font-mono text-xs text-wire">
+              <pre className="mt-3 max-h-40 overflow-auto whitespace-pre-wrap rounded-md border border-wire/40 bg-wire/5 p-3 font-mono text-xs text-wire">
                 {runner.error}
               </pre>
             )}
             {runner.output && !runner.error && (
-              <pre className="mt-3 max-h-24 overflow-auto whitespace-pre-wrap rounded-xl border-2 border-ink/10 bg-white p-2 font-mono text-xs text-ink/70">
+              <pre className="mt-3 max-h-24 overflow-auto whitespace-pre-wrap rounded-md border border-line bg-white p-2 font-mono text-xs text-ink-muted">
                 {runner.output}
               </pre>
             )}

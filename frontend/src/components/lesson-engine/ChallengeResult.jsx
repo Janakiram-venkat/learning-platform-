@@ -22,7 +22,7 @@ const STATUS_META = {
   },
   skipped: {
     icon: MinusCircle,
-    tone: 'text-ink/35',
+    tone: 'text-ink-faint',
     label: 'Not attempted',
   },
 };
@@ -44,20 +44,20 @@ export default function ChallengeResult({ score, breakdown, onRetry, onReview })
       <div
         role="status"
         aria-live="polite"
-        className={`animate-slide-up rounded-2xl border-2 p-6 text-center ${
+        className={`animate-slide-up rounded-lg border p-6 text-center ${
           isPass ? 'border-pcb bg-pcb/8' : 'border-signal bg-signal/12'
         }`}
       >
         {isPass && <Trophy className="mx-auto mb-2 h-10 w-10 text-pcb" aria-hidden="true" />}
-        <p className="font-lab text-4xl font-extrabold text-ink">
-          {passed} <span className="text-ink/40">/ {total}</span>
+        <p className="font-lab text-4xl font-bold text-ink">
+          {passed} <span className="text-ink-faint">/ {total}</span>
         </p>
-        <p className="mt-1 text-sm font-bold text-ink/55">tasks passed ({pct}%)</p>
+        <p className="mt-1 text-sm font-semibold text-ink-muted">tasks passed ({pct}%)</p>
 
-        <p className="font-lab mt-4 text-2xl font-extrabold text-ink">
+        <p className="font-lab mt-4 text-2xl font-bold text-ink">
           {isPass ? 'Challenge passed' : 'Not passed yet'}
         </p>
-        <p className="mx-auto mt-2 max-w-md text-sm font-semibold text-ink/65">
+        <p className="mx-auto mt-2 max-w-md text-sm font-medium text-ink-muted">
           {isPass
             ? `The pass mark is ${passMark} of ${total}. ${
                 passed === total
@@ -70,7 +70,7 @@ export default function ChallengeResult({ score, breakdown, onRetry, onReview })
 
       {/* --- Task by task --- */}
       <div>
-        <h3 className="font-lab mb-3 text-lg font-extrabold text-ink">Task by task</h3>
+        <h3 className="font-lab mb-3 text-lg font-bold text-ink">Task by task</h3>
         <ul className="space-y-2">
           {breakdown.map((task) => {
             const meta = STATUS_META[task.status] || STATUS_META.skipped;
@@ -78,13 +78,13 @@ export default function ChallengeResult({ score, breakdown, onRetry, onReview })
             return (
               <li
                 key={task.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-ink/12 bg-white p-3"
+                className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-line bg-white p-3"
               >
                 <span className="flex min-w-0 items-start gap-2">
                   <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${meta.tone}`} aria-hidden="true" />
                   <span className="min-w-0">
-                    <span className="block text-sm font-bold text-ink">{task.title}</span>
-                    <span className={`block text-xs font-semibold ${meta.tone}`}>
+                    <span className="block text-sm font-semibold text-ink">{task.title}</span>
+                    <span className={`block text-xs font-medium ${meta.tone}`}>
                       {meta.label}
                       {task.status === 'failed' && task.attempts > 0 && (
                         <> · {task.attempts} {task.attempts === 1 ? 'try' : 'tries'} so far</>
@@ -96,7 +96,7 @@ export default function ChallengeResult({ score, breakdown, onRetry, onReview })
                 {task.status !== 'passed' && (
                   <button
                     onClick={() => onRetry(task.index)}
-                    className="flex shrink-0 items-center gap-1.5 rounded-lg border-2 border-ink px-4 py-2 text-sm font-bold text-ink transition-colors hover:bg-signal/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pcb"
+                    className="flex shrink-0 items-center gap-1.5 rounded-md border border-line px-4 py-2 text-sm font-semibold text-ink transition-colors hover:bg-primary-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pcb"
                   >
                     <RotateCcw className="h-4 w-4" aria-hidden="true" />
                     {task.status === 'failed' ? 'Try again' : 'Try it'}
@@ -108,10 +108,10 @@ export default function ChallengeResult({ score, breakdown, onRetry, onReview })
         </ul>
       </div>
 
-      <div className="flex flex-wrap items-center gap-3 border-t-2 border-ink/10 pt-5">
+      <div className="flex flex-wrap items-center gap-3 border-t border-line pt-5">
         <button
           onClick={onReview}
-          className="flex items-center gap-2 rounded-xl border-2 border-ink px-5 py-3 font-bold text-ink transition-colors hover:bg-ink/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pcb"
+          className="flex items-center gap-2 rounded-md border border-line px-5 py-3 font-semibold text-ink transition-colors hover:bg-primary-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pcb"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Back to task 1
         </button>

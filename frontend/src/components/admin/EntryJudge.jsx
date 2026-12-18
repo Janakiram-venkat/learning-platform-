@@ -61,14 +61,14 @@ export default function EntryJudge({ contestId, entries, entryId, onSelect, onSc
 
   return (
     <section className="lab-panel overflow-hidden">
-      <header className="flex flex-wrap items-center gap-3 border-b-2 border-ink/10 bg-paper p-3">
-        <button onClick={() => prev && onSelect(prev.id)} disabled={!prev} className="rounded-lg p-2 text-ink/60 hover:bg-ink/5 disabled:opacity-30" aria-label="Previous entry">
+      <header className="flex flex-wrap items-center gap-3 border-b border-line bg-surface-subtle p-3">
+        <button onClick={() => prev && onSelect(prev.id)} disabled={!prev} className="rounded-md p-2 text-ink-muted hover:bg-primary-tint disabled:opacity-30" aria-label="Previous entry">
           <ChevronLeft className="h-5 w-5" />
         </button>
         <div className="mr-auto min-w-0">
-          <p className="truncate font-lab text-lg font-extrabold text-ink">{current?.name || '…'}</p>
+          <p className="truncate font-lab text-lg font-bold text-ink">{current?.name || '…'}</p>
           {current && (
-            <p className="flex flex-wrap items-center gap-2 text-xs font-semibold text-ink/55">
+            <p className="flex flex-wrap items-center gap-2 text-xs font-medium text-ink-muted">
               {current.email} ·
               {current.submitted_at
                 ? <span className="flex items-center gap-1 text-pcb"><Lock className="h-3 w-3" /> Submitted {fmtDateTime(current.submitted_at)}</span>
@@ -76,8 +76,8 @@ export default function EntryJudge({ contestId, entries, entryId, onSelect, onSc
             </p>
           )}
         </div>
-        <span className="ref-tag text-ink/45">{index + 1} / {entries.length}</span>
-        <button onClick={() => next && onSelect(next.id)} disabled={!next} className="rounded-lg p-2 text-ink/60 hover:bg-ink/5 disabled:opacity-30" aria-label="Next entry">
+        <span className="ref-tag text-ink-faint">{index + 1} / {entries.length}</span>
+        <button onClick={() => next && onSelect(next.id)} disabled={!next} className="rounded-md p-2 text-ink-muted hover:bg-primary-tint disabled:opacity-30" aria-label="Next entry">
           <ChevronRight className="h-5 w-5" />
         </button>
       </header>
@@ -87,52 +87,52 @@ export default function EntryJudge({ contestId, entries, entryId, onSelect, onSc
           <CodeEditor code={current?.code ?? ''} onChange={() => {}} onRun={play} filename="game.py" readOnly />
         </div>
 
-        <div className="flex w-full flex-col gap-3 border-t-2 border-ink/10 p-3 lg:w-[500px] lg:border-l-2 lg:border-t-0">
+        <div className="flex w-full flex-col gap-3 border-t border-line p-3 lg:w-[500px] lg:border-l lg:border-t-0">
           <GameCanvas width={runner.stageSize?.width || 480} height={runner.stageSize?.height || 360} />
           <div className="flex gap-2">
             {runner.running ? (
-              <button onClick={runner.stop} className="lab-btn flex items-center rounded-lg border-2 border-ink bg-white px-4 py-2 font-extrabold text-ink">
+              <button onClick={runner.stop} className="lab-btn flex items-center rounded-md border border-pcb bg-white px-4 py-2 font-semibold text-pcb hover:bg-primary-tint active:bg-primary-tint-pressed">
                 <Square className="mr-2 h-4 w-4" /> Stop
               </button>
             ) : (
-              <button onClick={play} disabled={!current || runner.booting} className="lab-btn flex items-center rounded-lg border-2 border-ink bg-signal px-4 py-2 font-extrabold text-ink disabled:opacity-60">
+              <button onClick={play} disabled={!current || runner.booting} className="lab-btn flex items-center rounded-md bg-pcb px-4 py-2 font-semibold text-white disabled:opacity-60 hover:bg-primary-hover active:bg-primary-pressed">
                 <Play className="mr-2 h-4 w-4" /> Play game
               </button>
             )}
-            {runner.booting && <span className="self-center text-xs font-semibold text-ink/50">Booting Python…</span>}
+            {runner.booting && <span className="self-center text-xs font-medium text-ink-muted">Booting Python…</span>}
           </div>
           {runner.error && (
-            <pre className="max-h-32 overflow-auto whitespace-pre-wrap rounded-xl border-2 border-wire/40 bg-wire/5 p-3 font-mono text-xs text-wire">{runner.error}</pre>
+            <pre className="max-h-32 overflow-auto whitespace-pre-wrap rounded-md border border-wire/40 bg-wire/5 p-3 font-mono text-xs text-wire">{runner.error}</pre>
           )}
 
-          <div className="space-y-3 rounded-xl border-2 border-ink/10 bg-white p-3">
+          <div className="space-y-3 rounded-md border border-line bg-white p-3">
             <label className="flex items-center gap-3">
-              <span className="ref-tag text-ink/60">Score</span>
+              <span className="ref-tag text-ink-muted">Score</span>
               <input
                 type="number"
                 min={0}
                 max={100}
                 value={score}
                 onChange={(e) => setScore(e.target.value)}
-                className="w-24 rounded-lg border-2 border-ink/20 px-3 py-2 font-lab text-lg font-extrabold text-ink outline-none focus:border-pcb"
+                className="w-24 rounded-md border border-line px-3 py-2 font-lab text-lg font-bold text-ink outline-none focus:border-pcb"
                 placeholder="—"
               />
-              <span className="font-bold text-ink/45">/ 100</span>
+              <span className="font-semibold text-ink-faint">/ 100</span>
             </label>
             <textarea
               rows={3}
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               placeholder="Comment for the student (shown when results are published)"
-              className="w-full rounded-lg border-2 border-ink/20 px-3 py-2 font-semibold text-ink outline-none focus:border-pcb"
+              className="w-full rounded-md border border-line px-3 py-2 font-medium text-ink outline-none focus:border-pcb"
             />
-            {error && <p className="text-sm font-bold text-wire">{error}</p>}
+            {error && <p className="text-sm font-semibold text-wire">{error}</p>}
             <div className="flex flex-wrap justify-end gap-2">
-              <button onClick={() => save(false)} disabled={saving || !current} className="lab-btn flex items-center gap-2 rounded-lg border-2 border-ink bg-white px-3 py-2 font-extrabold text-ink disabled:opacity-60">
+              <button onClick={() => save(false)} disabled={saving || !current} className="lab-btn flex items-center gap-2 rounded-md border border-pcb bg-white px-3 py-2 font-semibold text-pcb disabled:opacity-60 hover:bg-primary-tint active:bg-primary-tint-pressed">
                 {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save
               </button>
               {next && (
-                <button onClick={() => save(true)} disabled={saving || !current} className="lab-btn flex items-center gap-2 rounded-lg border-2 border-ink bg-signal px-3 py-2 font-extrabold text-ink disabled:opacity-60">
+                <button onClick={() => save(true)} disabled={saving || !current} className="lab-btn flex items-center gap-2 rounded-md bg-pcb px-3 py-2 font-semibold text-white disabled:opacity-60 hover:bg-primary-hover active:bg-primary-pressed">
                   Save &amp; next <ChevronRight className="h-4 w-4" />
                 </button>
               )}

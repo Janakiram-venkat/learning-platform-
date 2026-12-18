@@ -37,8 +37,8 @@ export default function TrainStage({ stage, onComplete }) {
   return (
     <div>
       {/* The model brain + live accuracy gauge */}
-      <div className="relative flex flex-col items-center rounded-3xl bg-pcb/8 p-6 ring-1 ring-pcb/20">
-        <p className="mb-1 text-xs font-bold uppercase tracking-wide text-pcb">{stage.modelName || 'Your Model'}</p>
+      <div className="relative flex flex-col items-center rounded-lg bg-pcb/8 p-6 ring-1 ring-pcb/20">
+        <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-pcb">{stage.modelName || 'Your Model'}</p>
         <div className="relative">
           <div className={`flex h-24 w-24 items-center justify-center rounded-full bg-white text-5xl shadow-md ${flying ? 'animate-pop' : trained ? 'animate-glow' : 'animate-float-slow'}`}>
             🧠
@@ -51,7 +51,7 @@ export default function TrainStage({ stage, onComplete }) {
         </div>
 
         <div className="mt-5 w-full max-w-xs">
-          <div className="mb-1 flex items-center justify-between text-xs font-bold text-ink/55">
+          <div className="mb-1 flex items-center justify-between text-xs font-semibold text-ink-muted">
             <span>Accuracy</span>
             <span className={trained ? 'text-pcb' : 'text-pcb'}>{accuracy}%</span>
           </div>
@@ -61,7 +61,7 @@ export default function TrainStage({ stage, onComplete }) {
               style={{ width: `${accuracy}%` }}
             />
           </div>
-          <p className="mt-2 text-center text-xs font-semibold text-ink/55">
+          <p className="mt-2 text-center text-xs font-medium text-ink-muted">
             {fed}/{needed} examples learned
           </p>
         </div>
@@ -74,8 +74,8 @@ export default function TrainStage({ stage, onComplete }) {
             {stage.examples.map((ex, i) => (
               <span
                 key={i}
-                className={`flex items-center gap-1 rounded-xl border-2 px-2.5 py-1.5 text-xs font-bold transition-all ${
-                  i < fed ? 'border-pcb/30 bg-pcb/10 text-pcb opacity-60' : 'border-ink/15 bg-white text-ink/75'
+                className={`flex items-center gap-1 rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-all ${
+                  i < fed ? 'border-pcb/30 bg-pcb/10 text-pcb opacity-60' : 'border-line bg-white text-ink-muted'
                 }`}
               >
                 <span className="text-base">{ex.emoji}</span> {ex.label}
@@ -86,7 +86,7 @@ export default function TrainStage({ stage, onComplete }) {
           <button
             onClick={feed}
             disabled={!!flying}
-            className="mt-6 w-full rounded-2xl border-2 border-ink bg-pcb px-6 py-3.5 font-extrabold text-white shadow-md transition-transform enabled:hover:scale-[1.02] active:scale-95 disabled:opacity-60"
+            className="mt-6 w-full rounded-lg border border-line bg-pcb px-6 py-3.5 font-bold text-white shadow-md transition-transform enabled:hover:scale-[1.02] active:scale-95 disabled:opacity-60"
           >
             Feed a Labeled Photo 📸
           </button>
@@ -95,12 +95,12 @@ export default function TrainStage({ stage, onComplete }) {
 
       {phase === 'ready' && (
         <div className="mt-5 animate-slide-up text-center">
-          <p className="rounded-2xl bg-pcb/10 p-4 text-lg font-extrabold text-pcb ring-1 ring-pcb/20">
+          <p className="rounded-lg bg-pcb/10 p-4 text-lg font-bold text-pcb ring-1 ring-pcb/20">
             🎉 Model trained! It reached {accuracy}% accuracy.
           </p>
           <button
             onClick={() => setPhase('test')}
-            className="mt-5 inline-flex items-center gap-2 rounded-2xl border-2 border-ink bg-pcb px-7 py-3.5 font-extrabold text-white shadow-md transition-transform hover:scale-[1.02] active:scale-95"
+            className="mt-5 inline-flex items-center gap-2 rounded-lg border border-line bg-pcb px-7 py-3.5 font-bold text-white shadow-md transition-transform hover:scale-[1.02] active:scale-95"
           >
             Test the Model <ArrowRight className="h-5 w-5" />
           </button>
@@ -109,24 +109,24 @@ export default function TrainStage({ stage, onComplete }) {
 
       {phase === 'test' && test && (
         <div className="mt-5">
-          <div className="rounded-2xl border-2 border-ink/15 bg-white p-5 text-center shadow-sm">
-            <p className="text-sm font-semibold text-ink/65">{test.prompt}</p>
+          <div className="rounded-lg border border-line bg-white p-5 text-center shadow-sm">
+            <p className="text-sm font-medium text-ink-muted">{test.prompt}</p>
             <div className="my-3 text-6xl animate-bounce-in">{revealed ? test.emoji : '❓'}</div>
             <div className="flex justify-center gap-3">
               {test.options.map((opt, oi) => {
                 const sel = guess === oi;
-                let cls = sel ? 'border-pcb bg-pcb/15 text-pcb' : 'border-ink/15 bg-white text-ink/75 hover:border-pcb/40';
+                let cls = sel ? 'border-pcb bg-pcb/15 text-pcb' : 'border-line bg-white text-ink-muted hover:border-pcb/40';
                 if (revealed) {
                   if (oi === test.answer) cls = 'border-pcb bg-pcb/10 text-pcb';
                   else if (sel) cls = 'border-wire bg-wire/8 text-wire';
-                  else cls = 'border-ink/15 bg-white text-ink/40';
+                  else cls = 'border-line bg-white text-ink-faint';
                 }
                 return (
                   <button
                     key={oi}
                     disabled={revealed}
                     onClick={() => setGuess(oi)}
-                    className={`rounded-xl border-2 px-5 py-2.5 text-sm font-bold transition-all active:scale-95 ${cls}`}
+                    className={`rounded-md border px-5 py-2.5 text-sm font-semibold transition-all active:scale-95 ${cls}`}
                   >
                     {opt}
                   </button>
@@ -136,7 +136,7 @@ export default function TrainStage({ stage, onComplete }) {
           </div>
 
           {revealed && (
-            <p className="mt-4 flex items-start gap-2 rounded-xl bg-pcb/8 p-3 text-sm font-medium text-ink ring-1 ring-pcb/20 animate-slide-up">
+            <p className="mt-4 flex items-start gap-2 rounded-md bg-pcb/8 p-3 text-sm font-normal text-ink ring-1 ring-pcb/20 animate-slide-up">
               <Lightbulb className="mt-0.5 h-4 w-4 shrink-0" />
               <span>
                 <b>{correct ? 'Spot on! ' : 'Good try! '}</b>
@@ -149,7 +149,7 @@ export default function TrainStage({ stage, onComplete }) {
             <button
               onClick={() => setRevealed(true)}
               disabled={guess == null}
-              className="mt-6 w-full rounded-2xl bg-ink px-6 py-3.5 font-extrabold text-white shadow-md transition-transform enabled:hover:bg-pcb active:scale-95 disabled:opacity-40"
+              className="mt-6 w-full rounded-lg bg-pcb px-6 py-3.5 font-semibold text-white transition-transform enabled:hover:bg-primary-hover active:scale-95 disabled:opacity-40 active:bg-primary-pressed"
             >
               {guess == null ? 'Pick a prediction first' : 'Run the Model'}
             </button>

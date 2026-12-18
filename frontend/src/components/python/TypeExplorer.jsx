@@ -45,12 +45,12 @@ export default function TypeExplorer({ block }) {
   const meta = TYPE_META[picked.type] || { label: picked.type, text: 'text-ink' };
 
   return (
-    <div className="my-8 overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-[4px_4px_0_rgba(27,27,27,0.9)] [container-type:inline-size]">
-      <div className="flex items-center justify-between gap-3 border-b-2 border-ink bg-pcb px-4 py-3">
-        <span className="font-lab text-sm font-bold text-white">Type Explorer</span>
+    <div className="my-8 overflow-hidden rounded-lg border border-line bg-white [container-type:inline-size]">
+      <div className="flex items-center justify-between gap-3 border-b border-line bg-pcb px-4 py-3">
+        <span className="font-lab text-sm font-semibold text-white">Type Explorer</span>
         <button
           onClick={() => setPickedIdx(0)}
-          className="rounded-lg border-2 border-white/30 p-1.5 text-white/80 transition-colors hover:border-white hover:bg-white/10"
+          className="rounded-md border border-white/30 p-1.5 text-white/80 transition-colors hover:border-white hover:bg-white/10"
           title="Reset"
         >
           <RotateCcw className="h-4 w-4" />
@@ -61,8 +61,8 @@ export default function TypeExplorer({ block }) {
         {/* Value grid. Chips keep their box in the grid when selected: the
             active state is carried by fill and border, never by a transform,
             so nothing nudges out of column alignment. */}
-        <div className="border-b-2 border-ink/10 p-5 @min-[34rem]:border-b-0 @min-[34rem]:border-r-2">
-          <p className="ref-tag mb-3 text-ink/55">Click a value</p>
+        <div className="border-b border-line p-5 @min-[34rem]:border-b-0 @min-[34rem]:border-r-2">
+          <p className="ref-tag mb-3 text-ink-muted">Click a value</p>
           <div className="grid grid-cols-2 gap-2.5 @min-[26rem]:grid-cols-3 @min-[34rem]:grid-cols-2 @min-[46rem]:grid-cols-3">
             {values.map((v, i) => {
               const active = i === pickedIdx;
@@ -71,13 +71,13 @@ export default function TypeExplorer({ block }) {
                   key={i}
                   onClick={() => setPickedIdx(i)}
                   aria-pressed={active}
-                  className={`flex min-h-12 items-center justify-center rounded-xl border-2 px-3 py-2.5 text-center transition-colors ${
+                  className={`flex min-h-12 items-center justify-center rounded-md border px-3 py-2.5 text-center transition-colors ${
                     active
-                      ? 'border-ink bg-ink text-white'
-                      : 'border-ink/25 bg-white text-ink hover:border-ink hover:bg-paper'
+                      ? 'border-line bg-ink text-white'
+                      : 'border-line bg-white text-ink hover:border-line hover:bg-surface-subtle'
                   }`}
                 >
-                  <span className="font-mono-lab text-base font-extrabold leading-none break-all">
+                  <span className="font-mono-lab text-base font-bold leading-none break-all">
                     {v.display}
                   </span>
                 </button>
@@ -88,23 +88,23 @@ export default function TypeExplorer({ block }) {
 
         {/* Readout. Fixed row order so the panel height stays steady as the
             student clicks between values of different name lengths. */}
-        <div className="flex flex-col gap-4 bg-paper p-5">
+        <div className="flex flex-col gap-4 bg-surface-subtle p-5">
           <div>
-            <p className="ref-tag mb-2 text-ink/55">Python calls it</p>
+            <p className="ref-tag mb-2 text-ink-muted">Python calls it</p>
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span className={`font-mono-lab text-3xl font-extrabold leading-none ${meta.text}`}>
+              <span className={`font-mono-lab text-3xl font-bold leading-none ${meta.text}`}>
                 {picked.type}
               </span>
-              <span className="font-lab text-sm font-bold text-ink/60">{meta.label}</span>
+              <span className="font-lab text-sm font-semibold text-ink-muted">{meta.label}</span>
             </div>
           </div>
 
-          <pre className="overflow-x-auto rounded-lg border-2 border-ink bg-well px-3 py-2.5 font-mono-lab text-xs leading-relaxed text-white/90">
+          <pre className="overflow-x-auto rounded-md border border-line bg-well px-3 py-2.5 font-mono-lab text-xs leading-relaxed text-white/90">
 {`>>> type(${picked.display})
 <class '${picked.type}'>`}
           </pre>
 
-          <p className="text-sm font-medium leading-relaxed text-ink/75">{picked.hint}</p>
+          <p className="text-sm font-normal leading-relaxed text-ink-muted">{picked.hint}</p>
         </div>
       </div>
     </div>

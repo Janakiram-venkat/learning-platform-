@@ -264,21 +264,21 @@ function Fixture({ fixture, onVerdict }) {
       && results.every((r, i) => r.index === i);
 
   return (
-    <section className="rounded-2xl border-2 border-ink bg-white p-5">
+    <section className="rounded-lg border border-line bg-white p-5">
       <div className="mb-2 flex flex-wrap items-center gap-3">
         {outcome === null
-          ? <span className="text-sm font-bold text-ink/40">running…</span>
+          ? <span className="text-sm font-semibold text-ink-faint">running…</span>
           : outcome
-            ? <span className="flex items-center gap-1.5 font-extrabold text-pcb"><CheckCircle2 className="h-5 w-5" /> AGREED</span>
-            : <span className="flex items-center gap-1.5 font-extrabold text-wire"><XCircle className="h-5 w-5" /> DISAGREED</span>}
-        <h2 className="font-lab font-extrabold text-ink">{fixture.title}</h2>
+            ? <span className="flex items-center gap-1.5 font-bold text-pcb"><CheckCircle2 className="h-5 w-5" /> AGREED</span>
+            : <span className="flex items-center gap-1.5 font-bold text-wire"><XCircle className="h-5 w-5" /> DISAGREED</span>}
+        <h2 className="font-lab font-bold text-ink">{fixture.title}</h2>
       </div>
-      <p className="mb-3 text-sm text-ink/60">{fixture.note}</p>
+      <p className="mb-3 text-sm text-ink-muted">{fixture.note}</p>
 
       {/* More than one report for a single run means the merge let a partial
           result through — a task would visibly flash the wrong score. */}
       {reports > 1 && (
-        <p className="mb-3 text-sm font-bold text-wire">
+        <p className="mb-3 text-sm font-semibold text-wire">
           reported {reports} times for one run — the verdicts are not being merged
         </p>
       )}
@@ -290,11 +290,11 @@ function Fixture({ fixture, onVerdict }) {
             const right = r.passed === wanted && r.index === i;
             return (
               <li key={r.index} className="font-mono-lab text-xs">
-                <span className={right ? 'text-pcb' : 'text-wire font-bold'}>
+                <span className={right ? 'text-pcb' : 'text-wire font-semibold'}>
                   [{r.index}] got {String(r.passed)}, wanted {String(wanted)}
                 </span>
-                <span className="text-ink/50"> — {r.message}</span>
-                {r.detail && <span className="text-ink/40"> ({r.detail})</span>}
+                <span className="text-ink-muted"> — {r.message}</span>
+                {r.detail && <span className="text-ink-faint"> ({r.detail})</span>}
               </li>
             );
           })}
@@ -326,17 +326,17 @@ export default function WebDevCheckerSelfTest() {
   return (
     <main className="bench-grid min-h-screen p-4 sm:p-8">
       <div className="mx-auto w-full max-w-5xl space-y-6">
-        <header className="rounded-2xl border-2 border-ink bg-white p-6 shadow-[4px_4px_0_rgba(27,27,27,0.9)]">
-          <h1 className="font-lab flex items-center gap-2 text-2xl font-extrabold text-ink">
+        <header className="rounded-lg border border-line bg-white p-6">
+          <h1 className="font-lab flex items-center gap-2 text-2xl font-bold text-ink">
             <FlaskConical className="h-6 w-6" aria-hidden="true" /> CSS checker self-test
           </h1>
-          <p className="mt-2 text-ink/65">
+          <p className="mt-2 text-ink-muted">
             Temporary scaffolding for Module 2. Each fixture below runs real code in a real
             frame and states the verdict its checks must reach. Node tests the decisions; this
             tests the readings — computed styles, real geometry, and whether a 375px frame
             really triggers a media query.
           </p>
-          <p className="mt-2 text-sm text-ink/55">
+          <p className="mt-2 text-sm text-ink-muted">
             Note the widths. The visible preview pane is only about 469px wide, so no
             width-sensitive check is graded there: <code className="font-mono-lab">style</code> and{' '}
             <code className="font-mono-lab">layout</code> checks are measured at{' '}
@@ -345,8 +345,8 @@ export default function WebDevCheckerSelfTest() {
             grade in the preview, where the student’s own code ran.
           </p>
           <p
-            className={`mt-3 font-lab font-extrabold ${
-              done < FIXTURES.length ? 'text-ink/50' : bad ? 'text-wire' : 'text-pcb'
+            className={`mt-3 font-lab font-bold ${
+              done < FIXTURES.length ? 'text-ink-muted' : bad ? 'text-wire' : 'text-pcb'
             }`}
           >
             {done < FIXTURES.length

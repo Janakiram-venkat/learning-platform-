@@ -108,24 +108,24 @@ export default function RobotCode({ block }) {
       hint={hint}
       side={
         <div className="p-4">
-          <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-xl border-2 border-ink/12 bg-well">
+          <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-md border border-line bg-well">
             <rect x="1" y="1" width={W - 2} height={H - 2} fill="none" stroke="#ffffff15" strokeWidth="2" />
             {(world.obstacles || []).map((o, i) => (
-              <rect key={i} x={o.x} y={o.y} width={o.w} height={o.h} fill="#1B1B1B" stroke="#E63C22" strokeWidth="1.5" />
+              <rect key={i} x={o.x} y={o.y} width={o.w} height={o.h} fill="#1A1A2E" stroke="#FE632A" strokeWidth="1.5" />
             ))}
-            {world.line && <path d={trackPath(world)} fill="none" stroke="#FFB40A" strokeWidth="3" opacity="0.7" />}
-            {world.goal && <circle cx={world.goal.x} cy={world.goal.y} r={world.goal.r} fill="none" stroke="#5B0DA8" strokeWidth="2" strokeDasharray="4 3" />}
+            {world.line && <path d={trackPath(world)} fill="none" stroke="#FFA90E" strokeWidth="3" opacity="0.7" />}
+            {world.goal && <circle cx={world.goal.x} cy={world.goal.y} r={world.goal.r} fill="none" stroke="#5D06C4" strokeWidth="2" strokeDasharray="4 3" />}
             {pose && (
               <g transform={`translate(${pose.x} ${pose.y}) rotate(${(pose.h * 180) / Math.PI})`}>
-                <polygon points="9,0 -6,6 -6,-6" fill="#0097F8" stroke="#F7F7F7" strokeWidth="1.2" />
+                <polygon points="9,0 -6,6 -6,-6" fill="#029FEE" stroke="#F7F7F7" strokeWidth="1.2" />
               </g>
             )}
           </svg>
 
           <div className="mt-2 min-h-[3rem] text-center">
-            {parseError && <p className="text-xs font-bold text-wire">{parseError.slice(0, 220)}</p>}
+            {parseError && <p className="text-xs font-semibold text-wire">{parseError.slice(0, 220)}</p>}
             {result && !running && !parseError && (
-              <p className={`font-mono-lab text-xs font-bold ${result.reachedGoal ? 'text-pcb' : 'text-wire'}`}>
+              <p className={`font-mono-lab text-xs font-semibold ${result.reachedGoal ? 'text-pcb' : 'text-wire'}`}>
                 {result.error
                   ? `error: ${result.error}`
                   : result.reachedGoal
@@ -136,13 +136,13 @@ export default function RobotCode({ block }) {
               </p>
             )}
             {result?.says?.length > 0 && (
-              <p className="mt-1 text-xs font-semibold text-ink/50">says: {result.says.join(' · ')}</p>
+              <p className="mt-1 text-xs font-medium text-ink-muted">says: {result.says.join(' · ')}</p>
             )}
           </div>
         </div>
       }
       controls={
-        <button onClick={reset} className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-white px-3 py-1.5 text-xs font-bold text-ink">
+        <button onClick={reset} className="inline-flex items-center gap-1.5 rounded-md border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink">
           <RotateCcw className="h-3.5 w-3.5" /> Reset
         </button>
       }
@@ -154,7 +154,7 @@ export default function RobotCode({ block }) {
         <button
           onClick={run}
           disabled={running}
-          className="lab-btn mt-3 inline-flex items-center justify-center gap-2 rounded-xl border-2 border-ink bg-signal px-6 py-2.5 font-extrabold text-ink disabled:opacity-60"
+          className="lab-btn mt-3 inline-flex items-center justify-center gap-2 rounded-md bg-pcb px-6 py-2.5 font-semibold text-white disabled:opacity-60 hover:bg-primary-hover active:bg-primary-pressed"
         >
           <Play className="h-4 w-4" /> {running ? 'Running…' : 'Run'}
         </button>

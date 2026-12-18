@@ -32,22 +32,22 @@ export default function StringWorkbench({ block }) {
   const result = method.run(text);
 
   return (
-    <div className="my-8 overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-[4px_4px_0_rgba(27,27,27,0.9)] [container-type:inline-size]">
-      <div className="border-b-2 border-ink bg-pcb px-4 py-3">
-        <span className="font-lab text-sm font-bold text-white">String Workbench</span>
+    <div className="my-8 overflow-hidden rounded-lg border border-line bg-white [container-type:inline-size]">
+      <div className="border-b border-line bg-pcb px-4 py-3">
+        <span className="font-lab text-sm font-semibold text-white">String Workbench</span>
       </div>
 
       <div className="p-5">
-        <p className="ref-tag mb-1 text-ink/55">your text</p>
+        <p className="ref-tag mb-1 text-ink-muted">your text</p>
         <input
           type="text"
           value={text}
           onChange={(e) => setText(e.target.value)}
           aria-label="your text"
-          className="mb-5 h-12 w-full rounded-xl border-2 border-ink bg-paper px-3 font-mono-lab text-base font-extrabold text-ink outline-none focus:bg-white"
+          className="mb-5 h-12 w-full rounded-sm border border-line bg-white px-3 font-mono-lab text-base font-bold text-ink outline-none focus:bg-white"
         />
 
-        <p className="ref-tag mb-2 text-ink/55">pick a method</p>
+        <p className="ref-tag mb-2 text-ink-muted">pick a method</p>
         <div className="mb-5 grid grid-cols-2 gap-2 @min-[32rem]:grid-cols-3">
           {METHODS.map((m, n) => {
             const active = n === i;
@@ -56,19 +56,19 @@ export default function StringWorkbench({ block }) {
                 key={m.call}
                 onClick={() => setI(n)}
                 aria-pressed={active}
-                className={`flex h-11 items-center justify-center rounded-xl border-2 px-2 transition-colors ${
+                className={`flex h-11 items-center justify-center rounded-md border px-2 transition-colors ${
                   active
-                    ? 'border-ink bg-ink text-white'
-                    : 'border-ink/25 bg-white text-ink hover:border-ink hover:bg-paper'
+                    ? 'border-line bg-ink text-white'
+                    : 'border-line bg-white text-ink hover:border-line hover:bg-surface-subtle'
                 }`}
               >
-                <span className="truncate font-mono-lab text-xs font-extrabold leading-none">{m.call}</span>
+                <span className="truncate font-mono-lab text-xs font-bold leading-none">{m.call}</span>
               </button>
             );
           })}
         </div>
 
-        <pre className="mb-5 overflow-x-auto rounded-xl border-2 border-ink bg-well px-4 py-4 font-mono-lab text-sm leading-relaxed text-white/90">
+        <pre className="mb-5 overflow-x-auto rounded-md border border-line bg-well px-4 py-4 font-mono-lab text-sm leading-relaxed text-white/90">
 {`message = "${text}"
 print(message${method.call})`}
         </pre>
@@ -77,33 +77,33 @@ print(message${method.call})`}
             impossible to miss. */}
         <div className="grid grid-cols-1 gap-3 @min-[30rem]:grid-cols-2">
           <div>
-            <p className="ref-tag mb-1 text-ink/55">what you get back</p>
-            <div className="flex min-h-16 items-center rounded-xl border-2 border-ink bg-mint/15 px-3 py-2">
-              <code className="break-words font-mono-lab text-sm font-extrabold text-mint-deep">"{result}"</code>
+            <p className="ref-tag mb-1 text-ink-muted">what you get back</p>
+            <div className="flex min-h-16 items-center rounded-md border border-line bg-mint/15 px-3 py-2">
+              <code className="break-words font-mono-lab text-sm font-bold text-mint-deep">"{result}"</code>
             </div>
           </div>
           <div>
-            <p className="ref-tag mb-1 text-ink/55">message, afterwards</p>
-            <div className="flex min-h-16 items-center rounded-xl border-2 border-ink bg-paper px-3 py-2">
-              <code className="break-words font-mono-lab text-sm font-extrabold text-ink/70">"{text}"</code>
+            <p className="ref-tag mb-1 text-ink-muted">message, afterwards</p>
+            <div className="flex min-h-16 items-center rounded-md border border-line bg-surface-subtle px-3 py-2">
+              <code className="break-words font-mono-lab text-sm font-bold text-ink-muted">"{text}"</code>
             </div>
           </div>
         </div>
 
         <div className="mt-3 grid grid-cols-1 gap-3 @min-[30rem]:grid-cols-2">
-          <div className="flex min-h-20 flex-col items-center justify-center rounded-xl border-2 border-ink bg-signal px-4 py-3 text-center">
-            <p className="ref-tag mb-1 text-ink/60">len(message)</p>
-            <p className="font-mono-lab text-3xl font-extrabold leading-none text-ink">{text.length}</p>
+          <div className="flex min-h-20 flex-col items-center justify-center rounded-md border border-line bg-signal px-4 py-3 text-center">
+            <p className="ref-tag mb-1 text-ink-muted">len(message)</p>
+            <p className="font-mono-lab text-3xl font-bold leading-none text-ink">{text.length}</p>
           </div>
-          <div className="flex min-h-20 items-center rounded-xl border-2 border-ink bg-paper px-4 py-3">
-            <p className="text-sm font-medium leading-relaxed text-ink/70">{method.note}</p>
+          <div className="flex min-h-20 items-center rounded-md border border-line bg-surface-subtle px-4 py-3">
+            <p className="text-sm font-normal leading-relaxed text-ink-muted">{method.note}</p>
           </div>
         </div>
 
-        <p className="mt-4 text-sm font-medium leading-relaxed text-ink/70">
+        <p className="mt-4 text-sm font-normal leading-relaxed text-ink-muted">
           Look at the right hand box: message never changes. A string method hands
           back a new string, so unless you store it with something like{' '}
-          <code className="font-mono-lab font-extrabold text-ink">message = message{method.call}</code>,
+          <code className="font-mono-lab font-bold text-ink">message = message{method.call}</code>,
           the result is thrown away.
         </p>
       </div>

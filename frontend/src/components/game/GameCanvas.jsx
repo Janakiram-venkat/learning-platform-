@@ -109,7 +109,7 @@ export default function GameCanvas({ width = 480, height = 360, focusHint = true
 
   return (
     <div className="flex flex-col items-center gap-1">
-      <div className="overflow-hidden rounded-xl border-2 border-ink shadow-[4px_4px_0_rgba(27,27,27,0.9)]">
+      <div className="overflow-hidden rounded-md border border-line">
         <canvas
           key={generation}
           ref={canvasRef}
@@ -121,7 +121,7 @@ export default function GameCanvas({ width = 480, height = 360, focusHint = true
         />
       </div>
       {focusHint && (
-        <p className="text-[11px] font-semibold text-ink/40">
+        <p className="text-[11px] font-medium text-ink-faint">
           Click the page, then use your arrow keys to play.
         </p>
       )}

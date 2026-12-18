@@ -5,7 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { INTERESTS } from '../../constants/interests';
 
 const FIELD =
-  'w-full rounded-xl border-2 border-ink/20 bg-paper px-4 py-3 font-semibold text-ink outline-none transition-colors placeholder:text-ink/40 focus:border-pcb focus:bg-white focus:ring-4 focus:ring-pcb/15';
+  'w-full rounded-sm border border-line bg-white h-10 px-3 text-ink outline-none transition-colors placeholder:text-ink-faint focus:border-pcb';
 
 const TABS = [
   { key: 'profile', label: 'Profile', icon: User },
@@ -96,38 +96,36 @@ export default function SettingsModal({ open, onClose }) {
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-primary/40 p-4 backdrop-blur-sm animate-[fadeIn_0.2s_ease-out]"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-ink/40 p-4 backdrop-blur-sm animate-[fadeIn_0.2s_ease-out]"
       onClick={close}
     >
       <div
-        className="relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-[2rem] bg-white shadow-2xl animate-[popIn_0.35s_cubic-bezier(0.34,1.56,0.64,1)]"
+        className="relative max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-lg bg-white shadow-2xl animate-[popIn_0.35s_cubic-bezier(0.34,1.56,0.64,1)]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="relative overflow-hidden border-b-2 border-ink bg-pcb px-8 pb-6 pt-7 text-center">
-          <div className="pointer-events-none absolute inset-0 opacity-15"
-            style={{ backgroundImage: 'linear-gradient(rgba(255,255,255,.6) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.6) 1px,transparent 1px)', backgroundSize: '26px 26px' }} />
+        <div className="relative overflow-hidden border-b border-line bg-white px-8 pb-6 pt-7 text-center">
           <button
             onClick={close}
-            className="absolute right-4 top-4 rounded-full p-1.5 text-white/80 transition-colors hover:bg-white/20 hover:text-white"
+            className="absolute right-4 top-4 rounded-full p-1.5 text-ink-muted transition-colors hover:bg-surface-subtle hover:text-ink"
             aria-label="Close"
           >
             <X className="h-5 w-5" />
           </button>
-          <h2 className="font-lab relative text-2xl font-bold text-white">Settings</h2>
-          <p className="relative mt-1 text-sm font-semibold text-white/80">Manage your account</p>
+          <h2 className="font-lab relative text-2xl font-semibold text-ink">Settings</h2>
+          <p className="relative mt-1 text-sm font-medium text-ink-muted">Manage your account</p>
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-2 border-b-2 border-ink/12 px-6 pt-4">
+        <div className="flex gap-2 border-b border-line px-6 pt-4">
           {TABS.map(({ key, label, icon: Icon }) => (
             <button
               key={key}
               onClick={() => setTab(key)}
-              className={`flex items-center gap-1.5 rounded-t-xl px-4 py-2.5 text-sm font-extrabold transition-colors ${
+              className={`flex items-center gap-1.5 rounded-t-md px-4 py-2.5 text-sm font-bold transition-colors ${
                 tab === key
-                  ? 'border-b-2 border-pcb text-pcb'
-                  : 'text-ink/55 hover:text-pcb'
+                  ? 'border-b border-pcb text-pcb'
+                  : 'text-ink-muted hover:text-pcb'
               }`}
             >
               <Icon className="h-4 w-4" /> {label}
@@ -140,14 +138,14 @@ export default function SettingsModal({ open, onClose }) {
           {tab === 'profile' ? (
             <>
               <div className="mb-5">
-                <label className="mb-1 block text-sm font-extrabold text-ink">Your Name</label>
+                <label className="mb-1 block text-sm font-bold text-ink">Your Name</label>
                 <input
                   type="text" value={name} onChange={(e) => setName(e.target.value)}
                   placeholder="Ada the Coder" autoComplete="name" className={FIELD}
                 />
               </div>
 
-              <p className="mb-2 flex items-center gap-1 text-sm font-extrabold text-ink">
+              <p className="mb-2 flex items-center gap-1 text-sm font-bold text-ink">
                 <Heart className="h-4 w-4 text-pcb" /> Interests
               </p>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -159,10 +157,10 @@ export default function SettingsModal({ open, onClose }) {
                       type="button"
                       onClick={() => toggleInterest(key)}
                       aria-pressed={selected}
-                      className={`group relative flex flex-col items-center gap-1.5 rounded-2xl border-2 p-3 text-center transition-all active:scale-95 ${
+                      className={`group relative flex flex-col items-center gap-1.5 rounded-lg border p-3 text-center transition-all active:scale-95 ${
                         selected
-                          ? 'border-ink bg-pcb text-white shadow-md'
-                          : 'border-ink/15 bg-white text-ink hover:-translate-y-0.5 hover:border-pcb/40 hover:shadow-md'
+                          ? 'border-line bg-pcb text-white shadow-md'
+                          : 'border-line bg-white text-ink hover:-translate-y-0.5 hover:border-pcb/40 hover:shadow-md'
                       }`}
                     >
                       {selected && (
@@ -171,20 +169,20 @@ export default function SettingsModal({ open, onClose }) {
                         </span>
                       )}
                       <span className="text-2xl transition-transform group-hover:scale-110">{emoji}</span>
-                      <span className="text-xs font-extrabold leading-tight">{label}</span>
+                      <span className="text-xs font-bold leading-tight">{label}</span>
                     </button>
                   );
                 })}
               </div>
 
-              {profileErr && <p className="mt-4 text-center text-sm font-bold text-wire">{profileErr}</p>}
-              {profileMsg && <p className="mt-4 text-center text-sm font-bold text-pcb">{profileMsg}</p>}
+              {profileErr && <p className="mt-4 text-center text-sm font-semibold text-wire">{profileErr}</p>}
+              {profileMsg && <p className="mt-4 text-center text-sm font-semibold text-pcb">{profileMsg}</p>}
 
               <button
                 type="button"
                 onClick={handleSaveProfile}
                 disabled={savingProfile}
-                className="lab-btn mt-5 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-ink bg-signal py-3.5 font-extrabold text-ink disabled:opacity-60"
+                className="lab-btn mt-5 flex w-full items-center justify-center gap-2 rounded-md bg-pcb py-3.5 font-semibold text-white disabled:opacity-60 hover:bg-primary-hover active:bg-primary-pressed"
               >
                 <Save className="h-5 w-5" /> {savingProfile ? 'Saving…' : 'Save Changes'}
               </button>
@@ -193,14 +191,14 @@ export default function SettingsModal({ open, onClose }) {
             /* ===================== SECURITY TAB ===================== */
             <>
               {!hasPassword && (
-                <p className="mb-4 rounded-xl border-2 border-ink/15 bg-pcb/8 px-4 py-3 text-sm font-semibold text-ink">
+                <p className="mb-4 rounded-md border border-line bg-pcb/8 px-4 py-3 text-sm font-medium text-ink">
                   You signed up with Google. Set a password to also sign in with your email.
                 </p>
               )}
               <div className="space-y-4">
                 {hasPassword && (
                   <div>
-                    <label className="mb-1 block text-sm font-extrabold text-ink">Current Password</label>
+                    <label className="mb-1 block text-sm font-bold text-ink">Current Password</label>
                     <input
                       type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)}
                       placeholder="••••••••" autoComplete="current-password" className={FIELD}
@@ -208,14 +206,14 @@ export default function SettingsModal({ open, onClose }) {
                   </div>
                 )}
                 <div>
-                  <label className="mb-1 block text-sm font-extrabold text-ink">New Password</label>
+                  <label className="mb-1 block text-sm font-bold text-ink">New Password</label>
                   <input
                     type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="At least 8 characters" autoComplete="new-password" className={FIELD}
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-sm font-extrabold text-ink">Confirm New Password</label>
+                  <label className="mb-1 block text-sm font-bold text-ink">Confirm New Password</label>
                   <input
                     type="password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Re-enter your new password" autoComplete="new-password" className={FIELD}
@@ -223,14 +221,14 @@ export default function SettingsModal({ open, onClose }) {
                 </div>
               </div>
 
-              {pwErr && <p className="mt-4 text-center text-sm font-bold text-wire">{pwErr}</p>}
-              {pwMsg && <p className="mt-4 text-center text-sm font-bold text-pcb">{pwMsg}</p>}
+              {pwErr && <p className="mt-4 text-center text-sm font-semibold text-wire">{pwErr}</p>}
+              {pwMsg && <p className="mt-4 text-center text-sm font-semibold text-pcb">{pwMsg}</p>}
 
               <button
                 type="button"
                 onClick={handleChangePassword}
                 disabled={savingPw}
-                className="lab-btn mt-5 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-ink bg-signal py-3.5 font-extrabold text-ink disabled:opacity-60"
+                className="lab-btn mt-5 flex w-full items-center justify-center gap-2 rounded-md bg-pcb py-3.5 font-semibold text-white disabled:opacity-60 hover:bg-primary-hover active:bg-primary-pressed"
               >
                 <Lock className="h-5 w-5" /> {savingPw ? 'Saving…' : hasPassword ? 'Update Password' : 'Set Password'}
               </button>

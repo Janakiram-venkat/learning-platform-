@@ -56,20 +56,20 @@ export default function CodeEditor({
     URL.revokeObjectURL(url);
   };
 
-  const btn = 'flex items-center gap-1 rounded-md px-2 py-1 text-xs font-bold text-ink/60 transition-colors hover:bg-ink/8 hover:text-ink disabled:opacity-40';
+  const btn = 'flex items-center gap-1 rounded-sm px-2 py-1 text-xs font-semibold text-ink-muted transition-colors hover:bg-primary-tint hover:text-ink disabled:opacity-40';
 
   return (
-    <div className="flex h-full w-full flex-col overflow-hidden rounded-md border-2 border-ink/15 bg-white">
+    <div className="flex h-full w-full flex-col overflow-hidden rounded-sm border border-line bg-white">
       {/* Toolbar */}
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-ink/10 bg-paper px-2 py-1">
-        <span className="flex items-center gap-1.5 pl-1 text-xs font-bold text-ink/45">
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b border-line bg-surface-subtle px-2 py-1">
+        <span className="flex items-center gap-1.5 pl-1 text-xs font-semibold text-ink-faint">
           <span className="h-2.5 w-2.5 rounded-full bg-pcb" /> {filename}
         </span>
         <div className="flex items-center gap-0.5">
           <button onClick={() => setFontSize((f) => Math.max(11, f - 1))} className={btn} title="Smaller text">
             <Minus className="h-3.5 w-3.5" />
           </button>
-          <span className="w-6 text-center text-xs font-bold text-ink/40">{fontSize}</span>
+          <span className="w-6 text-center text-xs font-semibold text-ink-faint">{fontSize}</span>
           <button onClick={() => setFontSize((f) => Math.min(24, f + 1))} className={btn} title="Larger text">
             <Plus className="h-3.5 w-3.5" />
           </button>

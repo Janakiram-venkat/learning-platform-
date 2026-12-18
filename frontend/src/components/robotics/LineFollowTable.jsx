@@ -108,35 +108,35 @@ export default function LineFollowTable({ block }) {
       title={title}
       hint={hint}
       controls={
-        <button onClick={reset} className="inline-flex items-center gap-1.5 rounded-lg border-2 border-ink bg-white px-3 py-1.5 text-xs font-bold text-ink">
+        <button onClick={reset} className="inline-flex items-center gap-1.5 rounded-md border border-line bg-white px-3 py-1.5 text-xs font-semibold text-ink">
           <RotateCcw className="h-3.5 w-3.5" /> Reset
         </button>
       }
     >
       <div ref={ref} className="p-4">
-        <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-xl border-2 border-ink/12 bg-well">
-          <path d={trackPath} fill="none" stroke="#FFB40A" strokeWidth="4" opacity="0.7" />
+        <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-md border border-line bg-well">
+          <path d={trackPath} fill="none" stroke="#FFA90E" strokeWidth="4" opacity="0.7" />
           <g transform={`translate(${pose.x} ${pose.y}) rotate(${(pose.heading * 180) / Math.PI})`}>
-            <rect x="-9" y="-7" width="18" height="14" rx="3" fill="#5B0DA8" stroke="#F7F7F7" strokeWidth="1.5" />
+            <rect x="-9" y="-7" width="18" height="14" rx="3" fill="#5D06C4" stroke="#F7F7F7" strokeWidth="1.5" />
           </g>
         </svg>
 
         {result && (
-          <p className={`mt-2 text-center font-mono-lab text-sm font-bold ${result === 'pass' ? 'text-pcb' : 'text-wire'}`}>
+          <p className={`mt-2 text-center font-mono-lab text-sm font-semibold ${result === 'pass' ? 'text-pcb' : 'text-wire'}`}>
             {result === 'pass' ? '✓ completed the track, staying on the line' : '✗ drove off the track: adjust your rules and try again'}
           </p>
         )}
 
         <div className="mt-4 space-y-2">
           {ROWS.map((row) => (
-            <div key={row.key} className="flex flex-col gap-1.5 rounded-xl border-2 border-ink/12 bg-paper/60 p-2.5 sm:flex-row sm:items-center sm:justify-between">
-              <span className="text-sm font-bold text-ink/80">{row.label}</span>
+            <div key={row.key} className="flex flex-col gap-1.5 rounded-md border border-line bg-surface-subtle p-2.5 sm:flex-row sm:items-center sm:justify-between">
+              <span className="text-sm font-semibold text-ink-muted">{row.label}</span>
               <div className="flex flex-wrap gap-1.5">
                 {ACTIONS.map((a) => (
                   <button
                     key={a.id}
                     onClick={() => setRules((r) => ({ ...r, [row.key]: a.id }))}
-                    className={`rounded-lg border-2 border-ink px-2.5 py-1 text-xs font-bold ${rules[row.key] === a.id ? 'bg-signal text-ink' : 'bg-white text-ink/60'}`}
+                    className={`rounded-md border border-line px-2.5 py-1 text-xs font-semibold ${rules[row.key] === a.id ? 'bg-pcb text-white' : 'bg-white text-ink-muted'}`}
                   >
                     {a.label}
                   </button>
@@ -149,7 +149,7 @@ export default function LineFollowTable({ block }) {
         <button
           onClick={run}
           disabled={running}
-          className="lab-btn mt-4 w-full rounded-xl border-2 border-ink bg-pcb px-6 py-2.5 font-extrabold text-white disabled:opacity-60"
+          className="lab-btn mt-4 w-full rounded-md border border-line bg-pcb px-6 py-2.5 font-bold text-white disabled:opacity-60"
         >
           {running ? 'Running…' : 'Test on track'}
         </button>

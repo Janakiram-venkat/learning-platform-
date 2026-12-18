@@ -18,12 +18,12 @@ function Stat({ icon: Icon, value, label, sub, tone = 'pcb' }) {
   const toneCls = { pcb: 'bg-pcb', signal: 'bg-signal', wire: 'bg-wire', led: 'bg-led' }[tone];
   return (
     <div className="lab-panel p-5">
-      <span className={`mb-3 flex h-11 w-11 items-center justify-center rounded-lg border-2 border-ink ${toneCls}`}>
+      <span className={`mb-3 flex h-11 w-11 items-center justify-center rounded-md border border-line ${toneCls}`}>
         <Icon className={`h-5 w-5 ${tone === 'signal' ? 'text-ink' : 'text-white'}`} />
       </span>
-      <div className="font-lab text-3xl font-extrabold leading-none text-ink">{value}</div>
-      <div className="ref-tag mt-1.5 text-ink/55">{label}</div>
-      {sub && <div className="mt-1 text-xs font-bold text-pcb">{sub}</div>}
+      <div className="font-lab text-3xl font-bold leading-none text-ink">{value}</div>
+      <div className="ref-tag mt-1.5 text-ink-muted">{label}</div>
+      {sub && <div className="mt-1 text-xs font-semibold text-pcb">{sub}</div>}
     </div>
   );
 }
@@ -111,29 +111,21 @@ export default function AdminPage() {
   return (
     <div className="mx-auto w-full max-w-6xl px-6 py-10">
       {/* Header */}
-      <div className="lab-panel-pcb relative mb-8 overflow-hidden px-7 py-6">
-        <div
-          className="pointer-events-none absolute inset-0 opacity-15"
-          style={{
-            backgroundImage:
-              'linear-gradient(rgba(255,255,255,.6) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.6) 1px,transparent 1px)',
-            backgroundSize: '26px 26px',
-          }}
-        />
+      <div className="lab-panel relative mb-8 overflow-hidden px-7 py-6">
         <div className="relative flex flex-wrap items-center gap-4">
-          <span className="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-ink bg-signal">
+          <span className="flex h-12 w-12 items-center justify-center rounded-md border border-line bg-signal">
             <ShieldCheck className="h-6 w-6 text-ink" />
           </span>
           <div className="mr-auto">
-            <div className="ref-tag text-white/60">Admin console</div>
-            <h1 className="font-lab text-2xl font-extrabold text-white">
+            <div className="ref-tag text-ink-muted">Admin console</div>
+            <h1 className="font-lab text-2xl font-bold text-ink">
               Welcome back, {user?.name?.split(' ')[0] || 'Admin'}
             </h1>
           </div>
           <button
             onClick={load}
             disabled={loading}
-            className="lab-btn flex items-center gap-2 rounded-xl border-2 border-ink bg-signal px-4 py-2.5 font-extrabold text-ink disabled:opacity-60"
+            className="lab-btn flex items-center gap-2 rounded-md bg-pcb px-4 py-2.5 font-semibold text-white disabled:opacity-60 hover:bg-primary-hover active:bg-primary-pressed"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
             {loading ? 'Loading…' : 'Refresh'}
@@ -142,7 +134,7 @@ export default function AdminPage() {
       </div>
 
       {error && (
-        <p className="lab-panel mb-6 border-wire p-4 text-center font-bold text-wire">{error}</p>
+        <p className="lab-panel mb-6 border-wire p-4 text-center font-semibold text-wire">{error}</p>
       )}
 
       {/* Headline stats */}
@@ -165,7 +157,7 @@ export default function AdminPage() {
           <button
             key={key}
             onClick={() => setTab(key)}
-            className={`flex items-center gap-2 rounded-xl border-2 border-ink px-4 py-2.5 font-extrabold transition-colors ${
+            className={`flex items-center gap-2 rounded-md border border-line px-4 py-2.5 font-bold transition-colors ${
               tab === key ? 'bg-ink text-white' : 'bg-white text-ink hover:bg-pcb/10'
             }`}
           >
@@ -177,21 +169,21 @@ export default function AdminPage() {
       {/* ---------------- Students ---------------- */}
       {tab === 'users' && (
         <section className="lab-panel overflow-hidden">
-          <div className="flex items-center gap-3 border-b-2 border-ink/10 p-4">
-            <Search className="h-4 w-4 shrink-0 text-ink/40" />
+          <div className="flex items-center gap-3 border-b border-line p-4">
+            <Search className="h-4 w-4 shrink-0 text-ink-faint" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search by name or email…"
-              className="w-full bg-transparent font-semibold text-ink outline-none placeholder:text-ink/40"
+              className="w-full bg-transparent font-medium text-ink outline-none placeholder:text-ink-faint"
             />
-            <span className="ref-tag shrink-0 text-ink/45">{visibleUsers.length} shown</span>
+            <span className="ref-tag shrink-0 text-ink-faint">{visibleUsers.length} shown</span>
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-left">
               <thead>
-                <tr className="ref-tag border-b-2 border-ink/10 text-ink/50">
+                <tr className="ref-tag border-b border-line text-ink-muted">
                   <th className="p-4">Student</th>
                   <th className="p-4">Joined</th>
                   <th className="p-4">XP</th>
@@ -203,37 +195,37 @@ export default function AdminPage() {
               </thead>
               <tbody>
                 {visibleUsers.map((u) => (
-                  <tr key={u.id} className="border-b border-ink/5 last:border-0 hover:bg-pcb/5">
+                  <tr key={u.id} className="border-b border-line last:border-0 hover:bg-pcb/5">
                     <td className="p-4">
                       <div className="flex items-center gap-3">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border-2 border-ink bg-pcb font-lab text-sm font-extrabold text-white">
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-line bg-pcb font-lab text-sm font-bold text-white">
                           {u.name?.[0]?.toUpperCase() || '?'}
                         </span>
                         <div className="min-w-0">
-                          <div className="flex items-center gap-2 font-extrabold text-ink">
+                          <div className="flex items-center gap-2 font-bold text-ink">
                             <span className="truncate">{u.name}</span>
                             {u.is_admin && (
-                              <span className="rounded-md border border-ink bg-signal px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-ink">
+                              <span className="rounded-sm border border-line bg-signal px-1.5 py-0.5 text-[10px] font-bold uppercase text-ink">
                                 Admin
                               </span>
                             )}
                           </div>
-                          <div className="flex items-center gap-1 truncate text-xs font-semibold text-ink/50">
+                          <div className="flex items-center gap-1 truncate text-xs font-medium text-ink-muted">
                             <Mail className="h-3 w-3 shrink-0" /> {u.email}
                           </div>
                         </div>
                       </div>
                     </td>
-                    <td className="p-4 text-sm font-semibold text-ink/60">{fmtDate(u.created_at)}</td>
-                    <td className="p-4 font-lab font-extrabold text-ink">{u.total_xp}</td>
-                    <td className="p-4 font-semibold text-ink/70">{u.lessons_completed}</td>
-                    <td className="p-4 font-semibold text-ink/70">{u.labs_completed}</td>
-                    <td className="p-4 font-semibold text-ink/70">{u.projects_completed}</td>
+                    <td className="p-4 text-sm font-medium text-ink-muted">{fmtDate(u.created_at)}</td>
+                    <td className="p-4 font-lab font-bold text-ink">{u.total_xp}</td>
+                    <td className="p-4 font-medium text-ink-muted">{u.lessons_completed}</td>
+                    <td className="p-4 font-medium text-ink-muted">{u.labs_completed}</td>
+                    <td className="p-4 font-medium text-ink-muted">{u.projects_completed}</td>
                     <td className="p-4 text-right">
                       {!u.is_admin && (
                         <button
                           onClick={() => removeUser(u)}
-                          className="rounded-lg p-2 text-ink/35 transition-colors hover:bg-wire/10 hover:text-wire"
+                          className="rounded-md p-2 text-ink-faint transition-colors hover:bg-wire/10 hover:text-wire"
                           aria-label={`Delete ${u.name}`}
                         >
                           <Trash2 className="h-4 w-4" />
@@ -244,7 +236,7 @@ export default function AdminPage() {
                 ))}
                 {!loading && visibleUsers.length === 0 && (
                   <tr>
-                    <td colSpan={7} className="p-8 text-center font-bold text-ink/45">
+                    <td colSpan={7} className="p-8 text-center font-semibold text-ink-faint">
                       No students match that search.
                     </td>
                   </tr>
@@ -258,19 +250,19 @@ export default function AdminPage() {
       {/* ---------------- Courses ---------------- */}
       {tab === 'courses' && (
         <section className="lab-panel p-6">
-          <p className="mb-5 text-sm font-semibold text-ink/55">
+          <p className="mb-5 text-sm font-medium text-ink-muted">
             How many students have completed at least one item in each course.
           </p>
           <div className="space-y-4">
             {courses.map((c) => (
               <div key={c.course_id}>
                 <div className="mb-1.5 flex items-baseline justify-between gap-3">
-                  <span className="font-extrabold text-ink">{c.title}</span>
-                  <span className="ref-tag text-ink/50">
+                  <span className="font-bold text-ink">{c.title}</span>
+                  <span className="ref-tag text-ink-muted">
                     {c.learners} {c.learners === 1 ? 'learner' : 'learners'} · {c.items_completed} done
                   </span>
                 </div>
-                <div className="h-3.5 overflow-hidden rounded-full border-2 border-ink bg-paper">
+                <div className="h-3.5 overflow-hidden rounded-full border border-line bg-surface-subtle">
                   <div
                     className="h-full rounded-r-full bg-pcb transition-[width] duration-700"
                     style={{ width: `${Math.round((c.learners / maxLearners) * 100)}%` }}
@@ -279,7 +271,7 @@ export default function AdminPage() {
               </div>
             ))}
             {!loading && courses.length === 0 && (
-              <p className="py-6 text-center font-bold text-ink/45">No course activity yet.</p>
+              <p className="py-6 text-center font-semibold text-ink-faint">No course activity yet.</p>
             )}
           </div>
 
@@ -299,23 +291,23 @@ export default function AdminPage() {
             <article key={f.id} className="lab-panel p-5">
               <div className="mb-2 flex flex-wrap items-center gap-3">
                 <Stars rating={f.rating} />
-                <span className="font-extrabold text-ink">{f.user_email || 'Anonymous'}</span>
+                <span className="font-bold text-ink">{f.user_email || 'Anonymous'}</span>
                 {f.course_id && (
-                  <span className="rounded-md border-2 border-ink bg-paper px-2 py-0.5 text-xs font-extrabold text-ink">
+                  <span className="rounded-sm border border-line bg-surface-subtle px-2 py-0.5 text-xs font-bold text-ink">
                     {f.course_id}
                   </span>
                 )}
-                <span className="ref-tag ml-auto text-ink/45">{fmtDate(f.created_at)}</span>
+                <span className="ref-tag ml-auto text-ink-faint">{fmtDate(f.created_at)}</span>
               </div>
               {f.comment ? (
-                <p className="font-semibold text-ink/75">“{f.comment}”</p>
+                <p className="font-medium text-ink-muted">“{f.comment}”</p>
               ) : (
-                <p className="text-sm font-semibold italic text-ink/40">No comment left.</p>
+                <p className="text-sm font-medium italic text-ink-faint">No comment left.</p>
               )}
             </article>
           ))}
           {!loading && feedback.length === 0 && (
-            <p className="lab-panel p-8 text-center font-bold text-ink/45">No feedback yet.</p>
+            <p className="lab-panel p-8 text-center font-semibold text-ink-faint">No feedback yet.</p>
           )}
         </section>
       )}

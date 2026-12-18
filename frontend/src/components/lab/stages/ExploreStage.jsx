@@ -16,23 +16,23 @@ export default function ExploreStage({ stage, onComplete }) {
           <button
             key={l.id}
             onClick={() => { setOpen(l.id); setVisited((p) => ({ ...p, [l.id]: true })); }}
-            className={`relative flex flex-col items-center gap-2 rounded-2xl border-2 p-4 transition-all active:scale-95 ${
-              open === l.id ? 'border-pcb bg-pcb/8' : visited[l.id] ? 'border-pcb/30 bg-pcb/10' : 'border-ink/15 bg-white hover:border-ink/15'
+            className={`relative flex flex-col items-center gap-2 rounded-lg border p-4 transition-all active:scale-95 ${
+              open === l.id ? 'border-pcb bg-pcb/8' : visited[l.id] ? 'border-pcb/30 bg-pcb/10' : 'border-line bg-white hover:border-line'
             }`}
           >
             <span className="text-4xl">{l.emoji}</span>
-            <span className="text-sm font-bold text-ink/75">{l.label}</span>
+            <span className="text-sm font-semibold text-ink-muted">{l.label}</span>
             {visited[l.id] && <CheckCircle2 className="absolute right-1.5 top-1.5 h-4 w-4 text-pcb" />}
           </button>
         ))}
       </div>
 
       {current && (
-        <div className="mt-5 flex items-start gap-3 rounded-2xl bg-pcb/8 p-5 text-ink ring-1 ring-pcb/20 animate-slide-up">
+        <div className="mt-5 flex items-start gap-3 rounded-lg bg-pcb/8 p-5 text-ink ring-1 ring-pcb/20 animate-slide-up">
           <span className="text-3xl">{current.emoji}</span>
           <div>
-            <p className="font-extrabold">{current.label}</p>
-            <p className="text-sm font-medium">{current.info}</p>
+            <p className="font-bold">{current.label}</p>
+            <p className="text-sm font-normal">{current.info}</p>
           </div>
         </div>
       )}
@@ -40,7 +40,7 @@ export default function ExploreStage({ stage, onComplete }) {
       {allVisited ? (
         <ContinueBar xp={stage.xp} onClick={() => onComplete(true)} />
       ) : (
-        <p className="mt-6 text-center text-sm font-semibold text-ink/55">
+        <p className="mt-6 text-center text-sm font-medium text-ink-muted">
           Visited {Object.keys(visited).length}/{stage.locations.length} places: tap them all to continue.
         </p>
       )}

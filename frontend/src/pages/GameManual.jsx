@@ -825,15 +825,15 @@ function CodeBlock({ children, tone = 'dark', label }) {
   return (
     <div className="group relative">
       {label && (
-        <p className="ref-tag mb-1.5 flex items-center gap-1.5 text-ink/45">
+        <p className="ref-tag mb-1.5 flex items-center gap-1.5 text-ink-faint">
           <Check className="h-3.5 w-3.5 text-pcb" /> {label}
         </p>
       )}
       <pre
-        className={`overflow-x-auto rounded-xl px-4 py-3 font-mono text-xs leading-relaxed ${
+        className={`overflow-x-auto rounded-md px-4 py-3 font-mono text-xs leading-relaxed ${
           tone === 'dark'
-            ? 'border-2 border-ink bg-ink text-white/90'
-            : 'border-2 border-ink/10 bg-paper text-ink/80'
+            ? 'border border-line bg-ink text-white/90'
+            : 'border border-line bg-surface-subtle text-ink-muted'
         }`}
       >
         {children}
@@ -841,7 +841,7 @@ function CodeBlock({ children, tone = 'dark', label }) {
       <button
         onClick={copy}
         aria-label="Copy this code"
-        className="no-print absolute right-2 top-2 rounded-lg border-2 border-ink/20 bg-white/90 p-1.5 text-ink/70 opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100"
+        className="no-print absolute right-2 top-2 rounded-md border border-line bg-white/90 p-1.5 text-ink-muted opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100"
       >
         {copied ? <Check className="h-3.5 w-3.5 text-pcb" /> : <Copy className="h-3.5 w-3.5" />}
       </button>
@@ -854,10 +854,10 @@ function Section({ id, icon: Icon, tag, title, intro, children }) {
     <section id={id} className="scroll-mt-20">
       <div className="mb-4">
         {tag && <p className="ref-tag text-pcb">{tag}</p>}
-        <h2 className="flex items-center gap-2 font-lab text-2xl font-extrabold text-ink">
+        <h2 className="flex items-center gap-2 font-lab text-2xl font-bold text-ink">
           {Icon && <Icon className="h-6 w-6 shrink-0 text-pcb" />} {title}
         </h2>
-        {intro && <p className="mt-2 max-w-2xl leading-relaxed text-ink/70">{intro}</p>}
+        {intro && <p className="mt-2 max-w-2xl leading-relaxed text-ink-muted">{intro}</p>}
       </div>
       <div className="space-y-4">{children}</div>
     </section>
@@ -868,13 +868,13 @@ function ApiItem({ sig, what, example, note, forceOpen }) {
   const [open, setOpen] = useState(false);
   const shown = open || forceOpen;
   return (
-    <li className="rounded-xl border-2 border-ink/15 bg-white p-3">
-      <code className="block overflow-x-auto whitespace-pre rounded-lg bg-ink px-3 py-2 font-mono text-xs leading-relaxed text-signal">
+    <li className="rounded-md border border-line bg-white p-3">
+      <code className="block overflow-x-auto whitespace-pre rounded-md bg-ink px-3 py-2 font-mono text-xs leading-relaxed text-signal">
         {sig}
       </code>
-      <p className="mt-2 text-ink/80">{what}</p>
+      <p className="mt-2 text-ink-muted">{what}</p>
       {example && (
-        <pre className="mt-2 overflow-x-auto rounded-lg border-2 border-ink/10 bg-paper px-3 py-2 font-mono text-xs leading-relaxed text-ink/75">
+        <pre className="mt-2 overflow-x-auto rounded-md border border-line bg-surface-subtle px-3 py-2 font-mono text-xs leading-relaxed text-ink-muted">
           {example}
         </pre>
       )}
@@ -883,12 +883,12 @@ function ApiItem({ sig, what, example, note, forceOpen }) {
           <button
             onClick={() => setOpen((o) => !o)}
             aria-expanded={shown}
-            className="no-print mt-2 inline-flex items-center gap-1 text-xs font-extrabold uppercase tracking-wide text-pcb"
+            className="no-print mt-2 inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wide text-pcb"
           >
             Why it works like that
             <ChevronDown className={`h-3.5 w-3.5 transition-transform ${shown ? 'rotate-180' : ''}`} />
           </button>
-          {shown && <p className="mt-2 text-sm leading-relaxed text-ink/70">{note}</p>}
+          {shown && <p className="mt-2 text-sm leading-relaxed text-ink-muted">{note}</p>}
         </>
       )}
     </li>
@@ -924,42 +924,42 @@ export default function GameManual() {
     <div className="bench-grid flex-1 px-4 py-8 sm:px-8">
       <div className="mx-auto max-w-5xl">
         {/* Masthead */}
-        <header className="lab-panel-pcb mb-6 px-6 py-7 sm:px-8">
-          <p className="ref-tag text-white/60">Pocket Lab</p>
-          <h1 className="font-lab text-3xl font-extrabold text-white sm:text-4xl">
+        <header className="lab-panel mb-6 px-6 py-7 sm:px-8">
+          <p className="ref-tag text-ink-muted">Pocket Lab</p>
+          <h1 className="font-lab text-3xl font-bold text-ink sm:text-4xl">
             The game dev manual
           </h1>
-          <p className="mt-3 max-w-2xl leading-relaxed text-white/80">
+          <p className="mt-3 max-w-2xl leading-relaxed text-ink-muted">
             How to build a game in Python with the{' '}
-            <code className="rounded bg-black/25 px-1.5 py-0.5 font-mono text-sm">stage</code> library,
+            <code className="rounded bg-surface-subtle px-1.5 py-0.5 font-mono text-sm">stage</code> library,
             written for someone who has never written a line of code before. Every function, every word
             explained, twelve recipes and three finished games you can copy and run today.
           </p>
-          <p className="mt-2 max-w-2xl font-semibold text-signal">
+          <p className="mt-2 max-w-2xl font-medium text-ink">
             Every block of code on this page is a complete program. Copy it, paste it into an empty
             editor, press Play, and it runs.
           </p>
           <div className="no-print mt-5 flex flex-wrap gap-2">
             <Link
               to="/contests"
-              className="lab-btn flex items-center gap-2 rounded-xl border-2 border-ink bg-signal px-4 py-2.5 font-extrabold text-ink"
+              className="lab-btn flex items-center gap-2 rounded-md bg-pcb px-4 py-2.5 font-semibold text-white hover:bg-primary-hover active:bg-primary-pressed"
             >
               <Trophy className="h-4 w-4" /> Contests
             </Link>
             <button
               onClick={downloadPdf}
-              className="lab-btn flex items-center gap-2 rounded-xl border-2 border-ink bg-white px-4 py-2.5 font-extrabold text-ink"
+              className="lab-btn flex items-center gap-2 rounded-md border border-pcb bg-white px-4 py-2.5 font-semibold text-pcb hover:bg-primary-tint active:bg-primary-tint-pressed"
             >
               <Download className="h-4 w-4" /> Download as PDF
             </button>
             <a
               href="#reference"
-              className="lab-btn flex items-center gap-2 rounded-xl border-2 border-ink bg-white px-4 py-2.5 font-extrabold text-ink"
+              className="lab-btn flex items-center gap-2 rounded-md border border-pcb bg-white px-4 py-2.5 font-semibold text-pcb hover:bg-primary-tint active:bg-primary-tint-pressed"
             >
               <BookOpen className="h-4 w-4" /> Jump to the functions
             </a>
           </div>
-          <p className="no-print mt-2 text-sm text-white/55">
+          <p className="no-print mt-2 text-sm text-ink-muted">
             The PDF button opens your browser&apos;s print window. Choose &quot;Save as PDF&quot; as the
             printer to keep the whole manual, all 12 sections, as one file.
           </p>
@@ -968,15 +968,15 @@ export default function GameManual() {
         <div className="lg:flex lg:items-start lg:gap-8">
           {/* Contents */}
           <nav className="no-print lab-panel mb-6 p-4 lg:sticky lg:top-20 lg:mb-0 lg:w-60 lg:shrink-0">
-            <p className="ref-tag mb-2 text-ink/50">Contents</p>
+            <p className="ref-tag mb-2 text-ink-muted">Contents</p>
             <ol className="space-y-1">
               {CONTENTS.map(([id, label], i) => (
                 <li key={id}>
                   <a
                     href={`#${id}`}
-                    className="flex gap-2 rounded-lg px-2 py-1.5 text-sm font-bold text-ink/70 transition-colors hover:bg-pcb/10 hover:text-pcb"
+                    className="flex gap-2 rounded-md px-2 py-1.5 text-sm font-semibold text-ink-muted transition-colors hover:bg-pcb/10 hover:text-pcb"
                   >
-                    <span className="font-mono text-ink/35">{i + 1}</span> {label}
+                    <span className="font-mono text-ink-faint">{i + 1}</span> {label}
                   </a>
                 </li>
               ))}
@@ -993,13 +993,13 @@ export default function GameManual() {
               intro="Five minutes, no code. If you have never programmed before, this is the part that makes the rest make sense."
             >
               <div className="lab-panel p-5">
-                <h3 className="mb-2 font-lab text-lg font-extrabold text-ink">What you are actually doing</h3>
-                <p className="leading-relaxed text-ink/80">
+                <h3 className="mb-2 font-lab text-lg font-bold text-ink">What you are actually doing</h3>
+                <p className="leading-relaxed text-ink-muted">
                   A computer does exactly what it is told, in the order it is told, and nothing else. A
                   program is that list of instructions. You are going to write instructions like "put a cat
                   here", "move it a bit to the right", and "if the cat touches the apple, add a point".
                 </p>
-                <p className="mt-3 leading-relaxed text-ink/80">
+                <p className="mt-3 leading-relaxed text-ink-muted">
                   A game looks alive because the computer repeats those instructions about{' '}
                   <strong>60 times every second</strong>. Each repeat is called a frame. Nothing on the
                   stage moves by itself: something moves because you moved it a tiny bit, sixty times a
@@ -1008,8 +1008,8 @@ export default function GameManual() {
               </div>
 
               <div className="lab-panel p-5">
-                <h3 className="mb-2 font-lab text-lg font-extrabold text-ink">How to run your code</h3>
-                <ol className="space-y-2 text-ink/80">
+                <h3 className="mb-2 font-lab text-lg font-bold text-ink">How to run your code</h3>
+                <ol className="space-y-2 text-ink-muted">
                   <li><strong>1.</strong> Type or paste code into the editor on the left.</li>
                   <li><strong>2.</strong> Press <strong>Play</strong> (or hold Ctrl and press Enter).</li>
                   <li><strong>3.</strong> The game appears on the black stage on the right. Click the stage once before using the arrow keys, so the keyboard is talking to the game and not to the editor.</li>
@@ -1018,8 +1018,8 @@ export default function GameManual() {
               </div>
 
               <div className="lab-panel p-5">
-                <h3 className="mb-2 font-lab text-lg font-extrabold text-ink">Five rules that prevent most mistakes</h3>
-                <ul className="space-y-2 text-ink/80">
+                <h3 className="mb-2 font-lab text-lg font-bold text-ink">Five rules that prevent most mistakes</h3>
+                <ul className="space-y-2 text-ink-muted">
                   {[
                     ['Order matters.', 'A line can only use something an earlier line already made.'],
                     ['Spelling matters.', 'cat and Cat are two different names, and the computer will not guess.'],
@@ -1036,13 +1036,13 @@ export default function GameManual() {
               </div>
 
               <div className="lab-panel p-5">
-                <h3 className="mb-2 font-lab text-lg font-extrabold text-ink">The one line every game starts with</h3>
-                <p className="mb-3 text-ink/80">
+                <h3 className="mb-2 font-lab text-lg font-bold text-ink">The one line every game starts with</h3>
+                <p className="mb-3 text-ink-muted">
                   Python knows nothing about games until you ask for the tools by name. That is all this
                   line does: it borrows six tools from the <strong>stage</strong> library.
                 </p>
                 <CodeBlock>from stage import Game, Sprite, Box, Ball, Text, random_number</CodeBlock>
-                <p className="mt-3 text-ink/80">
+                <p className="mt-3 text-ink-muted">
                   Borrowing all six every time is a perfectly good habit. Use one you did not borrow and
                   Python says <code className="rounded bg-ink/8 px-1 font-mono text-sm">NameError</code>,
                   which just means "I have never heard of that".
@@ -1059,11 +1059,11 @@ export default function GameManual() {
               intro="Every term the rest of this manual uses, in plain language. Come back here whenever a word looks like jargon."
             >
               <div className="lab-panel p-4">
-                <dl className="divide-y-2 divide-ink/8">
+                <dl className="divide-y-2 divide-line">
                   {GLOSSARY.map(([word, meaning]) => (
                     <div key={word} className="grid gap-1 py-3 sm:grid-cols-[8.5rem_1fr] sm:gap-4">
-                      <dt className="font-mono text-sm font-extrabold text-pcb">{word}</dt>
-                      <dd className="leading-relaxed text-ink/80">{meaning}</dd>
+                      <dt className="font-mono text-sm font-bold text-pcb">{word}</dt>
+                      <dd className="leading-relaxed text-ink-muted">{meaning}</dd>
                     </div>
                   ))}
                 </dl>
@@ -1083,19 +1083,19 @@ export default function GameManual() {
               </div>
 
               <div className="lab-panel p-4">
-                <h3 className="mb-2 px-1 font-lab text-lg font-extrabold text-ink">What each line does</h3>
-                <dl className="divide-y-2 divide-ink/8">
+                <h3 className="mb-2 px-1 font-lab text-lg font-bold text-ink">What each line does</h3>
+                <dl className="divide-y-2 divide-line">
                   {FIRST_PROGRAM.map(([code, meaning], i) => (
                     code === '' ? (
                       <div key={i} className="py-1.5" aria-hidden="true" />
                     ) : (
                       <div key={i} className="grid gap-2 py-3 sm:grid-cols-[19rem_1fr] sm:gap-4">
                         <dt>
-                          <code className="block overflow-x-auto whitespace-pre rounded-lg bg-ink px-2.5 py-1.5 font-mono text-xs text-signal">
+                          <code className="block overflow-x-auto whitespace-pre rounded-md bg-ink px-2.5 py-1.5 font-mono text-xs text-signal">
                             {code}
                           </code>
                         </dt>
-                        <dd className="leading-relaxed text-ink/80">{meaning}</dd>
+                        <dd className="leading-relaxed text-ink-muted">{meaning}</dd>
                       </div>
                     )
                   ))}
@@ -1103,12 +1103,12 @@ export default function GameManual() {
               </div>
 
               <div className="lab-panel p-5">
-                <h3 className="mb-2 font-lab text-lg font-extrabold text-ink">Now break it on purpose</h3>
-                <p className="mb-3 text-ink/80">
+                <h3 className="mb-2 font-lab text-lg font-bold text-ink">Now break it on purpose</h3>
+                <p className="mb-3 text-ink-muted">
                   The fastest way to learn what a line does is to change it and watch. Try these four, one
                   at a time, pressing Play after each.
                 </p>
-                <ul className="space-y-2 text-ink/80">
+                <ul className="space-y-2 text-ink-muted">
                   {[
                     ['Change 2 to 8 in cat.x = cat.x + 2.', 'The cat sprints. The number is how many dots it moves per frame.'],
                     ['Change "cat" to "rocket".', 'A different picture. Try "dog", "ghost", "pizza".'],
@@ -1151,25 +1151,25 @@ export default function GameManual() {
                   },
                 ].map((b) => (
                   <div key={b.n} className="lab-panel p-5">
-                    <span className="mb-2 flex h-8 w-8 items-center justify-center rounded-lg border-2 border-ink bg-signal font-lab font-extrabold text-ink">
+                    <span className="mb-2 flex h-8 w-8 items-center justify-center rounded-md border border-line bg-signal font-lab font-bold text-ink">
                       {b.n}
                     </span>
-                    <h3 className="font-lab font-extrabold text-ink">{b.h}</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-ink/70">{b.p}</p>
+                    <h3 className="font-lab font-bold text-ink">{b.h}</h3>
+                    <p className="mt-1 text-sm leading-relaxed text-ink-muted">{b.p}</p>
                   </div>
                 ))}
               </div>
 
               <div className="lab-panel p-5">
-                <h3 className="mb-2 font-lab text-lg font-extrabold text-ink">
+                <h3 className="mb-2 font-lab text-lg font-bold text-ink">
                   Why there is no loop in your code
                 </h3>
-                <p className="text-ink/80">
+                <p className="text-ink-muted">
                   A game is a loop: read the keys, move things, draw, repeat. You never write that loop. You
                   hand over one function and the page calls it for you, once per frame. Two useful things
                   follow from that.
                 </p>
-                <ul className="mt-3 space-y-2 text-ink/75">
+                <ul className="mt-3 space-y-2 text-ink-muted">
                   <li className="flex gap-2">
                     <span className="text-pcb">-</span>
                     <span>Your program runs start to finish like any other, so a mistake cannot freeze the page.</span>
@@ -1182,7 +1182,7 @@ export default function GameManual() {
                     </span>
                   </li>
                 </ul>
-                <p className="mt-3 text-ink/80">
+                <p className="mt-3 text-ink-muted">
                   Time is counted in frames, not seconds. 60 frames is about one second, which is why{' '}
                   <code className="rounded bg-ink/8 px-1 font-mono text-sm">game.frame % 60 == 0</code> means
                   "once a second".
@@ -1190,10 +1190,10 @@ export default function GameManual() {
               </div>
 
               <div className="lab-panel p-5">
-                <h3 className="mb-2 font-lab text-lg font-extrabold text-ink">
+                <h3 className="mb-2 font-lab text-lg font-bold text-ink">
                   Changing a number from inside update()
                 </h3>
-                <p className="text-ink/80">
+                <p className="text-ink-muted">
                   This catches out nearly everyone once. A variable made outside the function can be{' '}
                   <em>read</em> inside it, but to <em>change</em> it you must say{' '}
                   <code className="rounded bg-ink/8 px-1 font-mono text-sm">global</code> first. Sprites are
@@ -1233,14 +1233,14 @@ def update():
               <div className="lab-panel p-5">
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div>
-                    <h3 className="font-lab font-extrabold text-ink">y grows downwards</h3>
-                    <p className="mt-1 text-ink/75">
+                    <h3 className="font-lab font-bold text-ink">y grows downwards</h3>
+                    <p className="mt-1 text-ink-muted">
                       (0, 0) is the top-left corner. Bigger y is further DOWN the screen, which is upside
                       down from the graphs in maths class. So moving up means subtracting, and gravity means
                       adding.
                     </p>
-                    <h3 className="mt-4 font-lab font-extrabold text-ink">Anchors differ by shape</h3>
-                    <p className="mt-1 text-ink/75">
+                    <h3 className="mt-4 font-lab font-bold text-ink">Anchors differ by shape</h3>
+                    <p className="mt-1 text-ink-muted">
                       Sprites and Balls are positioned by their <strong>middle</strong>. Boxes and Text are
                       positioned by their <strong>top-left corner</strong>. A Box at y=300 starts at 300 and
                       grows downwards; a Sprite at y=300 is centred there.
@@ -1276,17 +1276,17 @@ def update():
                     ['Off the bottom', 'y greater than game.height'],
                     ['The middle', 'game.width // 2, game.height // 2'],
                   ].map(([h, v]) => (
-                    <div key={h} className="rounded-xl border-2 border-ink/12 bg-paper p-3">
-                      <p className="ref-tag text-ink/45">{h}</p>
-                      <code className="font-mono text-sm font-bold text-ink">{v}</code>
+                    <div key={h} className="rounded-md border border-line bg-surface-subtle p-3">
+                      <p className="ref-tag text-ink-faint">{h}</p>
+                      <code className="font-mono text-sm font-semibold text-ink">{v}</code>
                     </div>
                   ))}
                 </div>
               </div>
 
               <div className="lab-panel p-5">
-                <h3 className="mb-2 font-lab text-lg font-extrabold text-ink">Colours</h3>
-                <p className="text-ink/80">
+                <h3 className="mb-2 font-lab text-lg font-bold text-ink">Colours</h3>
+                <p className="text-ink-muted">
                   Anywhere a colour is asked for, any web colour works: a name like{' '}
                   <code className="rounded bg-ink/8 px-1 font-mono text-sm">"red"</code>, or a hex code like{' '}
                   <code className="rounded bg-ink/8 px-1 font-mono text-sm">"#FFB40A"</code>. A hex code is
@@ -1301,10 +1301,10 @@ def update():
                     ['#E63C22', 'danger'],
                     ['#0097F8', 'water'],
                   ].map(([hex, label]) => (
-                    <span key={hex} className="flex items-center gap-2 rounded-lg border-2 border-ink/12 bg-white px-2.5 py-1.5">
-                      <span className="h-4 w-4 rounded border border-ink/20" style={{ background: hex }} />
-                      <code className="font-mono text-xs font-bold text-ink">{hex}</code>
-                      <span className="text-xs text-ink/50">{label}</span>
+                    <span key={hex} className="flex items-center gap-2 rounded-md border border-line bg-white px-2.5 py-1.5">
+                      <span className="h-4 w-4 rounded border border-line" style={{ background: hex }} />
+                      <code className="font-mono text-xs font-semibold text-ink">{hex}</code>
+                      <span className="text-xs text-ink-muted">{label}</span>
                     </span>
                   ))}
                 </div>
@@ -1321,8 +1321,8 @@ def update():
             >
               {API_GROUPS.map((g) => (
                 <div key={g.id} className="lab-panel p-5">
-                  <h3 className="font-lab text-xl font-extrabold text-ink">{g.title}</h3>
-                  {g.blurb && <p className="mb-4 mt-1 text-sm text-ink/55">{g.blurb}</p>}
+                  <h3 className="font-lab text-xl font-bold text-ink">{g.title}</h3>
+                  {g.blurb && <p className="mb-4 mt-1 text-sm text-ink-muted">{g.blurb}</p>}
                   <ul className="space-y-2.5">
                     {g.items.map((it) => <ApiItem key={it.sig} {...it} forceOpen={printing} />)}
                   </ul>
@@ -1339,14 +1339,14 @@ def update():
               intro="No files to load and nothing to draw yourself. Every picture has a name you can type on any keyboard, and every sound is invented on the spot by the browser."
             >
               <div className="lab-panel p-5">
-                <h3 className="mb-1 font-lab text-lg font-extrabold text-ink">The picture pack</h3>
-                <p className="mb-3 text-ink/75">
+                <h3 className="mb-1 font-lab text-lg font-bold text-ink">The picture pack</h3>
+                <p className="mb-3 text-ink-muted">
                   Three ways of saying the same thing. Use the first one: it needs nothing but a keyboard.
                 </p>
                 <CodeBlock>{`Sprite("cat", x=100, y=100)     # the name, nothing to import
 Sprite(CAT, x=100, y=100)       # the constant: from stage import CAT
 Sprite("\u{1F431}", x=100, y=100)      # the emoji itself, if you can paste one`}</CodeBlock>
-                <p className="mt-3 text-ink/75">
+                <p className="mt-3 text-ink-muted">
                   Anything the pack does not recognise is drawn as it is, so plain text works too:{' '}
                   <code className="rounded bg-ink/8 px-1 font-mono text-sm">Sprite("1UP", color="#FFB40A")</code>.
                 </p>
@@ -1356,22 +1356,22 @@ Sprite("\u{1F431}", x=100, y=100)      # the emoji itself, if you can paste one`
               </div>
 
               <div className="lab-panel p-5">
-                <h3 className="mb-1 flex items-center gap-2 font-lab text-lg font-extrabold text-ink">
+                <h3 className="mb-1 flex items-center gap-2 font-lab text-lg font-bold text-ink">
                   <Volume2 className="h-5 w-5 text-pcb" /> The ten sounds
                 </h3>
-                <p className="mb-3 text-ink/75">
+                <p className="mb-3 text-ink-muted">
                   <code className="rounded bg-ink/8 px-1 font-mono text-sm">game.play("coin")</code>. Any
                   other name causes an error, so these ten are worth knowing by heart.
                 </p>
                 <ul className="grid gap-2 sm:grid-cols-2">
                   {SOUND_NOTES.map(([name, what]) => (
-                    <li key={name} className="flex items-start gap-3 rounded-xl border-2 border-ink/12 bg-paper p-2.5">
-                      <code className="shrink-0 rounded-md bg-ink px-2 py-1 font-mono text-xs font-bold text-signal">{name}</code>
-                      <span className="text-sm text-ink/70">{what}</span>
+                    <li key={name} className="flex items-start gap-3 rounded-md border border-line bg-surface-subtle p-2.5">
+                      <code className="shrink-0 rounded-sm bg-ink px-2 py-1 font-mono text-xs font-semibold text-signal">{name}</code>
+                      <span className="text-sm text-ink-muted">{what}</span>
                     </li>
                   ))}
                 </ul>
-                <p className="mt-3 text-sm text-ink/60">
+                <p className="mt-3 text-sm text-ink-muted">
                   A sound on every event is the single cheapest way to make a game feel finished. Catching,
                   losing, jumping, clicking a button: all of them deserve one.
                 </p>
@@ -1389,23 +1389,23 @@ Sprite("\u{1F431}", x=100, y=100)      # the emoji itself, if you can paste one`
               {RECIPES.map((r, i) => (
                 <div key={r.id} id={r.id} className="lab-panel scroll-mt-20 p-5">
                   <div className="mb-3 flex items-start gap-3">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 border-ink bg-signal font-lab text-sm font-extrabold text-ink">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-line bg-signal font-lab text-sm font-bold text-ink">
                       {i + 1}
                     </span>
                     <div>
-                      <h3 className="font-lab text-lg font-extrabold text-ink">{r.title}</h3>
-                      <p className="mt-1 text-ink/75"><strong>What it does.</strong> {r.does}</p>
-                      <p className="mt-1 leading-relaxed text-ink/75"><strong>How it works.</strong> {r.how}</p>
+                      <h3 className="font-lab text-lg font-bold text-ink">{r.title}</h3>
+                      <p className="mt-1 text-ink-muted"><strong>What it does.</strong> {r.does}</p>
+                      <p className="mt-1 leading-relaxed text-ink-muted"><strong>How it works.</strong> {r.how}</p>
                     </div>
                   </div>
                   <CodeBlock label="Complete program. Copy it, paste it, press Play.">{r.code}</CodeBlock>
                   <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                    <p className="flex gap-2 rounded-xl border-2 border-pcb/30 bg-pcb/5 p-3 text-sm text-ink/80">
+                    <p className="flex gap-2 rounded-md border border-pcb/30 bg-pcb/5 p-3 text-sm text-ink-muted">
                       <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-pcb" />
                       <span><strong>Try changing:</strong> {r.tweak}</span>
                     </p>
-                    <p className="flex gap-2 rounded-xl border-2 border-signal/50 bg-signal/10 p-3 text-sm text-ink/80">
-                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-ink/60" />
+                    <p className="flex gap-2 rounded-md border border-signal/50 bg-signal/10 p-3 text-sm text-ink-muted">
+                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-ink-muted" />
                       <span><strong>Watch out:</strong> {r.watch}</span>
                     </p>
                   </div>
@@ -1432,10 +1432,10 @@ Sprite("\u{1F431}", x=100, y=100)      # the emoji itself, if you can paste one`
                     >
                       <span className="min-w-0 flex-1">
                         <span className="ref-tag text-pcb">{g.teaches}</span>
-                        <span className="block font-lab text-lg font-extrabold text-ink">{g.title}</span>
-                        <span className="mt-0.5 block text-sm text-ink/65">{g.blurb}</span>
+                        <span className="block font-lab text-lg font-bold text-ink">{g.title}</span>
+                        <span className="mt-0.5 block text-sm text-ink-muted">{g.blurb}</span>
                       </span>
-                      <ChevronDown className={`no-print h-5 w-5 shrink-0 text-ink/50 transition-transform ${open ? 'rotate-180' : ''}`} />
+                      <ChevronDown className={`no-print h-5 w-5 shrink-0 text-ink-muted transition-transform ${open ? 'rotate-180' : ''}`} />
                     </button>
                     {open && (
                       <div className="px-5 pb-5">
@@ -1455,20 +1455,20 @@ Sprite("\u{1F431}", x=100, y=100)      # the emoji itself, if you can paste one`
               title="When it goes wrong"
               intro="Errors appear under the stage with your own line numbers. Here is what the twelve you will actually meet are telling you. An error is not a failure: it is the computer telling you exactly where to look."
             >
-              <div className="lab-panel divide-y-2 divide-ink/8 p-2">
+              <div className="lab-panel divide-y-2 divide-line p-2">
                 {ERRORS.map((e) => (
                   <div key={e.msg} className="p-3">
-                    <code className="block overflow-x-auto whitespace-pre-wrap rounded-lg bg-wire/10 px-3 py-2 font-mono text-xs font-bold text-wire">
+                    <code className="block overflow-x-auto whitespace-pre-wrap rounded-md bg-wire/10 px-3 py-2 font-mono text-xs font-semibold text-wire">
                       {e.msg}
                     </code>
-                    <p className="mt-2 text-ink/75"><strong>What it means.</strong> {e.means}</p>
-                    <p className="mt-1 text-ink/75"><strong>The fix.</strong> {e.fix}</p>
+                    <p className="mt-2 text-ink-muted"><strong>What it means.</strong> {e.means}</p>
+                    <p className="mt-1 text-ink-muted"><strong>The fix.</strong> {e.fix}</p>
                   </div>
                 ))}
               </div>
               <div className="lab-panel p-5">
-                <h3 className="mb-2 font-lab text-lg font-extrabold text-ink">How to debug anything</h3>
-                <ol className="space-y-2 text-ink/75">
+                <h3 className="mb-2 font-lab text-lg font-bold text-ink">How to debug anything</h3>
+                <ol className="space-y-2 text-ink-muted">
                   <li><strong>1.</strong> Read the LAST line of the error first. That is the actual complaint; everything above it is the route the computer took to get there.</li>
                   <li><strong>2.</strong> Find the line number it names. It is your file, so the line is on your screen.</li>
                   <li><strong>3.</strong> Look at the line above it too. An unclosed bracket or quote blames the line after itself.</li>
@@ -1489,28 +1489,28 @@ Sprite("\u{1F431}", x=100, y=100)      # the emoji itself, if you can paste one`
               <ol className="space-y-3">
                 {CONTEST_STEPS.map((s, i) => (
                   <li key={s.title} className="lab-panel flex gap-4 p-5">
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border-2 border-ink bg-signal font-lab font-extrabold text-ink">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md border border-line bg-signal font-lab font-bold text-ink">
                       {i + 1}
                     </span>
                     <div>
-                      <h3 className="font-lab font-extrabold text-ink">{s.title}</h3>
-                      <p className="mt-1 leading-relaxed text-ink/75">{s.body}</p>
+                      <h3 className="font-lab font-bold text-ink">{s.title}</h3>
+                      <p className="mt-1 leading-relaxed text-ink-muted">{s.body}</p>
                     </div>
                   </li>
                 ))}
               </ol>
 
               <div className="lab-panel p-5">
-                <h3 className="mb-1 flex items-center gap-2 font-lab text-lg font-extrabold text-ink">
+                <h3 className="mb-1 flex items-center gap-2 font-lab text-lg font-bold text-ink">
                   <ListChecks className="h-5 w-5 text-pcb" /> The checklist before you submit
                 </h3>
-                <p className="mb-3 text-ink/75">
+                <p className="mb-3 text-ink-muted">
                   A plain game that ticks all of these beats an ambitious one that crashes. Every time.
                 </p>
                 <ul className="space-y-2">
                   {CHECKLIST.map((c) => (
-                    <li key={c} className="flex items-start gap-2.5 rounded-xl border-2 border-ink/12 bg-paper p-2.5 text-ink/80">
-                      <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border-2 border-ink/40" />
+                    <li key={c} className="flex items-start gap-2.5 rounded-md border border-line bg-surface-subtle p-2.5 text-ink-muted">
+                      <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border border-line" />
                       {c}
                     </li>
                   ))}
@@ -1518,7 +1518,7 @@ Sprite("\u{1F431}", x=100, y=100)      # the emoji itself, if you can paste one`
               </div>
 
               <div className="lab-panel p-5">
-                <h3 className="mb-2 font-lab text-lg font-extrabold text-ink">How to spend the clock</h3>
+                <h3 className="mb-2 font-lab text-lg font-bold text-ink">How to spend the clock</h3>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {[
                     ['First tenth', 'Read the brief twice. Pick one idea small enough that you would bet on finishing it. Write it down in a comment at the top.'],
@@ -1526,13 +1526,13 @@ Sprite("\u{1F431}", x=100, y=100)      # the emoji itself, if you can paste one`
                     ['Next quarter', 'Make it feel good: sounds, a shake, a title, colours, difficulty that climbs. This is where the marks are.'],
                     ['Last tenth', 'Stop adding. Play it three times from a fresh Play. Fix anything that errors, delete stray prints, check it against the checklist.'],
                   ].map(([when, what]) => (
-                    <div key={when} className="rounded-xl border-2 border-ink/12 bg-paper p-4">
+                    <div key={when} className="rounded-md border border-line bg-surface-subtle p-4">
                       <p className="ref-tag text-pcb">{when}</p>
-                      <p className="mt-1 text-sm leading-relaxed text-ink/75">{what}</p>
+                      <p className="mt-1 text-sm leading-relaxed text-ink-muted">{what}</p>
                     </div>
                   ))}
                 </div>
-                <p className="mt-4 text-ink/75">
+                <p className="mt-4 text-ink-muted">
                   One more piece of advice, worth more than the rest: <strong>keep the game running at all
                   times</strong>. Never leave the code in a half-finished state you cannot press Play on. If
                   the clock runs out mid-idea, whatever is saved is your entry, and a working small game
@@ -1552,7 +1552,7 @@ Sprite("\u{1F431}", x=100, y=100)      # the emoji itself, if you can paste one`
               <div className="lab-panel p-5">
                 <button
                   onClick={() => setShowSource((s) => !s)}
-                  className="no-print lab-btn flex items-center gap-2 rounded-xl border-2 border-ink bg-signal px-4 py-2.5 font-extrabold text-ink"
+                  className="no-print lab-btn flex items-center gap-2 rounded-md bg-pcb px-4 py-2.5 font-semibold text-white hover:bg-primary-hover active:bg-primary-pressed"
                 >
                   <Code2 className="h-4 w-4" /> {showSource ? 'Hide stage.py' : 'Read stage.py'}
                 </button>
@@ -1565,19 +1565,19 @@ Sprite("\u{1F431}", x=100, y=100)      # the emoji itself, if you can paste one`
             </Section>
 
             <footer className="lab-panel flex flex-wrap items-center justify-between gap-4 p-5">
-              <p className="font-lab font-bold text-ink/70">
+              <p className="font-lab font-semibold text-ink-muted">
                 That is the whole library. Go and build something.
               </p>
               <div className="no-print flex flex-wrap gap-2">
                 <button
                   onClick={downloadPdf}
-                  className="lab-btn flex items-center gap-2 rounded-xl border-2 border-ink bg-white px-4 py-2.5 font-extrabold text-ink"
+                  className="lab-btn flex items-center gap-2 rounded-md border border-pcb bg-white px-4 py-2.5 font-semibold text-pcb hover:bg-primary-tint active:bg-primary-tint-pressed"
                 >
                   <Download className="h-4 w-4" /> Download as PDF
                 </button>
                 <Link
                   to="/contests"
-                  className="lab-btn flex items-center gap-2 rounded-xl border-2 border-ink bg-signal px-4 py-2.5 font-extrabold text-ink"
+                  className="lab-btn flex items-center gap-2 rounded-md bg-pcb px-4 py-2.5 font-semibold text-white hover:bg-primary-hover active:bg-primary-pressed"
                 >
                   <Trophy className="h-4 w-4" /> See the contests
                 </Link>

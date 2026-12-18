@@ -101,14 +101,14 @@ export default function ContestForm({ contest, onSave, onCancel }) {
     }
   };
 
-  const label = 'ref-tag mb-1.5 block text-ink/60';
-  const input = 'w-full rounded-xl border-2 border-ink/20 bg-white px-3 py-2.5 font-semibold text-ink outline-none focus:border-pcb';
+  const label = 'ref-tag mb-1.5 block text-ink-muted';
+  const input = 'w-full rounded-md border border-line bg-white px-3 py-2.5 font-medium text-ink outline-none focus:border-pcb';
 
   return (
     <form onSubmit={submit} className="lab-panel space-y-5 p-6">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-lab text-xl font-extrabold text-ink">{contest ? 'Edit contest' : 'New contest'}</h2>
-        <button type="button" onClick={onCancel} className="rounded-lg p-2 text-ink/40 hover:bg-ink/5 hover:text-ink" aria-label="Close">
+        <h2 className="font-lab text-xl font-bold text-ink">{contest ? 'Edit contest' : 'New contest'}</h2>
+        <button type="button" onClick={onCancel} className="rounded-md p-2 text-ink-faint hover:bg-primary-tint hover:text-ink" aria-label="Close">
           <X className="h-5 w-5" />
         </button>
       </div>
@@ -118,7 +118,7 @@ export default function ContestForm({ contest, onSave, onCancel }) {
         <input required maxLength={200} value={form.title} onChange={set('title')} className={input} placeholder="e.g. Space Jam: build an arcade shooter" />
       </label>
 
-      <fieldset className="rounded-xl border-2 border-ink/10 p-4">
+      <fieldset className="rounded-md border border-line p-4">
         <legend className={`${label} px-1`}>When it runs</legend>
         <div className="mb-3 flex flex-wrap gap-2">
           {[['schedule', 'Schedule it'], ['now', 'Start immediately']].map(([value, text]) => (
@@ -127,7 +127,7 @@ export default function ContestForm({ contest, onSave, onCancel }) {
               type="button"
               onClick={() => setMode(value)}
               aria-pressed={mode === value}
-              className={`lab-btn rounded-xl border-2 border-ink px-3 py-2 font-extrabold ${mode === value ? 'bg-signal text-ink' : 'bg-white text-ink/60'}`}
+              className={`lab-btn rounded-md border border-line px-3 py-2 font-bold ${mode === value ? 'bg-pcb text-white' : 'bg-white text-ink-muted'}`}
             >
               {text}
             </button>
@@ -142,7 +142,7 @@ export default function ContestForm({ contest, onSave, onCancel }) {
                 {DURATIONS.map((m) => <option key={m} value={m}>{fmtDuration(m)}</option>)}
               </select>
             </label>
-            <p className="mt-2 text-xs font-semibold text-ink/45">
+            <p className="mt-2 text-xs font-medium text-ink-faint">
               {contest ? 'Saving restarts the clock: ' : 'Saving opens it right away: '}
               students can open the brief as soon as you press save, and the editor locks {fmtDuration(minutes)} later.
               You can still add or take off minutes from the contest list.
@@ -158,7 +158,7 @@ export default function ContestForm({ contest, onSave, onCancel }) {
               <span className={label}>Ends</span>
               <input required type="datetime-local" value={form.end_at} onChange={set('end_at')} className={input} />
             </label>
-            <p className="-mt-2 text-xs font-semibold text-ink/45 sm:col-span-2">
+            <p className="-mt-2 text-xs font-medium text-ink-faint sm:col-span-2">
               Times are in your timezone ({TIMEZONE}). Students see them in theirs.
               {windowLength(form.start_at, form.end_at) && ` Window: ${windowLength(form.start_at, form.end_at)}.`}
             </p>
@@ -193,28 +193,28 @@ export default function ContestForm({ contest, onSave, onCancel }) {
         />
       </label>
 
-      <label className="flex items-center gap-3 font-bold text-ink">
+      <label className="flex items-center gap-3 font-semibold text-ink">
         <input type="checkbox" checked={!!form.invite_only} onChange={set('invite_only')} className="h-5 w-5 accent-pcb" />
-        Invite only <span className="font-semibold text-ink/50">(only the emails on the invite list can see or enter it)</span>
+        Invite only <span className="font-medium text-ink-muted">(only the emails on the invite list can see or enter it)</span>
       </label>
       {form.invite_only && !contest && (
-        <p className="-mt-3 text-xs font-semibold text-ink/45">
+        <p className="-mt-3 text-xs font-medium text-ink-faint">
           Save the contest first, then add emails from the Invites button on its row.
         </p>
       )}
 
-      <label className="flex items-center gap-3 font-bold text-ink">
+      <label className="flex items-center gap-3 font-semibold text-ink">
         <input type="checkbox" checked={!!form.results_published} onChange={set('results_published')} className="h-5 w-5 accent-pcb" />
-        Results published <span className="font-semibold text-ink/50">(students can see scores and the leaderboard)</span>
+        Results published <span className="font-medium text-ink-muted">(students can see scores and the leaderboard)</span>
       </label>
 
-      {error && <p className="font-bold text-wire">{error}</p>}
+      {error && <p className="font-semibold text-wire">{error}</p>}
 
       <div className="flex justify-end gap-3">
-        <button type="button" onClick={onCancel} className="lab-btn rounded-xl border-2 border-ink bg-white px-4 py-2.5 font-extrabold text-ink">
+        <button type="button" onClick={onCancel} className="lab-btn rounded-md border border-pcb bg-white px-4 py-2.5 font-semibold text-pcb hover:bg-primary-tint active:bg-primary-tint-pressed">
           Cancel
         </button>
-        <button type="submit" disabled={saving} className="lab-btn flex items-center gap-2 rounded-xl border-2 border-ink bg-signal px-4 py-2.5 font-extrabold text-ink disabled:opacity-60">
+        <button type="submit" disabled={saving} className="lab-btn flex items-center gap-2 rounded-md bg-pcb px-4 py-2.5 font-semibold text-white disabled:opacity-60 hover:bg-primary-hover active:bg-primary-pressed">
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} Save contest
         </button>
       </div>

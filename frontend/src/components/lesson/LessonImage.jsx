@@ -37,8 +37,8 @@ function Shot({ shot, ratio }) {
   return (
     <figure className="m-0">
       <div
-        className={`relative overflow-hidden rounded-xl border-2 ${
-          loaded ? 'border-ink bg-well' : 'border-dashed border-ink/30 bg-paper/50'
+        className={`relative overflow-hidden rounded-md border ${
+          loaded ? 'border-line bg-well' : 'border-dashed border-line bg-surface-subtle'
         }`}
         style={{ aspectRatio: shot.ratio || ratio || '16 / 9' }}
       >
@@ -64,7 +64,7 @@ function Shot({ shot, ratio }) {
             {/* Clamped so a long brief can't overflow a square frame; the title
                 above keeps the rest reachable, and docs/robotics-images.md has
                 the full list. */}
-            <p className="line-clamp-5 text-sm font-bold leading-snug text-ink/60">
+            <p className="line-clamp-5 text-sm font-semibold leading-snug text-ink-muted">
               {shot.want || 'Photograph to be added'}
             </p>
           </div>
@@ -74,16 +74,16 @@ function Shot({ shot, ratio }) {
       {/* The path sits outside the frame: inside it, a long one gets clipped by
           the reserved aspect ratio. It disappears once the photo is in place. */}
       {!loaded && shot.src && (
-        <p className="mt-1.5 break-all font-mono-lab text-[10px] leading-snug text-ink/40">
+        <p className="mt-1.5 break-all font-mono-lab text-[10px] leading-snug text-ink-faint">
           {shot.src}
         </p>
       )}
 
       {(shot.caption || shot.credit) && (
-        <figcaption className="mt-2 text-sm text-ink/60">
+        <figcaption className="mt-2 text-sm text-ink-muted">
           {shot.caption}
           {shot.credit && (
-            <span className="ml-1 text-ink/40">
+            <span className="ml-1 text-ink-faint">
               {shot.caption ? '· ' : ''}
               {shot.credit}
             </span>
@@ -110,7 +110,7 @@ export default function LessonImage({ block }) {
     return (
       <div>
         {block.value && (
-          <p className="mb-3 font-lab text-sm font-bold uppercase tracking-wide text-pcb">
+          <p className="mb-3 font-lab text-sm font-semibold uppercase tracking-wide text-pcb">
             {block.value}
           </p>
         )}

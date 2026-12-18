@@ -37,15 +37,15 @@ export default function ReturnVsPrint() {
   screenLines.push(v.holds(n));
 
   return (
-    <div className="my-8 overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-[4px_4px_0_rgba(27,27,27,0.9)] [container-type:inline-size]">
-      <div className="border-b-2 border-ink bg-pcb px-4 py-3">
-        <span className="font-lab text-sm font-bold text-white">Return or Print</span>
+    <div className="my-8 overflow-hidden rounded-lg border border-line bg-white [container-type:inline-size]">
+      <div className="border-b border-line bg-pcb px-4 py-3">
+        <span className="font-lab text-sm font-semibold text-white">Return or Print</span>
       </div>
 
       <div className="p-5">
         <div className="mb-5 grid grid-cols-1 gap-4 @min-[28rem]:grid-cols-2">
           <div>
-            <p className="ref-tag mb-1 text-ink/55">the function uses</p>
+            <p className="ref-tag mb-1 text-ink-muted">the function uses</p>
             <div className="grid grid-cols-2 gap-2">
               {['return', 'print'].map((m) => {
                 const active = m === mode;
@@ -54,31 +54,31 @@ export default function ReturnVsPrint() {
                     key={m}
                     onClick={() => setMode(m)}
                     aria-pressed={active}
-                    className={`flex h-[3.25rem] items-center justify-center rounded-xl border-2 transition-colors ${
+                    className={`flex h-[3.25rem] items-center justify-center rounded-md border transition-colors ${
                       active
-                        ? 'border-ink bg-ink text-white'
-                        : 'border-ink/25 bg-white text-ink hover:border-ink hover:bg-paper'
+                        ? 'border-line bg-ink text-white'
+                        : 'border-line bg-white text-ink hover:border-line hover:bg-surface-subtle'
                     }`}
                   >
-                    <span className="font-mono-lab text-base font-extrabold leading-none">{m}</span>
+                    <span className="font-mono-lab text-base font-bold leading-none">{m}</span>
                   </button>
                 );
               })}
             </div>
           </div>
           <div>
-            <p className="ref-tag mb-1 text-ink/55">the number you send in</p>
+            <p className="ref-tag mb-1 text-ink-muted">the number you send in</p>
             <input
               type="number"
               value={n}
               onChange={(e) => setN(Number(e.target.value) || 0)}
               aria-label="the number you send in"
-              className="h-[3.25rem] w-full rounded-xl border-2 border-ink bg-paper px-3 text-center font-mono-lab text-xl font-extrabold text-ink outline-none [-moz-appearance:textfield] focus:bg-white [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+              className="h-[3.25rem] w-full rounded-sm border border-line bg-white px-3 text-center font-mono-lab text-xl font-bold text-ink outline-none [-moz-appearance:textfield] focus:bg-white [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
             />
           </div>
         </div>
 
-        <pre className="mb-5 overflow-x-auto rounded-xl border-2 border-ink bg-well px-4 py-4 font-mono-lab text-sm leading-relaxed text-white/90">
+        <pre className="mb-5 overflow-x-auto rounded-md border border-line bg-well px-4 py-4 font-mono-lab text-sm leading-relaxed text-white/90">
 {`${v.def}
 
 answer = double(${n})
@@ -87,20 +87,20 @@ print(answer)`}
 
         <div className="grid grid-cols-1 gap-4 @min-[30rem]:grid-cols-2">
           <div>
-            <p className="ref-tag mb-1 text-ink/55">on the screen</p>
-            <pre className="min-h-24 overflow-x-auto rounded-xl border-2 border-ink bg-well px-4 py-3 font-mono-lab text-sm leading-relaxed text-signal">
+            <p className="ref-tag mb-1 text-ink-muted">on the screen</p>
+            <pre className="min-h-24 overflow-x-auto rounded-md border border-line bg-well px-4 py-3 font-mono-lab text-sm leading-relaxed text-signal">
 {screenLines.join('\n')}
             </pre>
           </div>
           <div>
-            <p className="ref-tag mb-1 text-ink/55">what answer holds</p>
+            <p className="ref-tag mb-1 text-ink-muted">what answer holds</p>
             <div
-              className={`flex min-h-24 flex-col items-center justify-center rounded-xl border-2 border-ink px-4 py-3 text-center ${
+              className={`flex min-h-24 flex-col items-center justify-center rounded-md border border-line px-4 py-3 text-center ${
                 mode === 'return' ? 'bg-mint/20' : 'bg-wire/15'
               }`}
             >
-              <p className="font-mono-lab text-3xl font-extrabold leading-none text-ink">{v.holds(n)}</p>
-              <p className="ref-tag mt-2 text-ink/55">
+              <p className="font-mono-lab text-3xl font-bold leading-none text-ink">{v.holds(n)}</p>
+              <p className="ref-tag mt-2 text-ink-muted">
                 {mode === 'return' ? 'a real number you can reuse' : 'nothing came back'}
               </p>
             </div>
@@ -108,11 +108,11 @@ print(answer)`}
         </div>
 
         {/* The follow-up line is where the two versions stop looking the same. */}
-        <div className="mt-4 rounded-xl border-2 border-ink bg-paper px-4 py-3">
-          <p className="ref-tag mb-2 text-ink/55">now try to use the answer again</p>
-          <code className="font-mono-lab text-sm font-extrabold text-ink">print(answer * 10)</code>
+        <div className="mt-4 rounded-md border border-line bg-surface-subtle px-4 py-3">
+          <p className="ref-tag mb-2 text-ink-muted">now try to use the answer again</p>
+          <code className="font-mono-lab text-sm font-bold text-ink">print(answer * 10)</code>
           <p
-            className={`mt-2 font-mono-lab text-sm font-extrabold ${
+            className={`mt-2 font-mono-lab text-sm font-bold ${
               v.reuse ? 'text-mint-deep' : 'text-wire'
             }`}
           >
@@ -120,7 +120,7 @@ print(answer)`}
           </p>
         </div>
 
-        <p className="mt-4 text-sm font-medium leading-relaxed text-ink/70">{v.note}</p>
+        <p className="mt-4 text-sm font-normal leading-relaxed text-ink-muted">{v.note}</p>
       </div>
     </div>
   );

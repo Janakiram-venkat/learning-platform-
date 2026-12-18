@@ -19,7 +19,7 @@ export default function PickStage({ stage, onComplete }) {
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {stage.items.map((it) => {
           const isSel = !!selected[it.id];
-          let ring = isSel ? 'border-pcb bg-pcb/8 ring-2 ring-pcb/30' : 'border-ink/15 bg-white hover:border-ink/15';
+          let ring = isSel ? 'border-pcb bg-pcb/8 ring-2 ring-pcb/30' : 'border-line bg-white hover:border-line';
           if (checked) {
             const right = isSel === it.isAI;
             ring = right
@@ -30,10 +30,10 @@ export default function PickStage({ stage, onComplete }) {
             <button
               key={it.id}
               onClick={() => toggle(it.id)}
-              className={`relative flex flex-col items-center gap-2 rounded-2xl border-2 p-4 text-center transition-all active:scale-95 ${ring}`}
+              className={`relative flex flex-col items-center gap-2 rounded-lg border p-4 text-center transition-all active:scale-95 ${ring}`}
             >
               <span className="text-4xl">{it.emoji}</span>
-              <span className="text-sm font-bold text-ink/75">{it.label}</span>
+              <span className="text-sm font-semibold text-ink-muted">{it.label}</span>
               {checked && (
                 <span className="absolute right-1.5 top-1.5">
                   {isSel === it.isAI
@@ -49,7 +49,7 @@ export default function PickStage({ stage, onComplete }) {
       {checked && (
         <ul className="mt-5 space-y-2 animate-slide-up">
           {stage.items.filter((it) => it.isAI !== !!selected[it.id]).length === 0 ? (
-            <li className="rounded-xl bg-pcb/10 p-3 text-sm font-bold text-pcb ring-1 ring-pcb/20">
+            <li className="rounded-md bg-pcb/10 p-3 text-sm font-semibold text-pcb ring-1 ring-pcb/20">
               Perfect! You spotted every AI-powered device. 🎉
             </li>
           ) : (
@@ -57,7 +57,7 @@ export default function PickStage({ stage, onComplete }) {
               const right = !!selected[it.id] === it.isAI;
               if (right) return null;
               return (
-                <li key={it.id} className="rounded-xl bg-signal/15 p-3 text-sm text-ink ring-1 ring-ink/15">
+                <li key={it.id} className="rounded-md bg-signal/15 p-3 text-sm text-ink ring-1 ring-line">
                   <b>{it.emoji} {it.label}:</b> {it.isAI ? stage.feedback.correct : stage.feedback.incorrect}
                 </li>
               );
@@ -69,7 +69,7 @@ export default function PickStage({ stage, onComplete }) {
       {!checked ? (
         <button
           onClick={() => setChecked(true)}
-          className="mt-6 w-full rounded-2xl bg-ink px-6 py-3.5 font-extrabold text-white shadow-md transition-transform hover:bg-pcb active:scale-95"
+          className="mt-6 w-full rounded-lg bg-pcb px-6 py-3.5 font-semibold text-white transition-transform hover:bg-primary-hover active:scale-95 active:bg-primary-pressed"
         >
           Check My Picks
         </button>
@@ -78,7 +78,7 @@ export default function PickStage({ stage, onComplete }) {
       ) : (
         <button
           onClick={() => { setChecked(false); setSelected({}); }}
-          className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-wire px-6 py-3 font-bold text-white transition-colors hover:bg-wire/85"
+          className="mt-6 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-line bg-wire px-6 py-3 font-semibold text-white transition-colors hover:bg-wire/85"
         >
           <RotateCcw className="h-5 w-5" /> Try Again
         </button>

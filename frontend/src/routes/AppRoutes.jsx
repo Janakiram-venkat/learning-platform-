@@ -41,7 +41,7 @@ const WebDevCheckerSelfTest = import.meta.env.DEV
 
 function RouteFallback() {
   return (
-    <div className="flex flex-1 items-center justify-center bg-paper py-24 font-lab font-bold text-ink/60">
+    <div className="flex flex-1 items-center justify-center bg-paper py-24 font-lab font-semibold text-ink-muted">
       Loading…
     </div>
   );

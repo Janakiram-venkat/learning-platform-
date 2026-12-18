@@ -23,19 +23,19 @@ export default function QuizStage({ stage, onComplete }) {
     <div ref={quizTopRef} className="scroll-mt-24">
       <ul className="space-y-6">
         {stage.questions.map((q, qi) => (
-          <li key={qi} className="rounded-2xl border border-ink/15 bg-white p-4 shadow-sm">
-            <p className="mb-3 font-bold text-ink">{qi + 1}. {q.q}</p>
+          <li key={qi} className="rounded-lg border border-line bg-white p-4 shadow-sm">
+            <p className="mb-3 font-semibold text-ink">{qi + 1}. {q.q}</p>
             <div className="space-y-2">
               {q.options.map((opt, oi) => {
                 const chosen = answers[qi] === oi;
-                let cls = chosen ? 'border-pcb bg-pcb/8' : 'border-ink/15 hover:bg-paper';
+                let cls = chosen ? 'border-pcb bg-pcb/8' : 'border-line hover:bg-surface-subtle';
                 if (graded) {
                   if (oi === q.answer) cls = 'border-pcb bg-pcb/10';
                   else if (chosen) cls = 'border-wire bg-wire/8';
-                  else cls = 'border-ink/15 opacity-70';
+                  else cls = 'border-line opacity-70';
                 }
                 return (
-                  <label key={oi} className={`flex items-center gap-3 rounded-xl border-2 p-3 transition-colors ${graded ? 'cursor-default' : 'cursor-pointer'} ${cls}`}>
+                  <label key={oi} className={`flex items-center gap-3 rounded-md border p-3 transition-colors ${graded ? 'cursor-default' : 'cursor-pointer'} ${cls}`}>
                     <input
                       type="radio"
                       name={`q${qi}`}
@@ -44,7 +44,7 @@ export default function QuizStage({ stage, onComplete }) {
                       disabled={graded}
                       onChange={() => setAnswers((p) => ({ ...p, [qi]: oi }))}
                     />
-                    <span className="flex-1 font-medium text-ink">{opt}</span>
+                    <span className="flex-1 font-normal text-ink">{opt}</span>
                     {graded && oi === q.answer && <CheckCircle2 className="h-5 w-5 shrink-0 text-pcb" />}
                     {graded && chosen && oi !== q.answer && <XCircle className="h-5 w-5 shrink-0 text-wire" />}
                   </label>
@@ -52,7 +52,7 @@ export default function QuizStage({ stage, onComplete }) {
               })}
             </div>
             {graded && q.explain && (
-              <p className="mt-3 flex items-start gap-2 rounded-xl bg-pcb/8 p-3 text-sm font-medium text-ink ring-1 ring-pcb/20">
+              <p className="mt-3 flex items-start gap-2 rounded-md bg-pcb/8 p-3 text-sm font-normal text-ink ring-1 ring-pcb/20">
                 <Lightbulb className="mt-0.5 h-4 w-4 shrink-0" /> {q.explain}
               </p>
             )}
@@ -64,19 +64,19 @@ export default function QuizStage({ stage, onComplete }) {
         <button
           onClick={() => setGraded(true)}
           disabled={!allAnswered}
-          className="mt-6 w-full rounded-2xl bg-ink px-6 py-3.5 font-extrabold text-white shadow-md transition-transform enabled:hover:bg-pcb active:scale-95 disabled:opacity-40"
+          className="mt-6 w-full rounded-lg bg-pcb px-6 py-3.5 font-semibold text-white transition-transform enabled:hover:bg-primary-hover active:scale-95 disabled:opacity-40 active:bg-primary-pressed"
         >
           {allAnswered ? 'Submit Assessment' : 'Answer every question to submit'}
         </button>
       ) : passed ? (
         <>
-          <p className="mt-6 flex items-center justify-center gap-2 rounded-xl bg-pcb/10 p-3 text-lg font-extrabold text-pcb ring-1 ring-pcb/20">
+          <p className="mt-6 flex items-center justify-center gap-2 rounded-md bg-pcb/10 p-3 text-lg font-bold text-pcb ring-1 ring-pcb/20">
             <Trophy className="h-5 w-5" /> Score: {score}/{stage.questions.length}. You passed!
           </p>
           {!allCorrect && (
             <button
               onClick={retry}
-              className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-wire/10 px-6 py-3 font-bold text-ink transition-colors hover:bg-wire/15"
+              className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-lg border border-line bg-wire/10 px-6 py-3 font-semibold text-ink transition-colors hover:bg-wire/15"
             >
               <RotateCcw className="h-5 w-5" /> Try Again for a Perfect Score
             </button>
@@ -85,12 +85,12 @@ export default function QuizStage({ stage, onComplete }) {
         </>
       ) : (
         <div className="mt-6 animate-slide-up">
-          <p className="mb-3 rounded-xl bg-signal/15 p-3 text-center text-sm font-bold text-ink ring-1 ring-ink/15">
+          <p className="mb-3 rounded-md bg-signal/15 p-3 text-center text-sm font-semibold text-ink ring-1 ring-line">
             You scored {score}/{stage.questions.length}. You need {Math.ceil((stage.pass ?? 0.8) * stage.questions.length)} to pass: read the notes and retry!
           </p>
           <button
             onClick={retry}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-wire px-6 py-3 font-bold text-white transition-colors hover:bg-wire/85"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-line bg-wire px-6 py-3 font-semibold text-white transition-colors hover:bg-wire/85"
           >
             <RotateCcw className="h-5 w-5" /> Try Again
           </button>

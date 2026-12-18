@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Lock, Sparkles } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import SignInModal from './SignInModal';
-import logo from '../../assets/pocketlab-reversed.png';
+import logo from '../../assets/pocketlab.png';
 
 /**
  * Gates a route behind a signed-in account.
@@ -27,7 +27,7 @@ export default function RequireAuth({ children }) {
   // Still confirming a stored token — don't flash the gate at a signed-in user.
   if (loading) {
     return (
-      <div className="flex flex-1 items-center justify-center bg-paper py-24 font-lab font-bold text-ink/60">
+      <div className="flex flex-1 items-center justify-center bg-paper py-24 font-lab font-semibold text-ink-muted">
         Loading…
       </div>
     );
@@ -37,38 +37,32 @@ export default function RequireAuth({ children }) {
 
   return (
     <div className="flex flex-1 items-center justify-center bg-paper px-6 py-20">
-      <div className="relative w-full max-w-md overflow-hidden rounded-[2rem] border-2 border-ink bg-white text-center shadow-xl">
+      <div className="relative w-full max-w-md overflow-hidden rounded-lg border border-line bg-white text-center">
         <div
-          className="relative overflow-hidden border-b-2 border-ink bg-pcb px-8 pb-8 pt-7"
-          style={{
-            backgroundImage:
-              'linear-gradient(rgba(255,255,255,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.12) 1px,transparent 1px)',
-            backgroundSize: '26px 26px',
-          }}
-        >
-          <img src={logo} alt="Pocket Lab" className="mx-auto mb-3 h-11 w-auto drop-shadow-lg" />
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border-2 border-ink bg-signal">
+          className="relative overflow-hidden border-b border-line bg-white px-8 pb-8 pt-7">
+          <img src={logo} alt="Pocket Lab" className="mx-auto mb-3 h-11 w-auto" />
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-line bg-signal">
             <Lock className="h-6 w-6 text-ink" strokeWidth={2.5} />
           </span>
         </div>
 
         <div className="px-8 pb-8 pt-6">
-          <h1 className="font-lab text-2xl font-bold text-ink">Members only ⚡</h1>
-          <p className="mt-2 text-sm font-semibold text-secondary">
+          <h1 className="font-lab text-2xl font-semibold text-ink">Members only ⚡</h1>
+          <p className="mt-2 text-sm font-medium text-ink-muted">
             Sign in to open this course: it&apos;s free, and it keeps your XP, badges
             and progress saved wherever you learn.
           </p>
 
           <button
             onClick={() => setDismissed(false)}
-            className="lab-btn mt-6 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-ink bg-signal py-3.5 font-extrabold text-ink"
+            className="lab-btn mt-6 flex w-full items-center justify-center gap-2 rounded-md bg-pcb py-3.5 font-semibold text-white hover:bg-primary-hover active:bg-primary-pressed"
           >
             <Sparkles className="h-5 w-5" /> Sign in to continue
           </button>
 
           <Link
             to="/"
-            className="mt-4 inline-block text-sm font-extrabold text-pcb transition-colors hover:text-ink"
+            className="mt-4 inline-block text-sm font-bold text-pcb transition-colors hover:text-ink"
           >
             Back to home
           </Link>

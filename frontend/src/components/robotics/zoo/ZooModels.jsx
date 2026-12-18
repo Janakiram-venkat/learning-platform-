@@ -33,7 +33,7 @@ import {
 /** Machined, unpainted metal — links, shafts, brackets. */
 const metal = () => ({ ...brushedAlu(), roughness: 0.35, metalness: 0.9, envMapIntensity: 1.2 });
 /** Matte dark plastic — housings, bases, anything not meant to be looked at. */
-const dark = () => ({ ...mouldedPlastic('#1B1B1B'), roughness: 0.72, metalness: 0.08 });
+const dark = () => ({ ...mouldedPlastic('#1A1A2E'), roughness: 0.72, metalness: 0.08 });
 /** Powder-coated steel in a given colour — the parts a factory painted. */
 const painted = (hex) => ({ ...paintedShell(hex), roughness: 0.55, metalness: 0.25 });
 /** Glossy moulded shell — medical and consumer robots, wiped-clean white. */
@@ -99,7 +99,7 @@ export function IndustrialArm({ t }) {
       </mesh>
       <mesh castShadow position={[0, 0.28, 0]}>
         <cylinderGeometry args={[0.16, 0.2, 0.34, 20]} />
-        <meshStandardMaterial {...painted('#FFB40A')} />
+        <meshStandardMaterial {...painted('#FFA90E')} />
       </mesh>
       {/* The workpiece the torch comes down onto: a mill-finish steel plate,
           shiny enough to throw the torch flare back up at the arm. */}
@@ -115,7 +115,7 @@ export function IndustrialArm({ t }) {
         <group ref={elbow} position={[ARM.upper, 0, 0]}>
           <mesh castShadow position={[ARM.fore / 2, 0, 0]}>
             <boxGeometry args={[0.38, 0.1, 0.12]} />
-            <meshStandardMaterial {...painted('#FFB40A')} />
+            <meshStandardMaterial {...painted('#FFA90E')} />
           </mesh>
           <mesh castShadow position={[ARM.fore, -0.04, 0]} rotation={[0, 0, Math.PI]}>
             <coneGeometry args={[0.055, 0.13, 14]} />
@@ -123,7 +123,7 @@ export function IndustrialArm({ t }) {
           </mesh>
           <mesh ref={spark} position={[ARM.fore, ARM.torchY, 0]}>
             <sphereGeometry args={[1, 12, 12]} />
-            <meshBasicMaterial color="#FFB40A" transparent opacity={0} toneMapped={false} />
+            <meshBasicMaterial color="#FFA90E" transparent opacity={0} toneMapped={false} />
           </mesh>
           <pointLight
             ref={flare}
@@ -177,7 +177,7 @@ export function SurgicalRobot({ t }) {
       </group>
       <mesh position={[0, 0.06, 0.42]}>
         <sphereGeometry args={[0.035, 12, 12]} />
-        <meshStandardMaterial color="#0097F8" emissive="#0097F8" emissiveIntensity={1.6} toneMapped={false} />
+        <meshStandardMaterial color="#029FEE" emissive="#029FEE" emissiveIntensity={1.6} toneMapped={false} />
       </mesh>
     </group>
   );
@@ -215,15 +215,15 @@ export function Humanoid({ t }) {
       </mesh>
       <mesh position={[0.09, 0.88, 0.13]}>
         <sphereGeometry args={[0.035, 12, 12]} />
-        <meshStandardMaterial color="#0097F8" emissive="#0097F8" emissiveIntensity={1.4} toneMapped={false} />
+        <meshStandardMaterial color="#029FEE" emissive="#029FEE" emissiveIntensity={1.4} toneMapped={false} />
       </mesh>
       <mesh position={[-0.09, 0.88, 0.13]}>
         <sphereGeometry args={[0.035, 12, 12]} />
-        <meshStandardMaterial color="#0097F8" emissive="#0097F8" emissiveIntensity={1.4} toneMapped={false} />
+        <meshStandardMaterial color="#029FEE" emissive="#029FEE" emissiveIntensity={1.4} toneMapped={false} />
       </mesh>
       <mesh castShadow position={[0, 0.55, 0]}>
         <boxGeometry args={[0.34, 0.42, 0.2]} />
-        <meshStandardMaterial {...painted('#5B0DA8')} />
+        <meshStandardMaterial {...painted('#5D06C4')} />
       </mesh>
       <mesh castShadow position={[-0.25, 0.55, 0]} rotation={[0, 0, 0.25]}>
         <boxGeometry args={[0.09, 0.36, 0.09]} />
@@ -334,7 +334,7 @@ export function MarsRover({ t }) {
             </mesh>
             <mesh position={[0.085, 0.22, 0]} rotation={[0, 0, Math.PI / 2]}>
               <cylinderGeometry args={[0.03, 0.03, 0.02, 14]} />
-              <meshStandardMaterial color="#0097F8" emissive="#0097F8" emissiveIntensity={1.2} toneMapped={false} />
+              <meshStandardMaterial color="#029FEE" emissive="#029FEE" emissiveIntensity={1.2} toneMapped={false} />
             </mesh>
           </group>
         </group>
@@ -405,11 +405,11 @@ export function BombDisposal({ t }) {
           </mesh>
           <mesh ref={jawA} castShadow position={[0.42, 0, 0.18]}>
             <boxGeometry args={[0.14, 0.04, 0.04]} />
-            <meshStandardMaterial {...painted('#FFB40A')} />
+            <meshStandardMaterial {...painted('#FFA90E')} />
           </mesh>
           <mesh ref={jawB} castShadow position={[0.42, 0, -0.18]}>
             <boxGeometry args={[0.14, 0.04, 0.04]} />
-            <meshStandardMaterial {...painted('#FFB40A')} />
+            <meshStandardMaterial {...painted('#FFA90E')} />
           </mesh>
         </group>
       </group>
@@ -464,11 +464,11 @@ export function VacuumRobot({ t }) {
     <group ref={body}>
       <mesh castShadow position={[0, 0.09, 0]}>
         <cylinderGeometry args={[0.42, 0.42, 0.14, 40]} />
-        <meshStandardMaterial {...gloss('#1B1B1B')} roughness={0.32} metalness={0.2} />
+        <meshStandardMaterial {...gloss('#1A1A2E')} roughness={0.32} metalness={0.2} />
       </mesh>
       <mesh position={[0, 0.17, 0]}>
         <cylinderGeometry args={[0.16, 0.16, 0.03, 28]} />
-        <meshStandardMaterial color="#0097F8" emissive="#0097F8" emissiveIntensity={0.7} toneMapped={false} />
+        <meshStandardMaterial color="#029FEE" emissive="#029FEE" emissiveIntensity={0.7} toneMapped={false} />
       </mesh>
       {/* Bumper ring — the thing that senses a chair leg. The Z spin is applied
           first (in the torus's own plane) to centre the arc on the front, then
@@ -481,7 +481,7 @@ export function VacuumRobot({ t }) {
         {[0, 1, 2].map((i) => (
           <mesh key={i} rotation={[0, (i * Math.PI * 2) / 3, 0]} position={[0.06, 0, 0]}>
             <boxGeometry args={[0.14, 0.012, 0.012]} />
-            <meshStandardMaterial color="#FFB40A" />
+            <meshStandardMaterial color="#FFA90E" />
           </mesh>
         ))}
       </group>
@@ -526,13 +526,13 @@ export function DeliveryBot({ t }) {
       <group ref={lid} position={[-0.37, 0.52, 0]}>
         <mesh castShadow position={[0.37, 0, 0]}>
           <boxGeometry args={[0.74, 0.05, 0.5]} />
-          <meshStandardMaterial {...painted('#5B0DA8')} />
+          <meshStandardMaterial {...painted('#5D06C4')} />
         </mesh>
       </group>
       {/* Sensor band */}
       <mesh position={[0.38, 0.36, 0]}>
         <boxGeometry args={[0.02, 0.09, 0.4]} />
-        <meshStandardMaterial color="#0097F8" emissive="#0097F8" emissiveIntensity={1.1} toneMapped={false} />
+        <meshStandardMaterial color="#029FEE" emissive="#029FEE" emissiveIntensity={1.1} toneMapped={false} />
       </mesh>
       <group ref={flag} position={[-0.3, 0.52, 0.2]}>
         <mesh position={[0, 0.16, 0]}>
@@ -541,7 +541,7 @@ export function DeliveryBot({ t }) {
         </mesh>
         <mesh position={[0.06, 0.28, 0]}>
           <boxGeometry args={[0.12, 0.08, 0.005]} />
-          <meshStandardMaterial color="#E63C22" />
+          <meshStandardMaterial color="#FE632A" />
         </mesh>
       </group>
       {/* Axles run across the bot, not along it — so rotation.y is the roll */}
@@ -622,7 +622,7 @@ export function Quadcopter({ t }) {
     <group ref={body} position={[0, 0.1, 0]}>
       <mesh castShadow>
         <boxGeometry args={[0.3, 0.1, 0.22]} />
-        <meshStandardMaterial {...painted('#5B0DA8')} />
+        <meshStandardMaterial {...painted('#5D06C4')} />
       </mesh>
       {/* Gimbal camera underneath */}
       <mesh castShadow position={[0.1, -0.09, 0]}>
@@ -675,7 +675,7 @@ export function Quadcopter({ t }) {
       ))}
       <mesh position={[0.16, 0, 0]}>
         <sphereGeometry args={[0.022, 10, 10]} />
-        <meshStandardMaterial color="#E63C22" emissive="#E63C22" emissiveIntensity={1.8} toneMapped={false} />
+        <meshStandardMaterial color="#FE632A" emissive="#FE632A" emissiveIntensity={1.8} toneMapped={false} />
       </mesh>
     </group>
   );

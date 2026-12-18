@@ -71,7 +71,7 @@ export default function FeedbackModal({ open, courseId, onClose }) {
       >
         <button
           onClick={close}
-          className="absolute right-4 top-4 text-ink/40 transition-colors hover:text-ink"
+          className="absolute right-4 top-4 text-ink-faint transition-colors hover:text-ink"
           aria-label="Close"
         >
           <X className="h-5 w-5" />
@@ -79,17 +79,17 @@ export default function FeedbackModal({ open, courseId, onClose }) {
 
         {done ? (
           <div className="py-6 text-center">
-            <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-2xl border-2 border-ink bg-signal shadow-lg animate-[badgePop_0.6s_cubic-bezier(0.34,1.56,0.64,1)_both]">
+            <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-lg border border-line bg-signal shadow-lg animate-[badgePop_0.6s_cubic-bezier(0.34,1.56,0.64,1)_both]">
               <Star className="h-10 w-10 fill-ink text-ink drop-shadow" />
             </div>
-            <h2 className="font-lab text-2xl font-extrabold text-ink">Thank you! 🎉</h2>
-            <p className="mt-1 text-ink/65">Your feedback helps us improve.</p>
+            <h2 className="font-lab text-2xl font-bold text-ink">Thank you! 🎉</h2>
+            <p className="mt-1 text-ink-muted">Your feedback helps us improve.</p>
           </div>
         ) : (
           <>
             <div className="mb-6 text-center">
-              <h2 className="font-lab text-xl font-extrabold text-ink">How's it going so far?</h2>
-              <p className="mt-1 text-sm text-ink/55">
+              <h2 className="font-lab text-xl font-bold text-ink">How's it going so far?</h2>
+              <p className="mt-1 text-sm text-ink-muted">
                 Rate the lessons and animations: your feedback shapes what's next.
               </p>
             </div>
@@ -116,30 +116,30 @@ export default function FeedbackModal({ open, courseId, onClose }) {
               ))}
             </div>
 
-            <label className="mb-1 block text-sm font-semibold text-ink/75">
-              Any suggestions or improvements? <span className="font-normal text-ink/40">(optional)</span>
+            <label className="mb-1 block text-sm font-medium text-ink-muted">
+              Any suggestions or improvements? <span className="font-normal text-ink-faint">(optional)</span>
             </label>
             <textarea
               value={comment}
               onChange={(e) => setComment(e.target.value)}
               rows={3}
               placeholder="Tell us what you loved or what we could do better…"
-              className="w-full resize-none rounded-xl border-2 border-ink/20 px-4 py-3 text-ink outline-none transition-colors focus:border-pcb focus:ring-2 focus:ring-pcb/20"
+              className="w-full resize-none rounded-md border border-line px-4 py-3 text-ink outline-none transition-colors focus:border-pcb focus:ring-2 focus:ring-pcb/20"
             />
 
-            {error && <p className="mt-3 text-sm font-medium text-wire">{error}</p>}
+            {error && <p className="mt-3 text-sm font-normal text-wire">{error}</p>}
 
             <div className="mt-5 flex items-center gap-3">
               <button
                 onClick={close}
-                className="flex-1 rounded-xl border-2 border-ink/20 py-3 font-bold text-ink/60 transition-colors hover:bg-ink/5"
+                className="flex-1 rounded-md border border-line py-3 font-semibold text-ink-muted transition-colors hover:bg-primary-tint"
               >
                 Maybe later
               </button>
               <button
                 onClick={handleSubmit}
                 disabled={submitting}
-                className="lab-btn flex-1 rounded-xl border-2 border-ink bg-pcb py-3 font-extrabold text-white disabled:opacity-60"
+                className="lab-btn flex-1 rounded-md border border-line bg-pcb py-3 font-bold text-white disabled:opacity-60"
               >
                 {submitting ? 'Sending…' : 'Submit'}
               </button>

@@ -19,8 +19,8 @@ function GearShape({ teeth, radius, color }) {
   }).join(' ') + ' Z';
   return (
     <g>
-      <path d={d} fill={color} stroke="#1B1B1B" strokeWidth="2" />
-      <circle r={radius * 0.28} fill="#1B1B1B" />
+      <path d={d} fill={color} stroke="#1A1A2E" strokeWidth="2" />
+      <circle r={radius * 0.28} fill="#1A1A2E" />
       <line x1={-radius * 0.7} y1="0" x2={radius * 0.7} y2="0" stroke="#F7F7F7" strokeWidth="2" />
     </g>
   );
@@ -53,14 +53,14 @@ export default function GearRatio({ block }) {
       <div className="p-4">
         <svg viewBox="0 0 260 200" className="mx-auto w-full max-w-[380px]">
           <g style={{ animation: `gearspinA 3s linear infinite` }}>
-            <GearShape teeth={teethA} radius={radiusA} color="#5B0DA8" />
+            <GearShape teeth={teethA} radius={radiusA} color="#5D06C4" />
           </g>
           <g style={{ animation: `gearspinB ${Math.abs(durB)}s linear infinite reverse` }}>
-            <GearShape teeth={teethB} radius={radiusB} color="#0097F8" />
+            <GearShape teeth={teethB} radius={radiusB} color="#029FEE" />
           </g>
         </svg>
 
-        <p className="mt-2 text-center font-mono-lab text-sm font-bold text-pcb">
+        <p className="mt-2 text-center font-mono-lab text-sm font-semibold text-pcb">
           {teethB > teethA
             ? `Small gear turns ${(teethB / teethA).toFixed(2)}× for every 1 turn of the big gear: more speed, less torque`
             : teethA > teethB
@@ -70,7 +70,7 @@ export default function GearRatio({ block }) {
 
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="block">
-            <span className="mb-1 flex justify-between text-xs font-bold uppercase tracking-wide text-ink/60">
+            <span className="mb-1 flex justify-between text-xs font-semibold uppercase tracking-wide text-ink-muted">
               <span>Driving gear teeth</span><span className="font-mono-lab text-pcb">{teethA}</span>
             </span>
             <input type="range" min="6" max="30" step="1" value={teethA}
@@ -78,7 +78,7 @@ export default function GearRatio({ block }) {
               className="h-2 w-full cursor-grab accent-pcb active:cursor-grabbing" />
           </label>
           <label className="block">
-            <span className="mb-1 flex justify-between text-xs font-bold uppercase tracking-wide text-ink/60">
+            <span className="mb-1 flex justify-between text-xs font-semibold uppercase tracking-wide text-ink-muted">
               <span>Driven gear teeth</span><span className="font-mono-lab text-pcb">{teethB}</span>
             </span>
             <input type="range" min="6" max="30" step="1" value={teethB}

@@ -18,7 +18,7 @@ const LENGTHS = [
   { value: '120', label: '2 hours' },
 ];
 
-const BTN = 'lab-btn flex items-center gap-1.5 rounded-xl border-2 border-ink px-3 py-2 font-extrabold disabled:opacity-50';
+const BTN = 'lab-btn flex items-center gap-1.5 rounded-md border border-line px-3 py-2 font-bold disabled:opacity-50';
 
 /**
  * The run-the-contest bar: open the doors, call time, hand out extra minutes,
@@ -52,8 +52,8 @@ export default function ContestControls({ contest, now, onChange, onError, compa
     <div className="flex flex-wrap items-center gap-2">
       {phase === 'live' && (
         <span
-          className={`flex items-center gap-1.5 rounded-lg border-2 border-ink px-2.5 py-1.5 font-lab text-sm font-extrabold tabular-nums ${
-            urgent ? 'animate-pulse bg-wire text-white' : 'bg-signal text-ink'
+          className={`flex items-center gap-1.5 rounded-md border border-line px-2.5 py-1.5 font-lab text-sm font-bold tabular-nums ${
+            urgent ? 'animate-pulse bg-wire text-white' : 'bg-pcb text-white'
           }`}
         >
           {formatRemaining(left)} left
@@ -76,7 +76,7 @@ export default function ContestControls({ contest, now, onChange, onError, compa
               value={length}
               onChange={(e) => setLength(e.target.value)}
               aria-label="How long the contest runs once started"
-              className="rounded-xl border-2 border-ink/20 bg-white px-2 py-2 text-sm font-bold text-ink/70 outline-none focus:border-pcb"
+              className="rounded-md border border-line bg-white px-2 py-2 text-sm font-semibold text-ink-muted outline-none focus:border-pcb"
             >
               {LENGTHS.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
             </select>
@@ -124,7 +124,7 @@ export default function ContestControls({ contest, now, onChange, onError, compa
         type="button"
         disabled={!!busy}
         onClick={run('results', () => adminContestService.setResults(contest.id, !contest.results_published))}
-        className={`${BTN} ${contest.results_published ? 'bg-white text-ink' : 'bg-signal text-ink'}`}
+        className={`${BTN} ${contest.results_published ? 'bg-white text-ink' : 'bg-pcb text-white'}`}
         title={contest.results_published ? 'Hide the leaderboard from students' : 'Let students see scores and the leaderboard'}
       >
         {icon('results', contest.results_published ? <EyeOff className="h-4 w-4" /> : <Trophy className="h-4 w-4" />)}

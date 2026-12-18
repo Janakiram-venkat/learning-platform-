@@ -324,8 +324,8 @@ export default function LessonPage() {
     closeCelebration(advance ? advanceToNext : undefined);
   };
 
-  if (loading) return <div className="flex-1 flex items-center justify-center bg-paper font-lab font-bold text-ink/60">Loading lesson…</div>;
-  if (!lesson) return <div className="flex-1 flex items-center justify-center bg-paper font-lab font-bold text-ink/60">Lesson not found.</div>;
+  if (loading) return <div className="flex-1 flex items-center justify-center bg-paper font-lab font-semibold text-ink-muted">Loading lesson…</div>;
+  if (!lesson) return <div className="flex-1 flex items-center justify-center bg-paper font-lab font-semibold text-ink-muted">Lesson not found.</div>;
 
   // No-code courses (e.g. AI Fundamentals) opt out of the Python editor panel
   // via "hasEditor": false in course.json. Coding courses default to showing it.
@@ -363,14 +363,14 @@ export default function LessonPage() {
       <SignInModal open={signInOpen} onClose={handleSignInClose} />
 
       {/* Mobile-only top bar to open the lesson list */}
-      <div className="flex items-center gap-3 border-b-2 border-ink/15 bg-paper px-4 py-3 lg:hidden">
+      <div className="flex items-center gap-3 border-b border-line bg-surface-subtle px-4 py-3 lg:hidden">
         <button
           onClick={() => setSidebarOpen(true)}
-          className="flex items-center gap-2 rounded-lg border-2 border-ink px-3 py-2 text-sm font-bold text-ink active:scale-95"
+          className="flex items-center gap-2 rounded-md border border-line px-3 py-2 text-sm font-semibold text-ink active:scale-95"
         >
           <Menu className="h-4 w-4" /> Lessons
         </button>
-        <span className="truncate text-sm font-semibold text-ink/55">{course?.title}</span>
+        <span className="truncate text-sm font-medium text-ink-muted">{course?.title}</span>
       </div>
 
       {/* Backdrop for the mobile drawer */}
@@ -389,7 +389,7 @@ export default function LessonPage() {
       >
         <button
           onClick={() => setSidebarOpen(false)}
-          className="absolute right-2 top-2 z-10 rounded-md p-1.5 text-ink/55 hover:bg-ink/10 lg:hidden"
+          className="absolute right-2 top-2 z-10 rounded-sm p-1.5 text-ink-muted hover:bg-primary-tint lg:hidden"
           aria-label="Close lessons"
         >
           <X className="h-5 w-5" />
@@ -421,10 +421,10 @@ export default function LessonPage() {
         style={lessonStyle}
         className="bench-grid min-w-0 flex-1 overflow-y-auto p-4 sm:p-8"
       >
-        <div className="mx-auto w-full max-w-[86rem] rounded-2xl border-2 border-ink bg-white p-5 shadow-[4px_4px_0_rgba(27,27,27,0.9)] [container-type:inline-size] sm:p-10">
-          <header className="mb-6 border-b-2 border-ink/10 pb-6 sm:mb-10">
-            <h1 className="font-lab mb-4 text-2xl font-extrabold tracking-tight text-ink sm:text-4xl">{lesson.title}</h1>
-            <p className="text-base text-ink/65 sm:text-lg">{lesson.description}</p>
+        <div className="mx-auto w-full max-w-[86rem] rounded-lg border border-line bg-white p-5 [container-type:inline-size] sm:p-10">
+          <header className="mb-6 border-b border-line pb-6 sm:mb-10">
+            <h1 className="font-lab mb-4 text-2xl font-bold tracking-tight text-ink sm:text-4xl">{lesson.title}</h1>
+            <p className="text-base text-ink-muted sm:text-lg">{lesson.description}</p>
           </header>
 
           {/* Tabbed lesson content. Content blocks are grouped into sections
@@ -437,16 +437,16 @@ export default function LessonPage() {
             // label so students see the shape: read → practice → check.
             const firstSpecial = sections.findIndex(s => s.kind === 'wrapup');
             return (
-              <div className="mb-6 flex flex-wrap items-center gap-2 border-b-2 border-ink/10 pb-3">
+              <div className="mb-6 flex flex-wrap items-center gap-2 border-b border-line pb-3">
                 {sections.map((s, i) => {
                   const active = i === activeTab;
                   const isWrapup = s.kind === 'wrapup';
                   let cls;
-                  if (isWrapup) cls = active ? 'bg-signal text-ink border-ink' : 'bg-white text-ink border-signal hover:bg-signal/15';
-                  else cls = active ? 'bg-ink text-white border-ink' : 'bg-white text-ink border-ink/25 hover:border-ink';
+                  if (isWrapup) cls = active ? 'bg-pcb text-white border-line' : 'bg-white text-ink border-signal hover:bg-primary-tint';
+                  else cls = active ? 'bg-ink text-white border-line' : 'bg-white text-ink border-line hover:border-line';
                   const tagCls = active
-                    ? (isWrapup ? 'text-ink/60' : 'text-white/70')
-                    : 'text-ink/45';
+                    ? (isWrapup ? 'text-ink-muted' : 'text-white/70')
+                    : 'text-ink-faint';
                   return (
                     <div key={i} className="flex items-center gap-2">
                       {firstSpecial > 0 && i === firstSpecial && (
@@ -454,7 +454,7 @@ export default function LessonPage() {
                       )}
                       <button
                         onClick={() => gotoTab(i)}
-                        className={`inline-flex items-center gap-2 rounded-lg border-2 px-4 py-2 font-lab font-extrabold text-sm transition-colors ${cls}`}
+                        className={`inline-flex items-center gap-2 rounded-md border px-4 py-2 font-lab font-bold text-sm transition-colors ${cls}`}
                       >
                         <span className={`ref-tag ${tagCls}`}>
                           {isWrapup ? 'DO' : String(i + 1).padStart(2, '0')}
@@ -472,16 +472,16 @@ export default function LessonPage() {
             {/* Practice tab — coding exercises */}
             {activeSection?.practice && (
               <section>
-                <h3 className="font-lab mb-1 text-xl font-extrabold text-ink">Try it yourself</h3>
-                <p className="mb-5 text-ink/60">Load the starter code, finish it in the editor, then press Run Code.</p>
+                <h3 className="font-lab mb-1 text-xl font-bold text-ink">Try it yourself</h3>
+                <p className="mb-5 text-ink-muted">Load the starter code, finish it in the editor, then press Run Code.</p>
                 <ol className="space-y-3">
                   {lesson.practice.map((p, i) => (
-                    <li key={p.id} className="flex flex-wrap items-start gap-4 rounded-xl border border-ink/15 bg-paper/60 p-4">
-                      <span className="font-mono-lab flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-bold text-white">{i + 1}</span>
+                    <li key={p.id} className="flex flex-wrap items-start gap-4 rounded-md border border-line bg-surface-subtle p-4">
+                      <span className="font-mono-lab flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-ink text-xs font-semibold text-white">{i + 1}</span>
                       <p className="min-w-0 flex-1 text-lg text-ink"><RichText value={p.question} /></p>
                       <button
                         onClick={() => handleTryCode(p.starterCode)}
-                        className="shrink-0 rounded-lg border-2 border-ink px-3 py-1.5 text-sm font-bold text-ink transition-colors hover:bg-ink hover:text-white"
+                        className="shrink-0 rounded-md border border-line px-3 py-1.5 text-sm font-semibold text-ink transition-colors hover:bg-primary-tint"
                       >
                         Load starter code
                       </button>
@@ -493,27 +493,27 @@ export default function LessonPage() {
 
             {/* Knowledge Check tab — quiz */}
             {activeSection?.quiz && (
-              <section className={activeSection.practice ? 'border-t-2 border-ink/10 pt-8' : ''}>
-                <h3 className="font-lab mb-1 text-xl font-extrabold text-ink">Check your understanding</h3>
-                <p className="mb-6 text-ink/60">Answer every question correctly to finish this lesson.</p>
+              <section className={activeSection.practice ? 'border-t border-line pt-8' : ''}>
+                <h3 className="font-lab mb-1 text-xl font-bold text-ink">Check your understanding</h3>
+                <p className="mb-6 text-ink-muted">Answer every question correctly to finish this lesson.</p>
                 <div className="space-y-8">
                   {lesson.quiz.map((q, qIdx) => {
                     const result = quizResult?.results?.[qIdx];
                     const graded = !!result;
                     return (
                       <div key={qIdx}>
-                        <p className="font-bold text-ink text-lg mb-4"><span className="font-mono-lab mr-2 text-ink/40">{qIdx + 1}.</span><RichText value={q.question} /></p>
+                        <p className="font-semibold text-ink text-lg mb-4"><span className="font-mono-lab mr-2 text-ink-faint">{qIdx + 1}.</span><RichText value={q.question} /></p>
                         <div className="grid grid-cols-1 items-start gap-3 @min-[68rem]:grid-cols-2">
                           {q.options.map((opt, oIdx) => {
                             const chosen = quizAnswers[qIdx] === oIdx;
-                            let cls = chosen ? 'border-pcb bg-pcb/8' : 'border-ink/15 hover:border-ink/40';
+                            let cls = chosen ? 'border-pcb bg-pcb/8' : 'border-line hover:border-line';
                             if (graded) {
                               if (oIdx === result.correctIndex) cls = 'border-pcb bg-pcb/10';
                               else if (chosen) cls = 'border-wire bg-wire/8';
-                              else cls = 'border-ink/15 opacity-70';
+                              else cls = 'border-line opacity-70';
                             }
                             return (
-                              <label key={oIdx} className={`flex items-center space-x-4 px-4 py-3 border-2 rounded-xl transition-colors cursor-pointer ${cls}`}>
+                              <label key={oIdx} className={`flex items-center space-x-4 px-4 py-3 border rounded-md transition-colors cursor-pointer ${cls}`}>
                                 <input
                                   type="radio"
                                   name={`quiz-${qIdx}`}
@@ -524,7 +524,7 @@ export default function LessonPage() {
                                     if (quizResult) setQuizResult(null);
                                   }}
                                 />
-                                <span className="text-ink font-medium flex-1"><RichText value={opt} /></span>
+                                <span className="text-ink font-normal flex-1"><RichText value={opt} /></span>
                                 {graded && oIdx === result.correctIndex && <CheckCircle2 className="w-5 h-5 text-pcb shrink-0" />}
                                 {graded && chosen && oIdx !== result.correctIndex && <XCircle className="w-5 h-5 text-wire shrink-0" />}
                               </label>
@@ -533,10 +533,10 @@ export default function LessonPage() {
                         </div>
 
                         {graded && (
-                          <div className={`mt-4 flex items-start gap-3 rounded-xl p-4 border-2 animate-slide-up ${result.correct ? 'bg-pcb/8 border-pcb/30 text-ink' : 'bg-signal/15 border-signal text-ink'}`}>
+                          <div className={`mt-4 flex items-start gap-3 rounded-md p-4 border animate-slide-up ${result.correct ? 'bg-pcb/8 border-pcb/30 text-ink' : 'bg-signal/15 border-signal text-ink'}`}>
                             <Lightbulb className="mt-0.5 h-5 w-5 shrink-0" />
-                            <p className="text-sm font-medium leading-relaxed">
-                              <span className="font-bold">{result.correct ? 'Correct! ' : 'Not quite. '}</span>
+                            <p className="text-sm font-normal leading-relaxed">
+                              <span className="font-semibold">{result.correct ? 'Correct! ' : 'Not quite. '}</span>
                               {q.explain ? <RichText value={q.explain} /> : (result.correct
                                 ? 'Nice work!'
                                 : `The right answer is "${q.options[result.correctIndex]}".`)}
@@ -547,15 +547,15 @@ export default function LessonPage() {
                     );
                   })}
 
-                  <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-ink/10 pt-6">
+                  <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
                     <button
                       onClick={handleQuizSubmit}
-                      className="lab-btn bg-pcb text-white border-2 border-ink px-8 py-3 rounded-xl font-extrabold"
+                      className="lab-btn bg-pcb text-white border border-line px-8 py-3 rounded-md font-bold"
                     >
                       {quizResult ? 'Submit Again' : 'Submit Quiz'}
                     </button>
                     {quizResult && (
-                      <span className={`font-lab font-extrabold flex items-center text-xl px-4 py-2 rounded-lg border-2 border-ink ${quizResult.score === quizResult.total ? 'text-ink bg-pcb/20' : 'text-ink bg-signal/25'}`}>
+                      <span className={`font-lab font-bold flex items-center text-xl px-4 py-2 rounded-md border border-line ${quizResult.score === quizResult.total ? 'text-ink bg-pcb/20' : 'text-ink bg-signal/25'}`}>
                         <CheckCircle2 className="w-6 h-6 mr-2" />
                         Score: {quizResult.score} / {quizResult.total}
                       </span>
@@ -572,28 +572,28 @@ export default function LessonPage() {
           </div>
 
           {sections.length > 1 && (
-            <div className="mb-16 flex items-center justify-between border-t-2 border-ink/10 pt-6">
+            <div className="mb-16 flex items-center justify-between border-t border-line pt-6">
               <button
                 onClick={() => gotoTab(Math.max(0, activeTab - 1))}
                 disabled={activeTab === 0}
-                className="inline-flex items-center gap-2 rounded-xl border-2 border-ink bg-white px-5 py-2.5 font-extrabold text-ink transition-colors hover:bg-pcb/10 disabled:cursor-not-allowed disabled:border-ink/20 disabled:text-ink/40"
+                className="inline-flex items-center gap-2 rounded-md border border-line bg-white px-5 py-2.5 font-bold text-ink transition-colors hover:bg-pcb/10 disabled:cursor-not-allowed disabled:border-line disabled:text-ink-faint"
               >
                 <ChevronLeft className="h-4 w-4" /> Previous
               </button>
-              <span className="ref-tag text-ink/55">
+              <span className="ref-tag text-ink-muted">
                 {activeTab + 1} / {sections.length}
               </span>
               <button
                 onClick={() => gotoTab(Math.min(sections.length - 1, activeTab + 1))}
                 disabled={activeTab === sections.length - 1}
-                className="inline-flex items-center gap-2 rounded-xl border-2 border-ink bg-ink px-5 py-2.5 font-extrabold text-white transition-colors hover:bg-pcb disabled:cursor-not-allowed disabled:border-ink/20 disabled:bg-ink/20 disabled:text-white/60"
+                className="inline-flex items-center gap-2 rounded-md bg-pcb px-5 py-2.5 font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:border-line disabled:bg-ink/20 disabled:text-white/60 active:bg-primary-pressed"
               >
                 Next <ChevronRight className="h-4 w-4" />
               </button>
             </div>
           )}
 
-          <div className="border-t-2 border-ink/10 pt-10 flex flex-col items-end gap-3">
+          <div className="border-t border-line pt-10 flex flex-col items-end gap-3">
             {!quizPassed && (() => {
               const quizIdx = sections.findIndex(s => s.quiz);
               const onQuizTab = !!activeSection?.quiz;
@@ -601,7 +601,7 @@ export default function LessonPage() {
                 <button
                   onClick={() => { if (quizIdx >= 0 && !onQuizTab) gotoTab(quizIdx); }}
                   disabled={onQuizTab}
-                  className="flex items-center gap-2 text-sm font-semibold text-wire hover:text-ink disabled:cursor-default"
+                  className="flex items-center gap-2 text-sm font-medium text-wire hover:text-ink disabled:cursor-default"
                 >
                   <Lock className="h-4 w-4 shrink-0" />
                   {onQuizTab
@@ -613,7 +613,7 @@ export default function LessonPage() {
             <button
               onClick={handleMarkComplete}
               disabled={!quizPassed}
-              className="lab-btn flex items-center gap-2 border-2 border-ink bg-signal text-ink disabled:cursor-not-allowed disabled:border-ink/20 disabled:bg-ink/10 disabled:text-ink/40 px-8 py-4 rounded-xl font-extrabold text-lg"
+              className="lab-btn flex items-center gap-2 bg-pcb text-white disabled:cursor-not-allowed disabled:border-line disabled:bg-ink/10 disabled:text-ink-faint px-8 py-4 rounded-md font-semibold text-lg hover:bg-primary-hover active:bg-primary-pressed"
             >
               {!quizPassed && <Lock className="h-5 w-5" />}
               Complete &amp; Continue
@@ -636,20 +636,20 @@ export default function LessonPage() {
 
       {/* Compiler Panel — hidden for no-code courses (course.hasEditor === false) */}
       {showEditor && (
-      <div ref={editorPanelRef} style={panelStyle} className="z-10 flex w-full min-w-0 flex-col border-t-2 border-ink bg-paper shadow-2xl lg:h-full lg:w-[600px] lg:border-l-2 lg:border-l-ink lg:border-t-0">
+      <div ref={editorPanelRef} style={panelStyle} className="z-10 flex w-full min-w-0 flex-col border-t border-line bg-surface-subtle shadow-2xl lg:h-full lg:w-[600px] lg:border-l lg:border-l-ink lg:border-t-0">
 
         {/* Editor Area */}
-        <div className="flex h-[55vh] flex-col border-b-2 border-ink/15 bg-paper p-4 sm:p-5 lg:h-[65%]">
+        <div className="flex h-[55vh] flex-col border-b border-line bg-surface-subtle p-4 sm:p-5 lg:h-[65%]">
           <div className="flex justify-between items-center mb-4 shrink-0">
-            <h3 className="font-lab font-extrabold text-ink text-lg flex items-center">
-              <span className="w-3 h-3 bg-pcb rounded-full mr-2 ring-2 ring-ink/20"></span>
+            <h3 className="font-lab font-bold text-ink text-lg flex items-center">
+              <span className="w-3 h-3 bg-pcb rounded-full mr-2 ring-2 ring-line"></span>
               {languageMeta(language).label} Editor
             </h3>
             <button
               onClick={handleRunCode}
               disabled={runner.running}
               title="Run (Ctrl/Cmd + Enter)"
-              className="lab-btn bg-pcb text-white border-2 border-ink px-6 py-2.5 rounded-lg font-extrabold flex items-center disabled:opacity-60"
+              className="lab-btn bg-pcb text-white border border-line px-6 py-2.5 rounded-md font-bold flex items-center disabled:opacity-60"
             >
               <Play className="w-5 h-5 mr-2" />
               {runner.running ? 'Running…' : 'Run Code'}
@@ -668,8 +668,8 @@ export default function LessonPage() {
         </div>
 
         {/* Output Area */}
-        <div className="flex h-[40vh] flex-col bg-paper p-4 sm:p-5 lg:h-[35%]">
-          <div className="flex-1 min-h-0 rounded-xl overflow-hidden border-2 border-ink">
+        <div className="flex h-[40vh] flex-col bg-surface-subtle p-4 sm:p-5 lg:h-[35%]">
+          <div className="flex-1 min-h-0 rounded-md overflow-hidden border border-line">
             <Terminal
               lines={runner.lines}
               running={runner.running}
@@ -685,7 +685,7 @@ export default function LessonPage() {
 
       {/* Interactive Lab Panel — for no-code courses whose module ships a lab */}
       {!showEditor && lab && (
-        <div style={panelStyle} className="z-10 flex w-full min-w-0 flex-col border-t-2 border-ink bg-paper shadow-2xl lg:h-full lg:w-[600px] lg:overflow-y-auto lg:border-l-2 lg:border-l-ink lg:border-t-0">
+        <div style={panelStyle} className="z-10 flex w-full min-w-0 flex-col border-t border-line bg-surface-subtle shadow-2xl lg:h-full lg:w-[600px] lg:overflow-y-auto lg:border-l lg:border-l-ink lg:border-t-0">
           <div className="p-4 sm:p-6">
             <LabRunner lab={lab.data} course={course} courseId={courseId} moduleId={lab.moduleKey} />
           </div>

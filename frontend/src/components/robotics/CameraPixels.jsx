@@ -5,7 +5,7 @@ import WidgetShell from './shared/WidgetShell';
 // Baked in rather than a real image: the teaching point is "pixels have RGB numbers",
 // which a small deliberate grid demonstrates without an asset pipeline.
 const W = 10, H = 7;
-const BG = '#5B0DA8', FG = '#FFB40A', EDGE = '#1B1B1B';
+const BG = '#5D06C4', FG = '#FFA90E', EDGE = '#1A1A2E';
 const GRID = [
   'BBBBBBBBBB',
   'BBBBFBBBBB',
@@ -34,7 +34,7 @@ export default function CameraPixels({ block }) {
   return (
     <WidgetShell title={title} hint={hint}>
       <div className="p-4">
-        <div className="overflow-auto rounded-xl border-2 border-ink/12 bg-well p-3">
+        <div className="overflow-auto rounded-md border border-line bg-well p-3">
           <svg width={cell * W} height={cell * H} className="mx-auto block">
             {GRID.map((row, y) => row.map((color, x) => (
               <rect
@@ -51,19 +51,19 @@ export default function CameraPixels({ block }) {
           </svg>
         </div>
 
-        <p className="mt-2 text-center font-mono-lab text-sm font-bold text-pcb">
+        <p className="mt-2 text-center font-mono-lab text-sm font-semibold text-pcb">
           {rgb ? `pixel (${selected.x}, ${selected.y}) → R:${rgb.r} G:${rgb.g} B:${rgb.b}` : 'zoom in and click a pixel'}
         </p>
 
         <label className="mt-4 block">
-          <span className="mb-1 flex justify-between text-xs font-bold uppercase tracking-wide text-ink/60">
+          <span className="mb-1 flex justify-between text-xs font-semibold uppercase tracking-wide text-ink-muted">
             <span>Zoom</span><span className="font-mono-lab text-pcb">{zoom}×</span>
           </span>
           <input type="range" min="1" max="6" step="1" value={zoom}
             onChange={(e) => setZoom(Number(e.target.value))}
             className="h-2 w-full cursor-grab accent-pcb active:cursor-grabbing" />
         </label>
-        <p className="mt-3 text-center text-sm font-semibold text-ink/60">
+        <p className="mt-3 text-center text-sm font-medium text-ink-muted">
           Zoomed out, this reads as a picture. Zoomed in, it's nothing but a grid of numbers: that's all a camera ever actually captures.
         </p>
       </div>

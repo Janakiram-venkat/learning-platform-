@@ -28,9 +28,9 @@ export default function LogicBench({ block }) {
   ];
 
   return (
-    <div className="my-8 overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-[4px_4px_0_rgba(27,27,27,0.9)] [container-type:inline-size]">
-      <div className="border-b-2 border-ink bg-pcb px-4 py-3">
-        <span className="font-lab text-sm font-bold text-white">Logic Bench</span>
+    <div className="my-8 overflow-hidden rounded-lg border border-line bg-white [container-type:inline-size]">
+      <div className="border-b border-line bg-pcb px-4 py-3">
+        <span className="font-lab text-sm font-semibold text-white">Logic Bench</span>
       </div>
 
       <div className="p-5">
@@ -42,7 +42,7 @@ export default function LogicBench({ block }) {
 
         {/* Live results. Each row is its own panel so the three operators read
             as siblings rather than as a list of sentences. */}
-        <p className="ref-tag mb-2 text-ink/55">Results</p>
+        <p className="ref-tag mb-2 text-ink-muted">Results</p>
         <div className="mb-6 grid grid-cols-1 gap-2.5 @min-[30rem]:grid-cols-3">
           <ResultCard expr={`${labelA} and ${labelB}`} value={a && b} />
           <ResultCard expr={`${labelA} or ${labelB}`} value={a || b} />
@@ -51,16 +51,16 @@ export default function LogicBench({ block }) {
 
         {/* Truth table with the live row lit. Fixed column widths keep every
             cell centred under its header at any container width. */}
-        <p className="ref-tag mb-2 text-ink/55">Every combination</p>
-        <div className="overflow-x-auto rounded-xl border-2 border-ink">
+        <p className="ref-tag mb-2 text-ink-muted">Every combination</p>
+        <div className="overflow-x-auto rounded-md border border-line">
           <table className="w-full border-collapse text-center font-mono-lab text-sm">
             <thead>
               <tr className="bg-ink text-white">
-                <th className="border-r-2 border-white/20 px-3 py-2 font-extrabold">{labelA}</th>
-                <th className="border-r-2 border-white/20 px-3 py-2 font-extrabold">{labelB}</th>
-                <th className="border-r-2 border-white/20 px-3 py-2 font-extrabold">and</th>
-                <th className="border-r-2 border-white/20 px-3 py-2 font-extrabold">or</th>
-                <th className="px-3 py-2 font-extrabold">not {labelA}</th>
+                <th className="border-r border-white/20 px-3 py-2 font-bold">{labelA}</th>
+                <th className="border-r border-white/20 px-3 py-2 font-bold">{labelB}</th>
+                <th className="border-r border-white/20 px-3 py-2 font-bold">and</th>
+                <th className="border-r border-white/20 px-3 py-2 font-bold">or</th>
+                <th className="px-3 py-2 font-bold">not {labelA}</th>
               </tr>
             </thead>
             <tbody>
@@ -69,7 +69,7 @@ export default function LogicBench({ block }) {
                 return (
                   <tr
                     key={i}
-                    className={`border-t-2 border-ink/15 transition-colors ${live ? 'bg-signal/30' : 'bg-white'}`}
+                    className={`border-t border-line transition-colors ${live ? 'bg-signal/30' : 'bg-white'}`}
                   >
                     <Cell value={r.a} muted={!live} />
                     <Cell value={r.b} muted={!live} />
@@ -83,7 +83,7 @@ export default function LogicBench({ block }) {
           </table>
         </div>
 
-        <p className="mt-4 text-sm font-medium leading-relaxed text-ink/70">
+        <p className="mt-4 text-sm font-normal leading-relaxed text-ink-muted">
           Flip the switches and watch the highlighted row move. `and` is True only on the
           top row, where both switches are on. `or` stays True until both are off.
         </p>
@@ -94,9 +94,9 @@ export default function LogicBench({ block }) {
 
 function Cell({ value, muted, last }) {
   return (
-    <td className={`px-3 py-2 font-extrabold ${last ? '' : 'border-r-2 border-ink/15'} ${
+    <td className={`px-3 py-2 font-bold ${last ? '' : 'border-r border-line'} ${
       muted
-        ? 'text-ink/35'
+        ? 'text-ink-faint'
         : value ? 'text-mint-deep' : 'text-wire'
     }`}>
       {value ? 'True' : 'False'}
@@ -106,11 +106,11 @@ function Cell({ value, muted, last }) {
 
 function ResultCard({ expr, value }) {
   return (
-    <div className={`flex items-center justify-between gap-3 rounded-xl border-2 border-ink px-4 py-3 ${value ? 'bg-mint/15' : 'bg-wire/10'}`}>
-      <span className="min-w-0 truncate font-mono-lab text-sm font-bold text-ink" title={expr}>{expr}</span>
+    <div className={`flex items-center justify-between gap-3 rounded-md border border-line px-4 py-3 ${value ? 'bg-mint/15' : 'bg-wire/10'}`}>
+      <span className="min-w-0 truncate font-mono-lab text-sm font-semibold text-ink" title={expr}>{expr}</span>
       <span className="flex items-center gap-2 shrink-0">
-        <span className="led" style={{ color: value ? '#00C48C' : '#CE3117' }} />
-        <span className={`font-mono-lab text-sm font-extrabold ${value ? 'text-mint-deep' : 'text-wire'}`}>
+        <span className="led" style={{ color: value ? '#01D3B8' : '#C2410C' }} />
+        <span className={`font-mono-lab text-sm font-bold ${value ? 'text-mint-deep' : 'text-wire'}`}>
           {value ? 'True' : 'False'}
         </span>
       </span>
@@ -124,17 +124,17 @@ function Switch({ label, value, onChange }) {
       onClick={() => onChange(!value)}
       role="switch"
       aria-checked={value}
-      className="flex w-full items-center justify-between gap-3 rounded-xl border-2 border-ink bg-paper px-3 py-3 text-left transition-colors hover:bg-white"
+      className="flex w-full items-center justify-between gap-3 rounded-md border border-line bg-surface-subtle px-3 py-3 text-left transition-colors hover:bg-white"
     >
-      <span className="min-w-0 truncate font-mono-lab text-sm font-bold text-ink" title={label}>{label}</span>
+      <span className="min-w-0 truncate font-mono-lab text-sm font-semibold text-ink" title={label}>{label}</span>
       <span className="flex shrink-0 items-center gap-2">
-        <span className={`font-mono-lab text-xs font-extrabold ${value ? 'text-mint-deep' : 'text-ink/45'}`}>
+        <span className={`font-mono-lab text-xs font-bold ${value ? 'text-mint-deep' : 'text-ink-faint'}`}>
           {value ? 'True' : 'False'}
         </span>
         {/* Physical-looking bench toggle: the knob slides, the track fills. */}
-        <span className={`relative h-7 w-12 shrink-0 rounded-full border-2 border-ink transition-colors ${value ? 'bg-mint' : 'bg-ink/20'}`}>
+        <span className={`relative h-7 w-12 shrink-0 rounded-full border border-line transition-colors ${value ? 'bg-mint' : 'bg-ink/20'}`}>
           <span
-            className={`absolute top-0.5 h-5 w-5 rounded-full border-2 border-ink bg-white transition-all ${value ? 'left-[1.4rem]' : 'left-0.5'}`}
+            className={`absolute top-0.5 h-5 w-5 rounded-full border border-line bg-white transition-all ${value ? 'left-[1.4rem]' : 'left-0.5'}`}
           />
         </span>
       </span>

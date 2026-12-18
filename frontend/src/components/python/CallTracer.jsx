@@ -36,9 +36,9 @@ export default function CallTracer() {
   const atEnd = i === STEPS.length - 1;
 
   return (
-    <div className="my-8 overflow-hidden rounded-2xl border-2 border-ink bg-white shadow-[4px_4px_0_rgba(27,27,27,0.9)] [container-type:inline-size]">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-ink bg-pcb px-4 py-3">
-        <span className="font-lab text-sm font-bold text-white">Call Tracer</span>
+    <div className="my-8 overflow-hidden rounded-lg border border-line bg-white [container-type:inline-size]">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line bg-pcb px-4 py-3">
+        <span className="font-lab text-sm font-semibold text-white">Call Tracer</span>
         <span className="ref-tag text-white/60">step {i + 1} of {STEPS.length}</span>
       </div>
 
@@ -46,7 +46,7 @@ export default function CallTracer() {
         <div className="mb-5 grid grid-cols-1 gap-4 @min-[34rem]:grid-cols-[3fr_2fr]">
           {/* Every line keeps its row whether or not it is the active one, so
               the program never shifts under the highlight. */}
-          <div className="overflow-hidden rounded-xl border-2 border-ink bg-well py-2">
+          <div className="overflow-hidden rounded-md border border-line bg-well py-2">
             {LINES.map((line, n) => {
               const active = step.at.includes(n);
               return (
@@ -57,7 +57,7 @@ export default function CallTracer() {
                   <span className={`w-4 shrink-0 select-none text-right font-mono-lab text-xs leading-6 ${active ? 'text-signal' : 'text-white/25'}`}>
                     {n + 1}
                   </span>
-                  <code className={`min-h-6 whitespace-pre font-mono-lab text-sm leading-6 ${active ? 'font-extrabold text-white' : 'text-white/60'}`}>
+                  <code className={`min-h-6 whitespace-pre font-mono-lab text-sm leading-6 ${active ? 'font-bold text-white' : 'text-white/60'}`}>
                     {line || ' '}
                   </code>
                 </div>
@@ -66,41 +66,41 @@ export default function CallTracer() {
           </div>
 
           <div>
-            <p className="ref-tag mb-1 text-ink/55">output so far</p>
-            <pre className="min-h-32 overflow-x-auto rounded-xl border-2 border-ink bg-well px-4 py-3 font-mono-lab text-sm leading-relaxed text-signal">
+            <p className="ref-tag mb-1 text-ink-muted">output so far</p>
+            <pre className="min-h-32 overflow-x-auto rounded-md border border-line bg-well px-4 py-3 font-mono-lab text-sm leading-relaxed text-signal">
 {output.length ? output.join('\n') : '(nothing yet)'}
             </pre>
           </div>
         </div>
 
-        <div className="mb-5 flex min-h-14 items-center rounded-xl border-2 border-ink bg-paper px-4 py-3">
-          <p className="text-sm font-medium leading-relaxed text-ink/75">{step.say}</p>
+        <div className="mb-5 flex min-h-14 items-center rounded-md border border-line bg-surface-subtle px-4 py-3">
+          <p className="text-sm font-normal leading-relaxed text-ink-muted">{step.say}</p>
         </div>
 
         <div className="flex flex-wrap gap-2">
           <button
             onClick={() => setI(Math.max(0, i - 1))}
             disabled={i === 0}
-            className="h-11 rounded-xl border-2 border-ink bg-white px-4 font-lab text-sm font-bold text-ink transition-colors hover:bg-paper disabled:cursor-not-allowed disabled:border-ink/20 disabled:text-ink/30 disabled:hover:bg-white"
+            className="h-11 rounded-md border border-line bg-white px-4 font-lab text-sm font-semibold text-ink transition-colors hover:bg-surface-subtle disabled:cursor-not-allowed disabled:border-line disabled:text-ink/30 disabled:hover:bg-white"
           >
             Back
           </button>
           <button
             onClick={() => setI(Math.min(STEPS.length - 1, i + 1))}
             disabled={atEnd}
-            className="h-11 flex-1 rounded-xl border-2 border-ink bg-ink px-4 font-lab text-sm font-bold text-white transition-colors hover:bg-pcb disabled:cursor-not-allowed disabled:border-ink/20 disabled:bg-ink/10 disabled:text-ink/30"
+            className="h-11 flex-1 rounded-md bg-pcb px-4 text-sm font-semibold text-white transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:border-line disabled:bg-ink/10 disabled:text-ink/30 active:bg-primary-pressed"
           >
             {atEnd ? 'Finished' : 'Next step'}
           </button>
           <button
             onClick={() => setI(0)}
-            className="h-11 rounded-xl border-2 border-ink bg-white px-4 font-lab text-sm font-bold text-ink transition-colors hover:bg-paper"
+            className="h-11 rounded-md border border-line bg-white px-4 font-lab text-sm font-semibold text-ink transition-colors hover:bg-surface-subtle"
           >
             Start over
           </button>
         </div>
 
-        <p className="mt-4 text-sm font-medium leading-relaxed text-ink/70">
+        <p className="mt-4 text-sm font-normal leading-relaxed text-ink-muted">
           Notice that lines 2 and 3 only light up after the call on line 6. The
           definition put the steps on the shelf. The call took them down and used them.
         </p>

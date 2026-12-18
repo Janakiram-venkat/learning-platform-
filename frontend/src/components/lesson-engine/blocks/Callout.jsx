@@ -27,8 +27,8 @@ const VARIANTS = {
 export default function Callout({ variant, md, title }) {
   const { label, Icon, wrap, head } = VARIANTS[variant] || VARIANTS.tip;
   return (
-    <div className={`rounded-r-lg border-l-4 p-5 ${wrap}`} role="note">
-      <p className={`font-lab mb-2 flex items-center gap-2 font-bold ${head}`}>
+    <div className={`rounded-r-md border-l-4 p-5 ${wrap}`} role="note">
+      <p className={`font-lab mb-2 flex items-center gap-2 font-semibold ${head}`}>
         <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
         {title || label}
       </p>

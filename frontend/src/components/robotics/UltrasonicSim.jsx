@@ -66,24 +66,24 @@ export default function UltrasonicSim({ block }) {
   return (
     <WidgetShell title={title} hint={hint}>
       <div ref={ref} className="p-4">
-        <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-xl border-2 border-ink/12 bg-well">
-          <circle cx={emitterX} cy={60} r="8" fill="#FFB40A" />
+        <svg viewBox={`0 0 ${W} ${H}`} className="w-full rounded-md border border-line bg-well">
+          <circle cx={emitterX} cy={60} r="8" fill="#FFA90E" />
           <line
             x1={wallBaseX} y1={60 - 45 - wallDx} x2={wallBaseX} y2={60 + 45 + wallDx}
-            stroke="#E63C22" strokeWidth="4"
+            stroke="#FE632A" strokeWidth="4"
             transform={`rotate(${wallAngle} ${wallBaseX} 60)`}
           />
           {phase !== 'idle' && phase !== 'done' && (
-            <circle cx={ringX} cy="60" r="10" fill="none" stroke="#0097F8" strokeWidth="2.5" opacity={phase === 'lost' ? Math.max(0, 1 - progress) : 1} />
+            <circle cx={ringX} cy="60" r="10" fill="none" stroke="#029FEE" strokeWidth="2.5" opacity={phase === 'lost' ? Math.max(0, 1 - progress) : 1} />
           )}
         </svg>
 
         <div className="mt-3 text-center">
-          {phase === 'idle' && <p className="font-mono-lab text-sm font-bold text-ink/50">ready to ping</p>}
-          {(phase === 'out' || phase === 'back') && <p className="font-mono-lab text-sm font-bold text-pcb">ping travelling…</p>}
-          {phase === 'lost' && <p className="font-mono-lab text-sm font-bold text-wire">echo scattered away, no reading (timeout)</p>}
+          {phase === 'idle' && <p className="font-mono-lab text-sm font-semibold text-ink-muted">ready to ping</p>}
+          {(phase === 'out' || phase === 'back') && <p className="font-mono-lab text-sm font-semibold text-pcb">ping travelling…</p>}
+          {phase === 'lost' && <p className="font-mono-lab text-sm font-semibold text-wire">echo scattered away, no reading (timeout)</p>}
           {phase === 'done' && (
-            <p className="font-mono-lab text-sm font-bold text-pcb">
+            <p className="font-mono-lab text-sm font-semibold text-pcb">
               {flightUs} µs round trip → distance = (343 m/s × {flightUs} µs) ÷ 2 ≈ {distance} cm
             </p>
           )}
@@ -92,14 +92,14 @@ export default function UltrasonicSim({ block }) {
         <button
           onClick={ping}
           disabled={phase !== 'idle' && phase !== 'done' && phase !== 'lost'}
-          className="lab-btn mt-3 w-full rounded-xl border-2 border-ink bg-signal px-6 py-2.5 font-extrabold text-ink disabled:opacity-50"
+          className="lab-btn mt-3 w-full rounded-md bg-pcb px-6 py-2.5 font-semibold text-white disabled:opacity-50 hover:bg-primary-hover active:bg-primary-pressed"
         >
           Ping
         </button>
 
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <label className="block">
-            <span className="mb-1 flex justify-between text-xs font-bold uppercase tracking-wide text-ink/60">
+            <span className="mb-1 flex justify-between text-xs font-semibold uppercase tracking-wide text-ink-muted">
               <span>Wall distance</span><span className="font-mono-lab text-pcb">{distance} cm</span>
             </span>
             <input type="range" min="10" max="150" step="5" value={distance}
@@ -107,7 +107,7 @@ export default function UltrasonicSim({ block }) {
               className="h-2 w-full cursor-grab accent-pcb active:cursor-grabbing" />
           </label>
           <label className="block">
-            <span className="mb-1 flex justify-between text-xs font-bold uppercase tracking-wide text-ink/60">
+            <span className="mb-1 flex justify-between text-xs font-semibold uppercase tracking-wide text-ink-muted">
               <span>Wall angle</span><span className="font-mono-lab text-pcb">{wallAngle}°</span>
             </span>
             <input type="range" min="0" max="80" step="5" value={wallAngle}

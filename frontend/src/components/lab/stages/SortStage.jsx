@@ -56,13 +56,13 @@ export default function SortStage({ stage, onComplete }) {
         onDragOver={(e) => { if (dragId) { e.preventDefault(); setDragOverTray(true); } }}
         onDragLeave={() => setDragOverTray(false)}
         onDrop={dropOnTray}
-        className={`mb-4 min-h-[64px] rounded-2xl border-2 border-dashed p-3 transition-colors ${
-          dragOverTray ? 'border-pcb bg-pcb/8' : 'border-ink/15 bg-paper'
+        className={`mb-4 min-h-[64px] rounded-lg border border-dashed p-3 transition-colors ${
+          dragOverTray ? 'border-pcb bg-pcb/8' : 'border-line bg-surface-subtle'
         }`}
       >
-        <p className="mb-2 text-xs font-bold uppercase tracking-wide text-ink/40">Drag a card into a bucket, or tap a card, then tap a bucket</p>
+        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-faint">Drag a card into a bucket, or tap a card, then tap a bucket</p>
         <div className="flex flex-wrap gap-2">
-          {unplaced.length === 0 && <span className="text-sm text-ink/40">All cards placed!</span>}
+          {unplaced.length === 0 && <span className="text-sm text-ink-faint">All cards placed!</span>}
           {unplaced.map((c) => (
             <button
               key={c.id}
@@ -70,10 +70,10 @@ export default function SortStage({ stage, onComplete }) {
               onDragStart={onDragStart(c.id)}
               onDragEnd={onDragEnd}
               onClick={() => setPicked(picked === c.id ? null : c.id)}
-              className={`flex cursor-grab items-center gap-2 rounded-xl border-2 px-3 py-2 text-sm font-bold transition-all active:scale-95 active:cursor-grabbing ${
+              className={`flex cursor-grab items-center gap-2 rounded-md border px-3 py-2 text-sm font-semibold transition-all active:scale-95 active:cursor-grabbing ${
                 dragId === c.id ? 'opacity-40' : ''
               } ${
-                picked === c.id ? 'border-pcb bg-pcb/15 text-pcb ring-2 ring-pcb/30' : 'border-ink/15 bg-white text-ink/75 hover:border-pcb/40'
+                picked === c.id ? 'border-pcb bg-pcb/15 text-pcb ring-2 ring-pcb/30' : 'border-line bg-white text-ink-muted hover:border-pcb/40'
               }`}
             >
               <span className="text-lg">{c.emoji}</span> {c.label}
@@ -95,18 +95,18 @@ export default function SortStage({ stage, onComplete }) {
               onDragLeave={() => setDragOverCol((c) => (c === col.id ? null : c))}
               onDrop={dropOnColumn(col.id)}
               disabled={checked || (!picked && !dragId)}
-              className={`flex min-h-[140px] flex-col rounded-2xl border-2 p-3 text-left transition-colors ${
+              className={`flex min-h-[140px] flex-col rounded-lg border p-3 text-left transition-colors ${
                 highlight ? 'border-pcb bg-pcb/15 ring-2 ring-pcb/30'
-                : active ? 'border-pcb bg-pcb/8' : 'border-ink/15 bg-white'
+                : active ? 'border-pcb bg-pcb/8' : 'border-line bg-white'
               }`}
             >
-              <span className="mb-2 flex items-center gap-1.5 font-extrabold text-ink">
+              <span className="mb-2 flex items-center gap-1.5 font-bold text-ink">
                 <span className="text-xl">{col.emoji}</span> {col.label}
               </span>
               <div className="flex flex-1 flex-col gap-1.5">
                 {stage.cards.filter((c) => placements[c.id] === col.id).map((c) => {
                   const right = c.column === col.id;
-                  let cls = 'border-ink/15 bg-paper text-ink/75';
+                  let cls = 'border-line bg-surface-subtle text-ink-muted';
                   if (checked) cls = right ? 'border-pcb/40 bg-pcb/10 text-pcb' : 'border-wire/50 bg-wire/8 text-wire';
                   return (
                     <span
@@ -115,7 +115,7 @@ export default function SortStage({ stage, onComplete }) {
                       onDragStart={(e) => { e.stopPropagation(); onDragStart(c.id)(e); }}
                       onDragEnd={onDragEnd}
                       onClick={(e) => { e.stopPropagation(); unplace(c.id); }}
-                      className={`flex cursor-grab items-center justify-between gap-1 rounded-lg border px-2 py-1.5 text-xs font-bold active:cursor-grabbing ${dragId === c.id ? 'opacity-40' : ''} ${cls}`}
+                      className={`flex cursor-grab items-center justify-between gap-1 rounded-md border px-2 py-1.5 text-xs font-semibold active:cursor-grabbing ${dragId === c.id ? 'opacity-40' : ''} ${cls}`}
                     >
                       <span>{c.emoji} {c.label}</span>
                       {checked && (right ? <CheckCircle2 className="h-4 w-4 shrink-0 text-pcb" /> : <XCircle className="h-4 w-4 shrink-0 text-wire" />)}
@@ -129,7 +129,7 @@ export default function SortStage({ stage, onComplete }) {
       </div>
 
       {stage.note && checked && passed && (
-        <p className="mt-4 flex items-start gap-2 rounded-xl bg-pcb/8 p-3 text-sm font-medium text-ink ring-1 ring-pcb/20 animate-slide-up">
+        <p className="mt-4 flex items-start gap-2 rounded-md bg-pcb/8 p-3 text-sm font-normal text-ink ring-1 ring-pcb/20 animate-slide-up">
           <Lightbulb className="mt-0.5 h-5 w-5 shrink-0" /> {stage.note}
         </p>
       )}
@@ -138,7 +138,7 @@ export default function SortStage({ stage, onComplete }) {
         <button
           onClick={() => setChecked(true)}
           disabled={unplaced.length > 0}
-          className="mt-6 w-full rounded-2xl bg-ink px-6 py-3.5 font-extrabold text-white shadow-md transition-transform enabled:hover:bg-pcb active:scale-95 disabled:opacity-40"
+          className="mt-6 w-full rounded-lg bg-pcb px-6 py-3.5 font-semibold text-white transition-transform enabled:hover:bg-primary-hover active:scale-95 disabled:opacity-40 active:bg-primary-pressed"
         >
           {unplaced.length > 0 ? `Place all cards (${unplaced.length} left)` : 'Check My Sorting'}
         </button>
@@ -146,12 +146,12 @@ export default function SortStage({ stage, onComplete }) {
         <ContinueBar xp={stage.xp} onClick={() => onComplete(true)} />
       ) : (
         <div className="mt-6 animate-slide-up">
-          <p className="mb-3 rounded-xl bg-signal/15 p-3 text-sm font-bold text-ink ring-1 ring-ink/15">
+          <p className="mb-3 rounded-md bg-signal/15 p-3 text-sm font-semibold text-ink ring-1 ring-line">
             You got {correctCount}/{stage.cards.length}. Fix the red ones and try again! 💪
           </p>
           <button
             onClick={() => setChecked(false)}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-2xl border-2 border-ink bg-wire px-6 py-3 font-bold text-white transition-colors hover:bg-wire/85"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-line bg-wire px-6 py-3 font-semibold text-white transition-colors hover:bg-wire/85"
           >
             <RotateCcw className="h-5 w-5" /> Try Again
           </button>

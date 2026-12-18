@@ -23,7 +23,7 @@ export default function RichText({ value, className }) {
         paired && i % 2 === 1 ? (
           <code
             key={i}
-            className="rounded-md border border-ink/15 bg-ink/[0.06] px-1.5 py-0.5 font-mono-lab text-[0.85em] font-bold text-ink"
+            className="rounded-sm border border-line bg-ink/[0.06] px-1.5 py-0.5 font-mono-lab text-[0.85em] font-semibold text-ink"
           >
             {part}
           </code>
@@ -43,7 +43,7 @@ function Bold({ text }) {
     <span>
       {parts.map((part, i) =>
         paired && i % 2 === 1
-          ? <strong key={i} className="font-extrabold text-ink">{part}</strong>
+          ? <strong key={i} className="font-bold text-ink">{part}</strong>
           : <span key={i}>{part}</span>,
       )}
     </span>

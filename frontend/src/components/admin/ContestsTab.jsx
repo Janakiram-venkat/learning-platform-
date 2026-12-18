@@ -10,9 +10,9 @@ import { adminContestService } from '../../services/api';
 import { fmtDateTime, phaseOf } from '../../lib/contestTime';
 
 const BADGES = {
-  upcoming: { label: 'Upcoming', cls: 'bg-signal text-ink' },
+  upcoming: { label: 'Upcoming', cls: 'bg-pcb text-white' },
   live: { label: 'Live', cls: 'bg-wire text-white' },
-  ended: { label: 'Ended', cls: 'bg-ink/10 text-ink/70' },
+  ended: { label: 'Ended', cls: 'bg-ink/10 text-ink-muted' },
 };
 
 export default function ContestsTab() {
@@ -125,23 +125,23 @@ export default function ContestsTab() {
     return (
       <section className="space-y-5">
         <div className="flex flex-wrap items-center gap-3">
-          <button onClick={() => setViewing(null)} className="flex items-center gap-1.5 font-bold text-ink/55 hover:text-pcb">
+          <button onClick={() => setViewing(null)} className="flex items-center gap-1.5 font-semibold text-ink-muted hover:text-pcb">
             <ArrowLeft className="h-4 w-4" /> All contests
           </button>
-          <h2 className="mr-auto font-lab text-xl font-extrabold text-ink">{viewing.title}</h2>
-          <span className="ref-tag text-ink/50">{scored} / {entries.length} scored</span>
-          <button onClick={() => loadEntries(viewing)} className="lab-btn flex items-center gap-2 rounded-xl border-2 border-ink bg-white px-3 py-2 font-extrabold text-ink">
+          <h2 className="mr-auto font-lab text-xl font-bold text-ink">{viewing.title}</h2>
+          <span className="ref-tag text-ink-muted">{scored} / {entries.length} scored</span>
+          <button onClick={() => loadEntries(viewing)} className="lab-btn flex items-center gap-2 rounded-md border border-pcb bg-white px-3 py-2 font-semibold text-pcb hover:bg-primary-tint active:bg-primary-tint-pressed">
             <RefreshCw className="h-4 w-4" /> Refresh
           </button>
           <ContestControls contest={viewing} now={now} onChange={merge} onError={setError} compact />
         </div>
 
-        {error && <p className="lab-panel border-wire p-4 text-center font-bold text-wire">{error}</p>}
+        {error && <p className="lab-panel border-wire p-4 text-center font-semibold text-wire">{error}</p>}
 
         <div className="lab-panel overflow-x-auto">
           <table className="w-full min-w-[640px] text-left">
             <thead>
-              <tr className="ref-tag border-b-2 border-ink/10 text-ink/50">
+              <tr className="ref-tag border-b border-line text-ink-muted">
                 <th className="p-3">Student</th>
                 <th className="p-3">Status</th>
                 <th className="p-3">Last saved</th>
@@ -153,23 +153,23 @@ export default function ContestsTab() {
                 <tr
                   key={e.id}
                   onClick={() => setJudgingId(e.id)}
-                  className={`cursor-pointer border-b border-ink/5 last:border-0 ${judgingId === e.id ? 'bg-signal/25' : 'hover:bg-pcb/5'}`}
+                  className={`cursor-pointer border-b border-line last:border-0 ${judgingId === e.id ? 'bg-signal/25' : 'hover:bg-pcb/5'}`}
                 >
                   <td className="p-3">
-                    <div className="font-extrabold text-ink">{e.name}</div>
-                    <div className="text-xs font-semibold text-ink/50">{e.email}</div>
+                    <div className="font-bold text-ink">{e.name}</div>
+                    <div className="text-xs font-medium text-ink-muted">{e.email}</div>
                   </td>
-                  <td className="p-3 text-sm font-bold">
+                  <td className="p-3 text-sm font-semibold">
                     {e.submitted_at
                       ? <span className="flex items-center gap-1 text-pcb"><Lock className="h-4 w-4" /> Submitted</span>
-                      : <span className="flex items-center gap-1 text-ink/55"><PencilLine className="h-4 w-4" /> Draft</span>}
+                      : <span className="flex items-center gap-1 text-ink-muted"><PencilLine className="h-4 w-4" /> Draft</span>}
                   </td>
-                  <td className="p-3 text-sm font-semibold text-ink/60">{fmtDateTime(e.submitted_at || e.updated_at)}</td>
-                  <td className="p-3 font-lab font-extrabold text-ink">{e.score ?? <span className="text-ink/30">—</span>}</td>
+                  <td className="p-3 text-sm font-medium text-ink-muted">{fmtDateTime(e.submitted_at || e.updated_at)}</td>
+                  <td className="p-3 font-lab font-bold text-ink">{e.score ?? <span className="text-ink/30">—</span>}</td>
                 </tr>
               ))}
               {entries.length === 0 && (
-                <tr><td colSpan={4} className="p-8 text-center font-bold text-ink/45">No entries yet.</td></tr>
+                <tr><td colSpan={4} className="p-8 text-center font-semibold text-ink-faint">No entries yet.</td></tr>
               )}
             </tbody>
           </table>
@@ -192,15 +192,15 @@ export default function ContestsTab() {
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm font-semibold text-ink/55">
+        <p className="text-sm font-medium text-ink-muted">
           Students build a Python game in the browser during the contest window. The brief stays hidden until it starts.
         </p>
-        <button onClick={() => setEditing('new')} className="lab-btn flex items-center gap-2 rounded-xl border-2 border-ink bg-signal px-4 py-2.5 font-extrabold text-ink">
+        <button onClick={() => setEditing('new')} className="lab-btn flex items-center gap-2 rounded-md bg-pcb px-4 py-2.5 font-semibold text-white hover:bg-primary-hover active:bg-primary-pressed">
           <Plus className="h-4 w-4" /> New contest
         </button>
       </div>
 
-      {error && <p className="lab-panel border-wire p-4 text-center font-bold text-wire">{error}</p>}
+      {error && <p className="lab-panel border-wire p-4 text-center font-semibold text-wire">{error}</p>}
 
       {contests.map((c) => {
         const s = BADGES[phaseOf(c, now)];
@@ -209,44 +209,44 @@ export default function ContestsTab() {
             <div className="flex flex-wrap items-center gap-4">
               <div className="min-w-0 flex-1">
                 <div className="mb-1 flex flex-wrap items-center gap-2">
-                  <span className={`rounded-md border-2 border-ink px-2 py-0.5 text-xs font-extrabold uppercase ${s.cls}`}>{s.label}</span>
+                  <span className={`rounded-sm border border-line px-2 py-0.5 text-xs font-bold uppercase ${s.cls}`}>{s.label}</span>
                   {c.invite_only && (
-                    <span className="flex items-center gap-1 rounded-md border-2 border-ink bg-ink px-2 py-0.5 text-xs font-extrabold uppercase text-white">
+                    <span className="flex items-center gap-1 rounded-sm border border-line bg-ink px-2 py-0.5 text-xs font-bold uppercase text-white">
                       <Mail className="h-3 w-3" /> Invite only
                     </span>
                   )}
                   {c.results_published && (
-                    <span className="flex items-center gap-1 rounded-md border-2 border-ink bg-led px-2 py-0.5 text-xs font-extrabold uppercase text-white">
+                    <span className="flex items-center gap-1 rounded-sm border border-line bg-led px-2 py-0.5 text-xs font-bold uppercase text-white">
                       <Eye className="h-3 w-3" /> Results public
                     </span>
                   )}
                 </div>
-                <h3 className="truncate font-lab text-lg font-extrabold text-ink">{c.title}</h3>
-                <p className="text-sm font-semibold text-ink/55">
+                <h3 className="truncate font-lab text-lg font-bold text-ink">{c.title}</h3>
+                <p className="text-sm font-medium text-ink-muted">
                   {fmtDateTime(c.start_at)} → {fmtDateTime(c.end_at)} · {c.entry_count} entries, {c.submitted_count} submitted
                   {c.invite_only && ` · ${c.invite_count} invited`}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <button onClick={() => loadEntries(c)} className="lab-btn flex items-center gap-2 rounded-xl border-2 border-ink bg-signal px-3 py-2 font-extrabold text-ink">
+                <button onClick={() => loadEntries(c)} className="lab-btn flex items-center gap-2 rounded-md bg-pcb px-3 py-2 font-semibold text-white hover:bg-primary-hover active:bg-primary-pressed">
                   <Users className="h-4 w-4" /> Entries{c.entry_count ? ` (${c.entry_count})` : ''}
                 </button>
-                <button onClick={() => setInviting(c)} className="lab-btn flex items-center gap-2 rounded-xl border-2 border-ink bg-white px-3 py-2 font-extrabold text-ink">
+                <button onClick={() => setInviting(c)} className="lab-btn flex items-center gap-2 rounded-md border border-pcb bg-white px-3 py-2 font-semibold text-pcb hover:bg-primary-tint active:bg-primary-tint-pressed">
                   <Mail className="h-4 w-4" /> Invites{c.invite_count ? ` (${c.invite_count})` : ''}
                 </button>
-                <button onClick={() => setEditing(c)} className="lab-btn flex items-center gap-2 rounded-xl border-2 border-ink bg-white px-3 py-2 font-extrabold text-ink">
+                <button onClick={() => setEditing(c)} className="lab-btn flex items-center gap-2 rounded-md border border-pcb bg-white px-3 py-2 font-semibold text-pcb hover:bg-primary-tint active:bg-primary-tint-pressed">
                   <Pencil className="h-4 w-4" /> Edit
                 </button>
-                <button onClick={() => duplicate(c)} className="rounded-lg p-2 text-ink/35 transition-colors hover:bg-pcb/10 hover:text-pcb" aria-label={`Duplicate ${c.title}`} title="Copy this contest, invite list and all">
+                <button onClick={() => duplicate(c)} className="rounded-md p-2 text-ink-faint transition-colors hover:bg-pcb/10 hover:text-pcb" aria-label={`Duplicate ${c.title}`} title="Copy this contest, invite list and all">
                   <Copy className="h-4 w-4" />
                 </button>
-                <button onClick={() => remove(c)} className="rounded-lg p-2 text-ink/35 transition-colors hover:bg-wire/10 hover:text-wire" aria-label={`Delete ${c.title}`}>
+                <button onClick={() => remove(c)} className="rounded-md p-2 text-ink-faint transition-colors hover:bg-wire/10 hover:text-wire" aria-label={`Delete ${c.title}`}>
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
             </div>
 
-            <div className="border-t-2 border-dashed border-ink/10 pt-3">
+            <div className="border-t border-dashed border-line pt-3">
               <ContestControls contest={c} now={now} onChange={merge} onError={setError} />
             </div>
           </article>
@@ -255,7 +255,7 @@ export default function ContestsTab() {
       {!loading && contests.length === 0 && (
         <div className="lab-panel p-10 text-center">
           <p className="text-4xl">🏁</p>
-          <p className="mt-3 font-lab text-lg font-bold text-ink/60">No contests yet. Create the first one.</p>
+          <p className="mt-3 font-lab text-lg font-semibold text-ink-muted">No contests yet. Create the first one.</p>
         </div>
       )}
     </section>

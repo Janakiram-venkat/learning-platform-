@@ -25,10 +25,10 @@ export default function RgbMix({ block }) {
       <div className="p-4">
         <div className="flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
           <div
-            className="h-20 w-20 shrink-0 rounded-full border-2 border-ink"
+            className="h-20 w-20 shrink-0 rounded-full border border-line"
             style={{ backgroundColor: hex, boxShadow: `0 0 18px ${hex}` }}
           />
-          <div className="grid grid-cols-7 gap-1 rounded-xl border-2 border-ink bg-well p-2">
+          <div className="grid grid-cols-7 gap-1 rounded-md border border-line bg-well p-2">
             {HEART.map((row, y) => row.split('').map((c, x) => (
               <div
                 key={`${x}-${y}`}
@@ -38,12 +38,12 @@ export default function RgbMix({ block }) {
             )))}
           </div>
         </div>
-        <p className="mt-2 text-center font-mono-lab text-sm font-bold text-pcb">{hex}</p>
+        <p className="mt-2 text-center font-mono-lab text-sm font-semibold text-pcb">{hex}</p>
 
         <div className="mt-4 space-y-3">
-          {[['Red', r, setR, '#E63C22'], ['Green', g, setG, '#5B0DA8'], ['Blue', b, setB, '#0097F8']].map(([label, val, setter, color]) => (
+          {[['Red', r, setR, '#FE632A'], ['Green', g, setG, '#5D06C4'], ['Blue', b, setB, '#029FEE']].map(([label, val, setter, color]) => (
             <label key={label} className="block">
-              <span className="mb-1 flex justify-between text-xs font-bold uppercase tracking-wide" style={{ color }}>
+              <span className="mb-1 flex justify-between text-xs font-semibold uppercase tracking-wide" style={{ color }}>
                 <span>{label}</span><span className="font-mono-lab">{val}</span>
               </span>
               <input type="range" min="0" max="255" step="5" value={val}
@@ -52,7 +52,7 @@ export default function RgbMix({ block }) {
             </label>
           ))}
         </div>
-        <p className="mt-3 text-center text-sm font-semibold text-ink/60">
+        <p className="mt-3 text-center text-sm font-medium text-ink-muted">
           One RGB LED is really three tiny LEDs (red, green, blue) sharing one lens. A display is just a grid of these, one per pixel.
         </p>
       </div>

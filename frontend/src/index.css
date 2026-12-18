@@ -1,52 +1,95 @@
 @import "tailwindcss";
 
+/* ====================================================================== */
+/*  Pocket Lab theme: academic, white-first, violet for anything you can  */
+/*  click. The tokens in the first block are the theme guide's, verbatim; */
+/*  every older name further down is an alias onto them, so the guide is  */
+/*  the single source of truth and existing class names keep working.     */
+/* ====================================================================== */
 @theme {
-  /* Legacy tokens, repointed to the Pocket Lab logo palette so any older
-     component still using them (text-primary, text-secondary, bg-accent, …)
-     inherits the brand look automatically. */
-  --color-primary: #1B1B1B;     /* ink — the wordmark black */
-  --color-secondary: #5C5C60;   /* neutral graphite for secondary text */
-  --color-accent: #5B0DA8;      /* brand violet */
-  --color-accent2: #FFB40A;     /* signal amber */
-  --color-accent3: #0097F8;     /* LED azure */
-  --color-accent4: #CE3117;     /* wire red-orange */
-  --color-background: #F7F7F7;
-  --color-sidebar: #F0F0F2;
-  --color-border: #DFDFE3;
+  /* --- Brand ----------------------------------------------------------- */
+  --color-primary: #5D06C4;          /* nav bar, primary buttons, links */
+  --color-primary-hover: #4A05A0;
+  --color-primary-pressed: #3D0485;
+  --color-primary-tint: #F3EEFB;     /* selected rows, soft hover, info panels */
+  --color-primary-tint-pressed: #E7DCF7;
+  --color-accent: #FFA90E;           /* amber marker: dark text only */
+  --color-secondary: #0369A1;
+  --color-on-primary: #FFFFFF;
 
-  /* --- Pocket Lab identity, sampled from the logo ---------------------- */
-  /* The mark is a full hue wheel on a neutral field: red-orange → amber,   */
-  /* spring green → teal, azure, indigo → magenta, with a black wordmark.   */
-  /* The page keeps the logo's own composition — neutral ground, one burst  */
-  /* of colour — so the spectrum stays loud by staying rare.                */
-  --color-paper: #F7F7F7;    /* the logo's field — page ground */
-  --color-ink: #1B1B1B;      /* the wordmark black — text, rules, chassis */
-  --color-pcb: #5B0DA8;      /* the mark's violet stroke — structure */
-  --color-signal: #FFB40A;   /* amber, from the mark's warm face — action */
-  --color-wire: #CE3117;     /* red-orange, the warm face's hot end — alert */
-  --color-led: #0097F8;      /* azure — information */
-  --color-mint: #00C48C;     /* spring green → teal — success */
-  --color-magenta: #BD16BB;  /* the violet face's hot end — accent */
+  /* --- Neutrals -------------------------------------------------------- */
+  --color-bg: #FFFFFF;
+  --color-surface: #FFFFFF;
+  --color-surface-subtle: #F7F5FB;   /* table headers, code blocks, insets */
+  --color-border: #E5E7EB;
+  --color-text: #1A1A2E;
+  --color-text-muted: #4B5563;
+  --color-text-faint: #6B7280;       /* disabled and de-emphasised labels */
 
-  /* Dark surfaces (terminals, stages, code) carry the violet cast of the
-     mark rather than a neutral black, so they read as the same object. */
-  --color-well: #140A22;
-  --color-mute: #A6A6A6;     /* the logo's tagline grey — de-emphasis only */
+  /* --- Status ---------------------------------------------------------- */
+  --color-success: #0F766E;
+  --color-success-bg: #E6FAF5;
+  --color-info: #0369A1;
+  --color-info-bg: #E6F4FD;
+  --color-warning: #FFA90E;
+  --color-warning-bg: #FFF4DC;
+  --color-error: #C2410C;
+  --color-error-bg: #FDEDE6;
 
-  /* Darkened siblings for the two accents that are too bright to be read as
-     text on paper. Same hue, enough contrast for body copy (4.5:1+). */
-  --color-led-deep: #0A6FBE;
-  --color-mint-deep: #007A55;
+  /* --- Aliases: the names the components already use -------------------- */
+  --color-paper: var(--color-bg);            /* page ground */
+  --color-ink: var(--color-text);            /* text, dark fills */
+  --color-ink-muted: var(--color-text-muted);
+  --color-ink-faint: var(--color-text-faint);
+  --color-line: var(--color-border);         /* every rule and outline */
+  --color-pcb: var(--color-primary);
+  --color-signal: var(--color-accent);
+  --color-wire: var(--color-error);
+  --color-led: var(--color-info);
+  --color-mint: var(--color-success);
+  --color-magenta: #B316BB;                  /* logo purple, decoration only */
+  --color-background: var(--color-bg);
+  --color-sidebar: var(--color-surface-subtle);
+
+  /* Dark surfaces (terminals, stages, code editors). */
+  --color-well: #1A1A2E;
+  --color-mute: #A6A6A6;
+
+  /* Text-safe siblings. The status colours are already dark enough to read
+     on white, so the "deep" names now point straight at them. */
+  --color-led-deep: var(--color-info);
+  --color-mint-deep: var(--color-success);
   --color-signal-deep: #8A5800;
+  /* The logo's untouched orange, for alerts on a dark well only. */
+  --color-wire-bright: #FE632A;
 
-  /* The wire red darkened for body text loses its bite on a dark well, so the
-     logo's untouched hot red-orange stays available for those surfaces. */
-  --color-wire-bright: #FF4C35;
+  /* --- Typography ------------------------------------------------------ */
+  --font-heading: 'Source Serif 4', Merriweather, Georgia, serif;
+  --font-body: Inter, Roboto, system-ui, sans-serif;
+  --font-sans: var(--font-body);
+  --font-mono: 'JetBrains Mono', Consolas, monospace;
+  --font-display: var(--font-heading);
+  --font-lab: var(--font-heading);
+  --font-mono-lab: var(--font-mono);
 
-  --font-sans: 'Nunito', 'Segoe UI', sans-serif;
-  --font-display: 'Fredoka', 'Nunito', sans-serif;
-  --font-lab: 'Bricolage Grotesque', 'Nunito', sans-serif;
-  --font-mono-lab: 'Space Mono', ui-monospace, monospace;
+  /* --- Shape and elevation --------------------------------------------- */
+  --radius-sm: 4px;    /* inputs, tags */
+  --radius-md: 6px;    /* buttons, cards */
+  --radius-lg: 10px;   /* dialogs */
+  --radius-xl: 10px;
+  --radius-2xl: 10px;
+  --radius-3xl: 10px;
+  --shadow-sm: 0 1px 2px rgba(26, 26, 46, 0.06);    /* sticky nav, dropdowns */
+  --shadow-md: 0 4px 12px rgba(26, 26, 46, 0.10);   /* dialogs only */
+  --shadow-lg: 0 4px 12px rgba(26, 26, 46, 0.10);
+  --shadow-xl: 0 4px 12px rgba(26, 26, 46, 0.10);
+  --shadow-2xl: 0 4px 12px rgba(26, 26, 46, 0.10);
+}
+
+:root {
+  /* Use in one or two places only: the strip on top of the nav bar or of a
+     hero card. Never a button fill, never behind body text. */
+  --gradient-brand: linear-gradient(90deg, #5D06C4 0%, #B316BB 25%, #FE632A 50%, #FFA90E 65%, #01D3B8 85%, #029FEE 100%);
 }
 
 @layer base {
@@ -54,20 +97,41 @@
   .bg-ink {
     color: rgba(255, 255, 255, 0.86);
   }
+
+  /* Headings are serif and text-coloured. Violet is reserved for things you
+     can click. */
+  h1, h2, h3 {
+    font-family: var(--font-heading);
+    color: var(--color-text);
+  }
+  /* A heading on a dark or violet surface takes the surface's text colour. */
+  .bg-well :is(h1, h2, h3),
+  .bg-ink :is(h1, h2, h3),
+  .bg-pcb :is(h1, h2, h3),
+  .lab-panel-pcb :is(h1, h2, h3) {
+    color: inherit;
+  }
+
+  button, [role="button"], summary {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
 }
 
 html {
   scroll-behavior: smooth;
-  /* Match the workbench paper so overscroll / rubber-band never flashes the
-     old lavender behind the app shell. */
-  background-color: var(--color-paper);
+  background-color: var(--color-bg);
 }
 
 body {
   margin: 0;
-  font-family: var(--font-sans);
-  background-color: var(--color-paper);
-  color: var(--color-primary);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.625;
+  background-color: var(--color-bg);
+  color: var(--color-text);
   overflow-x: hidden;
 }
 
@@ -119,8 +183,8 @@ body {
 }
 
 @keyframes glowPulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(91, 13, 168, 0.4); }
-  50% { box-shadow: 0 0 28px 6px rgba(91, 13, 168, 0.35); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(93, 6, 196, 0.25); }
+  50% { box-shadow: 0 0 0 6px rgba(93, 6, 196, 0); }
 }
 
 @keyframes shimmer {
@@ -153,18 +217,15 @@ body {
   transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
 }
 .game-card:hover {
-  transform: translateY(-8px) rotate(-1deg);
+  transform: translateY(-2px);
 }
 
-/* Rainbow gradient text */
-.gradient-text {
-  background: linear-gradient(90deg, #5B0DA8, #BD16BB, #E63C22, #FFB40A, #00C48C, #0097F8, #5B0DA8);
-  background-size: 200% auto;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  animation: shimmer 9s linear infinite;
-}
+/* Was rainbow text. The brand gradient is reserved for thin strips, so
+   this is now plain heading text. */
+.gradient-text { color: var(--color-text); }
+
+/* The 3px brand strip: top edge of the nav bar or of a hero card. */
+.brand-strip { height: 3px; background: var(--gradient-brand); }
 
 /* --- Arcade game feedback animations --- */
 @keyframes shake {
@@ -206,77 +267,72 @@ body {
 .animate-star-pop { animation: starPop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-float, .animate-float-slow, .animate-wiggle, .animate-glow, .animate-logo-float, .gradient-text,
+  .animate-float, .animate-float-slow, .animate-wiggle, .animate-glow, .animate-logo-float,
   .animate-shake, .animate-correct, .animate-slide-up, .animate-star-pop, .animate-feed-fly {
     animation: none;
   }
 }
 
 /* ====================================================================== */
-/*  Pocket Lab — "Workbench" identity utilities (Home page)               */
-/*  Font roles: .font-lab (Bricolage Grotesque display),                  */
-/*  .font-mono-lab (Space Mono — the device's voice). Kept additive so    */
-/*  the rest of the app's Fredoka/Nunito system is untouched.             */
+/*  Shared component classes                                              */
+/*  .font-lab is the heading serif, .font-mono-lab the mono used for      */
+/*  code, readings and numbers.                                           */
 /* ====================================================================== */
 .font-lab      { font-family: var(--font-lab); }
 .font-mono-lab { font-family: var(--font-mono-lab); }
 
-/* Engineering graph-paper canvas — faint ink ruling over PCB-tinted paper.
-   Two grids (fine + major) like a real notebook sheet. */
+/* Page-header band. White, like every other screen: sections are separated
+   by whitespace and thin rules, not by coloured or patterned blocks. */
 .bench-grid {
-  background-color: var(--color-paper);
-  background-image:
-    linear-gradient(rgba(27, 27, 27, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(27, 27, 27, 0.045) 1px, transparent 1px),
-    linear-gradient(rgba(27, 27, 27, 0.07) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(27, 27, 27, 0.07) 1px, transparent 1px);
-  background-size: 24px 24px, 24px 24px, 120px 120px, 120px 120px;
-  background-position: -1px -1px, -1px -1px, -1px -1px, -1px -1px;
+  background-color: var(--color-bg);
 }
 
-/* A physical panel sitting on the bench: hard edge, offset "shadow" like a
-   silkscreened board, no soft blur. Deliberately square-ish, not rounded-3xl. */
+/* Card: white, 1px outline, no shadow. */
 .lab-panel {
-  border: 2px solid var(--color-ink);
-  border-radius: 14px;
-  background: #ffffff;
-  box-shadow: 5px 5px 0 rgba(27, 27, 27, 0.9);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
 }
+/* The one filled panel, for a single call-out block per screen. */
 .lab-panel-pcb {
-  border: 2px solid var(--color-ink);
-  border-radius: 14px;
-  background: var(--color-pcb);
-  box-shadow: 5px 5px 0 rgba(27, 27, 27, 0.9);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
 }
 
-/* Hover: the panel "presses" toward the bench (shadow shrinks). */
-.lab-lift { transition: transform 0.18s ease, box-shadow 0.18s ease; }
-.lab-lift:hover {
-  transform: translate(2px, 2px);
-  box-shadow: 3px 3px 0 rgba(27, 27, 27, 0.9);
-}
+/* A card that is itself a link: the outline turns violet on hover. */
+.lab-lift { transition: border-color 0.15s ease, background-color 0.15s ease; }
+.lab-lift:hover { border-color: var(--color-primary); }
 
-/* A pressable bench button: hard offset shadow that shrinks as it's pressed. */
+/* Button behaviour shared by every button, whatever its fill. */
 .lab-btn {
-  box-shadow: 5px 5px 0 rgba(27, 27, 27, 0.9);
-  transition: transform 0.14s ease, box-shadow 0.14s ease;
+  border-radius: var(--radius-md);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
-.lab-btn:hover  { transform: translate(2px, 2px); box-shadow: 3px 3px 0 rgba(27, 27, 27, 0.9); }
-.lab-btn:active { transform: translate(4px, 4px); box-shadow: 1px 1px 0 rgba(27, 27, 27, 0.9); }
-.lab-btn:focus-visible { outline: 3px solid var(--color-pcb); outline-offset: 3px; }
+.lab-btn:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.lab-btn:disabled {
+  background: var(--color-border);
+  border-color: var(--color-border);
+  color: var(--color-text-faint);
+  cursor: not-allowed;
+  opacity: 1;
+}
 
-/* Mono reference tag used as an eyebrow: like a component label on a board. */
+/* Overline, e.g. "EXPERIMENT 3": sans 600, 12/16, uppercase. */
 .ref-tag {
-  font-family: var(--font-mono-lab);
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
-/* Status LED — a small glowing indicator. */
+/* Status dot: a flat marker in the subject or status colour. */
 .led {
-  width: 10px; height: 10px; border-radius: 999px;
-  box-shadow: 0 0 0 2px rgba(27,27,27,0.25), 0 0 8px 1px currentColor;
+  display: inline-block;
+  width: 8px; height: 8px; border-radius: 999px;
   background: currentColor;
 }
 .led-pulse { animation: ledPulse 1.6s ease-in-out infinite; }
@@ -305,7 +361,6 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .led-pulse, .power-on, .term-cursor { animation: none; }
-  .lab-lift:hover { transform: none; box-shadow: 5px 5px 0 rgba(27,27,27,0.9); }
 }
 
 /* --- Student dashboard: badges + gauges ------------------------------- */
@@ -341,57 +396,63 @@ body {
 
 
 /* --- Browser surfaces ------------------------------------------------- */
-/* Selection, caret, scrollbars and the focus ring ship with defaults that
-   belong to no palette. Point them at the logo so the chrome the browser
-   draws reads as part of the same object as the parts we draw. */
+/* Selection, caret, scrollbars and the focus ring, pointed at the theme. */
 
 ::selection {
-  background: var(--color-signal);
-  color: var(--color-ink);
+  background: var(--color-primary-tint-pressed);
+  color: var(--color-text);
 }
-/* On the dark wells (terminal, stage, code) amber-on-black is unreadable as
-   a selection, so those surfaces select in violet with light text. */
+/* On dark wells (terminal, stage, code) select in violet with light text. */
 .bg-well ::selection,
 .bg-ink ::selection,
 pre ::selection,
 code ::selection {
-  background: var(--color-pcb);
+  background: var(--color-primary);
   color: #ffffff;
 }
 
 input, textarea, [contenteditable] {
-  caret-color: var(--color-pcb);
+  caret-color: var(--color-primary);
 }
 
-/* One focus ring for the whole app, not just .lab-btn. Azure reads as
-   "the browser is talking to you" against every brand surface. */
+/* One focus ring for the whole app: 2px violet with a 2px gap. */
 :focus-visible {
-  outline: 3px solid var(--color-led);
+  outline: 2px solid var(--color-primary);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 }
-/* On violet chassis the azure ring muddies; go to amber there. */
+/* On violet or dark surfaces a violet ring disappears, so it goes white. */
 .bg-pcb :focus-visible,
 .lab-panel-pcb :focus-visible,
 .bg-ink :focus-visible,
 .bg-well :focus-visible {
-  outline-color: var(--color-signal);
+  outline-color: #ffffff;
 }
+
+/* Text fields: violet border and a soft tint ring on focus. */
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), textarea, select):focus-visible {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-tint);
+}
+
+/* Links: violet, underlined on hover, same colour once visited. */
+a { text-underline-offset: 3px; }
 
 /* Scrollbars: a thin ink track that darkens on hover, not the OS grey slab. */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(27, 27, 27, 0.28) transparent;
+  scrollbar-color: rgba(26, 26, 46, 0.28) transparent;
 }
 ::-webkit-scrollbar { width: 10px; height: 10px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: rgba(27, 27, 27, 0.28);
+  background: rgba(26, 26, 46, 0.28);
   border: 3px solid transparent;
   background-clip: content-box;
   border-radius: 999px;
 }
-::-webkit-scrollbar-thumb:hover { background: rgba(27, 27, 27, 0.5); background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: rgba(26, 26, 46, 0.5); background-clip: content-box; }
 ::-webkit-scrollbar-corner { background: transparent; }
 /* Inside a dark well the same scrollbar inverts. */
 .bg-well ::-webkit-scrollbar-thumb,
@@ -425,8 +486,6 @@ input, textarea, [contenteditable] {
 @media print {
   /* Chrome's own dark-background printing is unreliable, and a black code
      block costs a fortune in ink, so code goes to paper as ink on light. */
-  :root { --color-paper: #ffffff; }
-
   .no-print,
   nav.sticky {
     display: none !important;
@@ -437,15 +496,7 @@ input, textarea, [contenteditable] {
   }
 
   .bench-grid {
-    background-image: none !important;
-    background-color: #ffffff !important;
     padding: 0 !important;
-  }
-
-  .lab-panel,
-  .lab-panel-pcb,
-  .lab-btn {
-    box-shadow: none !important;
   }
 
   .lab-panel-pcb {
@@ -483,13 +534,13 @@ input, textarea, [contenteditable] {
   pre {
     white-space: pre-wrap !important;
     word-break: break-word;
-    background: #f4f4f6 !important;
-    color: #1B1B1B !important;
-    border: 1px solid #d6d6dc !important;
+    background: #F7F5FB !important;
+    color: #1A1A2E !important;
+    border: 1px solid #E5E7EB !important;
   }
   pre code,
   pre * {
-    color: #1B1B1B !important;
+    color: #1A1A2E !important;
   }
 
   /* Sticky positioning pins an element to a viewport that does not exist on
@@ -502,6 +553,6 @@ input, textarea, [contenteditable] {
   a[href^="http"]::after {
     content: " (" attr(href) ")";
     font-size: 0.75em;
-    color: #5C5C60;
+    color: #4B5563;
   }
 }

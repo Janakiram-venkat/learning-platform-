@@ -26,13 +26,13 @@ export default function RobotTimeline({ block }) {
         {/* The card for wherever the scrubber is parked */}
         <div
           key={item.year}
-          className="mb-6 flex animate-slide-up items-start gap-4 rounded-2xl border-2 border-ink/12 bg-paper/60 p-4"
+          className="mb-6 flex animate-slide-up items-start gap-4 rounded-lg border border-line bg-surface-subtle p-4"
         >
           <span className="text-4xl leading-none">{item.emoji}</span>
           <div>
-            <p className="font-mono-lab text-sm font-bold text-pcb">{item.year}</p>
-            <h4 className="font-lab text-lg font-extrabold text-ink">{item.title}</h4>
-            <p className="mt-1 text-sm font-semibold text-ink/70">{item.text}</p>
+            <p className="font-mono-lab text-sm font-semibold text-pcb">{item.year}</p>
+            <h4 className="font-lab text-lg font-bold text-ink">{item.title}</h4>
+            <p className="mt-1 text-sm font-medium text-ink-muted">{item.text}</p>
           </div>
         </div>
 
@@ -57,17 +57,17 @@ export default function RobotTimeline({ block }) {
                 style={{ left: `${at}%` }}
               >
                 <span
-                  className={`block rounded-full border-2 transition-all ${
+                  className={`block rounded-full border transition-all ${
                     here
-                      ? 'h-6 w-6 border-ink bg-signal shadow-[2px_2px_0_rgba(27,27,27,0.9)]'
+                      ? 'h-6 w-6 border-line bg-signal'
                       : past
                         ? 'mt-1.5 h-3 w-3 border-pcb bg-pcb'
-                        : 'mt-1.5 h-3 w-3 border-ink/25 bg-white'
+                        : 'mt-1.5 h-3 w-3 border-line bg-white'
                   }`}
                 />
                 <span
                   className={`mt-1 block font-mono-lab text-[10px] transition-colors ${
-                    here ? 'font-bold text-ink' : 'text-ink/35'
+                    here ? 'font-semibold text-ink' : 'text-ink-faint'
                   }`}
                 >
                   {it.year}

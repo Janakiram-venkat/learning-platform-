@@ -2,6 +2,10 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import WidgetShell from '../robotics/shared/WidgetShell';
 import useReducedMotion from '../robotics/shared/useReducedMotion';
 import PredictGate from './shared/PredictGate';
+import Tug from './Tug';
+import Effects from './Effects';
+import Friction from './Friction';
+import Charges from './Charges';
 
 /**
  * `force-arena` engine (E2). This file ships the `pressure` mode: a block
@@ -422,6 +426,9 @@ function PressureLab({ title, hint, object, faces, presets, scale }) {
   );
 }
 
+// Modes other than `pressure` live in their own files.
+const OTHER_MODES = { tug: Tug, effects: Effects, friction: Friction, charges: Charges };
+
 export default function ForceArena({ block }) {
   const {
     mode = 'pressure',
@@ -433,6 +440,15 @@ export default function ForceArena({ block }) {
     scale = [],
     predict,
   } = block || {};
+
+  const Other = OTHER_MODES[mode];
+  if (Other) {
+    return (
+      <PredictGate predict={predict}>
+        <Other block={block} />
+      </PredictGate>
+    );
+  }
 
   if (mode !== 'pressure') {
     return (

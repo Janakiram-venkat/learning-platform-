@@ -1,0 +1,368 @@
+{
+  "lessonId": "git_pull_requests",
+  "title": "Pull Requests",
+  "description": "Ask your team to merge your branch, and look at pull requests from the terminal.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "What Is a Pull Request?"
+    },
+    {
+      "type": "paragraph",
+      "value": "A **pull request** (PR) is a request on GitHub that says: \"please merge my branch into `main`\". It gets its own page and a number, like #1, where the team can see the change and talk about it."
+    },
+    {
+      "type": "analogy",
+      "emoji": "📝",
+      "real": "Handing in a draft for feedback",
+      "concept": "A pull request",
+      "text": "You do not stick your essay straight into the class book. You hand it to the teacher with a note: what it is and why. They read it, comment, and only then does it go in."
+    },
+    {
+      "type": "points",
+      "items": [
+        {
+          "icon": "🏷️",
+          "text": "Title and description",
+          "sub": "what the change is and why"
+        },
+        {
+          "icon": "🧱",
+          "text": "Commits",
+          "sub": "every commit on the branch"
+        },
+        {
+          "icon": "📄",
+          "text": "Files changed",
+          "sub": "the diff, line by line"
+        },
+        {
+          "icon": "💬",
+          "text": "Conversation",
+          "sub": "comments and reviews from the team"
+        },
+        {
+          "icon": "🔀",
+          "text": "Merge button",
+          "sub": "joins the branch into `main` when it is ready"
+        }
+      ],
+      "title": "What a PR page shows"
+    },
+    {
+      "type": "check",
+      "question": "What does a pull request ask for?",
+      "options": [
+        "To merge one branch into another, after the team has seen it",
+        "To download the repository",
+        "To delete a branch",
+        "To copy a repository to your account"
+      ],
+      "answer": 0,
+      "explain": "A PR proposes merging your branch into another branch, usually `main`, and gives the team a place to look at it first."
+    },
+    {
+      "type": "heading",
+      "value": "Opening One"
+    },
+    {
+      "type": "paragraph",
+      "value": "A PR needs your branch on GitHub first. Look at what Git prints the first time you push a new branch:"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\nprintf \"# The Night Owls\\nOur school band. Next show: June 5\\n\" > README.md\ngit add README.md\ngit commit -m \"Start the band website\"\ngh repo create band-site --public\ngit remote add origin https://github.com/student/band-site.git\ngit push -u origin main\ngit switch -c add-tour-dates\necho \"June 5: Town Hall\" > tour.md\ngit add tour.md\ngit commit -m \"Add a tour dates page\"\ngit push -u origin add-tour-dates",
+      "output": [
+        "$ git push -u origin add-tour-dates",
+        "remote: ",
+        "remote: Create a pull request for 'add-tour-dates' on GitHub by visiting:",
+        "remote:      https://github.com/student/band-site/pull/new/add-tour-dates",
+        "remote: ",
+        "To https://github.com/student/band-site.git",
+        " * [new branch]      add-tour-dates -> add-tour-dates",
+        "branch 'add-tour-dates' set up to track 'origin/add-tour-dates'."
+      ],
+      "caption": "Pushing a new branch"
+    },
+    {
+      "type": "paragraph",
+      "value": "Git hands you a link straight to the \"open a pull request\" page. On github.com you also see a yellow banner on the repo page with a green **Compare & pull request** button. Both lead to the same form: pick the branches, write a title and description, then click **Create pull request**."
+    },
+    {
+      "type": "diagram",
+      "kind": "anatomy",
+      "parts": [
+        {
+          "code": "gh pr create",
+          "label": "open a PR"
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "--title \"Add a tour dates page\"",
+          "label": "the title",
+          "note": "Short, says what the change does."
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "--body \"Fans keep asking...\"",
+          "label": "the description",
+          "note": "Why you made the change, and anything reviewers should check."
+        }
+      ],
+      "title": "The same thing from the terminal",
+      "caption": "`gh pr create` opens a PR for the branch you are on, into the repo's default branch (`main`)."
+    },
+    {
+      "type": "check",
+      "question": "You pushed a new branch. Which of these opens a PR for it?",
+      "options": [
+        "`git pr create`",
+        "`git push --pr`",
+        "`gh pr create --title \"...\" --body \"...\"`",
+        "`gh repo create`"
+      ],
+      "answer": 2,
+      "explain": "Pull requests are a GitHub feature, not a Git one, so it is `gh` (or the website) that creates them."
+    },
+    {
+      "type": "heading",
+      "value": "Looking at PRs"
+    },
+    {
+      "type": "stepper",
+      "code": "git init && printf \"# The Night Owls\\nOur school band. Next show: June 5\\n\" > README.md && git add README.md && git commit -m \"Start the band website\"\ngh repo create band-site --public && git remote add origin https://github.com/student/band-site.git && git push -u origin main\ngit switch -c add-tour-dates\necho \"June 5: Town Hall\" > tour.md\ngit add tour.md\ngit commit -m \"Add a tour dates page\"\ngit push -u origin add-tour-dates\ngh pr create --title \"Add a tour dates page\" --body \"Fans keep asking when we play. This adds tour.md.\"\ngh pr list\ngh pr view 1\ngh pr diff 1",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Set-up you already know: a new repository with a README and a first commit.",
+          "out": [
+            "$ git init && printf \"# The Night Owls\\nOur school band. Next show: June 5\\n\" > README.md && git add README.md && git commit -m \"Start the band website\"",
+            "Initialized empty Git repository in /home/student/project/.git/",
+            "[main (root-commit) dc59025] Start the band website",
+            " 1 file changed, 2 insertions(+)",
+            " create mode 100644 README.md"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "More set-up from Module 7: create `band-site` on GitHub, connect it as `origin`, and push `main`.",
+          "out": [
+            "$ gh repo create band-site --public && git remote add origin https://github.com/student/band-site.git && git push -u origin main",
+            "✓ Created repository student/band-site on GitHub",
+            "  https://github.com/student/band-site",
+            "To https://github.com/student/band-site.git",
+            " * [new branch]      main -> main",
+            "branch 'main' set up to track 'origin/main'."
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Create the feature branch.",
+          "out": [
+            "$ git switch -c add-tour-dates",
+            "Switched to a new branch 'add-tour-dates'"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "Write the new page.",
+          "out": [
+            "$ echo \"June 5: Town Hall\" > tour.md"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "Stage it.",
+          "out": [
+            "$ git add tour.md"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "Commit it on the branch.",
+          "out": [
+            "$ git commit -m \"Add a tour dates page\"",
+            "[add-tour-dates d4fd780] Add a tour dates page",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 tour.md"
+          ]
+        },
+        {
+          "line": 7,
+          "note": "Push the branch, so GitHub has it.",
+          "vars": {
+            "on GitHub": "main, add-tour-dates"
+          },
+          "out": [
+            "$ git push -u origin add-tour-dates",
+            "remote: ",
+            "remote: Create a pull request for 'add-tour-dates' on GitHub by visiting:",
+            "remote:      https://github.com/student/band-site/pull/new/add-tour-dates",
+            "remote: ",
+            "To https://github.com/student/band-site.git",
+            " * [new branch]      add-tour-dates -> add-tour-dates",
+            "branch 'add-tour-dates' set up to track 'origin/add-tour-dates'."
+          ]
+        },
+        {
+          "line": 8,
+          "note": "Open the PR with a title and a body. `gh` prints its web address: it is pull request number 1.",
+          "vars": {
+            "PR #1": "open"
+          },
+          "out": [
+            "$ gh pr create --title \"Add a tour dates page\" --body \"Fans keep asking when we play. This adds tour.md.\"",
+            "",
+            "Creating pull request for add-tour-dates into main in student/band-site",
+            "",
+            "https://github.com/student/band-site/pull/1"
+          ]
+        },
+        {
+          "line": 9,
+          "note": "`gh pr list` shows the open PRs: number, title, branch, state.",
+          "out": [
+            "$ gh pr list",
+            "Showing 1 of 1 open pull request in student/band-site",
+            "",
+            "#1\tAdd a tour dates page\tadd-tour-dates\tOPEN"
+          ]
+        },
+        {
+          "line": 10,
+          "note": "`gh pr view 1` shows one PR: who wants to merge how many commits, from which branch into which, and the description.",
+          "out": [
+            "$ gh pr view 1",
+            "Add a tour dates page #1",
+            "Open • student wants to merge 1 commit into main from add-tour-dates",
+            "",
+            "Fans keep asking when we play. This adds tour.md.",
+            "",
+            "View this pull request on GitHub: https://github.com/student/band-site/pull/1"
+          ]
+        },
+        {
+          "line": 11,
+          "note": "`gh pr diff 1` shows what the PR changes. Here, `A` means the file `tour.md` was added.",
+          "out": [
+            "$ gh pr diff 1",
+            "A\ttour.md"
+          ]
+        }
+      ],
+      "varsTitle": "Repository",
+      "title": "Open a PR, then inspect it"
+    },
+    {
+      "type": "warning",
+      "value": "On a real computer, `gh pr diff` prints the full line-by-line diff, just like `git diff`. The practice terminal prints a short list instead: `A` for an added file, `M` for a modified one, `D` for a deleted one.",
+      "title": "Practice terminal difference"
+    },
+    {
+      "type": "heading",
+      "value": "Writing a Good PR"
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "Hard to review",
+          "tone": "bad",
+          "code": "Title: stuff\nBody:  (empty)",
+          "text": "The reviewer has to guess what changed and why."
+        },
+        {
+          "title": "Easy to review",
+          "tone": "good",
+          "code": "Title: Add a tour dates page\nBody:  Fans keep asking when we\n       play. This adds tour.md.\n       Check the dates look right.",
+          "text": "What, why, and what to check, in a few lines."
+        }
+      ],
+      "title": "Two pull requests"
+    },
+    {
+      "type": "points",
+      "items": [
+        "**Keep PRs small.** One feature per PR. Small PRs get reviewed faster and more carefully.",
+        "**The title says what**, like a good commit message.",
+        "**The body says why**, and what the reviewer should look at.",
+        "You can keep pushing commits to the branch. The PR updates by itself."
+      ],
+      "title": "Tips"
+    },
+    {
+      "type": "check",
+      "question": "Your teammate's PR changes 40 files and adds three different features. What is the best advice?",
+      "options": [
+        "Merge it without reading",
+        "Add more features to it",
+        "Split it into smaller PRs, one per feature",
+        "Close GitHub"
+      ],
+      "answer": 2,
+      "explain": "Small, focused PRs are easier to review properly and easier to undo if something goes wrong."
+    }
+  ],
+  "editorCode": "git init && printf \"# The Night Owls\\nOur school band. Next show: June 5\\n\" > README.md && git add README.md && git commit -m \"Start the band website\"\ngh repo create band-site --public && git remote add origin https://github.com/student/band-site.git && git push -u origin main\ngit switch -c add-tour-dates\necho \"June 5: Town Hall\" > tour.md\ngit add tour.md\ngit commit -m \"Add a tour dates page\"\ngit push -u origin add-tour-dates\ngh pr create --title \"Add a tour dates page\" --body \"Fans keep asking when we play. This adds tour.md.\"\ngh pr list\ngh pr view 1\ngh pr diff 1\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Press Run. Then, in the terminal, type `gh pr view 1` yourself and read who wants to merge what into where.",
+      "starterCode": "git init && printf \"# The Night Owls\\nOur school band. Next show: June 5\\n\" > README.md && git add README.md && git commit -m \"Start the band website\"\ngh repo create band-site --public && git remote add origin https://github.com/student/band-site.git && git push -u origin main\ngit switch -c add-tour-dates\necho \"June 5: Town Hall\" > tour.md\ngit add tour.md\ngit commit -m \"Add a tour dates page\"\ngit push -u origin add-tour-dates\ngh pr create --title \"Add a tour dates page\" --body \"Fans keep asking when we play. This adds tour.md.\"\ngh pr list\ngh pr view 1\ngh pr diff 1\n"
+    },
+    {
+      "id": 2,
+      "question": "Push a branch called `add-merch` with a `merch.md` file, open a PR for it with a clear title and body, then list and view it.",
+      "starterCode": "git init\nprintf \"# The Night Owls\\nOur school band. Next show: June 5\\n\" > README.md\ngit add README.md\ngit commit -m \"Start the band website\"\ngh repo create band-site --public\ngit remote add origin https://github.com/student/band-site.git\ngit push -u origin main\n# TODO: create the add-merch branch\n# TODO: write merch.md, add it and commit it\n# TODO: push the branch with -u\n# TODO: open a PR with gh pr create --title \"...\" --body \"...\"\n# TODO: show the list of PRs, then view PR 1\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What must happen before you can open a PR for your branch?",
+      "options": [
+        "The branch must be pushed to GitHub",
+        "The branch must be merged",
+        "You must delete `main`"
+      ],
+      "answer": 0,
+      "explain": "A PR is between two branches on GitHub, so your branch has to be pushed there first."
+    },
+    {
+      "question": "Which command lists the open pull requests?",
+      "options": [
+        "`gh pr list`",
+        "`gh pr view`",
+        "`git log --pr`"
+      ],
+      "answer": 0,
+      "explain": "`gh pr list` lists them. `gh pr view N` shows the details of one."
+    },
+    {
+      "question": "On github.com, which button appears after you push a new branch?",
+      "options": [
+        "Delete repository",
+        "Compare & pull request",
+        "Fork"
+      ],
+      "answer": 1,
+      "explain": "GitHub notices the freshly pushed branch and offers the green **Compare & pull request** button."
+    },
+    {
+      "question": "What belongs in a PR's description?",
+      "options": [
+        "Your password",
+        "Why you made the change and what to check",
+        "A copy of every file"
+      ],
+      "answer": 1,
+      "explain": "The description tells reviewers why the change exists and what they should look at."
+    }
+  ]
+}

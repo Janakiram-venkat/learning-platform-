@@ -1,0 +1,451 @@
+{
+  "lessonId": "git_remote_conflicts",
+  "title": "When the Remote Has Moved On",
+  "description": "A teammate pushed first. Read the rejection, pull their work in, fix any conflict, and push.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "Rejected!"
+    },
+    {
+      "type": "paragraph",
+      "value": "Some small teams let quick changes, like release notes, go straight to `main`. And two people can always end up pushing to the same branch. Say Sam pushes a commit to GitHub, then you make your own commit and push... and GitHub says no."
+    },
+    {
+      "type": "warning",
+      "value": "`teammate` is a **Pocket Lab helper**, not part of Git or `gh`. It plays **Sam**, a pretend coworker who can push commits to your GitHub repo and review your pull requests, so you can practise teamwork on your own. On a real team, Sam would be a real person on their own computer.",
+      "title": "The teammate helper"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\nprintf \"# The Night Owls\\nOur school band. Next show: June 5\\n\" > README.md\ngit add README.md\ngit commit -m \"Start the band website\"\ngh repo create band-site --public\ngit remote add origin https://github.com/student/band-site.git\ngit push -u origin main\nteammate append README.md \"Drums: Sam\" -m \"Add the drummer\"\necho \"Song one: Night Flight\" > songs.md\ngit add songs.md\ngit commit -m \"Add a songs page\"\ngit push",
+      "output": [
+        "$ git push",
+        "To https://github.com/student/band-site.git",
+        " ! [rejected]        main -> main (fetch first)",
+        "error: failed to push some refs to 'https://github.com/student/band-site.git'",
+        "hint: Updates were rejected because the remote contains work that you do not",
+        "hint: have locally. This is usually caused by another repository pushing to",
+        "hint: the same ref. If you want to integrate the remote changes, use",
+        "hint: 'git pull' before pushing again.",
+        "hint: See the 'Note about fast-forwards' in 'git push --help' for details."
+      ],
+      "caption": "Sam pushed first"
+    },
+    {
+      "type": "diagram",
+      "kind": "anatomy",
+      "parts": [
+        {
+          "code": "! [rejected]",
+          "label": "refused",
+          "note": "Nothing was pushed. Your commit is safe on your computer."
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "main -> main",
+          "label": "your main to GitHub's main"
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "(fetch first)",
+          "label": "the reason",
+          "note": "GitHub has commits you do not have yet. Get them first."
+        }
+      ],
+      "title": "Reading the rejection"
+    },
+    {
+      "type": "check",
+      "question": "Why was the push rejected?",
+      "options": [
+        "Your commit was broken",
+        "You are not logged in",
+        "The repository was deleted",
+        "GitHub's `main` has a commit you do not have yet"
+      ],
+      "answer": 3,
+      "explain": "Pushing would have thrown away Sam's commit, so Git refuses. You have to bring Sam's work in first."
+    },
+    {
+      "type": "heading",
+      "value": "Pull, Then Push"
+    },
+    {
+      "type": "paragraph",
+      "value": "The fix is what the hint says: `git pull` to fetch Sam's commit and merge it with yours, then push again."
+    },
+    {
+      "type": "stepper",
+      "code": "git init && printf \"# The Night Owls\\nOur school band. Next show: June 5\\n\" > README.md && git add README.md && git commit -m \"Start the band website\"\ngh repo create band-site --public && git remote add origin https://github.com/student/band-site.git && git push -u origin main\nteammate append README.md \"Drums: Sam\" -m \"Add the drummer\"\necho \"Song one: Night Flight\" > songs.md\ngit add songs.md && git commit -m \"Add a songs page\"\ngit push\ngit pull\ngit push\ngit log --oneline --graph",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Set-up you already know: a new repository with a README and a first commit.",
+          "out": [
+            "$ git init && printf \"# The Night Owls\\nOur school band. Next show: June 5\\n\" > README.md && git add README.md && git commit -m \"Start the band website\"",
+            "Initialized empty Git repository in /home/student/project/.git/",
+            "[main (root-commit) dc59025] Start the band website",
+            " 1 file changed, 2 insertions(+)",
+            " create mode 100644 README.md"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "More set-up from Module 7: create `band-site` on GitHub, connect it as `origin`, and push `main`.",
+          "out": [
+            "$ gh repo create band-site --public && git remote add origin https://github.com/student/band-site.git && git push -u origin main",
+            "✓ Created repository student/band-site on GitHub",
+            "  https://github.com/student/band-site",
+            "To https://github.com/student/band-site.git",
+            " * [new branch]      main -> main",
+            "branch 'main' set up to track 'origin/main'."
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Sam pushes a commit that adds a line to the README on GitHub.",
+          "vars": {
+            "GitHub": "has Sam's commit"
+          },
+          "out": [
+            "$ teammate append README.md \"Drums: Sam\" -m \"Add the drummer\"",
+            "Sam pushed a commit to student/band-site (main): 9a948d7 Add the drummer"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "Meanwhile, you write a songs page...",
+          "out": [
+            "$ echo \"Song one: Night Flight\" > songs.md"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "...and commit it. Your `main` and GitHub's `main` have now gone different ways.",
+          "vars": {
+            "you": "have your commit"
+          },
+          "out": [
+            "$ git add songs.md && git commit -m \"Add a songs page\"",
+            "[main 0d77169] Add a songs page",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 songs.md"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "Your push is rejected: fetch first.",
+          "out": [
+            "$ git push",
+            "To https://github.com/student/band-site.git",
+            " ! [rejected]        main -> main (fetch first)",
+            "error: failed to push some refs to 'https://github.com/student/band-site.git'",
+            "hint: Updates were rejected because the remote contains work that you do not",
+            "hint: have locally. This is usually caused by another repository pushing to",
+            "hint: the same ref. If you want to integrate the remote changes, use",
+            "hint: 'git pull' before pushing again.",
+            "hint: See the 'Note about fast-forwards' in 'git push --help' for details."
+          ]
+        },
+        {
+          "line": 7,
+          "note": "`git pull` fetches Sam's commit and merges it with yours. You changed different files, so Git merges by itself.",
+          "vars": {
+            "you": "both commits + merge"
+          },
+          "out": [
+            "$ git pull",
+            "From https://github.com/student/band-site",
+            "   dc59025..9a948d7  main       -> origin/main",
+            "Merge made by the 'ort' strategy.",
+            " README.md | 1 +",
+            " 1 file changed, 1 insertion(+)"
+          ]
+        },
+        {
+          "line": 8,
+          "note": "Now your `main` contains Sam's work too, so the push goes through.",
+          "vars": {
+            "GitHub": "both commits + merge"
+          },
+          "out": [
+            "$ git push",
+            "To https://github.com/student/band-site.git",
+            "   9a948d7..409b33d  main -> main"
+          ]
+        },
+        {
+          "line": 9,
+          "note": "The graph shows your commit and Sam's joined by a merge commit.",
+          "out": [
+            "$ git log --oneline --graph",
+            "*   409b33d (HEAD -> main, origin/main) Merge branch 'main' of https://github.com/student/band-site",
+            "|\\",
+            "* | 0d77169 Add a songs page",
+            "| * 9a948d7 Add the drummer",
+            "|/",
+            "* dc59025 Start the band website"
+          ]
+        }
+      ],
+      "varsTitle": "Repository",
+      "title": "Rejected, pull, push"
+    },
+    {
+      "type": "warning",
+      "value": "Never \"fix\" a rejected push with `git push -f`. Forcing would overwrite GitHub's `main` and delete Sam's commit for everyone.",
+      "title": "Do not force it"
+    },
+    {
+      "type": "heading",
+      "value": "Same Line, Both Changed"
+    },
+    {
+      "type": "paragraph",
+      "value": "If you and Sam changed the **same line**, `git pull` stops with a conflict, exactly like a merge conflict in Module 6. You fix it the same way: edit the file, `git add`, commit. Then push."
+    },
+    {
+      "type": "stepper",
+      "code": "git init && printf \"# The Night Owls\\nOur school band. Next show: June 5\\n\" > README.md && git add README.md && git commit -m \"Start the band website\"\ngh repo create band-site --public && git remote add origin https://github.com/student/band-site.git && git push -u origin main\nteammate edit README.md \"June 5\" \"June 6\" -m \"Move the show to June 6\"\nsed -i 's/June 5/June 12/' README.md\ngit commit -am \"Move the show to June 12\"\ngit push\ngit pull\ncat README.md\nprintf \"# The Night Owls\\nOur school band. Next show: June 6\\n\" > README.md\ngit add README.md\ngit commit -m \"Merge Sam's date for the show\"\ngit push",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Set-up you already know: a new repository with a README and a first commit.",
+          "out": [
+            "$ git init && printf \"# The Night Owls\\nOur school band. Next show: June 5\\n\" > README.md && git add README.md && git commit -m \"Start the band website\"",
+            "Initialized empty Git repository in /home/student/project/.git/",
+            "[main (root-commit) dc59025] Start the band website",
+            " 1 file changed, 2 insertions(+)",
+            " create mode 100644 README.md"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "More set-up from Module 7: create `band-site` on GitHub, connect it as `origin`, and push `main`.",
+          "out": [
+            "$ gh repo create band-site --public && git remote add origin https://github.com/student/band-site.git && git push -u origin main",
+            "✓ Created repository student/band-site on GitHub",
+            "  https://github.com/student/band-site",
+            "To https://github.com/student/band-site.git",
+            " * [new branch]      main -> main",
+            "branch 'main' set up to track 'origin/main'."
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Sam changes the show date to June 6 and pushes.",
+          "out": [
+            "$ teammate edit README.md \"June 5\" \"June 6\" -m \"Move the show to June 6\"",
+            "Sam pushed a commit to student/band-site (main): ad2315a Move the show to June 6"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "You change the same line to June 12.",
+          "out": [
+            "$ sed -i 's/June 5/June 12/' README.md"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "Commit your change.",
+          "out": [
+            "$ git commit -am \"Move the show to June 12\"",
+            "[main 783a7d6] Move the show to June 12",
+            " 1 file changed, 1 insertion(+), 1 deletion(-)"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "Rejected: Sam pushed first.",
+          "out": [
+            "$ git push",
+            "To https://github.com/student/band-site.git",
+            " ! [rejected]        main -> main (fetch first)",
+            "error: failed to push some refs to 'https://github.com/student/band-site.git'",
+            "hint: Updates were rejected because the remote contains work that you do not",
+            "hint: have locally. This is usually caused by another repository pushing to",
+            "hint: the same ref. If you want to integrate the remote changes, use",
+            "hint: 'git pull' before pushing again.",
+            "hint: See the 'Note about fast-forwards' in 'git push --help' for details."
+          ]
+        },
+        {
+          "line": 7,
+          "note": "`git pull` tries to merge Sam's commit, but you both changed the same line: CONFLICT.",
+          "vars": {
+            "README.md": "conflict"
+          },
+          "out": [
+            "$ git pull",
+            "From https://github.com/student/band-site",
+            "   dc59025..ad2315a  main       -> origin/main",
+            "Auto-merging README.md",
+            "CONFLICT (content): Merge conflict in README.md",
+            "Automatic merge failed; fix conflicts and then commit the result."
+          ]
+        },
+        {
+          "line": 8,
+          "note": "The file holds both versions between the conflict markers: yours (`HEAD`) and Sam's (`origin/main`).",
+          "out": [
+            "$ cat README.md",
+            "# The Night Owls",
+            "<<<<<<< HEAD",
+            "Our school band. Next show: June 12",
+            "=======",
+            "Our school band. Next show: June 6",
+            ">>>>>>> origin/main"
+          ]
+        },
+        {
+          "line": 9,
+          "note": "You talk to Sam and agree on June 6, so you write the file with the final text and no markers.",
+          "vars": {
+            "README.md": "fixed"
+          },
+          "out": [
+            "$ printf \"# The Night Owls\\nOur school band. Next show: June 6\\n\" > README.md"
+          ]
+        },
+        {
+          "line": 10,
+          "note": "Mark the conflict as resolved.",
+          "vars": {
+            "README.md": "staged"
+          },
+          "out": [
+            "$ git add README.md"
+          ]
+        },
+        {
+          "line": 11,
+          "note": "Commit the merge.",
+          "out": [
+            "$ git commit -m \"Merge Sam's date for the show\"",
+            "[main bfc99ce] Merge Sam's date for the show"
+          ]
+        },
+        {
+          "line": 12,
+          "note": "Now the push works.",
+          "vars": {
+            "GitHub": "up to date"
+          },
+          "out": [
+            "$ git push",
+            "To https://github.com/student/band-site.git",
+            "   ad2315a..bfc99ce  main -> main"
+          ]
+        }
+      ],
+      "varsTitle": "Repository",
+      "title": "A conflict from a pull"
+    },
+    {
+      "type": "check",
+      "question": "`git pull` says `CONFLICT (content): Merge conflict in README.md`. What do you do?",
+      "options": [
+        "Push with `-f`",
+        "Edit README.md to the right text, `git add` it, commit, then push",
+        "Delete the repository",
+        "Run `git pull` again until it works"
+      ],
+      "answer": 1,
+      "explain": "A conflict from a pull is a normal merge conflict. Fix the file, stage it, commit, and push."
+    },
+    {
+      "type": "heading",
+      "value": "Pull With Rebase"
+    },
+    {
+      "type": "paragraph",
+      "value": "A plain `git pull` adds a merge commit every time. `git pull --rebase` instead replays your new commits on top of Sam's, so history stays a straight line."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\nprintf \"# The Night Owls\\nOur school band. Next show: June 5\\n\" > README.md\ngit add README.md\ngit commit -m \"Start the band website\"\ngh repo create band-site --public\ngit remote add origin https://github.com/student/band-site.git\ngit push -u origin main\nteammate append README.md \"Drums: Sam\" -m \"Add the drummer\"\necho \"Song one: Night Flight\" > songs.md\ngit add songs.md\ngit commit -m \"Add a songs page\"\ngit pull --rebase\ngit push\ngit log --oneline --graph",
+      "output": [
+        "$ git pull --rebase",
+        "From https://github.com/student/band-site",
+        "   dc59025..9a948d7  main       -> origin/main",
+        "Successfully rebased and updated refs/heads/main.",
+        "$ git push",
+        "To https://github.com/student/band-site.git",
+        "   9a948d7..6658b74  main -> main",
+        "$ git log --oneline --graph",
+        "* 6658b74 (HEAD -> main, origin/main) Add a songs page",
+        "* 9a948d7 Add the drummer",
+        "* dc59025 Start the band website"
+      ],
+      "caption": "The same situation, pulled with --rebase"
+    },
+    {
+      "type": "points",
+      "items": [
+        "This is safe even with the golden rule of rebasing: the commits being replayed are yours and were never pushed.",
+        "Many teams like `git pull --rebase` for small changes because `main` stays easy to read.",
+        "If you are unsure, plain `git pull` is always fine."
+      ],
+      "title": "Merge or rebase?"
+    },
+    {
+      "type": "warning",
+      "value": "In the practice terminal, if `git pull --rebase` hits a conflict, the rebase is cancelled and your branch is left as it was. Use a plain `git pull` to merge and resolve instead. On a real computer you can resolve rebase conflicts too.",
+      "title": "Practice terminal difference"
+    }
+  ],
+  "editorCode": "git init && printf \"# The Night Owls\\nOur school band. Next show: June 5\\n\" > README.md && git add README.md && git commit -m \"Start the band website\"\ngh repo create band-site --public && git remote add origin https://github.com/student/band-site.git && git push -u origin main\nteammate append README.md \"Drums: Sam\" -m \"Add the drummer\"\necho \"Song one: Night Flight\" > songs.md\ngit add songs.md && git commit -m \"Add a songs page\"\ngit push\ngit pull\ngit push\ngit log --oneline --graph\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Run the script, then try it the other way: change `git pull` to `git pull --rebase` and compare the two graphs.",
+      "starterCode": "git init && printf \"# The Night Owls\\nOur school band. Next show: June 5\\n\" > README.md && git add README.md && git commit -m \"Start the band website\"\ngh repo create band-site --public && git remote add origin https://github.com/student/band-site.git && git push -u origin main\nteammate append README.md \"Drums: Sam\" -m \"Add the drummer\"\necho \"Song one: Night Flight\" > songs.md\ngit add songs.md && git commit -m \"Add a songs page\"\ngit push\ngit pull\ngit push\ngit log --oneline --graph\n"
+    },
+    {
+      "id": 2,
+      "question": "Sam changed the show date while you were changing it too. Get your push through, keeping Sam's date.",
+      "starterCode": "git init\nprintf \"# The Night Owls\\nOur school band. Next show: June 5\\n\" > README.md\ngit add README.md\ngit commit -m \"Start the band website\"\ngh repo create band-site --public\ngit remote add origin https://github.com/student/band-site.git\ngit push -u origin main\nteammate edit README.md \"June 5\" \"June 9\" -m \"Move the show to June 9\"\nsed -i 's/June 5/June 20/' README.md\ngit commit -am \"Move the show to June 20\"\ngit push\n# TODO: pull Sam's commit (expect a conflict)\n# TODO: write README.md so it says June 9 and has no conflict markers\n# TODO: stage the file and commit the merge\n# TODO: push, then show git log --oneline --graph\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Your push is rejected with `(fetch first)`. What is the right next step?",
+      "options": [
+        "`git push -f`",
+        "`git pull`",
+        "`git init`"
+      ],
+      "answer": 1,
+      "explain": "The remote has commits you do not have. Pull them in, then push again. Forcing would delete your teammate's work."
+    },
+    {
+      "question": "When does `git pull` stop with a conflict?",
+      "options": [
+        "When you and a teammate changed the same lines",
+        "Whenever a teammate pushed first",
+        "When you have no commits"
+      ],
+      "answer": 0,
+      "explain": "If you changed different parts, Git merges by itself. Only overlapping changes need you to decide."
+    },
+    {
+      "question": "What is the difference with `git pull --rebase`?",
+      "options": [
+        "It replays your new commits on top, with no merge commit",
+        "It deletes the remote's commits",
+        "It only works on Fridays"
+      ],
+      "answer": 0,
+      "explain": "Rebasing your unpushed commits on top of the remote's gives a straight history without a merge commit."
+    }
+  ]
+}

@@ -1,0 +1,151 @@
+{
+  "moduleId": 1,
+  "title": "Meet Git Checkpoint",
+  "intro": "You have met version control, Git and GitHub, the terminal, and your first repository. Ten rounds, one from every idea in this module. Get them right first time to earn three stars!",
+  "emoji": "🌿",
+  "rounds": [
+    {
+      "type": "concept",
+      "prompt": "What is version control?",
+      "options": [
+        "A way to make files smaller",
+        "A tool that remembers every saved version of your files",
+        "A website for sharing photos",
+        "A program that checks spelling"
+      ],
+      "answer": 1,
+      "explain": "Version control keeps the history of your files, so you can see, compare and return to any saved version."
+    },
+    {
+      "type": "concept",
+      "prompt": "Which sentence about Git and GitHub is right?",
+      "options": [
+        "GitHub works offline, Git needs the internet",
+        "Git runs on your computer and GitHub stores Git projects online",
+        "They are the same program",
+        "GitHub is a newer version of Git"
+      ],
+      "answer": 1,
+      "explain": "Git is the tool on your computer. GitHub is a website that hosts copies of Git repositories so people can share and collaborate."
+    },
+    {
+      "type": "predict",
+      "prompt": "What does `cat todo.txt` print at the end?",
+      "code": "echo \"Wash car\" > todo.txt\necho \"Feed cat\" > todo.txt\ncat todo.txt",
+      "options": [
+        "Wash car",
+        "Wash car\nFeed cat",
+        "Nothing",
+        "Feed cat"
+      ],
+      "answer": 3,
+      "explain": "Both lines use a single `>`, which replaces the file. Only the last line written, `Feed cat`, survives."
+    },
+    {
+      "type": "predict",
+      "prompt": "You start in `~/project`. What does the last `pwd` print?",
+      "code": "mkdir art\ncd art\nmkdir sketches\ncd sketches\ncd ..\npwd",
+      "options": [
+        "/home/student/project/art",
+        "/home/student/project",
+        "/home/student/project/art/sketches",
+        "/home/student"
+      ],
+      "answer": 0,
+      "explain": "You go into `art`, then into `sketches`, then `cd ..` takes you back up one level to `art`."
+    },
+    {
+      "type": "bug",
+      "prompt": "This prints `fatal: not a git repository`. What is the fix?",
+      "code": "mkdir shop\ncd shop\ngit status",
+      "options": [
+        "Use `git stats` instead",
+        "Run `cd ..` first",
+        "Run `git init` before `git status`",
+        "Add `--global` to `git status`"
+      ],
+      "answer": 2,
+      "explain": "Git commands only work inside a repository. `git init` turns the folder into one, and then `git status` works."
+    },
+    {
+      "type": "concept",
+      "prompt": "Why do you set `user.name` and `user.email`?",
+      "options": [
+        "So Git can log in to GitHub",
+        "So Git can email you",
+        "So every commit records who made it",
+        "So the terminal knows your password"
+      ],
+      "answer": 2,
+      "explain": "Your name and email are written into each commit you make. Use the email of your GitHub account so GitHub can link commits to you."
+    },
+    {
+      "type": "concept",
+      "prompt": "You ran `git init` and want to see the folder it created. Which command shows it?",
+      "options": [
+        "`ls -a`",
+        "`ls`",
+        "`cat .git`",
+        "`git show`"
+      ],
+      "answer": 0,
+      "explain": "`.git` starts with a dot, so it is hidden. `ls -a` lists all files, including hidden ones."
+    },
+    {
+      "type": "match",
+      "prompt": "Match each command to what it does.",
+      "pairs": [
+        {
+          "left": "pwd",
+          "right": "Shows which directory you are in"
+        },
+        {
+          "left": "ls",
+          "right": "Lists the files in the directory"
+        },
+        {
+          "left": "mkdir",
+          "right": "Makes a new directory"
+        },
+        {
+          "left": "cd",
+          "right": "Moves into another directory"
+        },
+        {
+          "left": "cat",
+          "right": "Prints a file's contents"
+        },
+        {
+          "left": "git init",
+          "right": "Turns a folder into a repository"
+        }
+      ],
+      "explain": "These six are enough to move around, make a project folder, check files, and start tracking it with Git."
+    },
+    {
+      "type": "order",
+      "prompt": "Start a brand new project: make a folder called `blog`, go into it, turn it into a repository, write a first file, and ask Git what it sees.",
+      "solution": [
+        "mkdir blog",
+        "cd blog",
+        "git init",
+        "echo \"Hello\" > post.txt",
+        "git status"
+      ],
+      "explain": "You need the folder before you can enter it, and the repository before `git status` works. Writing the file before `git status` lets Git report it as untracked."
+    },
+    {
+      "type": "predict",
+      "prompt": "What does Git say about `song.txt` here?",
+      "code": "git init\necho \"la la la\" > song.txt\ngit status",
+      "options": [
+        "It is already committed",
+        "Git deletes it",
+        "Git prints fatal: not a git repository",
+        "It is listed under Untracked files"
+      ],
+      "answer": 3,
+      "explain": "Git can see the new file, but nothing has told it to track the file yet, so it is untracked."
+    }
+  ]
+}

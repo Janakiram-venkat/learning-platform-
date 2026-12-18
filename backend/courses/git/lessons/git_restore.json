@@ -1,0 +1,283 @@
+{
+  "lessonId": "git_restore",
+  "title": "Discarding Changes",
+  "description": "Made a mess of a file? Bring back the last saved version with git restore.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "Oops, I Broke a File"
+    },
+    {
+      "type": "paragraph",
+      "value": "You edit a file, and it goes badly wrong. You have not staged or committed the change yet. You just want the file back the way it was at your last commit."
+    },
+    {
+      "type": "stepper",
+      "code": "git init\necho \"Pancakes: flour, eggs, milk\" > recipes.txt\ngit add recipes.txt\ngit commit -m \"Add pancake recipe\"\necho \"asdfghjkl oops\" > recipes.txt\ngit status\ngit diff\ngit restore recipes.txt\ncat recipes.txt\ngit status",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Set up a repository.",
+          "out": [
+            "$ git init",
+            "Initialized empty Git repository in /home/student/project/.git/"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "Write a recipe file.",
+          "out": [
+            "$ echo \"Pancakes: flour, eggs, milk\" > recipes.txt"
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Stage it.",
+          "out": [
+            "$ git add recipes.txt"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "Commit it. This is the good version.",
+          "vars": {
+            "recipes.txt": "committed"
+          },
+          "out": [
+            "$ git commit -m \"Add pancake recipe\"",
+            "[main (root-commit) 94fbc49] Add pancake recipe",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 recipes.txt"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "Oops: `>` replaced the whole file with nonsense.",
+          "vars": {
+            "recipes.txt": "modified (bad)"
+          },
+          "out": [
+            "$ echo \"asdfghjkl oops\" > recipes.txt"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "Git sees the change. Read the hint: `use \"git restore <file>...\" to discard changes`.",
+          "out": [
+            "$ git status",
+            "On branch main",
+            "",
+            "Changes not staged for commit:",
+            "  (use \"git add <file>...\" to update what will be committed)",
+            "  (use \"git restore <file>...\" to discard changes in working directory)",
+            "\tmodified:   recipes.txt",
+            "",
+            "no changes added to commit (use \"git add\" and/or \"git commit -a\")"
+          ]
+        },
+        {
+          "line": 7,
+          "note": "`git diff` shows exactly what would be lost: the recipe line removed, the nonsense added.",
+          "out": [
+            "$ git diff",
+            "diff --git a/recipes.txt b/recipes.txt",
+            "index 1ad66cf..142c67e 100644",
+            "--- a/recipes.txt",
+            "+++ b/recipes.txt",
+            "@@ -1 +1 @@",
+            "-Pancakes: flour, eggs, milk",
+            "+asdfghjkl oops"
+          ]
+        },
+        {
+          "line": 8,
+          "note": "`git restore recipes.txt` throws the change away. It prints nothing when it works.",
+          "vars": {
+            "recipes.txt": "same as last commit"
+          },
+          "out": [
+            "$ git restore recipes.txt"
+          ]
+        },
+        {
+          "line": 9,
+          "note": "The recipe is back.",
+          "out": [
+            "$ cat recipes.txt",
+            "Pancakes: flour, eggs, milk"
+          ]
+        },
+        {
+          "line": 10,
+          "note": "Nothing left to commit: the file matches the last commit again.",
+          "out": [
+            "$ git status",
+            "On branch main",
+            "",
+            "nothing to commit, working tree clean"
+          ]
+        }
+      ],
+      "varsTitle": "Repository",
+      "title": "Throw away a bad edit",
+      "outro": "`git status` told you the right command. When you are stuck, read its hints."
+    },
+    {
+      "type": "check",
+      "question": "You ran `git restore notes.txt`. What happens to the edits you had not committed?",
+      "options": [
+        "They are committed",
+        "They are staged",
+        "They are thrown away",
+        "They move to a new file"
+      ],
+      "answer": 2,
+      "explain": "`git restore` replaces your working copy of the file with the saved version, so the uncommitted edits are discarded."
+    },
+    {
+      "type": "heading",
+      "value": "How restore Works"
+    },
+    {
+      "type": "paragraph",
+      "value": "Remember the three areas from Module 2. `git restore <file>` copies a file **from the staging area back into your working directory**. If you have not staged anything, the staging area still holds the last committed version, so you get that back."
+    },
+    {
+      "type": "diagram",
+      "kind": "flow",
+      "steps": [
+        {
+          "icon": "📦",
+          "label": "Repository",
+          "detail": "your last commit"
+        },
+        {
+          "icon": "🗂️",
+          "label": "Staging area",
+          "detail": "matches the last commit, unless you ran git add"
+        },
+        {
+          "icon": "✏️",
+          "label": "Working directory",
+          "detail": "git restore copies the staged version here"
+        }
+      ],
+      "title": "Where the good copy comes from"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"Day 1: sunny\" > diary.txt\necho \"Level 1: the forest\" > levels.txt\ngit add .\ngit commit -m \"Start diary and game notes\"\nrm diary.txt\necho \"junk\" > levels.txt\ngit status -s\ngit restore .\ngit status -s\nls",
+      "output": [
+        "$ rm diary.txt",
+        "$ echo \"junk\" > levels.txt",
+        "$ git status -s",
+        " D diary.txt",
+        " M levels.txt",
+        "$ git restore .",
+        "$ git status -s",
+        "$ ls",
+        "diary.txt  levels.txt"
+      ],
+      "caption": "`git restore .` fixes every changed file at once, even a deleted one"
+    },
+    {
+      "type": "points",
+      "items": [
+        "`git restore file.txt` restores one file.",
+        "`git restore .` restores every changed file in the folder. The dot means \"here and everything inside\".",
+        "It only works on files Git already tracks. A brand new untracked file has no saved version to go back to."
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Gone for Good"
+    },
+    {
+      "type": "warning",
+      "value": "Changes you discard with `git restore` were never saved in any commit, so Git cannot bring them back. There is no undo for this undo.",
+      "title": "Think before you restore"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"Chapter 1\" > story.txt\ngit add story.txt\ngit commit -m \"Start the story\"\necho \"A brilliant new idea\" >> story.txt\ngit restore story.txt\ngit diff\ngit log --oneline\ncat story.txt",
+      "output": [
+        "$ git restore story.txt",
+        "$ git diff",
+        "$ git log --oneline",
+        "931ebef (HEAD -> main) Start the story",
+        "$ cat story.txt",
+        "Chapter 1"
+      ],
+      "caption": "After restore, the new idea is nowhere: not in the diff, not in the history"
+    },
+    {
+      "type": "points",
+      "items": [
+        "Run `git diff` first to see exactly what you are about to throw away.",
+        "Not sure? Commit the work first. A commit can always be undone later, as you will see in this module.",
+        "Only restore when you really want the old version back."
+      ],
+      "title": "A safe habit"
+    },
+    {
+      "type": "check",
+      "question": "You restored a file and now regret it. Can Git get the edits back?",
+      "options": [
+        "No, they were never committed",
+        "Yes, with `git log`",
+        "Yes, with `git restore` again",
+        "Yes, from the staging area"
+      ],
+      "answer": 0,
+      "explain": "Git only remembers what you staged or committed. Edits that existed only in your working directory are gone once you restore."
+    }
+  ],
+  "editorCode": "git init\necho \"Pancakes: flour, eggs, milk\" > recipes.txt\ngit add recipes.txt\ngit commit -m \"Add pancake recipe\"\necho \"asdfghjkl oops\" > recipes.txt\ngit status\ngit diff\ngit restore recipes.txt\ncat recipes.txt\ngit status\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Someone deleted `menu.txt` by accident. Use `git restore` to bring it back, then list the files to check.",
+      "starterCode": "git init\necho \"Pizza, pasta, salad\" > menu.txt\ngit add menu.txt\ngit commit -m \"Add menu\"\nrm menu.txt\nls\n# TODO: run git status and read its hint\n# TODO: restore menu.txt\n# TODO: list the files again with ls\n"
+    },
+    {
+      "id": 2,
+      "question": "Two files were spoiled. Look at the damage with `git diff`, then fix both with one command and confirm with `git status`.",
+      "starterCode": "git init\necho \"Rock, paper\" > band.txt\necho \"Guitar\" > gear.txt\ngit add .\ngit commit -m \"Add band files\"\necho \"xxxx\" > band.txt\necho \"yyyy\" > gear.txt\n# TODO: see what changed\n# TODO: restore both files with one command\n# TODO: check that the working tree is clean\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Which command throws away uncommitted edits to `poem.txt`?",
+      "options": [
+        "git restore poem.txt",
+        "git commit poem.txt",
+        "git add poem.txt"
+      ],
+      "answer": 0,
+      "explain": "`git restore poem.txt` puts back the saved version of the file and discards your edits."
+    },
+    {
+      "question": "What does `git restore .` do?",
+      "options": [
+        "Deletes every file in the folder",
+        "Restores every changed tracked file in the folder",
+        "Restores only hidden files"
+      ],
+      "answer": 1,
+      "explain": "The dot means the current folder and everything inside it, so every changed tracked file goes back to its saved version."
+    },
+    {
+      "question": "Why should you run `git diff` before `git restore`?",
+      "options": [
+        "To save the edits somewhere safe",
+        "To see exactly what you are about to throw away",
+        "Because restore needs it to work"
+      ],
+      "answer": 1,
+      "explain": "`git diff` shows your uncommitted changes. Once you restore, those changes are gone for good."
+    }
+  ]
+}

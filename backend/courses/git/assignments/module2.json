@@ -1,0 +1,164 @@
+{
+  "moduleId": 2,
+  "title": "Saving Snapshots Checkpoint",
+  "intro": "You can stage changes, make commits, read git status and write clear messages. Eleven rounds cover every idea in this module. Get them right first time to earn three stars!",
+  "emoji": "📸",
+  "rounds": [
+    {
+      "type": "concept",
+      "prompt": "Which area holds the changes that will go into your next commit?",
+      "options": [
+        "The staging area",
+        "The working directory",
+        "The repository",
+        "GitHub"
+      ],
+      "answer": 0,
+      "explain": "`git add` puts changes in the staging area. `git commit` saves exactly what is there."
+    },
+    {
+      "type": "concept",
+      "prompt": "Why does Git have a staging area?",
+      "options": [
+        "To keep a backup on GitHub",
+        "To make commits run faster",
+        "Because Git cannot save files directly",
+        "So you can choose which changes go into each commit"
+      ],
+      "answer": 3,
+      "explain": "Like packing a box before sealing it, staging lets you build each commit on purpose."
+    },
+    {
+      "type": "predict",
+      "prompt": "What does `git status -s` print at the end?",
+      "code": "git init\necho \"# Menu\" > menu.md\ngit add menu.md\necho \"Soup\" >> menu.md\ngit status -s",
+      "options": [
+        "`?? menu.md`",
+        "`AM menu.md`",
+        "`A  menu.md`",
+        "` M menu.md`"
+      ],
+      "answer": 1,
+      "explain": "The new file was staged (`A` on the left), then changed again without staging (`M` on the right)."
+    },
+    {
+      "type": "predict",
+      "prompt": "What does the last `git status -s` show?",
+      "code": "git init\necho \"# Diary\" > diary.md\ngit add diary.md\ngit commit -m \"Start the diary\"\necho \"Friday: sunny\" >> diary.md\necho \"# Photos\" > photos.md\ngit commit -am \"Write about Friday\"\ngit status -s",
+      "options": [
+        "Nothing, the tree is clean",
+        "`?? photos.md`",
+        "`A  photos.md`",
+        "` M diary.md`"
+      ],
+      "answer": 1,
+      "explain": "`-a` stages tracked files only. The diary change was committed, but the new `photos.md` is still untracked."
+    },
+    {
+      "type": "predict",
+      "prompt": "What does the last command print?",
+      "code": "git init\necho \"# Band\" > README.md\ngit add README.md\ngit commit -m \"Add README\"\necho \"Drums\" >> README.md\ngit commit -m \"Add drums\"",
+      "options": [
+        "`[main] Add drums`",
+        "`nothing to commit, working tree clean`",
+        "`fatal: not a git repository`",
+        "`no changes added to commit`"
+      ],
+      "answer": 3,
+      "explain": "The README was changed but never staged with `git add`, so there is nothing in the staging area to commit."
+    },
+    {
+      "type": "concept",
+      "prompt": "A commit's output starts with `[main (root-commit) ...]`. What does `(root-commit)` tell you?",
+      "options": [
+        "It is the first commit in this repository",
+        "It was made by an administrator",
+        "It deleted files",
+        "It is the newest commit on GitHub"
+      ],
+      "answer": 0,
+      "explain": "The root commit is the very first snapshot. Later commits do not show it."
+    },
+    {
+      "type": "bug",
+      "prompt": "The learner wanted to save both files, but `photos.md` is not in the commit. What is the fix?",
+      "code": "echo \"Friday: sunny\" >> diary.md\necho \"# Photos\" > photos.md\ngit commit -am \"Update diary and add photos\"",
+      "options": [
+        "Use `-m` twice",
+        "Run `git init` again",
+        "Run `git add photos.md` before committing",
+        "Put the message in single quotes"
+      ],
+      "answer": 2,
+      "explain": "`photos.md` is new, so `-a` skips it. New files must be staged with `git add` the first time."
+    },
+    {
+      "type": "bug",
+      "prompt": "Which commit message should be rewritten?",
+      "options": [
+        "`Add soup recipe`",
+        "`Fix typo in README title`",
+        "`stuff`",
+        "`Remove old menu`"
+      ],
+      "answer": 2,
+      "explain": "`stuff` tells nobody what the commit does. Good messages are short, imperative and specific."
+    },
+    {
+      "type": "concept",
+      "prompt": "You fixed a typo and added a new recipe. What is the best way to commit?",
+      "options": [
+        "Stage and commit each change separately, with its own message",
+        "One commit called `changes`",
+        "Wait until the whole project is finished",
+        "Commit the recipe and throw away the typo fix"
+      ],
+      "answer": 0,
+      "explain": "One idea per commit. Staging one file at a time lets you split the work into two clear commits."
+    },
+    {
+      "type": "match",
+      "prompt": "Match each term to what it means.",
+      "pairs": [
+        {
+          "left": "Working directory",
+          "right": "The files you can see and edit"
+        },
+        {
+          "left": "Staging area",
+          "right": "Changes picked for the next commit"
+        },
+        {
+          "left": "Repository",
+          "right": "Every snapshot you have saved"
+        },
+        {
+          "left": "git add",
+          "right": "Puts a change in the staging area"
+        },
+        {
+          "left": "git commit -m",
+          "right": "Saves the staging area as a snapshot"
+        },
+        {
+          "left": "??",
+          "right": "Short-form code for an untracked file"
+        }
+      ],
+      "explain": "Changes travel from the working directory, through the staging area, into the repository."
+    },
+    {
+      "type": "order",
+      "prompt": "Start a diary repository, save the first file, then save an edit with the shortcut.",
+      "solution": [
+        "git init",
+        "echo \"# Diary\" > diary.md",
+        "git add diary.md",
+        "git commit -m \"Start the diary\"",
+        "echo \"Monday: sunny\" >> diary.md",
+        "git commit -am \"Write about Monday\""
+      ],
+      "explain": "A new file needs `git add` once. After its first commit it is tracked, so `git commit -am` can stage and commit later edits in one go."
+    }
+  ]
+}

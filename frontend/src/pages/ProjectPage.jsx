@@ -10,6 +10,7 @@ import { useCompletionFlow } from '../hooks/useCompletionFlow';
 import Celebration from '../components/feedback/Celebration';
 import FeedbackModal from '../components/feedback/FeedbackModal';
 import Sidebar from '../components/layout/Sidebar';
+import RichText from '../components/lesson/RichText';
 import {
   isAssignmentUnlocked,
   getNextLessonAfterModule,
@@ -170,6 +171,7 @@ export default function ProjectPage() {
   }
 
   const hasTests = (project.tests?.length || 0) > 0;
+  const shellMode = !!languageMeta(language).shell;
   const usesInput = hasTests || project.inputPlaceholder != null || (project.starterCode || '').includes('input(');
   const goalResults = hasTests ? testResults : checkResults;
   const allPassed = goalResults && goalResults.length > 0 && goalResults.every(Boolean);
@@ -260,14 +262,14 @@ export default function ProjectPage() {
                 <h3 className="mb-3 flex items-center gap-2 font-lab font-bold text-ink">
                   <Target className="h-5 w-5 text-pcb" /> The problem
                 </h3>
-                <p className="text-lg leading-relaxed text-ink/80">{problem.goal}</p>
+                <p className="text-lg leading-relaxed text-ink/80"><RichText value={problem.goal} /></p>
 
                 {problem.example && (
                   <div className="mt-4 rounded-xl border-2 border-ink/15 bg-white p-4">
                     <p className="ref-tag mb-3 text-ink/45">Example</p>
                     <div className="grid grid-cols-1 gap-4 @min-[36rem]:grid-cols-2">
                       <div>
-                        <p className="ref-tag mb-2 text-ink/55">Person types</p>
+                        <p className="ref-tag mb-2 text-ink/55">{shellMode ? 'You run' : 'Person types'}</p>
                         <div className="flex flex-wrap gap-1.5">
                           {(problem.example.typed || []).map((t, i) => (
                             <code key={i} className="rounded-md bg-paper px-2 py-1 font-mono-lab text-sm text-pcb ring-2 ring-ink/15">{t}</code>
@@ -275,10 +277,10 @@ export default function ProjectPage() {
                         </div>
                       </div>
                       <div>
-                        <p className="ref-tag mb-2 text-ink/55">Bot prints</p>
+                        <p className="ref-tag mb-2 text-ink/55">{shellMode ? 'Terminal shows' : 'Bot prints'}</p>
                         <div className="space-y-1">
                           {(problem.example.output || []).map((o, i) => (
-                            <div key={i} className="rounded-md bg-well px-2 py-1 font-mono-lab text-sm text-white/90">{o}</div>
+                            <div key={i} className="whitespace-pre-wrap break-all rounded-md bg-well px-2 py-1 font-mono-lab text-sm text-white/90">{o}</div>
                           ))}
                         </div>
                       </div>
@@ -291,7 +293,7 @@ export default function ProjectPage() {
                     {problem.rules.map((r, i) => (
                       <li key={i} className="flex items-start gap-2 text-ink/75">
                         <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-pcb" />
-                        <span>{r}</span>
+                        <span><RichText value={r} /></span>
                       </li>
                     ))}
                   </ul>
@@ -317,7 +319,7 @@ export default function ProjectPage() {
                     {project.steps.map((s, i) => (
                       <li key={i} className="flex items-start gap-3">
                         <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 border-ink bg-signal text-xs font-extrabold text-ink">{i + 1}</span>
-                        <span className="text-ink/75">{s}</span>
+                        <span className="text-ink/75"><RichText value={s} /></span>
                       </li>
                     ))}
                   </ol>
@@ -339,7 +341,7 @@ export default function ProjectPage() {
                         <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 border-ink bg-signal text-xs font-extrabold text-ink">
                           {i + 1}
                         </span>
-                        <span className="text-ink/80">{h}</span>
+                        <span className="text-ink/80"><RichText value={h} /></span>
                       </li>
                     ))}
                   </ol>
@@ -367,7 +369,7 @@ export default function ProjectPage() {
           <div className="lab-panel p-5 sm:p-6">
             <h3 className="mb-4 flex items-center gap-2 font-lab font-bold text-ink">
               <ListChecks className="h-5 w-5 text-pcb" />
-              {hasTests ? 'Test cases · your bot must pass them all' : 'Goals to pass'}
+              {hasTests ? (shellMode ? 'Test cases · your commands must pass them all' : 'Test cases · your bot must pass them all') : 'Goals to pass'}
             </h3>
 
             {hasTests ? (
@@ -392,17 +394,17 @@ export default function ProjectPage() {
                         <span className="font-lab font-extrabold text-ink">Test {i + 1}: {t.name}</span>
                       </div>
                       <div className="mt-3 space-y-2 text-sm">
-                        <div>
+                        {(t.input || []).length > 0 && <div>
                           <p className="ref-tag mb-1 text-ink/55">We type</p>
                           <div className="flex flex-wrap gap-1.5">
                             {(t.input || []).map((val, j) => (
                               <code key={j} className="rounded-md bg-paper px-2 py-0.5 font-mono-lab text-pcb ring-2 ring-ink/15">{val}</code>
                             ))}
                           </div>
-                        </div>
+                        </div>}
                         {Array.isArray(t.expect) && (
                           <div>
-                            <p className="ref-tag mb-1 text-ink/55">Bot must say</p>
+                            <p className="ref-tag mb-1 text-ink/55">{shellMode ? 'Terminal must show' : 'Bot must say'}</p>
                             <div className="space-y-1">
                               {t.expect.map((e, j) => (
                                 <div key={j} className="rounded-md bg-well px-2 py-1 font-mono-lab text-xs text-white/90">{e}</div>
@@ -516,7 +518,8 @@ export default function ProjectPage() {
               running={runner.running}
               waiting={runner.waiting}
               onSubmit={runner.submitInput}
-              emptyHint={usesInput
+              shell={!!languageMeta(language).shell}
+              emptyHint={languageMeta(language).shell ? undefined : usesInput
                 ? 'Run your code. When the bot asks a question, type your answer right here.'
                 : 'Run your code to see the output here…'}
             />

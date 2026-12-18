@@ -1,0 +1,347 @@
+{
+  "lessonId": "git_refs",
+  "title": "HEAD and Commit References",
+  "description": "Hashes, HEAD and HEAD~2: the different ways to point Git at the commit you mean.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "Hashes"
+    },
+    {
+      "type": "paragraph",
+      "value": "Every commit has a **hash**: 40 letters and digits worked out from the commit's contents. No two commits share one, so a hash names exactly one commit."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"Mon: started learning Git\" > diary.txt\ngit add diary.txt\ngit commit -m \"Monday entry\"\necho \"Tue: read the log\" >> diary.txt\ngit commit -am \"Tuesday entry\"\necho \"Wed: read a diff\" >> diary.txt\ngit commit -am \"Wednesday entry\"\ngit log -n 1\ngit log --oneline -n 1",
+      "output": [
+        "$ git log -n 1",
+        "commit 59e4175ac5c3a5b14d56fd7912816e98ede700d8 (HEAD -> main)",
+        "Author: Student <student@pocketlab.dev>",
+        "Date:   Mon Oct 12 09:03:00 2026 +0000",
+        "",
+        "    Wednesday entry",
+        "$ git log --oneline -n 1",
+        "59e4175 (HEAD -> main) Wednesday entry"
+      ],
+      "caption": "The full hash, then the short one"
+    },
+    {
+      "type": "points",
+      "items": [
+        "The **short hash** is the first 7 characters. Git accepts it anywhere a full hash works.",
+        "In the practice terminal the Monday commit's short hash is `[main`, so `git show [main` shows it.",
+        "On a real computer, hashes are different every time, because the date is part of the commit. Always copy them from your own log."
+      ]
+    },
+    {
+      "type": "check",
+      "question": "Why can a 7-character short hash stand in for the full 40 characters?",
+      "options": [
+        "Git ignores the rest of the hash",
+        "It is enough to tell commits apart in one project",
+        "Short hashes are a different commit",
+        "Only GitHub uses full hashes"
+      ],
+      "answer": 1,
+      "explain": "A few characters are almost always unique within one project, so Git can find the right commit from them."
+    },
+    {
+      "type": "heading",
+      "value": "HEAD"
+    },
+    {
+      "type": "analogy",
+      "emoji": "📍",
+      "real": "The \"You are here\" dot on a map",
+      "concept": "HEAD",
+      "text": "A shopping centre map has a dot showing where you are standing. **HEAD** is Git's dot: it marks the commit you are on now, which is usually your newest commit."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"Mon: started learning Git\" > diary.txt\ngit add diary.txt\ngit commit -m \"Monday entry\"\necho \"Tue: read the log\" >> diary.txt\ngit commit -am \"Tuesday entry\"\necho \"Wed: read a diff\" >> diary.txt\ngit commit -am \"Wednesday entry\"\ngit log --oneline",
+      "output": [
+        "$ git log --oneline",
+        "59e4175 (HEAD -> main) Wednesday entry",
+        "17eeb3e Tuesday entry",
+        "d41cfac Monday entry"
+      ],
+      "caption": "HEAD points at the newest commit"
+    },
+    {
+      "type": "paragraph",
+      "value": "`HEAD -> main` reads: HEAD is on the branch called `main`, and `main` is at this commit. When you commit, `main` moves forward and HEAD moves with it. Branches come in Module 5."
+    },
+    {
+      "type": "check",
+      "question": "Which commit is HEAD right after you commit?",
+      "options": [
+        "The very first commit",
+        "The commit before the one you just made",
+        "No commit",
+        "The commit you just made"
+      ],
+      "answer": 3,
+      "explain": "Committing moves your branch forward to the new commit, and HEAD comes along."
+    },
+    {
+      "type": "heading",
+      "value": "Counting Back with ~"
+    },
+    {
+      "type": "diagram",
+      "kind": "flow",
+      "steps": [
+        {
+          "icon": "📘",
+          "label": "HEAD~2",
+          "detail": "Monday entry: two steps back"
+        },
+        {
+          "icon": "📗",
+          "label": "HEAD~1",
+          "detail": "Tuesday entry: one step back"
+        },
+        {
+          "icon": "📙",
+          "label": "HEAD",
+          "detail": "Wednesday entry: where you are"
+        }
+      ],
+      "title": "Counting back from HEAD",
+      "caption": "`HEAD~1` is the commit's **parent**, the commit that came just before it."
+    },
+    {
+      "type": "stepper",
+      "code": "git init\necho \"Mon: started learning Git\" > diary.txt\ngit add diary.txt\ngit commit -m \"Monday entry\"\necho \"Tue: read the log\" >> diary.txt\ngit commit -am \"Tuesday entry\"\necho \"Wed: read a diff\" >> diary.txt\ngit commit -am \"Wednesday entry\"\ngit log --oneline\ngit show HEAD~2:diary.txt\ngit show HEAD~1:diary.txt\ngit diff HEAD~2 HEAD",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Start a repository for a diary.",
+          "out": [
+            "$ git init",
+            "Initialized empty Git repository in /home/student/project/.git/"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "Write Monday's entry.",
+          "out": [
+            "$ echo \"Mon: started learning Git\" > diary.txt"
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Stage it.",
+          "out": [
+            "$ git add diary.txt"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "First commit.",
+          "vars": {
+            "HEAD": "Monday entry"
+          },
+          "out": [
+            "$ git commit -m \"Monday entry\"",
+            "[main (root-commit) d41cfac] Monday entry",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 diary.txt"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "Add Tuesday's entry.",
+          "out": [
+            "$ echo \"Tue: read the log\" >> diary.txt"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "Second commit, using `-am`.",
+          "vars": {
+            "HEAD": "Tuesday entry"
+          },
+          "out": [
+            "$ git commit -am \"Tuesday entry\"",
+            "[main 17eeb3e] Tuesday entry",
+            " 1 file changed, 1 insertion(+)"
+          ]
+        },
+        {
+          "line": 7,
+          "note": "Add Wednesday's entry.",
+          "out": [
+            "$ echo \"Wed: read a diff\" >> diary.txt"
+          ]
+        },
+        {
+          "line": 8,
+          "note": "Third commit. HEAD is here now.",
+          "vars": {
+            "HEAD": "Wednesday entry"
+          },
+          "out": [
+            "$ git commit -am \"Wednesday entry\"",
+            "[main 59e4175] Wednesday entry",
+            " 1 file changed, 1 insertion(+)"
+          ]
+        },
+        {
+          "line": 9,
+          "note": "Three commits, newest at the top.",
+          "out": [
+            "$ git log --oneline",
+            "59e4175 (HEAD -> main) Wednesday entry",
+            "17eeb3e Tuesday entry",
+            "d41cfac Monday entry"
+          ]
+        },
+        {
+          "line": 10,
+          "note": "`HEAD~2` is two commits back: the diary had only Monday then.",
+          "out": [
+            "$ git show HEAD~2:diary.txt",
+            "Mon: started learning Git"
+          ]
+        },
+        {
+          "line": 11,
+          "note": "`HEAD~1` is one back: Monday and Tuesday.",
+          "out": [
+            "$ git show HEAD~1:diary.txt",
+            "Mon: started learning Git",
+            "Tue: read the log"
+          ]
+        },
+        {
+          "line": 12,
+          "note": "Compare two commits: everything that changed from Monday's commit to now.",
+          "out": [
+            "$ git diff HEAD~2 HEAD",
+            "diff --git a/diary.txt b/diary.txt",
+            "index 0ea64d5..bad0f3a 100644",
+            "--- a/diary.txt",
+            "+++ b/diary.txt",
+            "@@ -1 +1,3 @@",
+            " Mon: started learning Git",
+            "+Tue: read the log",
+            "+Wed: read a diff"
+          ]
+        }
+      ],
+      "varsTitle": "Repository",
+      "title": "Pointing at older commits"
+    },
+    {
+      "type": "check",
+      "question": "Your log shows five commits. Which one is `HEAD~4`?",
+      "options": [
+        "The very first commit",
+        "The newest commit",
+        "The second newest commit",
+        "It does not exist"
+      ],
+      "answer": 0,
+      "explain": "HEAD is the newest, and counting back four steps from it lands on the fifth commit from the top: the first one."
+    },
+    {
+      "type": "heading",
+      "value": "Ranges"
+    },
+    {
+      "type": "paragraph",
+      "value": "`git diff A B` shows how to get from commit A to commit B. A **range**, written `A..B`, asks `git log` for the commits that are in B but not in A."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"Mon: started learning Git\" > diary.txt\ngit add diary.txt\ngit commit -m \"Monday entry\"\necho \"Tue: read the log\" >> diary.txt\ngit commit -am \"Tuesday entry\"\necho \"Wed: read a diff\" >> diary.txt\ngit commit -am \"Wednesday entry\"\ngit log --oneline HEAD~2..HEAD",
+      "output": [
+        "$ git log --oneline HEAD~2..HEAD",
+        "59e4175 (HEAD -> main) Wednesday entry",
+        "17eeb3e Tuesday entry"
+      ],
+      "caption": "The commits made after Monday's"
+    },
+    {
+      "type": "points",
+      "items": [
+        "`git diff HEAD~2 HEAD`: what changed between two commits, as one diff.",
+        "`git log HEAD~2..HEAD`: the commits made after `HEAD~2`. The `HEAD~2` commit itself is left out.",
+        "Ranges matter most with branches and GitHub, later in the course."
+      ]
+    },
+    {
+      "type": "check",
+      "question": "Which commits does `git log --oneline HEAD~2..HEAD` list?",
+      "options": [
+        "HEAD~2, HEAD~1 and HEAD",
+        "Only HEAD~2",
+        "HEAD~1 and HEAD",
+        "Every commit in the repository"
+      ],
+      "answer": 2,
+      "explain": "`A..B` lists commits reachable from B but not from A, so `HEAD~2` itself is left out."
+    }
+  ],
+  "editorCode": "git init\necho \"Mon: started learning Git\" > diary.txt\ngit add diary.txt\ngit commit -m \"Monday entry\"\necho \"Tue: read the log\" >> diary.txt\ngit commit -am \"Tuesday entry\"\necho \"Wed: read a diff\" >> diary.txt\ngit commit -am \"Wednesday entry\"\ngit log --oneline\ngit show HEAD~2:diary.txt\ngit show HEAD~1:diary.txt\ngit diff HEAD~2 HEAD\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Run `git log --oneline` and copy the short hash of the Monday entry from the output. Then use `git show` with that hash.",
+      "starterCode": "git init\necho \"Mon: started learning Git\" > diary.txt\ngit add diary.txt\ngit commit -m \"Monday entry\"\necho \"Tue: read the log\" >> diary.txt\ngit commit -am \"Tuesday entry\"\necho \"Wed: read a diff\" >> diary.txt\ngit commit -am \"Wednesday entry\"\ngit log --oneline\n\n# TODO: git show followed by the short hash you copied\n"
+    },
+    {
+      "id": 2,
+      "question": "Add a Thursday entry and commit it. Then show the changes between `HEAD~3` and `HEAD`, and list the commits in the range `HEAD~2..HEAD`.",
+      "starterCode": "git init\necho \"Mon: started learning Git\" > diary.txt\ngit add diary.txt\ngit commit -m \"Monday entry\"\necho \"Tue: read the log\" >> diary.txt\ngit commit -am \"Tuesday entry\"\necho \"Wed: read a diff\" >> diary.txt\ngit commit -am \"Wednesday entry\"\n\n# TODO: add a Thursday line to diary.txt and commit it\n# TODO: diff HEAD~3 against HEAD\n# TODO: one line log of HEAD~2..HEAD\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What does `HEAD` usually mean?",
+      "options": [
+        "The very first commit",
+        "The top line of a file",
+        "The commit you are on, normally your newest"
+      ],
+      "answer": 2,
+      "explain": "HEAD marks where you are in the history. Normally that is your latest commit."
+    },
+    {
+      "question": "What is `HEAD~1`?",
+      "options": [
+        "The commit just before HEAD",
+        "The commit just after HEAD",
+        "A copy of HEAD"
+      ],
+      "answer": 0,
+      "explain": "`~1` means one step back: HEAD's parent."
+    },
+    {
+      "question": "What does `git diff HEAD~2 HEAD` show?",
+      "options": [
+        "Every change made between those two commits",
+        "Two separate commits in full",
+        "Only the staged changes"
+      ],
+      "answer": 0,
+      "explain": "Giving `git diff` two commits compares them and shows the difference as one diff."
+    },
+    {
+      "question": "Why should you copy a hash from your own `git log` instead of from a tutorial?",
+      "options": [
+        "Tutorial hashes are too long",
+        "Your commits have different hashes",
+        "Git only accepts hashes you typed yourself"
+      ],
+      "answer": 1,
+      "explain": "A hash is worked out from the commit's contents, author and date, so your commits have their own hashes."
+    }
+  ]
+}

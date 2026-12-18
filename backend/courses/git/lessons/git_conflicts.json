@@ -1,0 +1,363 @@
+{
+  "lessonId": "git_conflicts",
+  "title": "Merge Conflicts",
+  "description": "What happens when both branches change the same line, and how to read what Git tells you.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "Why Conflicts Happen"
+    },
+    {
+      "type": "paragraph",
+      "value": "Git merges most changes by itself. Different files, or different lines of one file, are easy to combine. But if both branches changed the **same line** in different ways, Git cannot know which version you want."
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "On main",
+          "tone": "neutral",
+          "code": "Next gig: Sunday",
+          "text": "One band member moved the gig to Sunday."
+        },
+        {
+          "title": "On new-date",
+          "tone": "neutral",
+          "code": "Next gig: Saturday",
+          "text": "Another moved the same gig to Saturday."
+        }
+      ],
+      "title": "Same line, two different changes"
+    },
+    {
+      "type": "paragraph",
+      "value": "When that happens Git stops and asks you to decide. This is a **merge conflict**. It sounds scary, but it is normal: it just means Git needs a human to choose."
+    },
+    {
+      "type": "check",
+      "question": "Which of these causes a merge conflict?",
+      "options": [
+        "Both branches added different new files",
+        "Both branches changed the same line differently",
+        "One branch changed a file the other did not touch",
+        "Both branches have long names"
+      ],
+      "answer": 1,
+      "explain": "Git combines changes in different places on its own. Only changes to the same lines that disagree need you to decide."
+    },
+    {
+      "type": "heading",
+      "value": "Watch a Conflict Happen"
+    },
+    {
+      "type": "stepper",
+      "code": "git init\nprintf \"# Band Website\\nNext gig: Friday\\n\" > index.md\ngit add index.md\ngit commit -m \"Start the site\"\ngit switch -c new-date\nsed -i 's/Friday/Saturday/' index.md\ngit commit -am \"Move gig to Saturday\"\ngit switch main\nsed -i 's/Friday/Sunday/' index.md\ngit commit -am \"Move gig to Sunday\"\ngit merge new-date\ngit status\ncat index.md",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Start the band's repository.",
+          "out": [
+            "$ git init",
+            "Initialized empty Git repository in /home/student/project/.git/"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "`printf` writes two lines: a heading and the gig day.",
+          "out": [
+            "$ printf \"# Band Website\\nNext gig: Friday\\n\" > index.md"
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Stage it.",
+          "out": [
+            "$ git add index.md"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "First commit.",
+          "vars": {
+            "index.md": "Friday"
+          },
+          "out": [
+            "$ git commit -m \"Start the site\"",
+            "[main (root-commit) 2a6da0a] Start the site",
+            " 1 file changed, 2 insertions(+)",
+            " create mode 100644 index.md"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "Make the `new-date` branch and switch to it.",
+          "out": [
+            "$ git switch -c new-date",
+            "Switched to a new branch 'new-date'"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "`sed` swaps `Friday` for `Saturday` on this branch.",
+          "out": [
+            "$ sed -i 's/Friday/Saturday/' index.md"
+          ]
+        },
+        {
+          "line": 7,
+          "note": "Commit the change on `new-date`.",
+          "vars": {
+            "new-date": "Saturday"
+          },
+          "out": [
+            "$ git commit -am \"Move gig to Saturday\"",
+            "[new-date 6a177fa] Move gig to Saturday",
+            " 1 file changed, 1 insertion(+), 1 deletion(-)"
+          ]
+        },
+        {
+          "line": 8,
+          "note": "Back to `main`.",
+          "out": [
+            "$ git switch main",
+            "Switched to branch 'main'"
+          ]
+        },
+        {
+          "line": 9,
+          "note": "On `main`, the same line becomes `Sunday`.",
+          "out": [
+            "$ sed -i 's/Friday/Sunday/' index.md"
+          ]
+        },
+        {
+          "line": 10,
+          "note": "Commit it. Both branches have now changed line 2.",
+          "vars": {
+            "main": "Sunday"
+          },
+          "out": [
+            "$ git commit -am \"Move gig to Sunday\"",
+            "[main 347f6e8] Move gig to Sunday",
+            " 1 file changed, 1 insertion(+), 1 deletion(-)"
+          ]
+        },
+        {
+          "line": 11,
+          "note": "Git tries to merge, finds the clash, and stops with `CONFLICT (content)`. No merge commit is made yet.",
+          "vars": {
+            "merge": "stopped",
+            "index.md": "conflict"
+          },
+          "out": [
+            "$ git merge new-date",
+            "Auto-merging index.md",
+            "CONFLICT (content): Merge conflict in index.md",
+            "Automatic merge failed; fix conflicts and then commit the result."
+          ]
+        },
+        {
+          "line": 12,
+          "note": "`git status` says you are in the middle of a merge, with `index.md` listed as `both modified`.",
+          "out": [
+            "$ git status",
+            "On branch main",
+            "You have unmerged paths.",
+            "  (fix conflicts and run \"git commit\")",
+            "  (use \"git merge --abort\" to abort the merge)",
+            "",
+            "Unmerged paths:",
+            "  (use \"git add <file>...\" to mark resolution)",
+            "\tboth modified:   index.md",
+            "",
+            "no changes added to commit (use \"git add\" and/or \"git commit -a\")"
+          ]
+        },
+        {
+          "line": 13,
+          "note": "Git wrote BOTH versions into the file, wrapped in markers, so you can choose.",
+          "out": [
+            "$ cat index.md",
+            "# Band Website",
+            "<<<<<<< HEAD",
+            "Next gig: Sunday",
+            "=======",
+            "Next gig: Saturday",
+            ">>>>>>> new-date"
+          ]
+        }
+      ],
+      "varsTitle": "Repository",
+      "title": "Two branches, one line",
+      "outro": "The merge is now paused. Next lesson you will finish it."
+    },
+    {
+      "type": "diagram",
+      "kind": "anatomy",
+      "parts": [
+        {
+          "code": "CONFLICT (content):",
+          "label": "what kind",
+          "note": "content means the lines inside a file clash."
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "Merge conflict in",
+          "label": ""
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "index.md",
+          "label": "which file",
+          "note": "You may see several of these lines, one per file."
+        }
+      ],
+      "title": "Reading the message"
+    },
+    {
+      "type": "heading",
+      "value": "Conflict Markers"
+    },
+    {
+      "type": "paragraph",
+      "value": "Git puts both versions into the file, between special lines called **conflict markers**. Everything outside the markers merged fine."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "# Band Website\n<<<<<<< HEAD\nNext gig: Sunday\n=======\nNext gig: Saturday\n>>>>>>> new-date",
+      "caption": "index.md in the middle of the merge"
+    },
+    {
+      "type": "points",
+      "items": [
+        "`<<<<<<< HEAD` starts the block. Below it is **your** version: the branch you are on (`main`).",
+        "`=======` separates the two versions.",
+        "Above `>>>>>>> new-date` is **their** version: the branch you are merging in."
+      ],
+      "title": "Three marker lines"
+    },
+    {
+      "type": "check",
+      "question": "In the file above, which line comes from the `new-date` branch?",
+      "options": [
+        "`Next gig: Sunday`",
+        "`Next gig: Saturday`",
+        "`# Band Website`",
+        "`=======`"
+      ],
+      "answer": 1,
+      "explain": "The part between `=======` and `>>>>>>> new-date` is the incoming version from `new-date`."
+    },
+    {
+      "type": "heading",
+      "value": "Stay Calm"
+    },
+    {
+      "type": "points",
+      "items": [
+        {
+          "icon": "⏸️",
+          "text": "The merge is paused",
+          "sub": "Git waits for you. Nothing is lost from either branch."
+        },
+        {
+          "icon": "🔍",
+          "text": "`git status` is your guide",
+          "sub": "it lists every file that still needs fixing under Unmerged paths."
+        },
+        {
+          "icon": "🚫",
+          "text": "No commits until it is fixed",
+          "sub": "Git refuses to commit while a file is still unmerged."
+        }
+      ],
+      "title": "What a conflict means"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\nprintf \"# Band Website\\nNext gig: Friday\\n\" > index.md\ngit add index.md\ngit commit -m \"Start the site\"\ngit switch -c new-date\nsed -i 's/Friday/Saturday/' index.md\ngit commit -am \"Move gig to Saturday\"\ngit switch main\nsed -i 's/Friday/Sunday/' index.md\ngit commit -am \"Move gig to Sunday\"\ngit merge new-date\ngit commit -m \"Merge new-date\"",
+      "output": [
+        "$ git merge new-date",
+        "Auto-merging index.md",
+        "CONFLICT (content): Merge conflict in index.md",
+        "Automatic merge failed; fix conflicts and then commit the result.",
+        "$ git commit -m \"Merge new-date\"",
+        "error: Committing is not possible because you have unmerged files.",
+        "hint: Fix them up in the work tree, and then use 'git add/rm <file>'",
+        "hint: as appropriate to mark resolution and make a commit.",
+        "fatal: Exiting because of an unresolved conflict."
+      ],
+      "caption": "Trying to commit too early"
+    },
+    {
+      "type": "analogy",
+      "emoji": "🚦",
+      "real": "A traffic light at a crossing",
+      "concept": "A merge conflict",
+      "text": "Two roads meet and both want to go. The light stops the traffic so nobody crashes. A conflict stops the merge until you say which way to go."
+    }
+  ],
+  "editorCode": "git init\nprintf \"# Band Website\\nNext gig: Friday\\n\" > index.md\ngit add index.md\ngit commit -m \"Start the site\"\ngit switch -c new-date\nsed -i 's/Friday/Saturday/' index.md\ngit commit -am \"Move gig to Saturday\"\ngit switch main\nsed -i 's/Friday/Sunday/' index.md\ngit commit -am \"Move gig to Sunday\"\ngit merge new-date\ngit status\ncat index.md\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Run this and read the conflict. In `index.md`, which line is your version (from `main`) and which is theirs (from `new-date`)? Then look at the two branches that clashed.",
+      "starterCode": "git init\nprintf \"# Band Website\\nNext gig: Friday\\n\" > index.md\ngit add index.md\ngit commit -m \"Start the site\"\ngit switch -c new-date\nsed -i 's/Friday/Saturday/' index.md\ngit commit -am \"Move gig to Saturday\"\ngit switch main\nsed -i 's/Friday/Sunday/' index.md\ngit commit -am \"Move gig to Sunday\"\ngit merge new-date\ngit status\ncat index.md\n# TODO: show both branches with git log --oneline --graph --all\n"
+    },
+    {
+      "id": 2,
+      "question": "Make your own conflict in a game's notes: both `main` and a branch `hard-mode` change the line `Lives: 3` (to `Lives: 5` and `Lives: 1`). Merge and show the conflict.",
+      "starterCode": "git init\necho \"Lives: 3\" > game.md\ngit add game.md\ngit commit -m \"Start game notes\"\n# TODO: make and switch to a branch called hard-mode\n# TODO: use sed to change 3 to 1, then commit with -am\n# TODO: switch back to main\n# TODO: use sed to change 3 to 5, then commit with -am\n# TODO: merge hard-mode\n# TODO: run git status and cat game.md\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Which situation causes a conflict?",
+      "options": [
+        "`main` edits line 1 of a file and the branch edits line 1 differently",
+        "`main` adds `a.md` and the branch adds `b.md`",
+        "Only the branch made changes"
+      ],
+      "answer": 0,
+      "explain": "Conflicts come from both sides changing the same lines in different ways."
+    },
+    {
+      "question": "`git status` shows `both modified:   menu.md`. What does it mean?",
+      "options": [
+        "`menu.md` has a conflict that you need to fix",
+        "`menu.md` was deleted",
+        "`menu.md` is staged and ready"
+      ],
+      "answer": 0,
+      "explain": "`both modified` under Unmerged paths means both branches changed the file in ways Git could not combine."
+    },
+    {
+      "question": "Between `<<<<<<< HEAD` and `=======` you find...",
+      "options": [
+        "The version from the branch you are merging in",
+        "The merge base",
+        "The version from the branch you are on"
+      ],
+      "answer": 2,
+      "explain": "`HEAD` is the branch you are on, so that first part is your side of the conflict."
+    },
+    {
+      "question": "Right after a conflict, what has Git done?",
+      "options": [
+        "Deleted one of the branches",
+        "Made a merge commit anyway",
+        "Paused the merge and written both versions into the file"
+      ],
+      "answer": 2,
+      "explain": "Git stops before the merge commit, marks the clash in the file, and waits for you."
+    }
+  ]
+}

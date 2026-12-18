@@ -1,0 +1,82 @@
+{
+  "moduleId": 4,
+  "title": "Undo Rescue",
+  "emoji": "🛟",
+  "brief": "The chess club's website repository is a mess: a garbled file, a password about to be committed, a typo in a commit message, and a commit everyone hates. Fix every mistake with the right undo tool, without losing anything you should keep.",
+  "problem": {
+    "goal": "Run the setup, then fix four mistakes: discard the bad edit, unstage the secret file, fix the last commit message, and safely undo the shared banner commit. Finish by showing the status, log and reflog.",
+    "example": {
+      "typed": [
+        "git restore ...",
+        "git restore --staged ...",
+        "git commit --amend -m ...",
+        "git revert --no-edit ...",
+        "git reflog"
+      ],
+      "output": [
+        "[main 1a2b3c4] Add events page",
+        "[main 5d6e7f8] Revert \"Add flashing banner\"",
+        " delete mode 100644 banner.html",
+        "nothing added to commit but untracked files present (use \"git add\" to track)"
+      ]
+    },
+    "rules": [
+      "Leave the setup lines exactly as they are. Write your commands below them.",
+      "`secrets.txt` must stay on disk but must not end up in any commit.",
+      "The banner commit is already shared, so it must stay in history: undo it with a new commit, do not reset it away.",
+      "Finish with `git status`, then `git log --oneline`, then `git reflog`, so the checker can see the result. (The hashes in the example above are made up; yours will differ.)"
+    ]
+  },
+  "steps": [
+    "Press Run once with only the setup, and read what `git status` would say. Each mistake is in a different place: working directory, staging area, last commit, older commit.",
+    "Discard the edit to `index.html`.",
+    "Unstage `secrets.txt`. Do this before amending, because amend takes everything that is staged.",
+    "Fix the last commit's message with `--amend`.",
+    "Revert the banner commit, which is now `HEAD~1`.",
+    "Run `git status`, `git log --oneline` and `git reflog`, then press Check Project."
+  ],
+  "starterCode": "# 🛟 Project: Undo Rescue\n# Write one command per line. Press Run to run them all from the top.\n\n# ---- setup, leave as is ----\ngit init\necho \"<h1>Chess Club</h1>\" > index.html\ngit add index.html\ngit commit -m \"Add home page\"\necho \"FLASHING BANNER!!!\" > banner.html\ngit add banner.html\ngit commit -m \"Add flashing banner\"\necho \"Next match: Saturday\" > events.html\ngit add events.html\ngit commit -m \"Add evnts page\"\necho \"admin password: knight123\" > secrets.txt\ngit add secrets.txt\necho \"zzzzzzzz cat walked on keyboard\" >> index.html\n# ---- end of setup ----\n\n# TODO 1: the cat walked on the keyboard. Throw away the\n#         uncommitted edit to index.html\n\n\n# TODO 2: secrets.txt is staged and must NOT be committed.\n#         Unstage it (do not delete it)\n\n\n# TODO 3: the last commit message says \"Add evnts page\".\n#         Fix it to \"Add events page\"\n\n\n# TODO 4: the club already shared \"Add flashing banner\" with\n#         everyone. Undo that commit the safe way (it is one\n#         commit before HEAD), keeping Git's message\n\n\n# TODO 5: show the result: git status, then\n#         git log --oneline, then git reflog\n\n",
+  "hints": [
+    "Add `git status` straight after the setup and press Run. Git's hints name the right command for the first two mistakes.",
+    "Two different `git restore` commands fix TODO 1 and TODO 2. One works on the working directory, the other on the staging area (`--staged`).",
+    "Order matters: if `secrets.txt` is still staged when you amend, it goes into the commit. Unstage first, then amend.",
+    "In the lesson, `git commit --amend -m \"Add gig page\"` fixed the message `Add gig pagee`. Do the same with the events message.",
+    "After amending, the banner commit is one before HEAD. In the lesson, `git revert --no-edit HEAD~1` undid the middle commit of three."
+  ],
+  "tests": [
+    {
+      "name": "The last commit message is fixed",
+      "input": [],
+      "expect": [
+        "] Add events page",
+        "commit (amend): Add events page"
+      ]
+    },
+    {
+      "name": "The shared banner commit is undone with revert",
+      "input": [],
+      "expect": [
+        "] Revert \"Add flashing banner\"",
+        "delete mode 100644 banner.html"
+      ]
+    },
+    {
+      "name": "index.html is clean and secrets.txt is unstaged, not committed",
+      "input": [],
+      "expect": [
+        "Untracked files:",
+        "\tsecrets.txt",
+        "nothing added to commit but untracked files present"
+      ]
+    },
+    {
+      "name": "The reflog shows the whole rescue",
+      "input": [],
+      "expect": [
+        "commit (amend): Add events page",
+        "revert: Revert \"Add flashing banner\""
+      ]
+    }
+  ],
+  "successMessage": "Rescue complete! 🛟 You discarded an edit, unstaged a secret, fixed a commit message and safely reverted a shared commit, each with the right tool. Next module: branches, where you can try ideas without touching your main work at all."
+}

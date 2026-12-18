@@ -2,6 +2,7 @@ import axios from 'axios';
 import { runPythonInBrowser } from './pyodide';
 import { runJava } from './java';
 import { runCpp } from './cpp';
+import { runGit } from './git';
 
 // The backend serves every route under an `/api` prefix. Normalise whatever is
 // configured so the base URL always ends with `/api`, even if the deploy env var
@@ -85,12 +86,19 @@ export const compilerService = {
     return { data: result };
   },
 
+  // Git commands run in a simulated terminal in the browser.
+  runGit: async (code, stdin = '') => {
+    const result = await runGit(code, stdin);
+    return { data: result };
+  },
+
   // Run in whatever language a course is taught in. Callers that know the
   // course (lesson pages, project grading) use this rather than picking a
   // runner themselves, so adding a language is one entry here.
   run: async (language, code, stdin = '') => {
     if (language === 'java') return compilerService.runJava(code, stdin);
     if (language === 'cpp') return compilerService.runCpp(code, stdin);
+    if (language === 'git') return compilerService.runGit(code, stdin);
     return compilerService.runPython(code, stdin);
   },
 };

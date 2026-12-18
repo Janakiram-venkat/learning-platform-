@@ -1,0 +1,449 @@
+{
+  "lessonId": "git_code_review",
+  "title": "Code Review",
+  "description": "Teammates read your PR, ask for changes or approve it, and then it gets merged.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "Why Review?"
+    },
+    {
+      "type": "paragraph",
+      "value": "Before a PR is merged, a teammate reads it. This is **code review**. A second pair of eyes catches bugs, typos and confusing code, and it spreads knowledge: now two people understand the change."
+    },
+    {
+      "type": "analogy",
+      "emoji": "🔍",
+      "real": "A friend proofreading your essay",
+      "concept": "Code review",
+      "text": "They are not judging you. They spot the missing word you read past ten times, and the essay comes out better. Reviews work the same way, in both directions."
+    },
+    {
+      "type": "points",
+      "items": [
+        {
+          "icon": "💬",
+          "text": "Comment",
+          "sub": "a question or a note, no decision yet"
+        },
+        {
+          "icon": "✋",
+          "text": "Request changes",
+          "sub": "\"please fix this first\", the PR waits"
+        },
+        {
+          "icon": "✅",
+          "text": "Approve",
+          "sub": "\"this is ready to merge\""
+        }
+      ],
+      "title": "Three kinds of review"
+    },
+    {
+      "type": "check",
+      "question": "A reviewer chooses **Request changes**. What does that mean?",
+      "options": [
+        "The PR is deleted",
+        "They merged it",
+        "They made the changes for you",
+        "They want something fixed before it is merged"
+      ],
+      "answer": 3,
+      "explain": "Requesting changes says \"not yet\". You fix things on the same branch, and they look again."
+    },
+    {
+      "type": "heading",
+      "value": "A Review Round"
+    },
+    {
+      "type": "warning",
+      "value": "`teammate` is a **Pocket Lab helper**, not part of Git or `gh`. It plays **Sam**, a pretend coworker who can push commits to your GitHub repo and review your pull requests, so you can practise teamwork on your own. On a real team, Sam would be a real person on their own computer.",
+      "title": "Meet the teammate helper"
+    },
+    {
+      "type": "stepper",
+      "code": "git init && printf \"# The Night Owls\\nOur school band. Next show: June 5\\n\" > README.md && git add README.md && git commit -m \"Start the band website\"\ngh repo create band-site --public && git remote add origin https://github.com/student/band-site.git && git push -u origin main\ngit switch -c add-tour-dates\necho \"June 5: Town Hall\" > tour.md && git add tour.md && git commit -m \"Add a tour dates page\"\ngit push -u origin add-tour-dates\ngh pr create --title \"Add a tour dates page\" --body \"Adds tour.md with our first show.\"\nteammate review 1 --request-changes --body \"Nice! Please add the city too.\"\ngh pr view 1\ngh pr merge 1 --merge\necho \"June 5: Town Hall, Leeds\" > tour.md\ngit commit -am \"Add the city to the tour date\"\ngit push\nteammate review 1 --approve --body \"Perfect, thanks!\"\ngh pr view 1",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Set-up you already know: a new repository with a README and a first commit.",
+          "out": [
+            "$ git init && printf \"# The Night Owls\\nOur school band. Next show: June 5\\n\" > README.md && git add README.md && git commit -m \"Start the band website\"",
+            "Initialized empty Git repository in /home/student/project/.git/",
+            "[main (root-commit) dc59025] Start the band website",
+            " 1 file changed, 2 insertions(+)",
+            " create mode 100644 README.md"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "More set-up from Module 7: create `band-site` on GitHub, connect it as `origin`, and push `main`.",
+          "out": [
+            "$ gh repo create band-site --public && git remote add origin https://github.com/student/band-site.git && git push -u origin main",
+            "✓ Created repository student/band-site on GitHub",
+            "  https://github.com/student/band-site",
+            "To https://github.com/student/band-site.git",
+            " * [new branch]      main -> main",
+            "branch 'main' set up to track 'origin/main'."
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Start the feature branch.",
+          "out": [
+            "$ git switch -c add-tour-dates",
+            "Switched to a new branch 'add-tour-dates'"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "Write, stage and commit the tour page, all on one line with `&&`.",
+          "out": [
+            "$ echo \"June 5: Town Hall\" > tour.md && git add tour.md && git commit -m \"Add a tour dates page\"",
+            "[add-tour-dates d4fd780] Add a tour dates page",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 tour.md"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "Push the branch.",
+          "out": [
+            "$ git push -u origin add-tour-dates",
+            "remote: ",
+            "remote: Create a pull request for 'add-tour-dates' on GitHub by visiting:",
+            "remote:      https://github.com/student/band-site/pull/new/add-tour-dates",
+            "remote: ",
+            "To https://github.com/student/band-site.git",
+            " * [new branch]      add-tour-dates -> add-tour-dates",
+            "branch 'add-tour-dates' set up to track 'origin/add-tour-dates'."
+          ]
+        },
+        {
+          "line": 6,
+          "note": "Open PR #1.",
+          "vars": {
+            "PR #1": "open, 1 commit"
+          },
+          "out": [
+            "$ gh pr create --title \"Add a tour dates page\" --body \"Adds tour.md with our first show.\"",
+            "",
+            "Creating pull request for add-tour-dates into main in student/band-site",
+            "",
+            "https://github.com/student/band-site/pull/1"
+          ]
+        },
+        {
+          "line": 7,
+          "note": "Sam reviews and requests changes, with a comment.",
+          "vars": {
+            "review": "changes requested"
+          },
+          "out": [
+            "$ teammate review 1 --request-changes --body \"Nice! Please add the city too.\"",
+            "Sam requested changes on pull request #1"
+          ]
+        },
+        {
+          "line": 8,
+          "note": "`gh pr view` now shows Sam's review and comment.",
+          "out": [
+            "$ gh pr view 1",
+            "Add a tour dates page #1",
+            "Open • student wants to merge 1 commit into main from add-tour-dates",
+            "Reviewers: sam (Changes requested)",
+            "",
+            "Adds tour.md with our first show.",
+            "",
+            "sam • Nice! Please add the city too.",
+            "",
+            "View this pull request on GitHub: https://github.com/student/band-site/pull/1"
+          ]
+        },
+        {
+          "line": 9,
+          "note": "Trying to merge now is refused: changes were requested and not yet approved.",
+          "out": [
+            "$ gh pr merge 1 --merge",
+            "X Pull request student/band-site#1 is not mergeable: changes were requested in a review."
+          ]
+        },
+        {
+          "line": 10,
+          "note": "Make the fix on the same branch.",
+          "out": [
+            "$ echo \"June 5: Town Hall, Leeds\" > tour.md"
+          ]
+        },
+        {
+          "line": 11,
+          "note": "Commit the fix.",
+          "out": [
+            "$ git commit -am \"Add the city to the tour date\"",
+            "[add-tour-dates 3695e66] Add the city to the tour date",
+            " 1 file changed, 1 insertion(+), 1 deletion(-)"
+          ]
+        },
+        {
+          "line": 12,
+          "note": "Push again. No new PR is needed: the PR follows the branch, so it now has 2 commits.",
+          "vars": {
+            "PR #1": "open, 2 commits"
+          },
+          "out": [
+            "$ git push",
+            "To https://github.com/student/band-site.git",
+            "   d4fd780..3695e66  add-tour-dates -> add-tour-dates"
+          ]
+        },
+        {
+          "line": 13,
+          "note": "Sam looks again and approves.",
+          "vars": {
+            "review": "approved"
+          },
+          "out": [
+            "$ teammate review 1 --approve --body \"Perfect, thanks!\"",
+            "Sam approved pull request #1"
+          ]
+        },
+        {
+          "line": 14,
+          "note": "The PR shows the approval. It is ready to merge.",
+          "out": [
+            "$ gh pr view 1",
+            "Add a tour dates page #1",
+            "Open • student wants to merge 2 commits into main from add-tour-dates",
+            "Reviewers: sam (Approved)",
+            "",
+            "Adds tour.md with our first show.",
+            "",
+            "sam • Perfect, thanks!",
+            "",
+            "View this pull request on GitHub: https://github.com/student/band-site/pull/1"
+          ]
+        }
+      ],
+      "varsTitle": "Repository",
+      "title": "Request changes, fix, approve",
+      "outro": "On real GitHub, a merge is blocked like this when the repo requires an approving review, which is common on protected `main` branches. The practice GitHub always works that way."
+    },
+    {
+      "type": "paragraph",
+      "value": "The key idea: **to update a PR, push more commits to the same branch**. Never open a second PR for the same change."
+    },
+    {
+      "type": "heading",
+      "value": "Not Your Own"
+    },
+    {
+      "type": "paragraph",
+      "value": "Reviewing is about a *second* person checking the work. So GitHub does not let you approve your own pull request."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\nprintf \"# The Night Owls\\nOur school band. Next show: June 5\\n\" > README.md\ngit add README.md\ngit commit -m \"Start the band website\"\ngh repo create band-site --public\ngit remote add origin https://github.com/student/band-site.git\ngit push -u origin main\ngit switch -c add-tour-dates\necho \"June 5: Town Hall\" > tour.md\ngit add tour.md\ngit commit -m \"Add a tour dates page\"\ngit push -u origin add-tour-dates\ngh pr create --title \"Add a tour dates page\" --body \"Adds tour.md.\"\ngh pr review 1 --approve --body \"Looks great to me!\"",
+      "output": [
+        "$ gh pr review 1 --approve --body \"Looks great to me!\"",
+        "failed to create review: GraphQL: Can not approve your own pull request (addPullRequestReview)"
+      ],
+      "caption": "Trying to approve your own PR"
+    },
+    {
+      "type": "paragraph",
+      "value": "You can still leave a comment on your own PR with `gh pr comment 1 --body \"...\"`. To review someone else's PR from the terminal, use `gh pr review N --approve` or `--request-changes`, each with `--body \"...\"`."
+    },
+    {
+      "type": "check",
+      "question": "Why does GitHub refuse `gh pr review 1 --approve` on your own PR?",
+      "options": [
+        "A review means someone else checks the work",
+        "Your PR has a typo",
+        "Approvals cost money",
+        "You must use the website"
+      ],
+      "answer": 0,
+      "explain": "An approval is a teammate saying the change is ready. Approving your own work would skip the whole point."
+    },
+    {
+      "type": "heading",
+      "value": "Merging"
+    },
+    {
+      "type": "paragraph",
+      "value": "Once approved, the PR is merged. `gh pr merge` needs to know **how** to merge. There are three styles:"
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "--merge",
+          "tone": "neutral",
+          "code": "*   Merge pull request #1\n|\\\n| * Add the city\n| * Add a tour dates page\n|/",
+          "text": "Keeps every commit and adds a merge commit, like `git merge --no-ff`."
+        },
+        {
+          "title": "--squash",
+          "tone": "neutral",
+          "code": "* Add a tour dates page (#1)",
+          "text": "Squashes all the PR's commits into one new commit on `main`."
+        },
+        {
+          "title": "--rebase",
+          "tone": "neutral",
+          "code": "* Add the city\n* Add a tour dates page",
+          "text": "Replays each commit on top of `main`, no merge commit. A straight line."
+        }
+      ],
+      "title": "Three ways to merge a PR",
+      "caption": "Teams pick one style and stick to it. Squash is popular because `main` gets one tidy commit per PR."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\nprintf \"# The Night Owls\\nOur school band. Next show: June 5\\n\" > README.md\ngit add README.md\ngit commit -m \"Start the band website\"\ngh repo create band-site --public\ngit remote add origin https://github.com/student/band-site.git\ngit push -u origin main\ngit switch -c add-tour-dates\necho \"June 5: Town Hall\" > tour.md\ngit add tour.md\ngit commit -m \"Add a tour dates page\"\necho \"June 5: Town Hall, Leeds\" > tour.md\ngit commit -am \"Add the city\"\ngit push -u origin add-tour-dates\ngh pr create --title \"Add a tour dates page\" --body \"Adds tour.md.\"\nteammate review 1 --approve --body \"Great\"\ngh pr merge 1 --squash --delete-branch\ngit log --oneline --graph",
+      "output": [
+        "$ gh pr merge 1 --squash --delete-branch",
+        "✓ Squashed and merged pull request student/band-site#1 (Add a tour dates page)",
+        "✓ Deleted local branch add-tour-dates and switched to branch main",
+        "✓ Deleted remote branch add-tour-dates",
+        "$ git log --oneline --graph",
+        "* b9a21cd (HEAD -> main, origin/main) Add a tour dates page (#1)",
+        "* dc59025 Start the band website"
+      ],
+      "caption": "Two commits on the branch become one on main"
+    },
+    {
+      "type": "check",
+      "question": "Your PR has 5 small \"fix typo\" commits. Which merge style puts just ONE commit on `main`?",
+      "options": [
+        "`--merge`",
+        "`--rebase`",
+        "`--squash`",
+        "None of them can"
+      ],
+      "answer": 2,
+      "explain": "Squash combines all the PR's commits into a single commit, named after the PR."
+    },
+    {
+      "type": "heading",
+      "value": "Back on main"
+    },
+    {
+      "type": "paragraph",
+      "value": "`--delete-branch` tidies up: it deletes the branch on GitHub and on your computer, switches you to `main` and pulls the merge for you. A `git pull` afterwards just confirms you are up to date."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\nprintf \"# The Night Owls\\nOur school band. Next show: June 5\\n\" > README.md\ngit add README.md\ngit commit -m \"Start the band website\"\ngh repo create band-site --public\ngit remote add origin https://github.com/student/band-site.git\ngit push -u origin main\ngit switch -c add-tour-dates\necho \"June 5: Town Hall\" > tour.md\ngit add tour.md\ngit commit -m \"Add a tour dates page\"\ngit push -u origin add-tour-dates\ngh pr create --title \"Add a tour dates page\" --body \"Adds tour.md.\"\nteammate review 1 --approve --body \"Great\"\ngh pr merge 1 --merge --delete-branch\ngit pull\ngit branch",
+      "output": [
+        "$ gh pr merge 1 --merge --delete-branch",
+        "✓ Merged pull request student/band-site#1 (Add a tour dates page)",
+        "✓ Deleted local branch add-tour-dates and switched to branch main",
+        "✓ Deleted remote branch add-tour-dates",
+        "$ git pull",
+        "Already up to date.",
+        "$ git branch",
+        "* main"
+      ],
+      "caption": "Merge, clean up, check"
+    },
+    {
+      "type": "diagram",
+      "kind": "flow",
+      "steps": [
+        {
+          "icon": "📬",
+          "label": "Open PR",
+          "detail": "`gh pr create`"
+        },
+        {
+          "icon": "✋",
+          "label": "Changes requested",
+          "detail": "reviewer comments"
+        },
+        {
+          "icon": "🔧",
+          "label": "Push a fix",
+          "detail": "same branch, PR updates"
+        },
+        {
+          "icon": "✅",
+          "label": "Approved",
+          "detail": "reviewer is happy"
+        },
+        {
+          "icon": "🔀",
+          "label": "Merge",
+          "detail": "`gh pr merge N --squash --delete-branch`"
+        },
+        {
+          "icon": "⬇️",
+          "label": "Pull main",
+          "detail": "`git switch main`, `git pull`"
+        }
+      ],
+      "title": "The review loop",
+      "caption": "If someone merges on the website instead, you run `git switch main` and `git pull` yourself."
+    }
+  ],
+  "editorCode": "git init && printf \"# The Night Owls\\nOur school band. Next show: June 5\\n\" > README.md && git add README.md && git commit -m \"Start the band website\"\ngh repo create band-site --public && git remote add origin https://github.com/student/band-site.git && git push -u origin main\ngit switch -c add-tour-dates\necho \"June 5: Town Hall\" > tour.md && git add tour.md && git commit -m \"Add a tour dates page\"\ngit push -u origin add-tour-dates\ngh pr create --title \"Add a tour dates page\" --body \"Adds tour.md with our first show.\"\nteammate review 1 --request-changes --body \"Nice! Please add the city too.\"\ngh pr view 1\ngh pr merge 1 --merge\necho \"June 5: Town Hall, Leeds\" > tour.md\ngit commit -am \"Add the city to the tour date\"\ngit push\nteammate review 1 --approve --body \"Perfect, thanks!\"\ngh pr view 1\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Run the review round. Then, in the terminal, merge PR 1 yourself with `gh pr merge 1 --squash --delete-branch` and look at `git log --oneline --graph`.",
+      "starterCode": "git init && printf \"# The Night Owls\\nOur school band. Next show: June 5\\n\" > README.md && git add README.md && git commit -m \"Start the band website\"\ngh repo create band-site --public && git remote add origin https://github.com/student/band-site.git && git push -u origin main\ngit switch -c add-tour-dates\necho \"June 5: Town Hall\" > tour.md && git add tour.md && git commit -m \"Add a tour dates page\"\ngit push -u origin add-tour-dates\ngh pr create --title \"Add a tour dates page\" --body \"Adds tour.md with our first show.\"\nteammate review 1 --request-changes --body \"Nice! Please add the city too.\"\ngh pr view 1\ngh pr merge 1 --merge\necho \"June 5: Town Hall, Leeds\" > tour.md\ngit commit -am \"Add the city to the tour date\"\ngit push\nteammate review 1 --approve --body \"Perfect, thanks!\"\ngh pr view 1\n"
+    },
+    {
+      "id": 2,
+      "question": "Sam has asked for changes on your PR. Make the fix, update the PR, get Sam's approval and merge it.",
+      "starterCode": "git init\nprintf \"# The Night Owls\\nOur school band. Next show: June 5\\n\" > README.md\ngit add README.md\ngit commit -m \"Start the band website\"\ngh repo create band-site --public\ngit remote add origin https://github.com/student/band-site.git\ngit push -u origin main\ngit switch -c add-photos\necho \"Photo: our first gig\" > photos.md\ngit add photos.md\ngit commit -m \"Add a photos page\"\ngit push -u origin add-photos\ngh pr create --title \"Add a photos page\" --body \"A page for gig photos.\"\nteammate review 1 --request-changes --body \"Please add the date of the gig.\"\n# TODO: change photos.md so the line also says the date\n# TODO: commit the fix and push it to the same branch\n# TODO: ask Sam to approve: teammate review 1 --approve --body \"...\"\n# TODO: merge with gh pr merge 1 and a style of your choice, plus --delete-branch\n# TODO: finish with git log --oneline --graph\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "A reviewer requested changes on your PR. How do you update the PR?",
+      "options": [
+        "Open a new PR",
+        "Delete the PR and start again",
+        "Push more commits to the same branch"
+      ],
+      "answer": 2,
+      "explain": "A PR follows its branch. New commits pushed to that branch appear in the PR automatically."
+    },
+    {
+      "question": "Which merge style keeps every commit AND adds a merge commit?",
+      "options": [
+        "`--merge`",
+        "`--squash`",
+        "`--rebase`"
+      ],
+      "answer": 0,
+      "explain": "`--merge` keeps the branch's commits and joins them with a merge commit, so the graph shows the branch."
+    },
+    {
+      "question": "What does `--delete-branch` do in `gh pr merge 1 --squash --delete-branch`?",
+      "options": [
+        "Deletes the feature branch on GitHub and on your computer",
+        "Deletes `main`",
+        "Deletes the PR"
+      ],
+      "answer": 0,
+      "explain": "The branch has done its job once merged, so `--delete-branch` removes it in both places and moves you to `main`."
+    },
+    {
+      "question": "Who can approve your pull request?",
+      "options": [
+        "Only you",
+        "A teammate, but not you",
+        "Nobody, PRs merge themselves"
+      ],
+      "answer": 1,
+      "explain": "An approval must come from someone else. GitHub refuses approvals of your own PR."
+    }
+  ]
+}

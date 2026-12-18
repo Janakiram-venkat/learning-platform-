@@ -1,0 +1,183 @@
+{
+  "lessonId": "git_git_and_github",
+  "title": "Git and GitHub",
+  "description": "Two names you will hear together all the time, and why they are not the same thing.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "Two Different Things"
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "Git",
+          "tone": "neutral",
+          "code": "git commit",
+          "text": "A program on **your computer**. It keeps your project's history. Works with no internet at all."
+        },
+        {
+          "title": "GitHub",
+          "tone": "neutral",
+          "code": "github.com",
+          "text": "A **website** that stores Git projects online, so you can back them up, share them and work on them with others."
+        }
+      ],
+      "title": "Git vs GitHub"
+    },
+    {
+      "type": "analogy",
+      "emoji": "📷",
+      "real": "A camera and a photo-sharing site",
+      "concept": "Git and GitHub",
+      "text": "Git is the camera: it takes the snapshots, right where you are. GitHub is the website where you upload the album so friends can see it and add their own photos."
+    },
+    {
+      "type": "points",
+      "items": [
+        "A project that Git is tracking is called a **repository**, or **repo** for short.",
+        "Your repo lives in a folder on your computer. A copy can also live on GitHub.",
+        "GitHub is not the only site like this. **GitLab** and **Bitbucket** do the same job. The Git commands are identical."
+      ]
+    },
+    {
+      "type": "check",
+      "question": "You are on a plane with no internet. Can you still save commits?",
+      "options": [
+        "No, commits are saved on GitHub",
+        "Only if you have a GitHub account",
+        "Only for small files",
+        "Yes, Git runs on your own computer"
+      ],
+      "answer": 3,
+      "explain": "Git is a program on your computer, so it works offline. You only need the internet to send your commits to GitHub."
+    },
+    {
+      "type": "heading",
+      "value": "How They Work Together"
+    },
+    {
+      "type": "diagram",
+      "kind": "flow",
+      "steps": [
+        {
+          "icon": "💻",
+          "label": "You commit",
+          "detail": "Git saves snapshots on your computer"
+        },
+        {
+          "icon": "⬆️",
+          "label": "You push",
+          "detail": "your new commits are copied up to GitHub"
+        },
+        {
+          "icon": "☁️",
+          "label": "GitHub stores them",
+          "detail": "a backup anyone on your team can reach"
+        },
+        {
+          "icon": "⬇️",
+          "label": "Teammates pull",
+          "detail": "their Git downloads your commits"
+        }
+      ],
+      "title": "The daily loop"
+    },
+    {
+      "type": "paragraph",
+      "value": "You will learn `push` and `pull` in Module 7. First you need to be comfortable with Git on its own, so Modules 1 to 6 happen entirely on your computer."
+    },
+    {
+      "type": "heading",
+      "value": "Your Practice Terminal"
+    },
+    {
+      "type": "paragraph",
+      "value": "Next to every lesson is a practice **terminal**: a window where you type commands. It behaves like Git on a real computer, and it also has a pretend GitHub, so you can practise safely. Nothing you do here can break anything."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git --version\ngh --version\ngh auth status",
+      "output": [
+        "$ git --version",
+        "git version 2.47.0",
+        "$ gh --version",
+        "gh version 2.62.0",
+        "$ gh auth status",
+        "github.com",
+        "  ✓ Logged in to github.com account student (keyring)",
+        "  - Active account: true",
+        "  - Git operations protocol: https"
+      ],
+      "caption": "Check that the tools are ready"
+    },
+    {
+      "type": "points",
+      "items": [
+        "`git --version` asks Git which version it is. If you get an answer, Git is installed.",
+        "`gh` is **GitHub CLI**, GitHub's own command line tool. CLI means command line interface: a program you control by typing.",
+        "`gh auth status` shows which GitHub account is logged in. Here it is the practice account, `student`."
+      ]
+    },
+    {
+      "type": "check",
+      "question": "What does `gh` let you do?",
+      "options": [
+        "Control GitHub by typing commands",
+        "Write Python code",
+        "Delete Git",
+        "Draw pictures"
+      ],
+      "answer": 0,
+      "explain": "`gh` is GitHub CLI. It does from the terminal what you would otherwise click on github.com, like creating repositories and pull requests."
+    }
+  ],
+  "editorCode": "git --version\ngh --version\ngh auth status\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Run the three commands. Which version of Git does the practice terminal have?",
+      "starterCode": "git --version\ngh --version\ngh auth status\n"
+    },
+    {
+      "id": 2,
+      "question": "Type `git` on its own line and run it. Git prints a list of its most common commands. Find the one described as \"Record changes to the repository\".",
+      "starterCode": "git\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What is a repository?",
+      "options": [
+        "A GitHub password",
+        "A type of computer",
+        "A project whose history Git is tracking"
+      ],
+      "answer": 2,
+      "explain": "A repository (repo) is a project folder plus the history Git keeps for it."
+    },
+    {
+      "question": "Which statement is true?",
+      "options": [
+        "GitHub is installed on your computer, Git is a website",
+        "Git and GitHub are two names for the same thing",
+        "Git runs on your computer, GitHub hosts Git projects online"
+      ],
+      "answer": 2,
+      "explain": "Git is the tool on your machine. GitHub is one of several websites that host Git repositories."
+    },
+    {
+      "question": "Which of these is another website that hosts Git repositories?",
+      "options": [
+        "GitLab",
+        "Gmail",
+        "Google Docs"
+      ],
+      "answer": 0,
+      "explain": "GitLab and Bitbucket do the same job as GitHub. The Git commands you learn work with all of them."
+    }
+  ]
+}

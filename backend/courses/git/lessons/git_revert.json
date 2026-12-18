@@ -1,0 +1,276 @@
+{
+  "lessonId": "git_revert",
+  "title": "Undoing a Commit Safely",
+  "description": "Undo a commit by adding a new commit that does the opposite, so nobody's history is rewritten.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "Undo by Adding"
+    },
+    {
+      "type": "paragraph",
+      "value": "Sometimes a commit itself was the mistake. `git revert` undoes it by making a **new** commit that does the exact opposite. Lines the bad commit added are removed, and lines it removed come back."
+    },
+    {
+      "type": "analogy",
+      "emoji": "🧾",
+      "real": "A refund on a bank statement",
+      "concept": "git revert",
+      "text": "The bank never erases a wrong payment from your statement. It adds a new line, a refund, that cancels it out. Both lines stay on record. `git revert` works the same way with commits."
+    },
+    {
+      "type": "diagram",
+      "kind": "flow",
+      "steps": [
+        {
+          "icon": "1️⃣",
+          "label": "Add home page",
+          "detail": "a good commit"
+        },
+        {
+          "icon": "2️⃣",
+          "label": "Add ticket page",
+          "detail": "the mistake"
+        },
+        {
+          "icon": "↩️",
+          "label": "Revert \"Add ticket page\"",
+          "detail": "a new commit that cancels it"
+        }
+      ],
+      "title": "History only grows",
+      "caption": "Nothing is deleted from history. The mistake and its undo are both recorded."
+    },
+    {
+      "type": "check",
+      "question": "How does `git revert` undo a commit?",
+      "options": [
+        "It deletes the commit from history",
+        "It changes the commit's message",
+        "It adds a new commit that does the opposite",
+        "It unstages the commit"
+      ],
+      "answer": 2,
+      "explain": "Revert never removes anything. It adds a commit that reverses the changes."
+    },
+    {
+      "type": "heading",
+      "value": "git revert in Action"
+    },
+    {
+      "type": "stepper",
+      "code": "git init\necho \"<h1>The Rockets</h1>\" > index.html\ngit add index.html\ngit commit -m \"Add home page\"\necho \"Tickets: 500 pounds\" > tickets.html\ngit add tickets.html\ngit commit -m \"Add ticket page\"\ngit revert --no-edit HEAD\ngit log --oneline\nls",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Set up a repository.",
+          "out": [
+            "$ git init",
+            "Initialized empty Git repository in /home/student/project/.git/"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "Write the home page.",
+          "out": [
+            "$ echo \"<h1>The Rockets</h1>\" > index.html"
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Stage it.",
+          "out": [
+            "$ git add index.html"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "Commit it.",
+          "out": [
+            "$ git commit -m \"Add home page\"",
+            "[main (root-commit) 2e1ca42] Add home page",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 index.html"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "Write a ticket page with a silly price.",
+          "out": [
+            "$ echo \"Tickets: 500 pounds\" > tickets.html"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "Stage it.",
+          "out": [
+            "$ git add tickets.html"
+          ]
+        },
+        {
+          "line": 7,
+          "note": "Commit it. This is the commit to undo.",
+          "vars": {
+            "commits": "2",
+            "tickets.html": "committed"
+          },
+          "out": [
+            "$ git commit -m \"Add ticket page\"",
+            "[main 408eb5a] Add ticket page",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 tickets.html"
+          ]
+        },
+        {
+          "line": 8,
+          "note": "`git revert HEAD` makes a commit that undoes `HEAD`. Git writes the message for you: `Revert \"Add ticket page\"`.",
+          "vars": {
+            "commits": "3",
+            "tickets.html": "removed"
+          },
+          "out": [
+            "$ git revert --no-edit HEAD",
+            "[main 9142ceb] Revert \"Add ticket page\"",
+            " 1 file changed, 1 deletion(-)",
+            " delete mode 100644 tickets.html"
+          ]
+        },
+        {
+          "line": 9,
+          "note": "Three commits: the mistake is still in history, and so is its undo.",
+          "out": [
+            "$ git log --oneline",
+            "9142ceb (HEAD -> main) Revert \"Add ticket page\"",
+            "408eb5a Add ticket page",
+            "2e1ca42 Add home page"
+          ]
+        },
+        {
+          "line": 10,
+          "note": "The ticket page is gone from your files.",
+          "out": [
+            "$ ls",
+            "index.html"
+          ]
+        }
+      ],
+      "varsTitle": "Repository",
+      "title": "Revert the last commit"
+    },
+    {
+      "type": "points",
+      "items": [
+        "`git revert <commit>` undoes that one commit. Name it with `HEAD`, `HEAD~1` or its hash.",
+        "`--no-edit` accepts Git's ready-made message. Without it, real Git opens a text editor so you can change the message; save and close it to finish. The practice terminal has no editor, so use `--no-edit` here.",
+        "`git show HEAD` on a revert commit shows the opposite diff, plus `This reverts commit ...`."
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Older Commits and Shared Work"
+    },
+    {
+      "type": "paragraph",
+      "value": "You can revert any commit, not just the last one. Here the middle commit is the mistake, and the commit after it stays."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"Members: Ana, Ben\" > members.txt\ngit add members.txt\ngit commit -m \"Add members list\"\necho \"SPOILER: the ending\" > spoiler.txt\ngit add spoiler.txt\ngit commit -m \"Add spoiler page\"\necho \"Meeting: Tuesday\" > meetings.txt\ngit add meetings.txt\ngit commit -m \"Add meeting times\"\ngit revert --no-edit HEAD~1\ngit log --oneline",
+      "output": [
+        "$ git revert --no-edit HEAD~1",
+        "[main eb569ee] Revert \"Add spoiler page\"",
+        " 1 file changed, 1 deletion(-)",
+        " delete mode 100644 spoiler.txt",
+        "$ git log --oneline",
+        "eb569ee (HEAD -> main) Revert \"Add spoiler page\"",
+        "ab01da9 Add meeting times",
+        "c56ca34 Add spoiler page",
+        "df57085 Add members list"
+      ],
+      "caption": "Undo the middle commit with HEAD~1"
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "git commit --amend",
+          "tone": "bad",
+          "code": "replaces the last commit",
+          "text": "Rewrites history. Only for commits nobody else has yet."
+        },
+        {
+          "title": "git revert",
+          "tone": "good",
+          "code": "adds a new commit",
+          "text": "History only grows. Safe even when others already have the commit."
+        }
+      ],
+      "title": "Why revert is safe for shared work"
+    },
+    {
+      "type": "warning",
+      "value": "If a later commit changed the same lines as the one you revert, Git may stop with a **conflict**. You will learn to handle conflicts in Module 6. Until then, `git revert --abort` cancels the revert.",
+      "title": "When revert stops"
+    },
+    {
+      "type": "check",
+      "question": "Your team already has a commit that broke the menu page. What is the safest way to undo it?",
+      "options": [
+        "git revert that commit",
+        "git commit --amend",
+        "Delete the .git folder",
+        "git restore --staged"
+      ],
+      "answer": 0,
+      "explain": "Revert adds an undo commit and leaves existing history alone, so everyone's copies still match."
+    }
+  ],
+  "editorCode": "git init\necho \"<h1>The Rockets</h1>\" > index.html\ngit add index.html\ngit commit -m \"Add home page\"\necho \"Tickets: 500 pounds\" > tickets.html\ngit add tickets.html\ngit commit -m \"Add ticket page\"\ngit revert --no-edit HEAD\ngit log --oneline\nls\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "The last commit added a file full of spoilers. Undo it with `git revert`, then show the log and the files.",
+      "starterCode": "git init\necho \"Book club notes\" > notes.txt\ngit add notes.txt\ngit commit -m \"Add notes\"\necho \"The butler did it\" > spoilers.txt\ngit add spoilers.txt\ngit commit -m \"Add spoilers\"\n# TODO: revert the last commit, keeping Git's message\n# TODO: show the history\n# TODO: list the files\n"
+    },
+    {
+      "id": 2,
+      "question": "Undo the `Add wrong address` commit, which is not the latest. Then look at the revert commit with `git show`.",
+      "starterCode": "git init\necho \"Club: Chess\" > club.txt\ngit add club.txt\ngit commit -m \"Add club name\"\necho \"Address: Mars\" > address.txt\ngit add address.txt\ngit commit -m \"Add wrong address\"\necho \"Day: Monday\" > day.txt\ngit add day.txt\ngit commit -m \"Add meeting day\"\n# TODO: revert the commit one before HEAD\n# TODO: show the newest commit\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What does `git revert HEAD` do?",
+      "options": [
+        "Adds a new commit that undoes the last commit",
+        "Deletes the last commit",
+        "Restores your uncommitted edits"
+      ],
+      "answer": 0,
+      "explain": "Revert creates a new commit with the opposite changes. The original commit stays in history."
+    },
+    {
+      "question": "You revert one commit in a history of 3 commits. How many commits does `git log --oneline` list afterwards?",
+      "options": [
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": 2,
+      "explain": "Revert adds a commit, so 3 becomes 4."
+    },
+    {
+      "question": "Why is revert safe for commits that others already have?",
+      "options": [
+        "It asks them first",
+        "It does not rewrite any existing commits",
+        "It only works offline"
+      ],
+      "answer": 1,
+      "explain": "Revert only adds a commit on top. Everyone's existing history stays the same."
+    }
+  ]
+}

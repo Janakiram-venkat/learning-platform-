@@ -20,6 +20,25 @@ import { warmupPyodide, isPyodideReady } from '../services/pyodide';
 
 const idOf = (() => { let n = 0; return () => ++n; })();
 
+// The Git simulator's transcript mixes echoed commands with their output.
+// Colour each line by what it is, grouping runs of the same kind.
+function shellSegments(text) {
+  const kindOf = (line) => {
+    if (line.startsWith('$ ')) return 'cmd';
+    if (/^(fatal|error|bash|CONFLICT|X |remote: Permission|git@github\.com: Permission)/.test(line)) return 'err';
+    if (line.startsWith('hint:')) return 'sys';
+    return 'out';
+  };
+  const segments = [];
+  for (const line of text.replace(/\n$/, '').split('\n')) {
+    const type = kindOf(line);
+    const last = segments[segments.length - 1];
+    if (last && last.type === type && type !== 'cmd') last.text += `\n${line}`;
+    else segments.push({ type, text: line });
+  }
+  return segments;
+}
+
 export function useCodeRunner(language = 'python') {
   // Rendered terminal lines: { id, type: 'out'|'in'|'sys'|'err', text }
   const [lines, setLines] = useState([]);
@@ -51,7 +70,9 @@ export function useCodeRunner(language = 'python') {
     const delta = full.slice(shownRef.current);
     shownRef.current = full.length;
 
-    if (delta) {
+    if (delta && languageRef.current === 'git') {
+      for (const s of shellSegments(delta)) push(s.type, s.text);
+    } else if (delta) {
       const isErr = /(^|\n)Error:\n/.test(delta);
       push(isErr ? 'err' : 'out', delta);
     }

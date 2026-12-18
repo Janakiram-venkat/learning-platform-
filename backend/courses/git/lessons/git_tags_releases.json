@@ -1,0 +1,378 @@
+{
+  "lessonId": "git_tags_releases",
+  "title": "Tags and Releases",
+  "description": "Label the versions you ship, share them on GitHub, and look back at everything you have learned.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "Marking Versions"
+    },
+    {
+      "type": "paragraph",
+      "value": "When your game is ready for players, you want to remember exactly which commit you shipped. A **tag** is a permanent name for one commit, usually a version number like `v1.0`."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\nprintf \"# Space Dodge\\nA tiny space game.\\n\" > README.md\ngit add README.md\ngit commit -m \"Start the game\"\necho \"Level 1: the asteroid belt\" > levels.md\ngit add levels.md\ngit commit -m \"Add level 1\"\ngit tag v1.0\ngit tag\necho \"Level 2: the comet storm\" >> levels.md\ngit commit -am \"Add level 2\"\ngit log --oneline",
+      "output": [
+        "$ git tag v1.0",
+        "$ git tag",
+        "v1.0",
+        "$ echo \"Level 2: the comet storm\" >> levels.md",
+        "$ git commit -am \"Add level 2\"",
+        "[main f5a9661] Add level 2",
+        " 1 file changed, 1 insertion(+)",
+        "$ git log --oneline",
+        "f5a9661 (HEAD -> main) Add level 2",
+        "3d583bb (tag: v1.0) Add level 1",
+        "6e519af Start the game"
+      ],
+      "caption": "Tag a commit, then keep working"
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "A branch",
+          "tone": "neutral",
+          "code": "main",
+          "text": "Moves forward every time you commit on it."
+        },
+        {
+          "title": "A tag",
+          "tone": "neutral",
+          "code": "v1.0",
+          "text": "Stays on the same commit forever. Level 2 came later, so it is not in `v1.0`."
+        }
+      ],
+      "title": "Branches move, tags stay"
+    },
+    {
+      "type": "analogy",
+      "emoji": "🔖",
+      "real": "A date stamped on a photo",
+      "concept": "A tag",
+      "text": "The album keeps growing, but the photo stamped \"first day of school\" always shows that day. A tag always points at the commit you shipped."
+    },
+    {
+      "type": "check",
+      "question": "You tag a commit `v1.0` and then make three more commits. What does `v1.0` point at?",
+      "options": [
+        "The commit you tagged",
+        "The newest commit",
+        "Nothing, tags expire",
+        "The first commit ever"
+      ],
+      "answer": 0,
+      "explain": "Tags never move. `v1.0` keeps pointing at the commit you tagged, however much work comes after."
+    },
+    {
+      "type": "heading",
+      "value": "Annotated Tags"
+    },
+    {
+      "type": "paragraph",
+      "value": "`git tag v1.0` makes a **lightweight tag**: just a name. For releases, teams use an **annotated tag**, which also stores who made it, when, and a message."
+    },
+    {
+      "type": "diagram",
+      "kind": "anatomy",
+      "parts": [
+        {
+          "code": "git tag",
+          "label": "make a tag"
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "-a",
+          "label": "annotated",
+          "note": "Store a tagger, a date and a message."
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "v1.0",
+          "label": "the tag's name"
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "-m \"First playable version\"",
+          "label": "the message",
+          "note": "Like a commit message, for the release."
+        }
+      ],
+      "title": "An annotated tag"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\nprintf \"# Space Dodge\\nA tiny space game.\\n\" > README.md\ngit add README.md\ngit commit -m \"Start the game\"\necho \"Level 1: the asteroid belt\" > levels.md\ngit add levels.md\ngit commit -m \"Add level 1\"\ngit tag -a v1.0 -m \"First playable version\"\ngit show v1.0",
+      "output": [
+        "$ git tag -a v1.0 -m \"First playable version\"",
+        "$ git show v1.0",
+        "tag v1.0",
+        "Tagger: Student <student@pocketlab.dev>",
+        "Date:   Mon Oct 12 09:03:00 2026 +0000",
+        "",
+        "First playable version",
+        "",
+        "commit 3d583bb9bd5e86a013d39b631ddf316d3690013b (HEAD -> main, tag: v1.0)",
+        "Author: Student <student@pocketlab.dev>",
+        "Date:   Mon Oct 12 09:02:00 2026 +0000",
+        "",
+        "    Add level 1",
+        "",
+        "diff --git a/levels.md b/levels.md",
+        "new file mode 100644",
+        "index 0000000..a1ae189",
+        "--- /dev/null",
+        "+++ b/levels.md",
+        "@@ -0,0 +1 @@",
+        "+Level 1: the asteroid belt"
+      ],
+      "caption": "git show on a tag shows the tag, then its commit"
+    },
+    {
+      "type": "points",
+      "items": [
+        "`git tag` lists all tags.",
+        "`git show v1.0` shows the tag's message and the commit it marks.",
+        "You can use a tag anywhere you would use a commit, like `git diff v1.0 main`."
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Version Numbers"
+    },
+    {
+      "type": "paragraph",
+      "value": "Most projects number versions with **semantic versioning**: three numbers, `MAJOR.MINOR.PATCH`. Each one tells users what kind of change to expect."
+    },
+    {
+      "type": "diagram",
+      "kind": "boxes",
+      "items": [
+        {
+          "name": "MAJOR",
+          "value": "2",
+          "type": "big changes that may break things"
+        },
+        {
+          "name": "MINOR",
+          "value": "4",
+          "type": "new features, nothing breaks"
+        },
+        {
+          "name": "PATCH",
+          "value": "1",
+          "type": "bug fixes only"
+        }
+      ],
+      "title": "v2.4.1"
+    },
+    {
+      "type": "points",
+      "items": [
+        "Fix a bug in `v2.4.1`: the next version is `v2.4.2`.",
+        "Add a new level to `v2.4.2`: `v2.5.0`. The patch number goes back to 0.",
+        "Change the save format so old saves stop working: `v3.0.0`."
+      ],
+      "title": "Examples"
+    },
+    {
+      "type": "check",
+      "question": "Your game is at `v1.3.0`. You fix a bug where the score did not reset. What is the new version?",
+      "options": [
+        "`v2.0.0`",
+        "`v1.4.0`",
+        "`v1.3.1`",
+        "`v1.3.0` again"
+      ],
+      "answer": 2,
+      "explain": "A bug fix with no new features bumps only the PATCH number."
+    },
+    {
+      "type": "heading",
+      "value": "Sharing Tags and Releases"
+    },
+    {
+      "type": "paragraph",
+      "value": "A plain `git push` does **not** send tags. Push a tag by name, or all your tags at once:"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\nprintf \"# Space Dodge\\nA tiny space game.\\n\" > README.md\ngit add README.md\ngit commit -m \"Start the game\"\necho \"Level 1: the asteroid belt\" > levels.md\ngit add levels.md\ngit commit -m \"Add level 1\"\ngh repo create space-dodge --public\ngit remote add origin https://github.com/student/space-dodge.git\ngit push -u origin main\ngit tag -a v1.0 -m \"First playable version\"\ngit push origin v1.0\necho \"Level 2: the comet storm\" >> levels.md\ngit commit -am \"Add level 2\"\ngit push\ngit tag -a v1.1 -m \"Adds level 2\"\ngit push --tags\ngh browse",
+      "output": [
+        "$ git push origin v1.0",
+        "To https://github.com/student/space-dodge.git",
+        " * [new tag]         v1.0 -> v1.0",
+        "$ echo \"Level 2: the comet storm\" >> levels.md",
+        "$ git commit -am \"Add level 2\"",
+        "[main f5a9661] Add level 2",
+        " 1 file changed, 1 insertion(+)",
+        "$ git push",
+        "To https://github.com/student/space-dodge.git",
+        "   3d583bb..f5a9661  main -> main",
+        "$ git tag -a v1.1 -m \"Adds level 2\"",
+        "$ git push --tags",
+        "To https://github.com/student/space-dodge.git",
+        " * [new tag]         v1.1 -> v1.1",
+        "$ gh browse",
+        "Opening https://github.com/student/space-dodge in your browser.",
+        "┌ github.com/student/space-dodge  (Public)",
+        "│",
+        "│ ⎇ main   1 branch   2 tags",
+        "│ Student: Add level 2   f5a9661   3 commits",
+        "│",
+        "│   📄 levels.md",
+        "│   📄 README.md",
+        "│",
+        "│ README.md",
+        "│ ─────────",
+        "│ # Space Dodge",
+        "│ A tiny space game.",
+        "└"
+      ],
+      "caption": "Tags on GitHub"
+    },
+    {
+      "type": "paragraph",
+      "value": "On github.com, a **release** is built on a tag. On the repo page, click **Releases**, then **Draft a new release**: pick the tag, write release notes (what is new, what was fixed), and attach files people can download, like a finished game. Users then see every version in one place."
+    },
+    {
+      "type": "check",
+      "question": "You run `git tag v2.0` and then `git push`. Is the tag on GitHub?",
+      "options": [
+        "Yes, push always sends tags",
+        "Only if the repo is public",
+        "No, push it with `git push origin v2.0` or `git push --tags`",
+        "Only for annotated tags"
+      ],
+      "answer": 2,
+      "explain": "Tags stay on your computer until you push them by name, or all at once with `--tags`."
+    },
+    {
+      "type": "heading",
+      "value": "Your Git Journey"
+    },
+    {
+      "type": "paragraph",
+      "value": "That is the whole course. Look how far you have come since `git init`:"
+    },
+    {
+      "type": "diagram",
+      "kind": "flow",
+      "steps": [
+        {
+          "icon": "🌱",
+          "label": "Meet Git",
+          "detail": "repos, the terminal, `git status`"
+        },
+        {
+          "icon": "💾",
+          "label": "Snapshots",
+          "detail": "`add` and `commit`"
+        },
+        {
+          "icon": "🔍",
+          "label": "History",
+          "detail": "`log`, `diff`, `show`"
+        },
+        {
+          "icon": "⏪",
+          "label": "Undo",
+          "detail": "`restore`, `revert`, `reset`, reflog"
+        },
+        {
+          "icon": "🌿",
+          "label": "Branches",
+          "detail": "`switch -c`, stash"
+        },
+        {
+          "icon": "🔀",
+          "label": "Merging",
+          "detail": "conflicts, rebase, cherry-pick"
+        },
+        {
+          "icon": "☁️",
+          "label": "GitHub",
+          "detail": "remotes, push, pull, clone"
+        },
+        {
+          "icon": "🤝",
+          "label": "Teamwork",
+          "detail": "PRs, reviews, issues, forks, tags"
+        }
+      ],
+      "title": "Everything you can do now"
+    },
+    {
+      "type": "points",
+      "items": [
+        "**Use Git on every project**, even small ones. `git init` costs nothing.",
+        "**Put your work on GitHub** so it is backed up and you can show it off.",
+        "**Find a beginner-friendly open source project** (look for a \"good first issue\" label) and send your first real PR."
+      ],
+      "title": "What to do next"
+    }
+  ],
+  "editorCode": "git init\nprintf \"# Space Dodge\\nA tiny space game.\\n\" > README.md\ngit add README.md\ngit commit -m \"Start the game\"\necho \"Level 1: the asteroid belt\" > levels.md\ngit add levels.md\ngit commit -m \"Add level 1\"\ngh repo create space-dodge --public\ngit remote add origin https://github.com/student/space-dodge.git\ngit push -u origin main\ngit tag -a v1.0 -m \"First playable version\"\ngit push origin v1.0\necho \"Level 2: the comet storm\" >> levels.md\ngit commit -am \"Add level 2\"\ngit push\ngit tag -a v1.1 -m \"Adds level 2\"\ngit push --tags\ngh browse\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Tag the current commit as an annotated `v1.0`, add a level, tag that as `v1.1`, and push both tags to GitHub.",
+      "starterCode": "git init\nprintf \"# Space Dodge\\nA tiny space game.\\n\" > README.md\ngit add README.md\ngit commit -m \"Start the game\"\necho \"Level 1: the asteroid belt\" > levels.md\ngit add levels.md\ngit commit -m \"Add level 1\"\ngh repo create space-dodge --public\ngit remote add origin https://github.com/student/space-dodge.git\ngit push -u origin main\n# TODO: make an annotated tag v1.0 with a message\n# TODO: add a level 2 line to levels.md and commit it\n# TODO: make an annotated tag v1.1 with a message\n# TODO: push main, then push all the tags\n# TODO: list the tags and run gh browse\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What is the main difference between a tag and a branch?",
+      "options": [
+        "A tag stays on one commit, a branch moves forward",
+        "A tag can hold files, a branch cannot",
+        "There is none"
+      ],
+      "answer": 0,
+      "explain": "A branch follows your new commits. A tag is a fixed label on one commit."
+    },
+    {
+      "question": "What does `-a` add in `git tag -a v1.0 -m \"First release\"`?",
+      "options": [
+        "It makes an annotated tag with a tagger, date and message",
+        "It tags all commits",
+        "It pushes the tag"
+      ],
+      "answer": 0,
+      "explain": "`-a` makes an annotated tag, which stores who tagged it, when, and a message."
+    },
+    {
+      "question": "In semantic versioning, which number goes up when you add a new feature without breaking anything?",
+      "options": [
+        "MAJOR",
+        "MINOR",
+        "PATCH"
+      ],
+      "answer": 1,
+      "explain": "New, backwards-compatible features bump MINOR. Bug fixes bump PATCH, breaking changes bump MAJOR."
+    },
+    {
+      "question": "How do you send every local tag to GitHub?",
+      "options": [
+        "`git push`",
+        "`git push --tags`",
+        "`git tag --push`"
+      ],
+      "answer": 1,
+      "explain": "`git push --tags` pushes all tags. A plain `git push` sends commits only."
+    }
+  ]
+}

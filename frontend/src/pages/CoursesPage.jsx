@@ -111,12 +111,12 @@ export default function CoursesPage() {
         <div className="mx-auto max-w-6xl px-6">
           <span className="mb-4 inline-flex items-center gap-2 rounded-md border-2 border-ink bg-white px-3 py-1 ref-tag text-ink">
             <Sparkles className="h-3.5 w-3.5" />
-            The workshop · ten benches
+            The workshop · eleven benches
           </span>
           <h1 className="font-lab mb-3 text-3xl font-extrabold sm:text-5xl">Pick what you want to build</h1>
           <p className="mb-12 max-w-2xl text-lg font-semibold text-ink/65">
-            Ten benches, one workshop. Start wherever it sounds fun: Python,
-            Java, C++, AI, web, games, robotics or physics, with chemistry and
+            Eleven benches, one workshop. Start wherever it sounds fun: Python,
+            Java, C++, Git, AI, web, games, robotics or physics, with chemistry and
             biology wiring in next. The editor, the live preview and the Run
             button travel with you, so whatever you make stays yours to keep
             changing.

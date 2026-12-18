@@ -1,0 +1,376 @@
+{
+  "lessonId": "git_resolve_conflicts",
+  "title": "Resolving Conflicts",
+  "description": "Choose the final version, mark the conflict as fixed and finish the merge. Or back out completely.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "Four Steps"
+    },
+    {
+      "type": "diagram",
+      "kind": "flow",
+      "steps": [
+        {
+          "icon": "✏️",
+          "label": "Edit the file",
+          "detail": "make it look exactly how it should end up"
+        },
+        {
+          "icon": "🧹",
+          "label": "Remove the markers",
+          "detail": "no `<<<<<<<`, `=======` or `>>>>>>>` left"
+        },
+        {
+          "icon": "➕",
+          "label": "git add",
+          "detail": "tells Git this file is fixed"
+        },
+        {
+          "icon": "✅",
+          "label": "git commit",
+          "detail": "finishes the merge with a merge commit"
+        }
+      ],
+      "title": "Resolving a conflict"
+    },
+    {
+      "type": "paragraph",
+      "value": "To **resolve** a conflict means to decide on the final text. You can keep your side, keep their side, or write something new that mixes both. Git does not mind which, as long as the markers are gone."
+    },
+    {
+      "type": "analogy",
+      "emoji": "🧑‍⚖️",
+      "real": "A referee",
+      "concept": "You, during a conflict",
+      "text": "Git hands you both versions and steps back. You make the call, write down the result, and tell Git you are done."
+    },
+    {
+      "type": "check",
+      "question": "Which of these is a valid way to resolve a conflict?",
+      "options": [
+        "Any of them, as long as the markers are removed",
+        "Keep only your side",
+        "Keep only their side",
+        "Write a mix of both"
+      ],
+      "answer": 0,
+      "explain": "The final text is your choice. What matters is that the file is correct and every marker line is gone."
+    },
+    {
+      "type": "heading",
+      "value": "Fix It in the Terminal"
+    },
+    {
+      "type": "paragraph",
+      "value": "On a real computer you open the file in your editor and tidy it by hand. Editors like VS Code even show buttons such as **Accept Current Change** and **Accept Incoming Change**. This practice terminal has no editor, so you rewrite the whole file with `printf`."
+    },
+    {
+      "type": "stepper",
+      "code": "git init\nprintf \"# Band Website\\nNext gig: Friday\\n\" > index.md\ngit add index.md\ngit commit -m \"Start the site\"\ngit switch -c new-date\nsed -i 's/Friday/Saturday/' index.md\ngit commit -am \"Move gig to Saturday\"\ngit switch main\nsed -i 's/Friday/Sunday/' index.md\ngit commit -am \"Move gig to Sunday\"\ngit merge new-date\nprintf \"# Band Website\\nNext gig: Saturday\\n\" > index.md\ngit add index.md\ngit commit",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Start the repository.",
+          "out": [
+            "$ git init",
+            "Initialized empty Git repository in /home/student/project/.git/"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "Heading plus the gig day.",
+          "out": [
+            "$ printf \"# Band Website\\nNext gig: Friday\\n\" > index.md"
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Stage it.",
+          "out": [
+            "$ git add index.md"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "First commit.",
+          "out": [
+            "$ git commit -m \"Start the site\"",
+            "[main (root-commit) 2a6da0a] Start the site",
+            " 1 file changed, 2 insertions(+)",
+            " create mode 100644 index.md"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "Make the `new-date` branch.",
+          "out": [
+            "$ git switch -c new-date",
+            "Switched to a new branch 'new-date'"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "Saturday on this branch.",
+          "out": [
+            "$ sed -i 's/Friday/Saturday/' index.md"
+          ]
+        },
+        {
+          "line": 7,
+          "note": "Commit it.",
+          "out": [
+            "$ git commit -am \"Move gig to Saturday\"",
+            "[new-date 6a177fa] Move gig to Saturday",
+            " 1 file changed, 1 insertion(+), 1 deletion(-)"
+          ]
+        },
+        {
+          "line": 8,
+          "note": "Back to `main`.",
+          "out": [
+            "$ git switch main",
+            "Switched to branch 'main'"
+          ]
+        },
+        {
+          "line": 9,
+          "note": "Sunday on `main`.",
+          "out": [
+            "$ sed -i 's/Friday/Sunday/' index.md"
+          ]
+        },
+        {
+          "line": 10,
+          "note": "Commit it.",
+          "out": [
+            "$ git commit -am \"Move gig to Sunday\"",
+            "[main 347f6e8] Move gig to Sunday",
+            " 1 file changed, 1 insertion(+), 1 deletion(-)"
+          ]
+        },
+        {
+          "line": 11,
+          "note": "Merge: a conflict, as in the last lesson.",
+          "vars": {
+            "merge": "stopped",
+            "index.md": "conflict"
+          },
+          "out": [
+            "$ git merge new-date",
+            "Auto-merging index.md",
+            "CONFLICT (content): Merge conflict in index.md",
+            "Automatic merge failed; fix conflicts and then commit the result."
+          ]
+        },
+        {
+          "line": 12,
+          "note": "The band agrees on Saturday. Rewrite the whole file as it should finally be, with no markers.",
+          "vars": {
+            "index.md": "fixed, not added"
+          },
+          "out": [
+            "$ printf \"# Band Website\\nNext gig: Saturday\\n\" > index.md"
+          ]
+        },
+        {
+          "line": 13,
+          "note": "`git add` marks `index.md` as resolved.",
+          "vars": {
+            "index.md": "resolved"
+          },
+          "out": [
+            "$ git add index.md"
+          ]
+        },
+        {
+          "line": 14,
+          "note": "`git commit` with no message finishes the merge, using `Merge branch 'new-date'`.",
+          "vars": {
+            "merge": "done",
+            "main": "Merge branch 'new-date'"
+          },
+          "out": [
+            "$ git commit",
+            "[main da689f4] Merge branch 'new-date'"
+          ]
+        }
+      ],
+      "varsTitle": "Repository",
+      "title": "From conflict to merge commit"
+    },
+    {
+      "type": "warning",
+      "value": "Only plain `git commit` uses the merge message for you. A real computer opens your editor with it ready: save and close. You can also type your own message with `git commit -m`.",
+      "title": "Finishing the merge"
+    },
+    {
+      "type": "heading",
+      "value": "Check Your Work"
+    },
+    {
+      "type": "paragraph",
+      "value": "Between `git add` and `git commit`, `git status` tells you whether every conflict is fixed. Afterwards, the graph shows the join just like a three-way merge."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\nprintf \"# Band Website\\nNext gig: Friday\\n\" > index.md\ngit add index.md\ngit commit -m \"Start the site\"\ngit switch -c new-date\nsed -i 's/Friday/Saturday/' index.md\ngit commit -am \"Move gig to Saturday\"\ngit switch main\nsed -i 's/Friday/Sunday/' index.md\ngit commit -am \"Move gig to Sunday\"\ngit merge new-date\nprintf \"# Band Website\\nNext gig: Saturday\\n\" > index.md\ngit add index.md\ngit status",
+      "output": [
+        "$ git status",
+        "On branch main",
+        "All conflicts fixed but you are still merging.",
+        "  (use \"git commit\" to conclude merge)",
+        "",
+        "Changes to be committed:",
+        "  (use \"git restore --staged <file>...\" to unstage)",
+        "\tmodified:   index.md"
+      ],
+      "caption": "All conflicts fixed, still merging"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\nprintf \"# Band Website\\nNext gig: Friday\\n\" > index.md\ngit add index.md\ngit commit -m \"Start the site\"\ngit switch -c new-date\nsed -i 's/Friday/Saturday/' index.md\ngit commit -am \"Move gig to Saturday\"\ngit switch main\nsed -i 's/Friday/Sunday/' index.md\ngit commit -am \"Move gig to Sunday\"\ngit merge new-date\nprintf \"# Band Website\\nNext gig: Saturday\\n\" > index.md\ngit add index.md\ngit commit\ncat index.md\ngit log --oneline --graph\ngit status",
+      "output": [
+        "$ cat index.md",
+        "# Band Website",
+        "Next gig: Saturday",
+        "$ git log --oneline --graph",
+        "*   da689f4 (HEAD -> main) Merge branch 'new-date'",
+        "|\\",
+        "* | 347f6e8 Move gig to Sunday",
+        "| * 6a177fa (new-date) Move gig to Saturday",
+        "|/",
+        "* 2a6da0a Start the site",
+        "$ git status",
+        "On branch main",
+        "",
+        "nothing to commit, working tree clean"
+      ],
+      "caption": "After the commit"
+    },
+    {
+      "type": "warning",
+      "value": "Git does not check the file for you. If you `git add` a file that still has `<<<<<<<` lines in it, Git commits them. Always `cat` the file before you add it.",
+      "title": "Look before you add"
+    },
+    {
+      "type": "heading",
+      "value": "Backing Out"
+    },
+    {
+      "type": "paragraph",
+      "value": "Sometimes you start a merge and realise it is not the right moment. `git merge --abort` cancels the merge and puts everything back exactly as it was before you typed `git merge`."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\nprintf \"# Band Website\\nNext gig: Friday\\n\" > index.md\ngit add index.md\ngit commit -m \"Start the site\"\ngit switch -c new-date\nsed -i 's/Friday/Saturday/' index.md\ngit commit -am \"Move gig to Saturday\"\ngit switch main\nsed -i 's/Friday/Sunday/' index.md\ngit commit -am \"Move gig to Sunday\"\ngit merge new-date\ngit merge --abort\ngit status\ncat index.md",
+      "output": [
+        "$ git merge new-date",
+        "Auto-merging index.md",
+        "CONFLICT (content): Merge conflict in index.md",
+        "Automatic merge failed; fix conflicts and then commit the result.",
+        "$ git merge --abort",
+        "$ git status",
+        "On branch main",
+        "",
+        "nothing to commit, working tree clean",
+        "$ cat index.md",
+        "# Band Website",
+        "Next gig: Sunday"
+      ],
+      "caption": "Cancel a conflicted merge"
+    },
+    {
+      "type": "points",
+      "items": [
+        {
+          "icon": "📦",
+          "text": "Merge small and often",
+          "sub": "the longer branches live apart, the more they clash."
+        },
+        {
+          "icon": "🗂️",
+          "text": "Split work by file",
+          "sub": "two people on two different pages rarely conflict."
+        },
+        {
+          "icon": "💬",
+          "text": "Talk to your team",
+          "sub": "if you both need the same lines, agree who goes first."
+        }
+      ],
+      "title": "Fewer conflicts"
+    },
+    {
+      "type": "check",
+      "question": "What does `git merge --abort` do?",
+      "options": [
+        "Finishes the merge with your version",
+        "Deletes the other branch",
+        "Deletes the conflicted file",
+        "Cancels the merge and returns to how things were before it"
+      ],
+      "answer": 3,
+      "explain": "Abort undoes the half-finished merge. Both branches stay exactly as they were, and you can try again later."
+    }
+  ],
+  "editorCode": "git init\nprintf \"# Band Website\\nNext gig: Friday\\n\" > index.md\ngit add index.md\ngit commit -m \"Start the site\"\ngit switch -c new-date\nsed -i 's/Friday/Saturday/' index.md\ngit commit -am \"Move gig to Saturday\"\ngit switch main\nsed -i 's/Friday/Sunday/' index.md\ngit commit -am \"Move gig to Sunday\"\ngit merge new-date\nprintf \"# Band Website\\nNext gig: Saturday\\n\" > index.md\ngit add index.md\ngit commit\ngit log --oneline --graph\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Run this to get a conflict, then resolve it a different way: the band settles on `Next gig: Saturday and Sunday`. Rewrite the file with `printf`, mark it resolved, check `git status`, and finish the merge.",
+      "starterCode": "git init\nprintf \"# Band Website\\nNext gig: Friday\\n\" > index.md\ngit add index.md\ngit commit -m \"Start the site\"\ngit switch -c new-date\nsed -i 's/Friday/Saturday/' index.md\ngit commit -am \"Move gig to Saturday\"\ngit switch main\nsed -i 's/Friday/Sunday/' index.md\ngit commit -am \"Move gig to Sunday\"\ngit merge new-date\n# TODO: rewrite index.md with printf: the heading line, then Next gig: Saturday and Sunday\n# TODO: print the file to check no markers are left\n# TODO: mark it resolved with git add\n# TODO: run git status, then finish the merge with git commit\n# TODO: show the graph with git log --oneline --graph\n"
+    },
+    {
+      "id": 2,
+      "question": "Start the same merge, but this time back out of it. Finish with `git status` to prove the working tree is clean.",
+      "starterCode": "git init\nprintf \"# Band Website\\nNext gig: Friday\\n\" > index.md\ngit add index.md\ngit commit -m \"Start the site\"\ngit switch -c new-date\nsed -i 's/Friday/Saturday/' index.md\ngit commit -am \"Move gig to Saturday\"\ngit switch main\nsed -i 's/Friday/Sunday/' index.md\ngit commit -am \"Move gig to Sunday\"\ngit merge new-date\n# TODO: cancel the merge\n# TODO: run git status and cat index.md\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "You have fixed the text in `recipe.md`. What tells Git the conflict is resolved?",
+      "options": [
+        "`git status`",
+        "`git add recipe.md`",
+        "`git merge --abort`"
+      ],
+      "answer": 1,
+      "explain": "Adding the file marks it as resolved. Then `git commit` finishes the merge."
+    },
+    {
+      "question": "Which line must NOT be left in a resolved file?",
+      "options": [
+        "The heading of the file",
+        "`=======`",
+        "A line both branches agreed on"
+      ],
+      "answer": 1,
+      "explain": "All three kinds of marker line, `<<<<<<<`, `=======` and `>>>>>>>`, must be removed."
+    },
+    {
+      "question": "`git status` says `All conflicts fixed but you are still merging.` What is the next step?",
+      "options": [
+        "Run `git commit` to conclude the merge",
+        "Run `git merge` again",
+        "Delete the branch"
+      ],
+      "answer": 0,
+      "explain": "Every file is resolved. A commit records the merge and ends it."
+    },
+    {
+      "question": "Halfway through a conflict you decide to merge later. Which command puts things back?",
+      "options": [
+        "`git merge --abort`",
+        "`git commit`",
+        "`git add .`"
+      ],
+      "answer": 0,
+      "explain": "`git merge --abort` cancels the merge and restores the state from before it started."
+    }
+  ]
+}

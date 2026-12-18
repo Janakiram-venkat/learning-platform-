@@ -1,0 +1,405 @@
+{
+  "lessonId": "git_feature_workflow",
+  "title": "The Feature Branch Workflow",
+  "description": "How real teams change a shared project without tripping over each other: one branch per change.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "Sharing One Project"
+    },
+    {
+      "type": "paragraph",
+      "value": "So far your GitHub repos have had one person: you. On a team, five people might push to the same repo every day. If everyone commits straight to `main`, half-finished work lands on top of other people's work, and `main` is often broken."
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "Everyone commits to main",
+          "tone": "bad",
+          "code": "main: login, menu (half done),\n      typo fix, menu (broken?)",
+          "text": "Changes get tangled. Nobody checks them before they arrive."
+        },
+        {
+          "title": "One branch per change",
+          "tone": "good",
+          "code": "add-menu      -> PR -> main\nfix-login-typo -> PR -> main",
+          "text": "Each change is built on its own branch and joins `main` only when it is ready."
+        }
+      ],
+      "title": "Two ways to share a repo"
+    },
+    {
+      "type": "points",
+      "items": [
+        "A **feature branch** is a short-lived branch for one change: a new page, a bug fix, a tidy-up.",
+        "When the change is ready, you ask the team to merge it into `main` with a **pull request** (PR). The next lesson is all about PRs.",
+        "`main` only ever receives finished, checked work, so it always works."
+      ]
+    },
+    {
+      "type": "check",
+      "question": "Why do teams avoid committing straight to `main`?",
+      "options": [
+        "Git does not allow it",
+        "Commits on `main` are slower",
+        "Unchecked, half-finished work would land where everyone builds on it",
+        "GitHub deletes them"
+      ],
+      "answer": 2,
+      "explain": "Git happily lets you commit to `main`. Teams avoid it so that `main` stays working and every change gets checked first."
+    },
+    {
+      "type": "heading",
+      "value": "The Workflow"
+    },
+    {
+      "type": "diagram",
+      "kind": "flow",
+      "steps": [
+        {
+          "icon": "🌿",
+          "label": "Branch",
+          "detail": "`git switch -c add-tour-dates`"
+        },
+        {
+          "icon": "💾",
+          "label": "Commit",
+          "detail": "save your work on the branch"
+        },
+        {
+          "icon": "⬆️",
+          "label": "Push the branch",
+          "detail": "`git push -u origin add-tour-dates`"
+        },
+        {
+          "icon": "📬",
+          "label": "Open a PR",
+          "detail": "ask to merge into `main`"
+        },
+        {
+          "icon": "👀",
+          "label": "Review",
+          "detail": "a teammate reads and comments"
+        },
+        {
+          "icon": "🔀",
+          "label": "Merge",
+          "detail": "the branch joins `main` on GitHub"
+        },
+        {
+          "icon": "⬇️",
+          "label": "Pull main",
+          "detail": "`git switch main` then `git pull`"
+        },
+        {
+          "icon": "🧹",
+          "label": "Delete the branch",
+          "detail": "it has done its job"
+        }
+      ],
+      "title": "The feature branch workflow",
+      "caption": "Every change on every team goes round this loop. Then you start again with a new branch."
+    },
+    {
+      "type": "analogy",
+      "emoji": "📰",
+      "real": "A school newspaper",
+      "concept": "The feature branch workflow",
+      "text": "Each writer drafts their article on their own (a branch). They hand it to the editor (a pull request), who checks it and asks for fixes (review). Only then does it go into the printed paper (`main`)."
+    },
+    {
+      "type": "warning",
+      "value": "Many teams turn on **branch protection** for `main` on GitHub. A **protected branch** refuses direct pushes, so the only way in is a reviewed pull request. If `git push` to `main` is refused at work, this is usually why.",
+      "title": "Protected main"
+    },
+    {
+      "type": "heading",
+      "value": "Watch It Run"
+    },
+    {
+      "type": "paragraph",
+      "value": "Here is the whole loop in one script. Some commands, like `gh pr create`, get their own lessons next. For now, watch the shape: branch, push, PR, merge, pull, clean up."
+    },
+    {
+      "type": "stepper",
+      "code": "git init && printf \"# The Night Owls\\nOur school band. Next show: June 5\\n\" > README.md && git add README.md && git commit -m \"Start the band website\"\ngh repo create band-site --public && git remote add origin https://github.com/student/band-site.git && git push -u origin main\ngit switch -c add-tour-dates\necho \"June 5: Town Hall\" > tour.md\ngit add tour.md\ngit commit -m \"Add a tour dates page\"\ngit push -u origin add-tour-dates\ngh pr create --title \"Add a tour dates page\" --body \"Adds tour.md with our first show.\"\ngh pr merge 1 --merge\ngit switch main\ngit pull\ngit branch -d add-tour-dates\ngit log --oneline --graph",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Set-up you already know: a new repository with a README and a first commit.",
+          "out": [
+            "$ git init && printf \"# The Night Owls\\nOur school band. Next show: June 5\\n\" > README.md && git add README.md && git commit -m \"Start the band website\"",
+            "Initialized empty Git repository in /home/student/project/.git/",
+            "[main (root-commit) dc59025] Start the band website",
+            " 1 file changed, 2 insertions(+)",
+            " create mode 100644 README.md"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "More set-up from Module 7: create `band-site` on GitHub, connect it as `origin`, and push `main`.",
+          "vars": {
+            "branch": "main",
+            "on GitHub": "main"
+          },
+          "out": [
+            "$ gh repo create band-site --public && git remote add origin https://github.com/student/band-site.git && git push -u origin main",
+            "✓ Created repository student/band-site on GitHub",
+            "  https://github.com/student/band-site",
+            "To https://github.com/student/band-site.git",
+            " * [new branch]      main -> main",
+            "branch 'main' set up to track 'origin/main'."
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Start a feature branch. Its name says what the change is.",
+          "vars": {
+            "branch": "add-tour-dates"
+          },
+          "out": [
+            "$ git switch -c add-tour-dates",
+            "Switched to a new branch 'add-tour-dates'"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "Do the work: a new page with the tour dates.",
+          "out": [
+            "$ echo \"June 5: Town Hall\" > tour.md"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "Stage the new file.",
+          "out": [
+            "$ git add tour.md"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "Commit it on the feature branch. `main` has not changed.",
+          "out": [
+            "$ git commit -m \"Add a tour dates page\"",
+            "[add-tour-dates d4fd780] Add a tour dates page",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 tour.md"
+          ]
+        },
+        {
+          "line": 7,
+          "note": "Push the branch to GitHub. Git prints a link for making a pull request.",
+          "vars": {
+            "on GitHub": "main, add-tour-dates"
+          },
+          "out": [
+            "$ git push -u origin add-tour-dates",
+            "remote: ",
+            "remote: Create a pull request for 'add-tour-dates' on GitHub by visiting:",
+            "remote:      https://github.com/student/band-site/pull/new/add-tour-dates",
+            "remote: ",
+            "To https://github.com/student/band-site.git",
+            " * [new branch]      add-tour-dates -> add-tour-dates",
+            "branch 'add-tour-dates' set up to track 'origin/add-tour-dates'."
+          ]
+        },
+        {
+          "line": 8,
+          "note": "Open a pull request: \"please merge `add-tour-dates` into `main`\". It gets number 1.",
+          "vars": {
+            "PR #1": "open"
+          },
+          "out": [
+            "$ gh pr create --title \"Add a tour dates page\" --body \"Adds tour.md with our first show.\"",
+            "",
+            "Creating pull request for add-tour-dates into main in student/band-site",
+            "",
+            "https://github.com/student/band-site/pull/1"
+          ]
+        },
+        {
+          "line": 9,
+          "note": "Merge the PR on GitHub. Normally a teammate reviews it first (lesson 3).",
+          "vars": {
+            "PR #1": "merged"
+          },
+          "out": [
+            "$ gh pr merge 1 --merge",
+            "✓ Merged pull request student/band-site#1 (Add a tour dates page)"
+          ]
+        },
+        {
+          "line": 10,
+          "note": "Back to `main` on your computer. Git says it is up to date only because it has not asked GitHub yet: the merge is not here.",
+          "vars": {
+            "branch": "main"
+          },
+          "out": [
+            "$ git switch main",
+            "Switched to branch 'main'",
+            "Your branch is up to date with 'origin/main'."
+          ]
+        },
+        {
+          "line": 11,
+          "note": "Pull, so your `main` gets the merge that happened on GitHub.",
+          "out": [
+            "$ git pull",
+            "From https://github.com/student/band-site",
+            "   dc59025..200739d  main       -> origin/main",
+            "Updating dc59025..200739d",
+            "Fast-forward",
+            " tour.md | 1 +",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 tour.md"
+          ]
+        },
+        {
+          "line": 12,
+          "note": "The branch is merged, so delete it. `-d` only deletes merged branches, so it is safe.",
+          "vars": {
+            "branch": "main (add-tour-dates deleted)"
+          },
+          "out": [
+            "$ git branch -d add-tour-dates",
+            "Deleted branch add-tour-dates (was d4fd780)."
+          ]
+        },
+        {
+          "line": 13,
+          "note": "The graph shows the branch going out and coming back into `main`.",
+          "out": [
+            "$ git log --oneline --graph",
+            "*   200739d (HEAD -> main, origin/main) Merge pull request #1 from student/add-tour-dates",
+            "|\\",
+            "| * d4fd780 (origin/add-tour-dates) Add a tour dates page",
+            "|/",
+            "* dc59025 Start the band website"
+          ]
+        }
+      ],
+      "varsTitle": "Repository",
+      "title": "One full feature cycle",
+      "outro": "The branch still exists on GitHub. In lesson 3 you will see how `--delete-branch` tidies that up for you."
+    },
+    {
+      "type": "heading",
+      "value": "Good Branch Habits"
+    },
+    {
+      "type": "points",
+      "items": [
+        {
+          "icon": "🎯",
+          "text": "One change per branch",
+          "sub": "a branch for the menu, a different one for the typo"
+        },
+        {
+          "icon": "⏱️",
+          "text": "Keep it short-lived",
+          "sub": "merge within days, not months, so it does not drift far from `main`"
+        },
+        {
+          "icon": "⬇️",
+          "text": "Start from a fresh main",
+          "sub": "`git switch main` and `git pull` before `git switch -c`"
+        },
+        {
+          "icon": "🏷️",
+          "text": "Name it clearly",
+          "sub": "say what it does, with dashes between words"
+        }
+      ],
+      "title": "Habits of a good teammate"
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "Clear names",
+          "tone": "good",
+          "code": "add-tour-dates\nfix-menu-typo\nupdate-contact-email",
+          "text": "Anyone can guess what is inside."
+        },
+        {
+          "title": "Unclear names",
+          "tone": "bad",
+          "code": "stuff\nmy-branch\ntest2",
+          "text": "Nobody, including you next month, knows what these hold."
+        }
+      ],
+      "title": "Naming feature branches"
+    },
+    {
+      "type": "check",
+      "question": "You finished a feature and its PR was merged. What do you do before starting the next feature?",
+      "options": [
+        "Switch to `main`, pull, then create a new branch",
+        "Keep working on the old branch",
+        "Delete the repository",
+        "Push straight to `main`"
+      ],
+      "answer": 0,
+      "explain": "A fresh branch from an up-to-date `main` means your next change starts from everyone's latest work."
+    }
+  ],
+  "editorCode": "git init && printf \"# The Night Owls\\nOur school band. Next show: June 5\\n\" > README.md && git add README.md && git commit -m \"Start the band website\"\ngh repo create band-site --public && git remote add origin https://github.com/student/band-site.git && git push -u origin main\ngit switch -c add-tour-dates\necho \"June 5: Town Hall\" > tour.md\ngit add tour.md\ngit commit -m \"Add a tour dates page\"\ngit push -u origin add-tour-dates\ngh pr create --title \"Add a tour dates page\" --body \"Adds tour.md with our first show.\"\ngh pr merge 1 --merge\ngit switch main\ngit pull\ngit branch -d add-tour-dates\ngit log --oneline --graph\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Run the feature cycle again, but this time add a `songs.md` page on a branch called `add-songs`. Use the TODOs.",
+      "starterCode": "git init\nprintf \"# The Night Owls\\nOur school band. Next show: June 5\\n\" > README.md\ngit add README.md\ngit commit -m \"Start the band website\"\ngh repo create band-site --public\ngit remote add origin https://github.com/student/band-site.git\ngit push -u origin main\n# TODO: create and switch to a branch called add-songs\n# TODO: write songs.md with one song title in it, then add and commit it\n# TODO: push the branch to GitHub with -u\n# TODO: open a pull request with gh pr create --title \"...\" --body \"...\"\n# TODO: merge it with gh pr merge 1 --merge\n# TODO: switch to main, pull, and delete the add-songs branch\n# TODO: finish with git log --oneline --graph\n"
+    },
+    {
+      "id": 2,
+      "question": "This script commits straight to `main`. Change it so the fix happens on a branch called `fix-show-date`, and finish by pushing that branch.",
+      "starterCode": "git init\nprintf \"# The Night Owls\\nOur school band. Next show: June 5\\n\" > README.md\ngit add README.md\ngit commit -m \"Start the band website\"\ngh repo create band-site --public\ngit remote add origin https://github.com/student/band-site.git\ngit push -u origin main\nsed -i 's/June 5/June 6/' README.md\ngit commit -am \"Fix the show date\"\ngit push\n# TODO: make the fix happen on a branch called fix-show-date instead\n# TODO: push that branch with -u\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What is a feature branch?",
+      "options": [
+        "A short-lived branch for one change",
+        "The main branch of a project",
+        "A copy of GitHub"
+      ],
+      "answer": 0,
+      "explain": "A feature branch holds one change while it is being built and reviewed. After the merge, it is deleted."
+    },
+    {
+      "question": "What does a protected `main` branch do?",
+      "options": [
+        "It hides `main` from other people",
+        "It refuses direct pushes, so changes arrive through pull requests",
+        "It makes `main` read-only forever"
+      ],
+      "answer": 1,
+      "explain": "Branch protection blocks pushing straight to `main`. Changes must come in through a reviewed pull request."
+    },
+    {
+      "question": "After your PR is merged on GitHub, why do you run `git pull` on `main`?",
+      "options": [
+        "To upload your branch",
+        "Because the merge happened on GitHub, not on your computer",
+        "To delete the PR"
+      ],
+      "answer": 1,
+      "explain": "The merge commit was made on GitHub. Pulling brings it down so your local `main` matches."
+    },
+    {
+      "question": "Which branch name is best for a change that fixes a typo in the menu?",
+      "options": [
+        "fix-menu-typo",
+        "branch1",
+        "my-stuff"
+      ],
+      "answer": 0,
+      "explain": "A good branch name says what the change does, so the whole team understands it at a glance."
+    }
+  ]
+}

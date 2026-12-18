@@ -1,0 +1,451 @@
+{
+  "lessonId": "git_push",
+  "title": "Pushing Your Work",
+  "description": "Upload your commits to GitHub with git push, and learn what upstream and origin/main mean.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "Your First Push"
+    },
+    {
+      "type": "paragraph",
+      "value": "Your repository has a remote, but the copy on GitHub is still empty. **Pushing** uploads your commits to a remote. The first push of a branch looks like this:"
+    },
+    {
+      "type": "diagram",
+      "kind": "anatomy",
+      "parts": [
+        {
+          "code": "git push",
+          "label": "upload commits"
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "-u",
+          "label": "set upstream",
+          "note": "Remember this pairing, so next time plain `git push` is enough."
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "origin",
+          "label": "where to",
+          "note": "The remote's name."
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "main",
+          "label": "which branch",
+          "note": "Your local branch to send."
+        }
+      ],
+      "title": "Push main to origin"
+    },
+    {
+      "type": "stepper",
+      "code": "git init\necho \"# Recipe Book\" > README.md\ngit add README.md\ngit commit -m \"Start the recipe book\"\ngh repo create recipe-book --public\ngit remote add origin https://github.com/student/recipe-book.git\ngit push -u origin main\ngit status",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Start a local repository.",
+          "out": [
+            "$ git init",
+            "Initialized empty Git repository in /home/student/project/.git/"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "Write the README.",
+          "out": [
+            "$ echo \"# Recipe Book\" > README.md"
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Stage it.",
+          "out": [
+            "$ git add README.md"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "Commit it. GitHub does not have this commit yet.",
+          "vars": {
+            "local commits": "1"
+          },
+          "out": [
+            "$ git commit -m \"Start the recipe book\"",
+            "[main (root-commit) 296051d] Start the recipe book",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 README.md"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "Create the empty repository on GitHub.",
+          "vars": {
+            "GitHub commits": "0"
+          },
+          "out": [
+            "$ gh repo create recipe-book --public",
+            "✓ Created repository student/recipe-book on GitHub",
+            "  https://github.com/student/recipe-book"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "Save its URL as `origin`.",
+          "vars": {
+            "remotes": "origin"
+          },
+          "out": [
+            "$ git remote add origin https://github.com/student/recipe-book.git"
+          ]
+        },
+        {
+          "line": 7,
+          "note": "Push. `[new branch] main -> main` means GitHub had no main branch, so one was made from yours. The last line says your main now tracks `origin/main`.",
+          "vars": {
+            "GitHub commits": "1",
+            "main tracks": "origin/main"
+          },
+          "out": [
+            "$ git push -u origin main",
+            "To https://github.com/student/recipe-book.git",
+            " * [new branch]      main -> main",
+            "branch 'main' set up to track 'origin/main'."
+          ]
+        },
+        {
+          "line": 8,
+          "note": "`git status` now compares your work with GitHub: you are up to date.",
+          "out": [
+            "$ git status",
+            "On branch main",
+            "Your branch is up to date with 'origin/main'.",
+            "",
+            "nothing to commit, working tree clean"
+          ]
+        }
+      ],
+      "varsTitle": "Repository",
+      "title": "From your computer to GitHub"
+    },
+    {
+      "type": "check",
+      "question": "What does ` * [new branch]      main -> main` tell you?",
+      "options": [
+        "GitHub did not have a main branch, so your push created it",
+        "Git made a new branch on your computer",
+        "The push failed",
+        "main was renamed"
+      ],
+      "answer": 0,
+      "explain": "The arrow reads local branch -> GitHub branch. `[new branch]` means it did not exist on GitHub before."
+    },
+    {
+      "type": "heading",
+      "value": "Upstream"
+    },
+    {
+      "type": "paragraph",
+      "value": "The `-u` option (short for `--set-upstream`) links your local `main` to `main` on origin. That linked remote branch is called your branch's **upstream**. You set it once per branch."
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "The first push",
+          "tone": "neutral",
+          "code": "git push -u origin main",
+          "text": "Says where to push and links the two branches."
+        },
+        {
+          "title": "Every push after",
+          "tone": "good",
+          "code": "git push",
+          "text": "Git already knows the upstream, so you can leave the rest out."
+        }
+      ],
+      "title": "Only the first push is long"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"# Recipe Book\" > README.md\ngit add README.md\ngit commit -m \"Start the recipe book\"\ngh repo create recipe-book --public\ngit remote add origin https://github.com/student/recipe-book.git\ngit push -u origin main\ngit branch -vv",
+      "output": [
+        "$ git branch -vv",
+        "* main 296051d [origin/main] Start the recipe book"
+      ],
+      "caption": "git branch -vv shows each branch's upstream in square brackets"
+    },
+    {
+      "type": "check",
+      "question": "You have pushed `main` once with `-u`. What do you type to push your next commits?",
+      "options": [
+        "git push -u origin main every time",
+        "git remote add origin again",
+        "git push",
+        "git commit --push"
+      ],
+      "answer": 2,
+      "explain": "Once the upstream is set, plain `git push` sends the branch to the right place."
+    },
+    {
+      "type": "heading",
+      "value": "Ahead of origin/main"
+    },
+    {
+      "type": "paragraph",
+      "value": "Git keeps a bookmark called **origin/main**: where `main` was on GitHub the last time your computer talked to it. It is a **remote-tracking branch**. You never commit on it; Git moves it for you when you push or download."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"# Recipe Book\" > README.md\ngit add README.md\ngit commit -m \"Start the recipe book\"\ngh repo create recipe-book --public\ngit remote add origin https://github.com/student/recipe-book.git\ngit push -u origin main\necho \"Pancakes: flour, milk, eggs\" >> README.md\ngit commit -am \"Add pancakes\"\ngit status\ngit push\ngit status",
+      "output": [
+        "$ git commit -am \"Add pancakes\"",
+        "[main 2d507ec] Add pancakes",
+        " 1 file changed, 1 insertion(+)",
+        "$ git status",
+        "On branch main",
+        "Your branch is ahead of 'origin/main' by 1 commit.",
+        "  (use \"git push\" to publish your local commits)",
+        "",
+        "nothing to commit, working tree clean",
+        "$ git push",
+        "To https://github.com/student/recipe-book.git",
+        "   296051d..2d507ec  main -> main",
+        "$ git status",
+        "On branch main",
+        "Your branch is up to date with 'origin/main'.",
+        "",
+        "nothing to commit, working tree clean"
+      ],
+      "caption": "Commit, check, push, check again"
+    },
+    {
+      "type": "diagram",
+      "kind": "flow",
+      "steps": [
+        {
+          "icon": "💾",
+          "label": "Commit",
+          "detail": "your main moves on, origin/main stays put"
+        },
+        {
+          "icon": "📊",
+          "label": "ahead by 1",
+          "detail": "you have a commit GitHub does not have"
+        },
+        {
+          "icon": "⬆️",
+          "label": "git push",
+          "detail": "the commit is uploaded"
+        },
+        {
+          "icon": "✅",
+          "label": "up to date",
+          "detail": "main and origin/main match again"
+        }
+      ],
+      "title": "The push loop"
+    },
+    {
+      "type": "check",
+      "question": "`git status` says `Your branch is ahead of 'origin/main' by 2 commits.` What does that mean?",
+      "options": [
+        "GitHub has 2 commits you do not have",
+        "You have 2 files to add",
+        "You have 2 commits that GitHub does not have yet",
+        "2 pushes failed"
+      ],
+      "answer": 2,
+      "explain": "Ahead means your branch has commits that are not on the remote yet. `git push` uploads them."
+    },
+    {
+      "type": "heading",
+      "value": "Pushing a Branch"
+    },
+    {
+      "type": "paragraph",
+      "value": "Branches you make stay on your computer until you push them. A new branch has no upstream yet, so its first push needs `-u` too."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"# Recipe Book\" > README.md\ngit add README.md\ngit commit -m \"Start the recipe book\"\ngh repo create recipe-book --public\ngit remote add origin https://github.com/student/recipe-book.git\ngit push -u origin main\ngit switch -c desserts\necho \"# Desserts\" > desserts.md\ngit add desserts.md\ngit commit -m \"Add a desserts page\"\ngit push\ngit push -u origin desserts",
+      "output": [
+        "$ git switch -c desserts",
+        "Switched to a new branch 'desserts'",
+        "$ echo \"# Desserts\" > desserts.md",
+        "$ git add desserts.md",
+        "$ git commit -m \"Add a desserts page\"",
+        "[desserts f768cb3] Add a desserts page",
+        " 1 file changed, 1 insertion(+)",
+        " create mode 100644 desserts.md",
+        "$ git push",
+        "fatal: The current branch desserts has no upstream branch.",
+        "To push the current branch and set the remote as upstream, use",
+        "",
+        "    git push --set-upstream origin desserts",
+        "",
+        "To have this happen automatically for branches without a tracking",
+        "upstream, see 'push.autoSetupRemote' in 'git help config'.",
+        "$ git push -u origin desserts",
+        "remote: ",
+        "remote: Create a pull request for 'desserts' on GitHub by visiting:",
+        "remote:      https://github.com/student/recipe-book/pull/new/desserts",
+        "remote: ",
+        "To https://github.com/student/recipe-book.git",
+        " * [new branch]      desserts -> desserts",
+        "branch 'desserts' set up to track 'origin/desserts'."
+      ],
+      "caption": "A new branch needs its own first push"
+    },
+    {
+      "type": "points",
+      "items": [
+        "`has no upstream branch` means Git does not know where to send this branch. The error even prints the fix.",
+        "`git push -u origin desserts` creates `desserts` on GitHub and links the two.",
+        "The `remote:` lines are GitHub suggesting a pull request. You will use those in Module 8."
+      ]
+    },
+    {
+      "type": "check",
+      "question": "On a new branch called `quiz`, `git push` says the branch has no upstream. What fixes it?",
+      "options": [
+        "git push -u origin quiz",
+        "git remote add quiz",
+        "git switch main",
+        "git commit -m \"upstream\""
+      ],
+      "answer": 0,
+      "explain": "Push the branch once with `-u` and its name. After that, plain `git push` works on it."
+    },
+    {
+      "type": "heading",
+      "value": "See It on GitHub"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"# Recipe Book\" > README.md\ngit add README.md\ngit commit -m \"Start the recipe book\"\ngh repo create recipe-book --public\ngit remote add origin https://github.com/student/recipe-book.git\ngit push -u origin main\ngh browse",
+      "output": [
+        "$ gh browse",
+        "Opening https://github.com/student/recipe-book in your browser.",
+        "┌ github.com/student/recipe-book  (Public)",
+        "│",
+        "│ ⎇ main   1 branch   0 tags",
+        "│ Student: Start the recipe book   296051d   1 commit",
+        "│",
+        "│   📄 README.md",
+        "│",
+        "│ README.md",
+        "│ ─────────",
+        "│ # Recipe Book",
+        "└"
+      ],
+      "caption": "After the push, the repository page has your commit and README"
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "The long way",
+          "tone": "neutral",
+          "code": "gh repo create recipe-book --public\ngit remote add origin https://github.com/student/recipe-book.git\ngit push -u origin main",
+          "text": "Three commands. Good for learning what each step does."
+        },
+        {
+          "title": "The shortcut",
+          "tone": "good",
+          "code": "gh repo create recipe-book --public --source=. --push",
+          "text": "`--source=.` means use the repository in this folder (`.`). `--push` adds origin and pushes."
+        }
+      ],
+      "title": "Two ways to publish a project"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"# Recipe Book\" > README.md\ngit add README.md\ngit commit -m \"Start the recipe book\"\ngh repo create recipe-book --public --source=. --push\ngit status",
+      "output": [
+        "$ gh repo create recipe-book --public --source=. --push",
+        "✓ Created repository student/recipe-book on GitHub",
+        "  https://github.com/student/recipe-book",
+        "✓ Added remote https://github.com/student/recipe-book.git",
+        "✓ Pushed commits to https://github.com/student/recipe-book.git",
+        "$ git status",
+        "On branch main",
+        "Your branch is up to date with 'origin/main'.",
+        "",
+        "nothing to commit, working tree clean"
+      ],
+      "caption": "The shortcut does all three steps"
+    }
+  ],
+  "editorCode": "git init\necho \"# Recipe Book\" > README.md\ngit add README.md\ngit commit -m \"Start the recipe book\"\ngh repo create recipe-book --public\ngit remote add origin https://github.com/student/recipe-book.git\ngit push -u origin main\ngit status\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "The recipe book is already on GitHub. Add a recipe, check that you are ahead, push it, and check again.",
+      "starterCode": "git init\necho \"# Recipe Book\" > README.md\ngit add README.md\ngit commit -m \"Start the recipe book\"\ngh repo create recipe-book --public\ngit remote add origin https://github.com/student/recipe-book.git\ngit push -u origin main\n# TODO: add a line to README.md with echo ... >> README.md\n# TODO: commit it with git commit -am\n# TODO: run git status (you should be ahead by 1 commit)\n# TODO: push it\n# TODO: run git status again\n"
+    },
+    {
+      "id": 2,
+      "question": "Push a new branch called `drinks` to GitHub so that later pushes need only `git push`.",
+      "starterCode": "git init\necho \"# Recipe Book\" > README.md\ngit add README.md\ngit commit -m \"Start the recipe book\"\ngh repo create recipe-book --public\ngit remote add origin https://github.com/student/recipe-book.git\ngit push -u origin main\n# TODO: create and switch to a branch called drinks\n# TODO: add a file drinks.md and commit it\n# TODO: push the branch and set its upstream\n# TODO: run git branch -vv to see both upstreams\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What does `-u` do in `git push -u origin main`?",
+      "options": [
+        "Links your main to origin's main as its upstream",
+        "Undoes the last push",
+        "Uploads only unstaged changes"
+      ],
+      "answer": 0,
+      "explain": "`-u` sets the upstream, so later pushes, pulls and `git status` know which remote branch to use."
+    },
+    {
+      "question": "What is `origin/main`?",
+      "options": [
+        "Your copy of main on GitHub that you can commit to",
+        "Git's bookmark of where main was on origin last time it checked",
+        "A second remote"
+      ],
+      "answer": 1,
+      "explain": "origin/main is a remote-tracking branch. Git moves it when you push or download, so it shows what GitHub had."
+    },
+    {
+      "question": "You commit twice after pushing. What does `git status` say?",
+      "options": [
+        "Your branch is up to date with 'origin/main'.",
+        "Your branch is ahead of 'origin/main' by 2 commits.",
+        "Your branch is behind 'origin/main' by 2 commits"
+      ],
+      "answer": 1,
+      "explain": "Your branch has two commits that origin does not have yet, so it is ahead by 2 until you push."
+    },
+    {
+      "question": "What does `gh repo create diary --private --source=. --push` do?",
+      "options": [
+        "Creates the GitHub repository, adds origin and pushes",
+        "Only creates the repository",
+        "Clones a repository called diary"
+      ],
+      "answer": 0,
+      "explain": "It is the shortcut for creating the repository, adding the remote and pushing with upstream in one command."
+    }
+  ]
+}

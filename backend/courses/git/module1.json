@@ -1,0 +1,32 @@
+{
+  "moduleId": 1,
+  "title": "Meet Git",
+  "lessons": [
+    {
+      "lessonId": "git_what_is_vc",
+      "title": "What Is Version Control?",
+      "duration": "10 min"
+    },
+    {
+      "lessonId": "git_git_and_github",
+      "title": "Git and GitHub",
+      "duration": "10 min"
+    },
+    {
+      "lessonId": "git_terminal_basics",
+      "title": "The Terminal",
+      "duration": "20 min"
+    },
+    {
+      "lessonId": "git_setup",
+      "title": "Setting Up Git",
+      "duration": "15 min"
+    },
+    {
+      "lessonId": "git_init",
+      "title": "Your First Repository",
+      "duration": "15 min"
+    }
+  ],
+  "hasProject": true
+}

@@ -1,0 +1,249 @@
+{
+  "lessonId": "git_init",
+  "title": "Your First Repository",
+  "description": "Turn an ordinary folder into a Git repository and ask Git what it sees.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "git init"
+    },
+    {
+      "type": "paragraph",
+      "value": "An ordinary folder has no history. To make Git track it, go into the folder and run `git init`. Git **initialises** (sets up) an empty repository there."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init",
+      "output": [
+        "$ git init",
+        "Initialized empty Git repository in /home/student/project/.git/"
+      ],
+      "caption": "Make this folder a repository"
+    },
+    {
+      "type": "paragraph",
+      "value": "Git now creates a hidden folder called `.git` inside your project. That is where it will store every snapshot. Names starting with a dot are hidden, so you need `ls -a` to see it."
+    },
+    {
+      "type": "analogy",
+      "emoji": "🗄️",
+      "real": "A filing cabinet in the corner",
+      "concept": "The .git folder",
+      "text": "Your project files are on your desk, where you work on them. The `.git` folder is a filing cabinet where Git files away every saved version. Leave the cabinet alone and let Git manage it."
+    },
+    {
+      "type": "check",
+      "question": "What does `git init` create?",
+      "options": [
+        "A GitHub account",
+        "A copy of every file",
+        "A commit",
+        "A hidden `.git` folder that will store the history"
+      ],
+      "answer": 3,
+      "explain": "`git init` sets up an empty repository: the hidden `.git` folder. There are no commits in it yet."
+    },
+    {
+      "type": "heading",
+      "value": "Ask Git: git status"
+    },
+    {
+      "type": "paragraph",
+      "value": "`git status` is the command you will run more than any other. It tells you what Git sees right now. Run it whenever you are unsure."
+    },
+    {
+      "type": "stepper",
+      "code": "mkdir diary\ncd diary\ngit status\ngit init\nls -a\ngit status\necho \"Dear diary, I learned Git today.\" > monday.txt\ngit status",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Make a folder for the project.",
+          "vars": {
+            "diary/": "plain folder"
+          },
+          "out": [
+            "$ mkdir diary"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "Go into it.",
+          "out": [
+            "$ cd diary"
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Not a repository yet, so Git says `fatal`: it cannot do anything here.",
+          "out": [
+            "$ git status",
+            "fatal: not a git repository (or any of the parent directories): .git"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "`git init` sets up the repository.",
+          "vars": {
+            "diary/": "repository",
+            "commits": "0"
+          },
+          "out": [
+            "$ git init",
+            "Initialized empty Git repository in /home/student/project/diary/.git/"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "`ls -a` shows hidden things too: the new `.git` folder is there.",
+          "out": [
+            "$ ls -a",
+            "./  ../  .git/"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "Now `git status` works. You are on branch `main`, with no commits yet.",
+          "out": [
+            "$ git status",
+            "On branch main",
+            "",
+            "No commits yet",
+            "",
+            "nothing to commit (create/copy files and use \"git add\" to track)"
+          ]
+        },
+        {
+          "line": 7,
+          "note": "Create a file in the project.",
+          "vars": {
+            "monday.txt": "untracked"
+          },
+          "out": [
+            "$ echo \"Dear diary, I learned Git today.\" > monday.txt"
+          ]
+        },
+        {
+          "line": 8,
+          "note": "Git noticed the new file, but lists it as **untracked**: it is not keeping its history yet.",
+          "out": [
+            "$ git status",
+            "On branch main",
+            "",
+            "No commits yet",
+            "",
+            "Untracked files:",
+            "  (use \"git add <file>...\" to include in what will be committed)",
+            "\tmonday.txt",
+            "",
+            "nothing added to commit but untracked files present (use \"git add\" to track)"
+          ]
+        }
+      ],
+      "varsTitle": "Repository",
+      "title": "From folder to repository",
+      "outro": "Untracked means Git can see the file but is not saving its versions. In Module 2 you will tell Git to start tracking it."
+    },
+    {
+      "type": "heading",
+      "value": "Good Habits"
+    },
+    {
+      "type": "points",
+      "items": [
+        "**One repository per project.** Run `git init` inside the project's own folder.",
+        "**Never `git init` your whole home folder.** Git would try to track everything you own.",
+        "**Do not edit files inside `.git`.** Git manages that folder for you."
+      ],
+      "title": "Rules to keep"
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "Undo git init",
+          "tone": "neutral",
+          "code": "rm -rf .git",
+          "text": "Deletes the history. Your own files stay exactly as they were."
+        },
+        {
+          "title": "Already a repo?",
+          "tone": "neutral",
+          "code": "git init",
+          "text": "Running it twice is harmless. Git just says it reinitialised the existing repository."
+        }
+      ],
+      "title": "Two things people worry about",
+      "caption": "`rm -rf` deletes for good, with no undo. Only ever point it at `.git` when you really mean to throw the history away."
+    },
+    {
+      "type": "check",
+      "question": "You run `git status` in a normal folder that is not a repository. What happens?",
+      "options": [
+        "Git says `fatal: not a git repository`",
+        "Git creates a repository",
+        "Git deletes the folder",
+        "Nothing is printed"
+      ],
+      "answer": 0,
+      "explain": "Git commands only work inside a repository. Outside one, Git stops with that `fatal` message. Run `git init` first."
+    }
+  ],
+  "editorCode": "mkdir diary\ncd diary\ngit status\ngit init\nls -a\ngit status\necho \"Dear diary, I learned Git today.\" > monday.txt\ngit status\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Create a folder called `recipes`, turn it into a repository, add a file `pancakes.txt`, and finish with `git status`. You should see your file listed as untracked.",
+      "starterCode": "# TODO: make a folder called recipes and go into it\n# TODO: turn it into a repository\n# TODO: create pancakes.txt with one line in it\n# TODO: run git status\n"
+    },
+    {
+      "id": 2,
+      "question": "This script runs `git status` too early. Move one line so it works without the `fatal` error.",
+      "starterCode": "mkdir band\ncd band\ngit status\ngit init\necho \"Guitar, drums, bass\" > members.txt\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Where does Git store your project's history?",
+      "options": [
+        "On GitHub, always",
+        "In a file called history.txt",
+        "In a hidden `.git` folder inside the project"
+      ],
+      "answer": 2,
+      "explain": "`git init` creates the `.git` folder, and every snapshot is stored there."
+    },
+    {
+      "question": "After `git init`, how many commits does the repository have?",
+      "options": [
+        "One",
+        "One per file",
+        "None"
+      ],
+      "answer": 2,
+      "explain": "`git init` sets up an empty repository. `git status` says `No commits yet` until you make one."
+    },
+    {
+      "question": "`git status` lists `notes.txt` under **Untracked files**. What does that mean?",
+      "options": [
+        "Git sees the file but is not keeping its history yet",
+        "The file is broken",
+        "The file was deleted"
+      ],
+      "answer": 0,
+      "explain": "Untracked files are visible to Git but not part of the repository. You will learn to track them next module."
+    },
+    {
+      "question": "Where should you run `git init`?",
+      "options": [
+        "Inside the folder of the one project you want to track",
+        "In your home folder, so everything is tracked",
+        "Inside the `.git` folder"
+      ],
+      "answer": 0,
+      "explain": "One repository per project: run `git init` in that project's own folder."
+    }
+  ]
+}

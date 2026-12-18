@@ -1,0 +1,165 @@
+{
+  "moduleId": 7,
+  "title": "GitHub and Remotes Checkpoint",
+  "intro": "You put repositories on GitHub, connected them with remotes, pushed, cloned, fetched and pulled, and learned how GitHub knows it is you. Eleven rounds, one from every idea in this module. Get them right first time to earn three stars!",
+  "emoji": "☁️",
+  "rounds": [
+    {
+      "type": "concept",
+      "prompt": "What is a remote?",
+      "options": [
+        "A branch that only exists on GitHub",
+        "A saved name for the URL of another copy of your repository",
+        "A commit that has been pushed",
+        "A GitHub account"
+      ],
+      "answer": 1,
+      "explain": "A remote, such as origin, is a short name Git stores together with a repository's URL."
+    },
+    {
+      "type": "concept",
+      "prompt": "Why does the first push of a branch use `-u`?",
+      "options": [
+        "To make the push faster",
+        "To link the branch to its upstream, so later you can just type git push",
+        "To undo the previous push",
+        "To push only staged files"
+      ],
+      "answer": 1,
+      "explain": "`-u` sets the upstream. After that, git push, git pull and git status know which remote branch to use."
+    },
+    {
+      "type": "predict",
+      "prompt": "What does the last `git status` say about your branch?",
+      "code": "git push -u origin main\necho \"Waffles\" >> README.md\ngit commit -am \"Add waffles\"\ngit status",
+      "options": [
+        "Your branch is up to date with 'origin/main'.",
+        "Your branch is behind 'origin/main' by 1 commit.",
+        "fatal: no upstream branch",
+        "Your branch is ahead of 'origin/main' by 1 commit."
+      ],
+      "answer": 3,
+      "explain": "The new commit is only on your computer until you push, so main is 1 commit ahead of origin/main."
+    },
+    {
+      "type": "bug",
+      "prompt": "You are on a new branch called `gallery`. Why does this fail, and what is the fix?",
+      "code": "git switch -c gallery\ngit commit -am \"Add photos\"\ngit push",
+      "options": [
+        "The branch has no upstream yet: run git push -u origin gallery",
+        "You must push from main: run git switch main",
+        "The remote is missing: run git remote add gallery",
+        "Branches cannot be pushed to GitHub"
+      ],
+      "answer": 0,
+      "explain": "A new branch has no upstream, so Git does not know where to push it. Push it once with -u and its name."
+    },
+    {
+      "type": "bug",
+      "prompt": "This push says `Repository not found`. What was forgotten?",
+      "code": "git init\necho \"# Zine\" > README.md\ngit add README.md\ngit commit -m \"Start\"\ngit remote add origin https://github.com/student/zine.git\ngit push -u origin main",
+      "options": [
+        "Running git fetch first",
+        "Adding a second commit",
+        "Creating the repository on GitHub first",
+        "Using SSH instead of HTTPS"
+      ],
+      "answer": 2,
+      "explain": "A remote is only an address. The repository must exist on GitHub, for example with gh repo create zine --public."
+    },
+    {
+      "type": "predict",
+      "prompt": "Sam has pushed a new line to notes.md on GitHub. You run only `git fetch`. What does `cat notes.md` show?",
+      "code": "git fetch\ncat notes.md",
+      "options": [
+        "Sam's new version",
+        "A merge conflict",
+        "Your old version, without Sam's line",
+        "An error: you must pull first"
+      ],
+      "answer": 2,
+      "explain": "Fetch only moves origin/main. Your files change when you merge, for example with git pull."
+    },
+    {
+      "type": "concept",
+      "prompt": "What is `git pull`?",
+      "options": [
+        "git fetch followed by a merge",
+        "The opposite of git clone",
+        "Another name for git push",
+        "A way to create a remote"
+      ],
+      "answer": 0,
+      "explain": "Pull downloads new commits from the upstream and merges them into your current branch."
+    },
+    {
+      "type": "predict",
+      "prompt": "You cloned pocketlab/recipes and made a commit. What happens on `git push`?",
+      "code": "git clone https://github.com/pocketlab/recipes.git\ncd recipes\necho \"Toast\" > toast.md\ngit add toast.md\ngit commit -m \"Add toast\"\ngit push",
+      "options": [
+        "The push works",
+        "Git asks you to run git remote add",
+        "Git says the branch has no upstream",
+        "GitHub refuses with error 403"
+      ],
+      "answer": 3,
+      "explain": "Clone set up origin and the upstream, but only pocketlab and people they invite may push to that repository."
+    },
+    {
+      "type": "concept",
+      "prompt": "Which SSH key file do you give to GitHub?",
+      "options": [
+        "~/.ssh/id_ed25519",
+        "~/.ssh/id_ed25519.pub",
+        "Both of them",
+        "Your personal access token"
+      ],
+      "answer": 1,
+      "explain": "Only the public key, ending in .pub. The private key stays on your computer and is never shared."
+    },
+    {
+      "type": "match",
+      "prompt": "Match each command to what it does.",
+      "pairs": [
+        {
+          "left": "gh repo create",
+          "right": "Makes a new repository on GitHub"
+        },
+        {
+          "left": "git remote add",
+          "right": "Saves a short name for a repository's URL"
+        },
+        {
+          "left": "git push",
+          "right": "Uploads your commits to the remote"
+        },
+        {
+          "left": "git clone",
+          "right": "Copies a repository from GitHub to your computer"
+        },
+        {
+          "left": "git fetch",
+          "right": "Downloads commits without changing your files"
+        },
+        {
+          "left": "git pull",
+          "right": "Downloads commits and merges them into your branch"
+        }
+      ],
+      "explain": "Create and connect with gh repo create and git remote add, send with push, and receive with clone, fetch and pull."
+    },
+    {
+      "type": "order",
+      "prompt": "Publish a brand new project to GitHub the long way, one step per line.",
+      "solution": [
+        "git init",
+        "git add README.md",
+        "git commit -m \"First commit\"",
+        "gh repo create poems --public",
+        "git remote add origin https://github.com/student/poems.git",
+        "git push -u origin main"
+      ],
+      "explain": "You need a commit to push, a GitHub repository to receive it, and a remote that points at it, all before the first push."
+    }
+  ]
+}

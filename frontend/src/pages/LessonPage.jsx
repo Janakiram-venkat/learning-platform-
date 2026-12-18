@@ -675,6 +675,7 @@ export default function LessonPage() {
               running={runner.running}
               waiting={runner.waiting}
               onSubmit={runner.submitInput}
+              shell={!!languageMeta(language).shell}
             />
           </div>
         </div>

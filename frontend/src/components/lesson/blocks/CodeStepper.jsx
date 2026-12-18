@@ -20,6 +20,9 @@ import { highlight } from './highlight';
  * replays the steps to build the state at any point, so moving backwards is
  * exact and the author never repeats the whole state at every step.
  *
+ * `varsTitle` renames the Memory panel (the Git course tracks repository
+ * state there, not variables).
+ *
  * Step 0 is "nothing has run yet", so the student always starts by pressing
  * Next and sees the first line light up.
  */
@@ -103,7 +106,7 @@ export default function CodeStepper({ block, language, onTry }) {
         {/* What Python is holding, and what it has printed. */}
         <div className="flex flex-col gap-4 border-t border-ink/15 bg-paper/60 p-4 @min-[40rem]:border-l @min-[40rem]:border-t-0">
           <div>
-            <p className="ref-tag mb-2 text-ink/55">Memory</p>
+            <p className="ref-tag mb-2 text-ink/55">{block.varsTitle || 'Memory'}</p>
             {varNames.length === 0 ? (
               <p className="rounded-lg border-2 border-dashed border-ink/20 px-3 py-3 text-center text-sm text-ink/45">empty</p>
             ) : (

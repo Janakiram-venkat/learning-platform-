@@ -1,0 +1,297 @@
+{
+  "lessonId": "git_amend",
+  "title": "Fixing the Last Commit",
+  "description": "Fix a typo in your last commit message, or add a file you forgot, with git commit --amend.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "A Typo in the Message"
+    },
+    {
+      "type": "paragraph",
+      "value": "You just committed and spotted a typo in the message. To **amend** means to fix or improve. `git commit --amend` replaces your last commit with a corrected one."
+    },
+    {
+      "type": "diagram",
+      "kind": "anatomy",
+      "parts": [
+        {
+          "code": "git commit",
+          "label": "make a commit"
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "--amend",
+          "label": "replace the last one",
+          "note": "Instead of adding a new commit on top, swap out the most recent commit."
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "-m \"Add gig page\"",
+          "label": "the new message"
+        }
+      ],
+      "title": "Fixing a message"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"<h1>Our Band</h1>\" > index.html\ngit add index.html\ngit commit -m \"Add home page\"\necho \"Next gig: Friday\" > gigs.html\ngit add gigs.html\ngit commit -m \"Add gig pagee\"\ngit log --oneline\ngit commit --amend -m \"Add gig page\"\ngit log --oneline",
+      "output": [
+        "$ git init",
+        "Initialized empty Git repository in /home/student/project/.git/",
+        "$ echo \"<h1>Our Band</h1>\" > index.html",
+        "$ git add index.html",
+        "$ git commit -m \"Add home page\"",
+        "[main (root-commit) d2ededa] Add home page",
+        " 1 file changed, 1 insertion(+)",
+        " create mode 100644 index.html",
+        "$ echo \"Next gig: Friday\" > gigs.html",
+        "$ git add gigs.html",
+        "$ git commit -m \"Add gig pagee\"",
+        "[main f02afde] Add gig pagee",
+        " 1 file changed, 1 insertion(+)",
+        " create mode 100644 gigs.html",
+        "$ git log --oneline",
+        "f02afde (HEAD -> main) Add gig pagee",
+        "d2ededa Add home page",
+        "$ git commit --amend -m \"Add gig page\"",
+        "[main 8e65a29] Add gig page",
+        " 1 file changed, 1 insertion(+)",
+        " create mode 100644 gigs.html",
+        "$ git log --oneline",
+        "8e65a29 (HEAD -> main) Add gig page",
+        "d2ededa Add home page"
+      ],
+      "caption": "The typo is gone, and there are still two commits"
+    },
+    {
+      "type": "check",
+      "question": "After `git commit --amend -m \"Fix\"`, how many commits does the history have compared with before?",
+      "options": [
+        "One more",
+        "One fewer",
+        "Twice as many",
+        "The same number"
+      ],
+      "answer": 3,
+      "explain": "Amend replaces the last commit instead of adding one, so the count stays the same."
+    },
+    {
+      "type": "heading",
+      "value": "Forgot a File"
+    },
+    {
+      "type": "paragraph",
+      "value": "Another classic: you commit, then notice a file you meant to include. Stage it and amend. `--no-edit` keeps the message you already wrote."
+    },
+    {
+      "type": "stepper",
+      "code": "git init\necho \"<h1>Photo Club</h1>\" > index.html\ngit add index.html\ngit commit -m \"Add home page with styles\"\necho \"h1 { color: teal; }\" > style.css\ngit add style.css\ngit commit --amend --no-edit\ngit show --stat HEAD\ngit log --oneline",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Set up a repository.",
+          "out": [
+            "$ git init",
+            "Initialized empty Git repository in /home/student/project/.git/"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "Write the home page.",
+          "out": [
+            "$ echo \"<h1>Photo Club</h1>\" > index.html"
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Stage it.",
+          "out": [
+            "$ git add index.html"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "Commit. The message says \"with styles\", but the style file does not exist yet.",
+          "vars": {
+            "commits": "1",
+            "files in it": "index.html"
+          },
+          "out": [
+            "$ git commit -m \"Add home page with styles\"",
+            "[main (root-commit) 6ea4d7b] Add home page with styles",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 index.html"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "Now write the forgotten style file.",
+          "out": [
+            "$ echo \"h1 { color: teal; }\" > style.css"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "Stage it.",
+          "out": [
+            "$ git add style.css"
+          ]
+        },
+        {
+          "line": 7,
+          "note": "`--amend --no-edit` folds the staged file into the last commit and keeps its message.",
+          "vars": {
+            "files in it": "index.html, style.css"
+          },
+          "out": [
+            "$ git commit --amend --no-edit",
+            "[main (root-commit) aee6f47] Add home page with styles",
+            " 2 files changed, 2 insertions(+)",
+            " create mode 100644 index.html",
+            " create mode 100644 style.css"
+          ]
+        },
+        {
+          "line": 8,
+          "note": "`git show --stat HEAD` lists both files in the commit now.",
+          "out": [
+            "$ git show --stat HEAD",
+            "commit aee6f478c0e3f8a90188ef68381b2a5be7e3ed55 (HEAD -> main)",
+            "Author: Student <student@pocketlab.dev>",
+            "Date:   Mon Oct 12 09:02:00 2026 +0000",
+            "",
+            "    Add home page with styles",
+            "",
+            " index.html | 1 +",
+            " style.css  | 1 +",
+            " 2 files changed, 2 insertions(+)"
+          ]
+        },
+        {
+          "line": 9,
+          "note": "Still just one commit.",
+          "out": [
+            "$ git log --oneline",
+            "aee6f47 (HEAD -> main) Add home page with styles"
+          ]
+        }
+      ],
+      "varsTitle": "Repository",
+      "title": "Add a forgotten file"
+    },
+    {
+      "type": "points",
+      "items": [
+        "Amend takes **whatever is staged** and adds it to the last commit.",
+        "So check `git status` first: anything staged by accident goes in too.",
+        "Use `-m \"new message\"` to change the message, or `--no-edit` to keep it."
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "A Brand New Commit"
+    },
+    {
+      "type": "paragraph",
+      "value": "Amend does not edit the old commit. It builds a **new** commit with a new hash and puts it in the old one's place. Look at the two log lines from the first example:"
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "Before amend",
+          "tone": "bad",
+          "code": "f02afde (HEAD -> main) Add gig pagee",
+          "text": "The original commit, typo and all."
+        },
+        {
+          "title": "After amend",
+          "tone": "good",
+          "code": "8e65a29 (HEAD -> main) Add gig page",
+          "text": "A different hash: this is a new commit."
+        }
+      ],
+      "title": "Same place in history, different commit"
+    },
+    {
+      "type": "warning",
+      "value": "Only amend commits you have not shared yet. If someone else already has your commit (for example after you upload it to GitHub, in Module 7), amending makes your history different from theirs, and that causes confusion. For shared commits, use `git revert`, coming up next.",
+      "title": "Amend your own fresh commits only"
+    },
+    {
+      "type": "check",
+      "question": "Why does the hash change after `git commit --amend`?",
+      "options": [
+        "Hashes change every minute",
+        "Git made a brand new commit to replace the old one",
+        "The file was deleted",
+        "Amend adds a second commit"
+      ],
+      "answer": 1,
+      "explain": "A commit's hash comes from its content and details. Amend makes a new commit, so it gets a new hash."
+    }
+  ],
+  "editorCode": "git init\necho \"<h1>Our Band</h1>\" > index.html\ngit add index.html\ngit commit -m \"Add home page\"\necho \"Next gig: Friday\" > gigs.html\ngit add gigs.html\ngit commit -m \"Add gig pagee\"\ngit log --oneline\ngit commit --amend -m \"Add gig page\"\ngit log --oneline\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "The last commit message says `Add recipies`. Fix the spelling with `--amend`, then check the log.",
+      "starterCode": "git init\necho \"Pancakes\" > recipes.txt\ngit add recipes.txt\ngit commit -m \"Add recipies\"\n# TODO: fix the last commit message\n# TODO: show the history in one line per commit\n"
+    },
+    {
+      "id": 2,
+      "question": "You committed `levels.txt` but forgot `scores.txt`. Add it to the same commit without changing the message, then show the commit's files.",
+      "starterCode": "git init\necho \"Level 1: forest\" > levels.txt\ngit add levels.txt\ngit commit -m \"Add game notes\"\necho \"High score: 900\" > scores.txt\n# TODO: stage scores.txt\n# TODO: amend the last commit, keeping its message\n# TODO: show which files the last commit holds\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Which command fixes the message of your last commit?",
+      "options": [
+        "git log --amend",
+        "git commit --amend -m \"New message\"",
+        "git restore -m \"New message\""
+      ],
+      "answer": 1,
+      "explain": "`git commit --amend -m` replaces the last commit with one that has the new message."
+    },
+    {
+      "question": "What does `--no-edit` do in `git commit --amend --no-edit`?",
+      "options": [
+        "Keeps the existing commit message",
+        "Stops any files being added",
+        "Deletes the message"
+      ],
+      "answer": 0,
+      "explain": "`--no-edit` tells Git to reuse the last commit's message, which is handy when you only added a forgotten file."
+    },
+    {
+      "question": "When should you NOT amend a commit?",
+      "options": [
+        "When someone else already has that commit",
+        "When it has a typo",
+        "When you forgot a file"
+      ],
+      "answer": 0,
+      "explain": "Amend replaces the commit with a new one. If others already have the old one, your histories no longer match."
+    },
+    {
+      "question": "You amend a commit. What happens to its hash?",
+      "options": [
+        "It stays the same",
+        "It becomes blank",
+        "It changes, because it is a new commit"
+      ],
+      "answer": 2,
+      "explain": "The amended commit is a new commit, so it gets a new hash."
+    }
+  ]
+}

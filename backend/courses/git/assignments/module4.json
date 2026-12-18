@@ -1,0 +1,163 @@
+{
+  "moduleId": 4,
+  "title": "Undoing Mistakes Checkpoint",
+  "intro": "You can now undo almost anything in Git: edits, staging, commits and even resets. Eleven rounds, one from every idea in this module. Get them right first time to earn three stars!",
+  "emoji": "⏪",
+  "rounds": [
+    {
+      "type": "concept",
+      "prompt": "You messed up `essay.txt` and have not staged it. Which command brings back the last committed version?",
+      "options": [
+        "git restore --staged essay.txt",
+        "git restore essay.txt",
+        "git commit --amend",
+        "git revert essay.txt"
+      ],
+      "answer": 1,
+      "explain": "Plain `git restore` copies the saved version back into your working directory and discards the edits."
+    },
+    {
+      "type": "predict",
+      "prompt": "What does `cat note.txt` print at the end?",
+      "code": "git init\necho \"Hi\" > note.txt\ngit add note.txt\ngit commit -m \"Add note\"\necho \"Bye\" >> note.txt\ngit add note.txt\ngit restore --staged note.txt\ncat note.txt",
+      "options": [
+        "Hi",
+        "Bye",
+        "Nothing, the file is gone",
+        "Hi\nBye"
+      ],
+      "answer": 3,
+      "explain": "`git restore --staged` only unstages. The file keeps both lines."
+    },
+    {
+      "type": "predict",
+      "prompt": "How many lines does the final `git log --oneline` print?",
+      "code": "git init\necho \"a\" > a.txt\ngit add a.txt\ngit commit -m \"Add a\"\necho \"b\" > b.txt\ngit add b.txt\ngit commit -m \"Add bb\"\ngit commit --amend -m \"Add b\"\ngit log --oneline",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": 1,
+      "explain": "Amend replaces the last commit instead of adding one, so there are still two commits."
+    },
+    {
+      "type": "concept",
+      "prompt": "Why does `git commit --amend` give the commit a new hash?",
+      "options": [
+        "It builds a new commit to replace the old one",
+        "Hashes are random each time you look",
+        "It renames the old commit",
+        "It adds a second commit"
+      ],
+      "answer": 0,
+      "explain": "A commit can never be changed. Amend makes a new commit and puts it where the old one was."
+    },
+    {
+      "type": "predict",
+      "prompt": "What does `ls` print at the end?",
+      "code": "git init\necho \"a\" > a.txt\ngit add a.txt\ngit commit -m \"Add a\"\necho \"b\" > b.txt\ngit add b.txt\ngit commit -m \"Add b\"\ngit revert --no-edit HEAD\nls",
+      "options": [
+        "a.txt  b.txt",
+        "b.txt",
+        "a.txt",
+        "Nothing"
+      ],
+      "answer": 2,
+      "explain": "Reverting `Add b` makes a new commit that removes `b.txt`, so only `a.txt` is left."
+    },
+    {
+      "type": "bug",
+      "prompt": "Your teammates already have the `Add prices` commit. You ran this to undo it, and now their history no longer matches yours. What should you have run instead?",
+      "code": "git reset --hard HEAD~1",
+      "options": [
+        "git reset --soft HEAD~1",
+        "git restore .",
+        "git revert HEAD",
+        "git commit --amend"
+      ],
+      "answer": 2,
+      "explain": "Reset (and amend) rewrite history. For a shared commit, `git revert` adds an undo commit and keeps everyone's history in step."
+    },
+    {
+      "type": "concept",
+      "prompt": "Which reset mode undoes the last commit but keeps its changes staged?",
+      "options": [
+        "git reset --soft HEAD~1",
+        "git reset HEAD~1",
+        "git reset --hard HEAD~1",
+        "git reset --staged HEAD~1"
+      ],
+      "answer": 0,
+      "explain": "`--soft` only moves HEAD. `--mixed` (the default) also unstages, and `--hard` also changes your files."
+    },
+    {
+      "type": "predict",
+      "prompt": "What does `cat app.txt` print at the end?",
+      "code": "git init\necho \"v1\" > app.txt\ngit add app.txt\ngit commit -m \"v1\"\necho \"v2\" >> app.txt\ngit commit -am \"v2\"\ngit reset --hard HEAD~1\ncat app.txt",
+      "options": [
+        "v1\nv2",
+        "v2",
+        "Nothing",
+        "v1"
+      ],
+      "answer": 3,
+      "explain": "`--hard` moves back to the `v1` commit and makes the file match it, so `v2` is gone from the file."
+    },
+    {
+      "type": "concept",
+      "prompt": "You ran a bad `git reset --hard`. Which command undoes it?",
+      "options": [
+        "git reset --hard HEAD~1",
+        "git reset --hard HEAD@{1}",
+        "git restore .",
+        "git revert HEAD~1"
+      ],
+      "answer": 1,
+      "explain": "`HEAD@{1}` in the reflog is where HEAD was right before the reset."
+    },
+    {
+      "type": "match",
+      "prompt": "Match each mistake to the tool that fixes it.",
+      "pairs": [
+        {
+          "left": "git restore file",
+          "right": "A bad edit you never staged"
+        },
+        {
+          "left": "git restore --staged file",
+          "right": "A file staged by mistake"
+        },
+        {
+          "left": "git commit --amend",
+          "right": "A typo in your last, unshared commit"
+        },
+        {
+          "left": "git revert",
+          "right": "A bad commit your team already has"
+        },
+        {
+          "left": "git reset --hard",
+          "right": "Recent unshared commits you want gone"
+        },
+        {
+          "left": "git reflog",
+          "right": "Finding a commit you thought was lost"
+        }
+      ],
+      "explain": "Work from the smallest tool up: files first, then the staging area, then the last commit, then history."
+    },
+    {
+      "type": "order",
+      "prompt": "You committed `index.html` but forgot `style.css`. Write the style file, put it into the same commit with the same message, and check the commit's files.",
+      "solution": [
+        "echo \"h1 { color: red; }\" > style.css",
+        "git add style.css",
+        "git commit --amend --no-edit",
+        "git show --stat HEAD"
+      ],
+      "explain": "Amend uses whatever is staged, so stage the file first. `--no-edit` keeps the message, and `git show --stat HEAD` lists the files in the commit."
+    }
+  ]
+}

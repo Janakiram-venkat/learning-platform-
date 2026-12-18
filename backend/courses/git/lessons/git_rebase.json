@@ -1,0 +1,336 @@
+{
+  "lessonId": "git_rebase",
+  "title": "Rebasing",
+  "description": "Another way to bring branches together: replay your commits on top of the latest main for a straight history.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "Another Way to Catch Up"
+    },
+    {
+      "type": "paragraph",
+      "value": "Your `levels` branch split from `main`, and `main` has moved on since. You already know one fix: a merge commit. **Rebasing** is the other: Git lifts your branch's commits off and replays them, one by one, on top of the newest commit of another branch."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"# Game Notes\" > notes.md\ngit add notes.md\ngit commit -m \"Start notes\"\ngit switch -c levels\necho \"Level 1: the forest\" > levels.md\ngit add levels.md\ngit commit -m \"Add level 1\"\ngit switch main\necho \"Controls: arrow keys\" > controls.md\ngit add controls.md\ngit commit -m \"Add controls\"\ngit log --oneline --graph --all",
+      "output": [
+        "$ git log --oneline --graph --all",
+        "* d855ee8 (HEAD -> main) Add controls",
+        "| * f29ed77 (levels) Add level 1",
+        "|/",
+        "* 32679f3 Start notes"
+      ],
+      "caption": "Before: the two branches have split"
+    },
+    {
+      "type": "analogy",
+      "emoji": "🏗️",
+      "real": "Moving a Lego extension",
+      "concept": "A rebase",
+      "text": "You built an extension onto an old version of a Lego house. Meanwhile someone added a new floor. You take your extension off and click it on top of the new floor. Same extension, new place."
+    },
+    {
+      "type": "check",
+      "question": "What does `git rebase main` do to the commits on your branch?",
+      "options": [
+        "Deletes them",
+        "Moves them to a new branch called `main`",
+        "Replays them on top of the newest commit of `main`",
+        "Turns them into one merge commit"
+      ],
+      "answer": 2,
+      "explain": "Rebase re-applies your branch's commits, in order, starting from the tip of `main`."
+    },
+    {
+      "type": "heading",
+      "value": "Watch It Run"
+    },
+    {
+      "type": "stepper",
+      "code": "git init\necho \"# Game Notes\" > notes.md\ngit add notes.md\ngit commit -m \"Start notes\"\ngit switch -c levels\necho \"Level 1: the forest\" > levels.md\ngit add levels.md\ngit commit -m \"Add level 1\"\ngit switch main\necho \"Controls: arrow keys\" > controls.md\ngit add controls.md\ngit commit -m \"Add controls\"\ngit switch levels\ngit rebase main",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Start a repository of notes for a game.",
+          "out": [
+            "$ git init",
+            "Initialized empty Git repository in /home/student/project/.git/"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "Write the first note.",
+          "out": [
+            "$ echo \"# Game Notes\" > notes.md"
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Stage it.",
+          "out": [
+            "$ git add notes.md"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "First commit on `main`.",
+          "out": [
+            "$ git commit -m \"Start notes\"",
+            "[main (root-commit) 32679f3] Start notes",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 notes.md"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "Make the `levels` branch and switch to it.",
+          "out": [
+            "$ git switch -c levels",
+            "Switched to a new branch 'levels'"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "Describe level 1.",
+          "out": [
+            "$ echo \"Level 1: the forest\" > levels.md"
+          ]
+        },
+        {
+          "line": 7,
+          "note": "Stage it.",
+          "out": [
+            "$ git add levels.md"
+          ]
+        },
+        {
+          "line": 8,
+          "note": "Commit on `levels`.",
+          "vars": {
+            "levels": "Add level 1"
+          },
+          "out": [
+            "$ git commit -m \"Add level 1\"",
+            "[levels f29ed77] Add level 1",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 levels.md"
+          ]
+        },
+        {
+          "line": 9,
+          "note": "Back to `main`.",
+          "out": [
+            "$ git switch main",
+            "Switched to branch 'main'"
+          ]
+        },
+        {
+          "line": 10,
+          "note": "Meanwhile, the controls are written up on `main`.",
+          "out": [
+            "$ echo \"Controls: arrow keys\" > controls.md"
+          ]
+        },
+        {
+          "line": 11,
+          "note": "Stage it.",
+          "out": [
+            "$ git add controls.md"
+          ]
+        },
+        {
+          "line": 12,
+          "note": "Commit on `main`. The branches have split.",
+          "vars": {
+            "main": "Add controls"
+          },
+          "out": [
+            "$ git commit -m \"Add controls\"",
+            "[main d855ee8] Add controls",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 controls.md"
+          ]
+        },
+        {
+          "line": 13,
+          "note": "Switch to the branch you want to move: `levels`.",
+          "vars": {
+            "HEAD": "levels"
+          },
+          "out": [
+            "$ git switch levels",
+            "Switched to branch 'levels'"
+          ]
+        },
+        {
+          "line": 14,
+          "note": "Rebase onto `main`. Git replays `Add level 1` after `Add controls`.",
+          "vars": {
+            "levels": "Add level 1 (new copy)"
+          },
+          "out": [
+            "$ git rebase main",
+            "Successfully rebased and updated refs/heads/levels."
+          ]
+        }
+      ],
+      "varsTitle": "Repository",
+      "title": "Rebasing levels onto main"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"# Game Notes\" > notes.md\ngit add notes.md\ngit commit -m \"Start notes\"\ngit switch -c levels\necho \"Level 1: the forest\" > levels.md\ngit add levels.md\ngit commit -m \"Add level 1\"\ngit switch main\necho \"Controls: arrow keys\" > controls.md\ngit add controls.md\ngit commit -m \"Add controls\"\ngit switch levels\ngit rebase main\ngit log --oneline --graph --all",
+      "output": [
+        "$ git log --oneline --graph --all",
+        "* 520d0b8 (HEAD -> levels) Add level 1",
+        "* d855ee8 (main) Add controls",
+        "* 32679f3 Start notes"
+      ],
+      "caption": "After: one straight line, and the commit has a new hash"
+    },
+    {
+      "type": "paragraph",
+      "value": "The replayed commit has the same change and message, but a **new hash**. It is a new commit. Now `main` is directly behind `levels`, so `git switch main` then `git merge levels` would be a simple fast-forward."
+    },
+    {
+      "type": "heading",
+      "value": "Merge or Rebase?"
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "Merge",
+          "tone": "neutral",
+          "code": "*   Merge branch 'levels'\n|\\\n* | Add controls\n| * Add level 1\n|/\n* Start notes",
+          "text": "Keeps history exactly as it happened, with a merge commit at the join."
+        },
+        {
+          "title": "Rebase",
+          "tone": "neutral",
+          "code": "* Add level 1\n* Add controls\n* Start notes",
+          "text": "A straight line, as if you started your branch from the newest `main`."
+        }
+      ],
+      "title": "Same work, two shapes of history"
+    },
+    {
+      "type": "points",
+      "items": [
+        "**Merge** is the safe default. It never changes existing commits.",
+        "**Rebase** gives a tidy, straight history, but it rewrites your branch's commits.",
+        "Many teams rebase their own unshared branch, then merge it."
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "The Golden Rule"
+    },
+    {
+      "type": "warning",
+      "value": "Never rebase commits that other people already have. Rebasing replaces commits with new copies. If a teammate built on the old ones, their history and yours no longer match, and untangling it is painful.",
+      "title": "The golden rule of rebasing"
+    },
+    {
+      "type": "points",
+      "items": [
+        {
+          "icon": "✅",
+          "text": "Safe",
+          "sub": "rebasing a branch that only exists on your computer."
+        },
+        {
+          "icon": "⛔",
+          "text": "Not safe",
+          "sub": "rebasing `main`, or any branch you have shared with others. You will learn about sharing in Module 7."
+        },
+        {
+          "icon": "⏸️",
+          "text": "Conflicts",
+          "sub": "a rebase can hit conflicts too. On a real computer Git pauses; you fix the file, `git add` it, and run `git rebase --continue`, or `git rebase --abort` to back out."
+        }
+      ]
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "Real computer",
+          "tone": "neutral",
+          "code": "git rebase --continue",
+          "text": "Pauses at a conflict so you can fix it."
+        },
+        {
+          "title": "Practice terminal",
+          "tone": "neutral",
+          "code": "git merge main",
+          "text": "Cannot pause a rebase. It cancels the rebase and suggests a merge, so the examples here avoid conflicts."
+        }
+      ],
+      "title": "Rebase conflicts"
+    },
+    {
+      "type": "check",
+      "question": "Which branch is it safe to rebase?",
+      "options": [
+        "`main`, after your team has pulled it",
+        "Any branch, at any time",
+        "A branch only you have, on your computer",
+        "A teammate's branch"
+      ],
+      "answer": 2,
+      "explain": "Rebasing rewrites commits. That is fine when nobody else has them yet, and harmful when others do."
+    }
+  ],
+  "editorCode": "git init\necho \"# Game Notes\" > notes.md\ngit add notes.md\ngit commit -m \"Start notes\"\ngit switch -c levels\necho \"Level 1: the forest\" > levels.md\ngit add levels.md\ngit commit -m \"Add level 1\"\ngit switch main\necho \"Controls: arrow keys\" > controls.md\ngit add controls.md\ngit commit -m \"Add controls\"\ngit switch levels\ngit rebase main\ngit log --oneline --graph --all\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Run this to see the rebase. Then finish the job: switch to `main`, merge `levels` (look for `Fast-forward`), and show the graph.",
+      "starterCode": "git init\necho \"# Game Notes\" > notes.md\ngit add notes.md\ngit commit -m \"Start notes\"\ngit switch -c levels\necho \"Level 1: the forest\" > levels.md\ngit add levels.md\ngit commit -m \"Add level 1\"\ngit switch main\necho \"Controls: arrow keys\" > controls.md\ngit add controls.md\ngit commit -m \"Add controls\"\ngit switch levels\ngit rebase main\n# TODO: switch to main\n# TODO: merge levels and look for Fast-forward\n# TODO: show the history with git log --oneline --graph\n"
+    },
+    {
+      "id": 2,
+      "question": "Add a second commit on `levels` before the rebase (append `Level 2: the cave` to `levels.md`). After the rebase, check that BOTH level commits sit on top of `Add controls`.",
+      "starterCode": "git init\necho \"# Game Notes\" > notes.md\ngit add notes.md\ngit commit -m \"Start notes\"\ngit switch -c levels\necho \"Level 1: the forest\" > levels.md\ngit add levels.md\ngit commit -m \"Add level 1\"\ngit switch main\necho \"Controls: arrow keys\" > controls.md\ngit add controls.md\ngit commit -m \"Add controls\"\ngit switch levels\n# TODO: append Level 2: the cave to levels.md and commit with -am\n# TODO: rebase onto main\n# TODO: show the graph with git log --oneline --graph --all\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "After a rebase, your replayed commits have...",
+      "options": [
+        "New hashes, because they are new commits",
+        "The same hashes as before",
+        "No hashes"
+      ],
+      "answer": 0,
+      "explain": "Rebase creates new commits with the same changes. New commits always get new hashes."
+    },
+    {
+      "question": "What history shape does rebasing give?",
+      "options": [
+        "A straight line",
+        "A join with a merge commit",
+        "Two separate repositories"
+      ],
+      "answer": 0,
+      "explain": "Rebasing puts your commits after the other branch's newest commit, so the history is one straight line."
+    },
+    {
+      "question": "Why should you never rebase commits that others already have?",
+      "options": [
+        "Rebase deletes their files",
+        "Rebase replaces them with new commits, so the histories stop matching",
+        "It is slower than merging"
+      ],
+      "answer": 1,
+      "explain": "Others still have the old commits. Their history and yours now disagree, which causes confusing problems."
+    }
+  ]
+}

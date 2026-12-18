@@ -1,0 +1,354 @@
+{
+  "lessonId": "git_rm_mv",
+  "title": "Removing and Renaming Files",
+  "description": "Delete files, stop tracking files and rename files, so that Git records exactly what you meant.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "Deleting with git rm"
+    },
+    {
+      "type": "paragraph",
+      "value": "If you delete a tracked file with plain `rm`, Git notices it is missing, but you still have to stage that deletion. `git rm` does both in one step: it deletes the file and stages the deletion."
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "rm draft.txt",
+          "tone": "neutral",
+          "code": "deleted:    draft.txt\n(not staged)",
+          "text": "The file is gone, but you still need `git add draft.txt` to stage the deletion."
+        },
+        {
+          "title": "git rm draft.txt",
+          "tone": "good",
+          "code": "deleted:    draft.txt\n(staged)",
+          "text": "Deleted and staged together. Ready to commit."
+        }
+      ],
+      "title": "Two ways to delete a tracked file"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"<h1>Chess Club</h1>\" > index.html\necho \"Meetings: Tuesday lunch\" > info.txt\necho \"Old poster ideas\" > draft.txt\necho \"visitor 1, visitor 2\" > visits.log\ngit add .\ngit commit -m \"Start the club website\"\ngit rm draft.txt\nls\ngit status",
+      "output": [
+        "$ git rm draft.txt",
+        "rm 'draft.txt'",
+        "$ ls",
+        "index.html  info.txt  visits.log",
+        "$ git status",
+        "On branch main",
+        "",
+        "Changes to be committed:",
+        "  (use \"git restore --staged <file>...\" to unstage)",
+        "\tdeleted:    draft.txt"
+      ],
+      "caption": "A club website drops an old draft"
+    },
+    {
+      "type": "paragraph",
+      "value": "Commit the deletion like any other change. The file is gone from new commits, but older commits still hold it, so `git show HEAD~1:draft.txt` could bring its text back."
+    },
+    {
+      "type": "check",
+      "question": "What does `git rm notes.txt` do?",
+      "options": [
+        "Only stages the deletion",
+        "Deletes the file and stages the deletion",
+        "Deletes the whole repository",
+        "Removes the file from every old commit"
+      ],
+      "answer": 1,
+      "explain": "`git rm` removes the file from your folder and stages that change, ready for the next commit."
+    },
+    {
+      "type": "heading",
+      "value": "Stop Tracking, Keep the File"
+    },
+    {
+      "type": "paragraph",
+      "value": "Last lesson, a `.gitignore` could not help with a file that was already tracked. `git rm --cached` fixes that: it removes the file from Git but leaves it on your disk."
+    },
+    {
+      "type": "stepper",
+      "code": "git init\necho \"<h1>Chess Club</h1>\" > index.html\necho \"Meetings: Tuesday lunch\" > info.txt\necho \"Old poster ideas\" > draft.txt\necho \"visitor 1, visitor 2\" > visits.log\ngit add .\ngit commit -m \"Start the club website\"\ngit rm --cached visits.log\nls\ngit status -s\necho \"*.log\" > .gitignore\ngit add .gitignore\ngit commit -m \"Stop tracking the visit log\"\ngit status",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Start a repository for the chess club website.",
+          "out": [
+            "$ git init",
+            "Initialized empty Git repository in /home/student/project/.git/"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "The home page.",
+          "out": [
+            "$ echo \"<h1>Chess Club</h1>\" > index.html"
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Meeting times.",
+          "out": [
+            "$ echo \"Meetings: Tuesday lunch\" > info.txt"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "An old draft.",
+          "out": [
+            "$ echo \"Old poster ideas\" > draft.txt"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "A visit log, which should never have been tracked.",
+          "out": [
+            "$ echo \"visitor 1, visitor 2\" > visits.log"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "Stage everything...",
+          "out": [
+            "$ git add ."
+          ]
+        },
+        {
+          "line": 7,
+          "note": "...and commit. Oops: `visits.log` is in the commit.",
+          "vars": {
+            "visits.log": "tracked"
+          },
+          "out": [
+            "$ git commit -m \"Start the club website\"",
+            "[main (root-commit) 745cec3] Start the club website",
+            " 4 files changed, 4 insertions(+)",
+            " create mode 100644 draft.txt",
+            " create mode 100644 index.html",
+            " create mode 100644 info.txt",
+            " create mode 100644 visits.log"
+          ]
+        },
+        {
+          "line": 8,
+          "note": "`--cached` removes the file from Git only, and stages that.",
+          "vars": {
+            "visits.log": "untracked (still on disk)"
+          },
+          "out": [
+            "$ git rm --cached visits.log",
+            "rm 'visits.log'"
+          ]
+        },
+        {
+          "line": 9,
+          "note": "`ls` proves the file is still on your disk.",
+          "out": [
+            "$ ls",
+            "draft.txt  index.html  info.txt  visits.log"
+          ]
+        },
+        {
+          "line": 10,
+          "note": "`D` means the deletion is staged. `??` means Git now sees `visits.log` as untracked.",
+          "out": [
+            "$ git status -s",
+            "D  visits.log",
+            "?? visits.log"
+          ]
+        },
+        {
+          "line": 11,
+          "note": "Ignore all `.log` files so it never comes back.",
+          "vars": {
+            ".gitignore": "*.log"
+          },
+          "out": [
+            "$ echo \"*.log\" > .gitignore"
+          ]
+        },
+        {
+          "line": 12,
+          "note": "Stage the new `.gitignore`.",
+          "out": [
+            "$ git add .gitignore"
+          ]
+        },
+        {
+          "line": 13,
+          "note": "Commit both changes together.",
+          "vars": {
+            "visits.log": "ignored",
+            "commits": "2"
+          },
+          "out": [
+            "$ git commit -m \"Stop tracking the visit log\"",
+            "[main 97fd63c] Stop tracking the visit log",
+            " 2 files changed, 1 insertion(+), 1 deletion(-)",
+            " create mode 100644 .gitignore",
+            " delete mode 100644 visits.log"
+          ]
+        },
+        {
+          "line": 14,
+          "note": "Clean: the log is ignored and no longer tracked.",
+          "out": [
+            "$ git status",
+            "On branch main",
+            "",
+            "nothing to commit, working tree clean"
+          ]
+        }
+      ],
+      "varsTitle": "Repository",
+      "title": "Untrack a file that slipped in"
+    },
+    {
+      "type": "check",
+      "question": "You committed `secrets.txt` by mistake. You want Git to stop tracking it but keep the file on your computer. Which command?",
+      "options": [
+        "git rm secrets.txt",
+        "git rm --cached secrets.txt",
+        "rm secrets.txt",
+        "git add -f secrets.txt"
+      ],
+      "answer": 1,
+      "explain": "`--cached` means: remove it from Git only. Plain `git rm` would delete your copy too."
+    },
+    {
+      "type": "heading",
+      "value": "Renaming with git mv"
+    },
+    {
+      "type": "paragraph",
+      "value": "`git mv old new` renames a file and stages the rename in one step. Git shows it as `renamed:` in the status."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"<h1>Chess Club</h1>\" > index.html\necho \"Meetings: Tuesday lunch\" > info.txt\necho \"Old poster ideas\" > draft.txt\necho \"visitor 1, visitor 2\" > visits.log\ngit add .\ngit commit -m \"Start the club website\"\ngit mv info.txt meetings.txt\ngit status\ngit commit -m \"Rename info.txt to meetings.txt\"",
+      "output": [
+        "$ git mv info.txt meetings.txt",
+        "$ git status",
+        "On branch main",
+        "",
+        "Changes to be committed:",
+        "  (use \"git restore --staged <file>...\" to unstage)",
+        "\trenamed:    info.txt -> meetings.txt",
+        "$ git commit -m \"Rename info.txt to meetings.txt\"",
+        "[main ad2e7f3] Rename info.txt to meetings.txt",
+        " 1 file changed, 0 insertions(+), 0 deletions(-)",
+        " rename info.txt => meetings.txt (100%)"
+      ],
+      "caption": "Give a file a clearer name"
+    },
+    {
+      "type": "diagram",
+      "kind": "anatomy",
+      "parts": [
+        {
+          "code": "renamed:",
+          "label": "what happened"
+        },
+        {
+          "code": "    "
+        },
+        {
+          "code": "info.txt",
+          "label": "old name"
+        },
+        {
+          "code": " -> "
+        },
+        {
+          "code": "meetings.txt",
+          "label": "new name"
+        }
+      ],
+      "title": "The status line for a rename"
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "mv info.txt meetings.txt",
+          "tone": "bad",
+          "code": "deleted:    info.txt\nUntracked: meetings.txt",
+          "text": "Git sees a missing file and a new one. You must stage both before it counts as a rename."
+        },
+        {
+          "title": "git mv info.txt meetings.txt",
+          "tone": "good",
+          "code": "renamed:    info.txt -> meetings.txt",
+          "text": "One command, staged and ready to commit."
+        }
+      ],
+      "title": "Plain mv vs git mv"
+    },
+    {
+      "type": "check",
+      "question": "Which status line do you see after `git mv a.txt b.txt`?",
+      "options": [
+        "deleted:    b.txt",
+        "new file:   a.txt",
+        "modified:   a.txt",
+        "renamed:    a.txt -> b.txt"
+      ],
+      "answer": 3,
+      "explain": "`git mv` stages the rename, so Git reports one `renamed:` line from the old name to the new one."
+    }
+  ],
+  "editorCode": "git init\necho \"<h1>Chess Club</h1>\" > index.html\necho \"Meetings: Tuesday lunch\" > info.txt\necho \"Old poster ideas\" > draft.txt\necho \"visitor 1, visitor 2\" > visits.log\ngit add .\ngit commit -m \"Start the club website\"\ngit rm --cached visits.log\nls\ngit status -s\necho \"*.log\" > .gitignore\ngit add .gitignore\ngit commit -m \"Stop tracking the visit log\"\ngit status\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Delete `draft.txt` with Git, rename `index.html` to `home.html` with Git, then commit and show the short log.",
+      "starterCode": "git init\necho \"<h1>Chess Club</h1>\" > index.html\necho \"Meetings: Tuesday lunch\" > info.txt\necho \"Old poster ideas\" > draft.txt\necho \"visitor 1, visitor 2\" > visits.log\ngit add .\ngit commit -m \"Start the club website\"\n\n# TODO: delete draft.txt and stage the deletion in one command\n# TODO: rename index.html to home.html with Git\n# TODO: check git status, then commit\n# TODO: show the log, one line per commit\n"
+    },
+    {
+      "id": 2,
+      "question": "`info.txt` should stay on your computer but leave the repository. Stop tracking it, check the short status, and commit.",
+      "starterCode": "git init\necho \"<h1>Chess Club</h1>\" > index.html\necho \"Meetings: Tuesday lunch\" > info.txt\necho \"Old poster ideas\" > draft.txt\necho \"visitor 1, visitor 2\" > visits.log\ngit add .\ngit commit -m \"Start the club website\"\n\n# TODO: stop tracking info.txt but keep the file\n# TODO: show the short status\n# TODO: commit the change\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What is the difference between `git rm file` and `git rm --cached file`?",
+      "options": [
+        "`--cached` keeps the file on your disk",
+        "`--cached` deletes the file faster",
+        "There is no difference"
+      ],
+      "answer": 0,
+      "explain": "Both stop tracking the file. Plain `git rm` also deletes it from your folder; `--cached` leaves it there."
+    },
+    {
+      "question": "You renamed a file with plain `mv`. What does `git status` show?",
+      "options": [
+        "renamed: old -> new, already staged",
+        "Nothing, Git does not notice",
+        "The old name deleted and the new name untracked"
+      ],
+      "answer": 2,
+      "explain": "Git sees a missing tracked file and a new untracked one until you stage both."
+    },
+    {
+      "question": "After `git rm draft.txt` and a commit, can you still see the draft's old text?",
+      "options": [
+        "No, it is erased from history",
+        "Only on GitHub",
+        "Yes, older commits still hold it"
+      ],
+      "answer": 2,
+      "explain": "A commit is a snapshot. The draft is missing from new snapshots, but older ones still contain it."
+    }
+  ]
+}

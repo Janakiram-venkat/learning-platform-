@@ -1,0 +1,298 @@
+{
+  "lessonId": "git_log",
+  "title": "Reading the Log",
+  "description": "Your repository remembers every commit. Learn to read that history and find exactly the commits you want.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "One Entry, Four Parts"
+    },
+    {
+      "type": "paragraph",
+      "value": "`git log` lists the commits in your repository, newest first. Each commit gets one **entry**: a short block of text describing it."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"# Space Quest notes\" > notes.md\ngit add notes.md\ngit commit -m \"Start the game notes\"\necho \"Level 1: the moon base\" >> notes.md\ngit commit -am \"Describe level 1\"\necho \"Boss: the space slug\" > boss.txt\ngit add boss.txt\ngit commit -m \"Add the first boss\"\ngit config user.name \"Sam\"\ngit config user.email \"sam@pocketlab.dev\"\necho \"Level 2: the asteroid belt\" >> notes.md\ngit commit -am \"Describe level 2\"\ngit log",
+      "output": [
+        "$ git log",
+        "commit 7173f0303f1098c475bdfd753efec0abc432b0af (HEAD -> main)",
+        "Author: Sam <sam@pocketlab.dev>",
+        "Date:   Mon Oct 12 09:04:00 2026 +0000",
+        "",
+        "    Describe level 2",
+        "",
+        "commit 3d27ace2c00f3ef2114481b2ba5ba183fbc6c5f8",
+        "Author: Student <student@pocketlab.dev>",
+        "Date:   Mon Oct 12 09:03:00 2026 +0000",
+        "",
+        "    Add the first boss",
+        "",
+        "commit 19d08a4f345a11fe2695e3ba2732788d5aa3c60f",
+        "Author: Student <student@pocketlab.dev>",
+        "Date:   Mon Oct 12 09:02:00 2026 +0000",
+        "",
+        "    Describe level 1",
+        "",
+        "commit 9f118b81a6cf7c3b9790fb8015868b9e78ae6106",
+        "Author: Student <student@pocketlab.dev>",
+        "Date:   Mon Oct 12 09:01:00 2026 +0000",
+        "",
+        "    Start the game notes"
+      ],
+      "caption": "The full log of a game's notes"
+    },
+    {
+      "type": "points",
+      "items": [
+        {
+          "icon": "🔑",
+          "text": "commit",
+          "sub": "the commit's **hash**: a long code that is the commit's unique ID"
+        },
+        {
+          "icon": "🙋",
+          "text": "Author",
+          "sub": "who made the commit, with their email"
+        },
+        {
+          "icon": "🕒",
+          "text": "Date",
+          "sub": "when the commit was made"
+        },
+        {
+          "icon": "💬",
+          "text": "Message",
+          "sub": "the indented line: why the change was made"
+        }
+      ],
+      "title": "Read each entry top to bottom"
+    },
+    {
+      "type": "paragraph",
+      "value": "The last commit was made by Sam. To pretend a friend made it, the script changes `user.name` and `user.email` for this one repository (no `--global`), exactly like the setting you made in Module 1."
+    },
+    {
+      "type": "check",
+      "question": "In a `git log` entry, what is the long code after the word `commit`?",
+      "options": [
+        "A password for the repository",
+        "The number of lines changed",
+        "The commit's hash, its unique ID",
+        "The author's phone number"
+      ],
+      "answer": 2,
+      "explain": "Every commit has a hash. It is the commit's ID, and you will use it to point at commits in later lessons."
+    },
+    {
+      "type": "heading",
+      "value": "Shorter Views"
+    },
+    {
+      "type": "paragraph",
+      "value": "The full log is long. Add options to see less of it at once."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"# Space Quest notes\" > notes.md\ngit add notes.md\ngit commit -m \"Start the game notes\"\necho \"Level 1: the moon base\" >> notes.md\ngit commit -am \"Describe level 1\"\necho \"Boss: the space slug\" > boss.txt\ngit add boss.txt\ngit commit -m \"Add the first boss\"\ngit config user.name \"Sam\"\ngit config user.email \"sam@pocketlab.dev\"\necho \"Level 2: the asteroid belt\" >> notes.md\ngit commit -am \"Describe level 2\"\ngit log --oneline",
+      "output": [
+        "$ git log --oneline",
+        "7173f03 (HEAD -> main) Describe level 2",
+        "3d27ace Add the first boss",
+        "19d08a4 Describe level 1",
+        "9f118b8 Start the game notes"
+      ],
+      "caption": "One line per commit"
+    },
+    {
+      "type": "diagram",
+      "kind": "anatomy",
+      "parts": [
+        {
+          "code": "7173f03",
+          "label": "short hash",
+          "note": "The first 7 characters of the full hash. Enough to identify the commit."
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "(HEAD -> main)",
+          "label": "you are here",
+          "note": "Marks the newest commit on your branch. The next lessons explain it."
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "Describe level 2",
+          "label": "message"
+        }
+      ],
+      "title": "One line of git log --oneline"
+    },
+    {
+      "type": "points",
+      "items": [
+        "`--oneline` squeezes each commit into one line: short hash and message.",
+        "`-n 2` shows only the 2 newest commits. `-2` is a shortcut for the same thing.",
+        "Options combine: `git log --oneline -n 2` uses both."
+      ]
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"# Space Quest notes\" > notes.md\ngit add notes.md\ngit commit -m \"Start the game notes\"\necho \"Level 1: the moon base\" >> notes.md\ngit commit -am \"Describe level 1\"\necho \"Boss: the space slug\" > boss.txt\ngit add boss.txt\ngit commit -m \"Add the first boss\"\ngit config user.name \"Sam\"\ngit config user.email \"sam@pocketlab.dev\"\necho \"Level 2: the asteroid belt\" >> notes.md\ngit commit -am \"Describe level 2\"\ngit log --oneline -n 2",
+      "output": [
+        "$ git log --oneline -n 2",
+        "7173f03 (HEAD -> main) Describe level 2",
+        "3d27ace Add the first boss"
+      ],
+      "caption": "Only the newest two"
+    },
+    {
+      "type": "check",
+      "question": "Which command shows the 3 newest commits, one line each?",
+      "options": [
+        "git log --oneline -n 3",
+        "git log -oneline 3",
+        "git log --three",
+        "git show 3"
+      ],
+      "answer": 0,
+      "explain": "`--oneline` gives one line per commit, and `-n 3` limits the list to the newest 3."
+    },
+    {
+      "type": "heading",
+      "value": "Finding Commits"
+    },
+    {
+      "type": "paragraph",
+      "value": "In a big project you often want only some commits: the ones a certain person made, or the ones that touched a certain file."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"# Space Quest notes\" > notes.md\ngit add notes.md\ngit commit -m \"Start the game notes\"\necho \"Level 1: the moon base\" >> notes.md\ngit commit -am \"Describe level 1\"\necho \"Boss: the space slug\" > boss.txt\ngit add boss.txt\ngit commit -m \"Add the first boss\"\ngit config user.name \"Sam\"\ngit config user.email \"sam@pocketlab.dev\"\necho \"Level 2: the asteroid belt\" >> notes.md\ngit commit -am \"Describe level 2\"\ngit log --oneline --author=Sam",
+      "output": [
+        "$ git log --oneline --author=Sam",
+        "7173f03 (HEAD -> main) Describe level 2"
+      ],
+      "caption": "Only Sam's commits"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"# Space Quest notes\" > notes.md\ngit add notes.md\ngit commit -m \"Start the game notes\"\necho \"Level 1: the moon base\" >> notes.md\ngit commit -am \"Describe level 1\"\necho \"Boss: the space slug\" > boss.txt\ngit add boss.txt\ngit commit -m \"Add the first boss\"\ngit config user.name \"Sam\"\ngit config user.email \"sam@pocketlab.dev\"\necho \"Level 2: the asteroid belt\" >> notes.md\ngit commit -am \"Describe level 2\"\ngit log --oneline -- boss.txt",
+      "output": [
+        "$ git log --oneline -- boss.txt",
+        "3d27ace Add the first boss"
+      ],
+      "caption": "Only commits that changed boss.txt"
+    },
+    {
+      "type": "points",
+      "items": [
+        "`--author=Sam` keeps only commits whose author name contains `Sam`.",
+        "`-- boss.txt` keeps only commits that changed that file. The `--` means: what follows is a file name."
+      ],
+      "title": "Two filters"
+    },
+    {
+      "type": "check",
+      "question": "You want every commit that changed `notes.md`. Which command?",
+      "options": [
+        "git log --author=notes.md",
+        "git log -n notes.md",
+        "git show notes.md",
+        "git log --oneline -- notes.md"
+      ],
+      "answer": 3,
+      "explain": "Put the file name after `--` to see only the commits that changed that file."
+    },
+    {
+      "type": "heading",
+      "value": "A First Look at --graph"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"# Space Quest notes\" > notes.md\ngit add notes.md\ngit commit -m \"Start the game notes\"\necho \"Level 1: the moon base\" >> notes.md\ngit commit -am \"Describe level 1\"\necho \"Boss: the space slug\" > boss.txt\ngit add boss.txt\ngit commit -m \"Add the first boss\"\ngit config user.name \"Sam\"\ngit config user.email \"sam@pocketlab.dev\"\necho \"Level 2: the asteroid belt\" >> notes.md\ngit commit -am \"Describe level 2\"\ngit log --oneline --graph",
+      "output": [
+        "$ git log --oneline --graph",
+        "* 7173f03 (HEAD -> main) Describe level 2",
+        "* 3d27ace Add the first boss",
+        "* 19d08a4 Describe level 1",
+        "* 9f118b8 Start the game notes"
+      ],
+      "caption": "History drawn as a line"
+    },
+    {
+      "type": "paragraph",
+      "value": "`--graph` draws each commit as a `*` on a line. Right now the line is straight, because this history has one path. In Module 5 you will make **branches**, and the graph will show them splitting and joining."
+    },
+    {
+      "type": "warning",
+      "value": "On a real computer, a long log opens in a scrolling view. Use the arrow keys to move and press `q` to quit. The practice terminal just prints everything.",
+      "title": "Stuck in the log?"
+    }
+  ],
+  "editorCode": "git init\necho \"# Space Quest notes\" > notes.md\ngit add notes.md\ngit commit -m \"Start the game notes\"\necho \"Level 1: the moon base\" >> notes.md\ngit commit -am \"Describe level 1\"\necho \"Boss: the space slug\" > boss.txt\ngit add boss.txt\ngit commit -m \"Add the first boss\"\ngit config user.name \"Sam\"\ngit config user.email \"sam@pocketlab.dev\"\necho \"Level 2: the asteroid belt\" >> notes.md\ngit commit -am \"Describe level 2\"\ngit log\ngit log --oneline\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Show the two newest commits in one line form. Then show, one line each, only the commits that changed `notes.md`.",
+      "starterCode": "git init\necho \"# Space Quest notes\" > notes.md\ngit add notes.md\ngit commit -m \"Start the game notes\"\necho \"Level 1: the moon base\" >> notes.md\ngit commit -am \"Describe level 1\"\necho \"Boss: the space slug\" > boss.txt\ngit add boss.txt\ngit commit -m \"Add the first boss\"\ngit config user.name \"Sam\"\ngit config user.email \"sam@pocketlab.dev\"\necho \"Level 2: the asteroid belt\" >> notes.md\ngit commit -am \"Describe level 2\"\n\n# TODO: show the 2 newest commits, one line each\n# TODO: show only the commits that changed notes.md, one line each\n"
+    },
+    {
+      "id": 2,
+      "question": "Who made which commit? Show only the commits by `Student`, one line each. How many are there?",
+      "starterCode": "git init\necho \"# Space Quest notes\" > notes.md\ngit add notes.md\ngit commit -m \"Start the game notes\"\necho \"Level 1: the moon base\" >> notes.md\ngit commit -am \"Describe level 1\"\necho \"Boss: the space slug\" > boss.txt\ngit add boss.txt\ngit commit -m \"Add the first boss\"\ngit config user.name \"Sam\"\ngit config user.email \"sam@pocketlab.dev\"\necho \"Level 2: the asteroid belt\" >> notes.md\ngit commit -am \"Describe level 2\"\n\n# TODO: show only Student's commits, one line each\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "In what order does `git log` list commits?",
+      "options": [
+        "Oldest first",
+        "Newest first",
+        "In alphabetical order"
+      ],
+      "answer": 1,
+      "explain": "The most recent commit is at the top, and the very first commit is at the bottom."
+    },
+    {
+      "question": "What does `git log -n 1` show?",
+      "options": [
+        "Only the first commit ever made",
+        "Only the newest commit",
+        "One file from each commit"
+      ],
+      "answer": 1,
+      "explain": "`-n 1` limits the log to one entry, and the log starts with the newest commit."
+    },
+    {
+      "question": "Which part of a log entry explains why the change was made?",
+      "options": [
+        "The message",
+        "The hash",
+        "The date"
+      ],
+      "answer": 0,
+      "explain": "The message is written by the person who committed, to say what changed and why."
+    },
+    {
+      "question": "What does `git log --oneline -- boss.txt` show?",
+      "options": [
+        "Commits that changed boss.txt, one line each",
+        "The contents of boss.txt",
+        "Commits made by someone called boss"
+      ],
+      "answer": 0,
+      "explain": "A file name after `--` filters the log to commits that changed that file."
+    }
+  ]
+}

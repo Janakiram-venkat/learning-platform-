@@ -1,0 +1,368 @@
+{
+  "lessonId": "git_commit_messages",
+  "title": "Writing Good Commit Messages",
+  "description": "Write messages your future self and your team can understand at a glance.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "Why Messages Matter"
+    },
+    {
+      "type": "paragraph",
+      "value": "A commit message is the only note that explains a snapshot. In a month you will not remember what you did. A good message tells you without opening a single file."
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "Unhelpful",
+          "tone": "bad",
+          "code": "4cea776 (HEAD -> main) more changes\n67846be asdf\nb188352 stuff",
+          "text": "Which commit added the chai recipe? You would have to open each one to find out."
+        },
+        {
+          "title": "Helpful",
+          "tone": "good",
+          "code": "6aa745c (HEAD -> main) Add chai recipe\n5bb1223 List pancake ingredients\n128fbff Add pancake recipe",
+          "text": "The same three snapshots. You can read the story of the project from the list."
+        }
+      ],
+      "title": "Two histories of the same work",
+      "caption": "Both are real `git log --oneline` output."
+    },
+    {
+      "type": "analogy",
+      "emoji": "🏷️",
+      "real": "Labels on boxes in the attic",
+      "concept": "Commit messages",
+      "text": "A box labelled `stuff` could hold anything. A box labelled `Winter coats` tells you what is inside before you open it. Label every commit like the second box."
+    },
+    {
+      "type": "check",
+      "question": "Which message best describes a commit that adds a soup recipe?",
+      "options": [
+        "`update`",
+        "`Add tomato soup recipe`",
+        "`asdf`",
+        "`changes`"
+      ],
+      "answer": 1,
+      "explain": "It says exactly what the snapshot does, so anyone can find it in the history."
+    },
+    {
+      "type": "heading",
+      "value": "The Rules"
+    },
+    {
+      "type": "points",
+      "items": [
+        {
+          "icon": "🗣️",
+          "text": "Use the imperative mood",
+          "sub": "write it like an order: `Add`, `Fix`, `Remove`, not `Added` or `Adding`"
+        },
+        {
+          "icon": "✂️",
+          "text": "Keep the subject short",
+          "sub": "about 50 characters or less, so it fits on one line in the history"
+        },
+        {
+          "icon": "🔠",
+          "text": "Start with a capital letter",
+          "sub": "and leave off the full stop at the end"
+        },
+        {
+          "icon": "1️⃣",
+          "text": "One idea per commit",
+          "sub": "if you need the word `and`, it might be two commits"
+        }
+      ],
+      "title": "Four habits of good messages"
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "Not quite",
+          "tone": "bad",
+          "code": "Added pancake recipe.\nfixing the typo\nAdd soup and fix title and change chai",
+          "text": "Past tense, no capital, and three jobs squeezed into one commit."
+        },
+        {
+          "title": "Good",
+          "tone": "good",
+          "code": "Add pancake recipe\nFix typo in README title\nAdd soup recipe",
+          "text": "Short, imperative, one idea each."
+        }
+      ],
+      "title": "Before and after"
+    },
+    {
+      "type": "paragraph",
+      "value": "A handy test: a good subject finishes the sentence \"If I apply this commit, it will...\". For example, it will **Add pancake recipe**."
+    },
+    {
+      "type": "check",
+      "question": "Which message uses the imperative mood?",
+      "options": [
+        "`Fixed the typo`",
+        "`Fix the typo`",
+        "`Fixing the typo`",
+        "`The typo is fixed`"
+      ],
+      "answer": 1,
+      "explain": "Imperative means written like an instruction. \"If I apply this commit, it will Fix the typo\" reads correctly."
+    },
+    {
+      "type": "heading",
+      "value": "One Idea per Commit"
+    },
+    {
+      "type": "paragraph",
+      "value": "You fixed a typo and wrote a new recipe. They are two different jobs, so stage and commit them separately. That is exactly what the staging area is for."
+    },
+    {
+      "type": "stepper",
+      "code": "git init\necho \"# Recipe Journl\" > README.md\ngit add README.md\ngit commit -m \"Add README\"\nsed -i 's/Journl/Journal/' README.md\necho \"# Soup\" > soup.md\ngit add README.md\ngit commit -m \"Fix typo in README title\"\ngit add soup.md\ngit commit -m \"Add soup recipe\"",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Make a repository.",
+          "out": [
+            "$ git init",
+            "Initialized empty Git repository in /home/student/project/.git/"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "Write a README, with a typo in the title.",
+          "out": [
+            "$ echo \"# Recipe Journl\" > README.md"
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Stage it.",
+          "out": [
+            "$ git add README.md"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "First commit.",
+          "vars": {
+            "commits": "1"
+          },
+          "out": [
+            "$ git commit -m \"Add README\"",
+            "[main (root-commit) 01c618c] Add README",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 README.md"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "`sed -i` swaps one word for another inside a file. Here it fixes the typo.",
+          "vars": {
+            "changed": "README.md"
+          },
+          "out": [
+            "$ sed -i 's/Journl/Journal/' README.md"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "Also start a new soup recipe.",
+          "vars": {
+            "changed": "README.md",
+            "untracked": "soup.md"
+          },
+          "out": [
+            "$ echo \"# Soup\" > soup.md"
+          ]
+        },
+        {
+          "line": 7,
+          "note": "Stage only the typo fix.",
+          "vars": {
+            "staged": "README.md",
+            "changed": null
+          },
+          "out": [
+            "$ git add README.md"
+          ]
+        },
+        {
+          "line": 8,
+          "note": "Commit it with a message about the typo, and nothing else.",
+          "vars": {
+            "staged": null,
+            "commits": "2"
+          },
+          "out": [
+            "$ git commit -m \"Fix typo in README title\"",
+            "[main db90109] Fix typo in README title",
+            " 1 file changed, 1 insertion(+), 1 deletion(-)"
+          ]
+        },
+        {
+          "line": 9,
+          "note": "Now stage the soup recipe.",
+          "vars": {
+            "staged": "soup.md",
+            "untracked": null
+          },
+          "out": [
+            "$ git add soup.md"
+          ]
+        },
+        {
+          "line": 10,
+          "note": "Commit it with its own message.",
+          "vars": {
+            "staged": null,
+            "commits": "3"
+          },
+          "out": [
+            "$ git commit -m \"Add soup recipe\"",
+            "[main 9c60e8b] Add soup recipe",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 soup.md"
+          ]
+        }
+      ],
+      "varsTitle": "Repository",
+      "title": "Two jobs, two commits",
+      "outro": "Small, focused commits are easy to understand, and in Module 4 you will see they are easy to undo too."
+    },
+    {
+      "type": "check",
+      "question": "You changed the colours of your website AND added a contact page. How many commits is best?",
+      "options": [
+        "One, with both changes",
+        "None until the site is finished",
+        "One per line you changed",
+        "Two, one for each job"
+      ],
+      "answer": 3,
+      "explain": "Two separate ideas make two commits, each with its own clear message."
+    },
+    {
+      "type": "heading",
+      "value": "Adding a Body"
+    },
+    {
+      "type": "paragraph",
+      "value": "Sometimes a short subject is not enough. Give `git commit` a second `-m` and Git adds it as the **body**: a longer explanation under the subject."
+    },
+    {
+      "type": "diagram",
+      "kind": "anatomy",
+      "parts": [
+        {
+          "code": "git commit",
+          "label": "commit"
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "-m \"Add chai recipe\"",
+          "label": "subject",
+          "note": "The short summary. This is what `--oneline` shows."
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "-m \"Gran's recipe, with extra ginger.\"",
+          "label": "body",
+          "note": "Extra detail: why, or anything worth remembering. Full sentences are fine here."
+        }
+      ],
+      "title": "Subject and body"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"# Chai\" > chai.md\ngit add chai.md\ngit commit -m \"Add chai recipe\" -m \"Gran's recipe, with extra ginger.\"\ngit log -n 1",
+      "output": [
+        "$ git commit -m \"Add chai recipe\" -m \"Gran's recipe, with extra ginger.\"",
+        "[main (root-commit) e514c8a] Add chai recipe",
+        " 1 file changed, 1 insertion(+)",
+        " create mode 100644 chai.md",
+        "$ git log -n 1",
+        "commit e514c8ac8174899fd7cdadd33406077cc6c619e3 (HEAD -> main)",
+        "Author: Student <student@pocketlab.dev>",
+        "Date:   Mon Oct 12 09:01:00 2026 +0000",
+        "",
+        "    Add chai recipe",
+        "",
+        "    Gran's recipe, with extra ginger."
+      ],
+      "caption": "The body appears under the subject in the full log"
+    },
+    {
+      "type": "paragraph",
+      "value": "Most commits only need a subject. Add a body when the reason for a change is not obvious from the change itself."
+    }
+  ],
+  "editorCode": "git init\necho \"# Recipe Journl\" > README.md\ngit add README.md\ngit commit -m \"Add README\"\nsed -i 's/Journl/Journal/' README.md\necho \"# Soup\" > soup.md\ngit add README.md\ngit commit -m \"Fix typo in README title\"\ngit add soup.md\ngit commit -m \"Add soup recipe\"\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Rewrite these three messages so they follow the rules, then run the script.",
+      "starterCode": "git init\necho \"# Garden\" > plants.md\ngit add plants.md\n# TODO: improve this message\ngit commit -m \"stuff\"\necho \"Tomatoes\" >> plants.md\ngit add plants.md\n# TODO: improve this message\ngit commit -m \"added tomatoes.\"\necho \"Water on Mondays\" > watering.md\ngit add watering.md\n# TODO: improve this message\ngit commit -m \"changes\"\ngit log --oneline\n"
+    },
+    {
+      "id": 2,
+      "question": "Make a commit with a subject AND a body, then check it with `git log -n 1`.",
+      "starterCode": "git init\necho \"# Club rules\" > rules.md\ngit add rules.md\n# TODO: commit with two -m options: a short subject, then a body sentence\n# TODO: show the latest commit with git log -n 1\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Which is the best commit message?",
+      "options": [
+        "`Fix crash when the menu is empty`",
+        "`Fixed bug.`",
+        "`bug`"
+      ],
+      "answer": 0,
+      "explain": "It is imperative, specific and short, with a capital letter and no full stop."
+    },
+    {
+      "question": "How do you add a body to a commit message with `-m`?",
+      "options": [
+        "Write the body in capital letters",
+        "Use `-b` for body",
+        "Use a second `-m` with the body text"
+      ],
+      "answer": 2,
+      "explain": "The first `-m` is the subject. A second `-m` becomes the body."
+    },
+    {
+      "question": "Why keep each commit to one idea?",
+      "options": [
+        "Git can only store one file per commit",
+        "It makes Git faster",
+        "Each change is easier to understand, find and undo"
+      ],
+      "answer": 2,
+      "explain": "Focused commits tell a clear story, and you can undo one job without undoing another."
+    },
+    {
+      "question": "About how long should a commit subject be?",
+      "options": [
+        "Around 50 characters or less",
+        "A whole paragraph",
+        "Exactly one word"
+      ],
+      "answer": 0,
+      "explain": "A short subject fits on one line in `git log --oneline`. Extra detail goes in the body."
+    }
+  ]
+}

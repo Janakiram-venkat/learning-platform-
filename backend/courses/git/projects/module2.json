@@ -1,0 +1,85 @@
+{
+  "moduleId": 2,
+  "title": "Recipe Journal",
+  "emoji": "📒",
+  "brief": "Your first real project with a history. Build a small recipe journal one snapshot at a time, with clear commit messages, and finish with every change safely saved.",
+  "problem": {
+    "goal": "Write a script that creates a recipe-journal repository, commits a README and two recipes, commits an edit with `git commit -am`, and ends with a clean working tree.",
+    "example": {
+      "typed": [
+        "git add README.md",
+        "git commit -m \"Add README\"",
+        "git commit -am \"...\"",
+        "git status",
+        "git log --oneline"
+      ],
+      "output": [
+        "[main (root-commit) ...] Add README",
+        " create mode 100644 pancakes.md",
+        "nothing to commit, working tree clean"
+      ]
+    },
+    "rules": [
+      "The folder must be called exactly `recipe-journal`, inside the folder the terminal starts in.",
+      "Make at least three commits, each with a short, imperative message (like `Add chai recipe`).",
+      "`README.md`, `pancakes.md` and `chai.md` must all be committed. Use `git add` for new files.",
+      "Commit at least one edit to an already-committed recipe using `git commit -am`.",
+      "Finish with `git status` and then `git log --oneline`, so the checker can see a clean tree and your history."
+    ]
+  },
+  "steps": [
+    "Make the folder, `cd` into it, and run `git init`.",
+    "Write `README.md` with `echo`, stage it with `git add`, and commit it.",
+    "Write the two recipe files, stage them, and commit them with clear messages.",
+    "Append a line to one recipe with `>>`, then save it with `git commit -am`.",
+    "Run `git status` (it should say the tree is clean), then `git log --oneline`, and press Check Project."
+  ],
+  "starterCode": "# 📒 Project: Recipe Journal\n# Write one command per line. Press Run to run them all from the top.\n\n# TODO 1: make a folder called recipe-journal, go into it, and make it a repository\n\n\n# TODO 2: write README.md whose first line is:  # Recipe Journal\n#         stage it, and make your first commit with a clear message\n\n\n# TODO 3: write pancakes.md and chai.md (a title line and an ingredients line each)\n#         commit them, with one idea per commit or one commit for both\n\n\n# TODO 4: add a line to a recipe you already committed,\n#         then commit it with the git commit -am shortcut\n\n\n# TODO 5: check your work: git status, then git log --oneline\n\n",
+  "hints": [
+    "Run your script after every TODO. Read each commit's output: the first one should say `(root-commit)`.",
+    "Every new file needs `git add` before its first commit. In the lesson, `git add diary.md` came before `git commit -m \"Start the diary\"`.",
+    "If Git says `no changes added to commit`, you changed or created a file but did not stage it.",
+    "`git commit -am` only works for files Git already tracks. Edit a recipe you committed earlier, for example `echo \"Serve with honey\" >> toast.md` for a toast recipe.",
+    "If `git status` still lists a file at the end, stage it and commit it before running `git status` again."
+  ],
+  "tests": [
+    {
+      "name": "recipe-journal is a repository",
+      "input": [],
+      "expect": [
+        "Initialized empty Git repository in /home/student/project/recipe-journal/.git/"
+      ]
+    },
+    {
+      "name": "The first commit saves README.md",
+      "input": [],
+      "expect": [
+        "(root-commit)",
+        "create mode 100644 README.md"
+      ]
+    },
+    {
+      "name": "Both recipes are committed",
+      "input": [],
+      "expect": [
+        "create mode 100644 pancakes.md",
+        "create mode 100644 chai.md"
+      ]
+    },
+    {
+      "name": "The working tree ends clean",
+      "input": [],
+      "expect": [
+        "nothing to commit, working tree clean"
+      ]
+    },
+    {
+      "name": "The history is shown",
+      "input": [],
+      "expect": [
+        "(HEAD -> main)"
+      ]
+    }
+  ],
+  "successMessage": "Your recipe journal has a real history! 📒 You staged files on purpose, wrote clear messages and finished with a clean working tree. Next module, you explore that history: what changed, when, and by whom."
+}

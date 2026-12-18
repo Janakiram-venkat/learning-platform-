@@ -1,0 +1,380 @@
+{
+  "lessonId": "git_add",
+  "title": "Staging with git add",
+  "description": "Choose which changes go into your next snapshot: one file, several files, or everything.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "Staging One File"
+    },
+    {
+      "type": "paragraph",
+      "value": "`git add` puts a change into the staging area. You name the file you want to stage after the command."
+    },
+    {
+      "type": "diagram",
+      "kind": "anatomy",
+      "parts": [
+        {
+          "code": "git add",
+          "label": "stage",
+          "note": "Copy the file's current content into the staging area."
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "pancakes.md",
+          "label": "which file",
+          "note": "The path of the file, from the folder you are in."
+        }
+      ],
+      "title": "The parts of git add"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"# Pancakes\" > pancakes.md\ngit add pancakes.md\ngit status",
+      "output": [
+        "$ git init",
+        "Initialized empty Git repository in /home/student/project/.git/",
+        "$ echo \"# Pancakes\" > pancakes.md",
+        "$ git add pancakes.md",
+        "$ git status",
+        "On branch main",
+        "",
+        "No commits yet",
+        "",
+        "Changes to be committed:",
+        "  (use \"git rm --cached <file>...\" to unstage)",
+        "\tnew file:   pancakes.md"
+      ],
+      "caption": "Stage a new file, then check"
+    },
+    {
+      "type": "paragraph",
+      "value": "`git add` prints nothing when it works. That is normal for many terminal commands: silence means success. Run `git status` to see the result."
+    },
+    {
+      "type": "check",
+      "question": "You run `git add notes.txt` and nothing is printed. What happened?",
+      "options": [
+        "It failed silently",
+        "The file was committed",
+        "The file was staged",
+        "The file was deleted"
+      ],
+      "answer": 2,
+      "explain": "Silence means success. `git status` will now list `notes.txt` under **Changes to be committed**."
+    },
+    {
+      "type": "heading",
+      "value": "Several Files at Once"
+    },
+    {
+      "type": "paragraph",
+      "value": "You can name several files in one `git add`, separated by spaces. Only the files you name are staged."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"# Pancakes\" > pancakes.md\necho \"# Chai\" > chai.md\necho \"# Toast\" > toast.md\ngit add pancakes.md chai.md\ngit status",
+      "output": [
+        "$ git add pancakes.md chai.md",
+        "$ git status",
+        "On branch main",
+        "",
+        "No commits yet",
+        "",
+        "Changes to be committed:",
+        "  (use \"git rm --cached <file>...\" to unstage)",
+        "\tnew file:   chai.md",
+        "\tnew file:   pancakes.md",
+        "",
+        "Untracked files:",
+        "  (use \"git add <file>...\" to include in what will be committed)",
+        "\ttoast.md"
+      ],
+      "caption": "Stage two files out of three"
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "Name the files",
+          "tone": "neutral",
+          "code": "git add pancakes.md chai.md",
+          "text": "Stages exactly those files. Good when you only want some of your changes."
+        },
+        {
+          "title": "Stage everything",
+          "tone": "neutral",
+          "code": "git add .",
+          "text": "The dot means **this folder**. Stages every change in it and in every folder inside it."
+        }
+      ],
+      "title": "Two ways to stage"
+    },
+    {
+      "type": "check",
+      "question": "Three files are untracked. You run `git add pancakes.md chai.md`. How many are still untracked?",
+      "options": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "answer": 1,
+      "explain": "Only the two named files are staged. The third file stays untracked until you add it too."
+    },
+    {
+      "type": "heading",
+      "value": "git add . (Everything)"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"# Pancakes\" > pancakes.md\necho \"# Chai\" > chai.md\nmkdir desserts\necho \"# Brownies\" > desserts/brownies.md\ngit add .\ngit status",
+      "output": [
+        "$ git add .",
+        "$ git status",
+        "On branch main",
+        "",
+        "No commits yet",
+        "",
+        "Changes to be committed:",
+        "  (use \"git rm --cached <file>...\" to unstage)",
+        "\tnew file:   chai.md",
+        "\tnew file:   desserts/brownies.md",
+        "\tnew file:   pancakes.md"
+      ],
+      "caption": "One dot stages files in folders too"
+    },
+    {
+      "type": "points",
+      "items": [
+        "`git add .` is the command you will type most. It stages new files, changed files and whole folders.",
+        "It only looks in the folder you are in and the folders inside it.",
+        "It is quick, but it also grabs things you did not mean to save. Always check with `git status` before you commit."
+      ]
+    },
+    {
+      "type": "warning",
+      "value": "`git add .` happily stages a half-finished file or a secret password file if it is in the folder. Look at `git status` first. In Module 3 you will learn to make Git ignore some files for good.",
+      "title": "Look before you commit"
+    },
+    {
+      "type": "heading",
+      "value": "Staging Only Some Changes"
+    },
+    {
+      "type": "paragraph",
+      "value": "This is where staging pays off. Below, two recipes change, but only one change is finished. You stage just that one and commit it on its own."
+    },
+    {
+      "type": "stepper",
+      "code": "git init\necho \"# Pancakes\" > pancakes.md\necho \"# Chai\" > chai.md\ngit add .\ngit commit -m \"Add pancake and chai recipes\"\necho \"Flour, milk, eggs\" >> pancakes.md\necho \"Tea, milk, spices\" >> chai.md\ngit add pancakes.md\ngit status\ngit commit -m \"List pancake ingredients\"\ngit status",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Make a repository.",
+          "vars": {
+            "staged": null,
+            "commits": "0"
+          },
+          "out": [
+            "$ git init",
+            "Initialized empty Git repository in /home/student/project/.git/"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "Write the pancake recipe.",
+          "out": [
+            "$ echo \"# Pancakes\" > pancakes.md"
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Write the chai recipe.",
+          "out": [
+            "$ echo \"# Chai\" > chai.md"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "Stage both new files.",
+          "vars": {
+            "staged": "pancakes.md, chai.md"
+          },
+          "out": [
+            "$ git add ."
+          ]
+        },
+        {
+          "line": 5,
+          "note": "Save them as the first commit. You will study this output next lesson.",
+          "vars": {
+            "staged": "nothing",
+            "commits": "1"
+          },
+          "out": [
+            "$ git commit -m \"Add pancake and chai recipes\"",
+            "[main (root-commit) 763d536] Add pancake and chai recipes",
+            " 2 files changed, 2 insertions(+)",
+            " create mode 100644 chai.md",
+            " create mode 100644 pancakes.md"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "Add the pancake ingredients. This change is finished.",
+          "vars": {
+            "changed": "pancakes.md"
+          },
+          "out": [
+            "$ echo \"Flour, milk, eggs\" >> pancakes.md"
+          ]
+        },
+        {
+          "line": 7,
+          "note": "Start on the chai ingredients. Not finished yet.",
+          "vars": {
+            "changed": "pancakes.md, chai.md"
+          },
+          "out": [
+            "$ echo \"Tea, milk, spices\" >> chai.md"
+          ]
+        },
+        {
+          "line": 8,
+          "note": "Stage only `pancakes.md`.",
+          "vars": {
+            "staged": "pancakes.md",
+            "changed": "chai.md"
+          },
+          "out": [
+            "$ git add pancakes.md"
+          ]
+        },
+        {
+          "line": 9,
+          "note": "The status splits in two: pancakes is staged, chai is changed but **not staged**.",
+          "out": [
+            "$ git status",
+            "On branch main",
+            "",
+            "Changes to be committed:",
+            "  (use \"git restore --staged <file>...\" to unstage)",
+            "\tmodified:   pancakes.md",
+            "",
+            "Changes not staged for commit:",
+            "  (use \"git add <file>...\" to update what will be committed)",
+            "  (use \"git restore <file>...\" to discard changes in working directory)",
+            "\tmodified:   chai.md"
+          ]
+        },
+        {
+          "line": 10,
+          "note": "The commit takes only what is in the staging area: the pancake change.",
+          "vars": {
+            "staged": "nothing",
+            "commits": "2"
+          },
+          "out": [
+            "$ git commit -m \"List pancake ingredients\"",
+            "[main d3c331e] List pancake ingredients",
+            " 1 file changed, 1 insertion(+)"
+          ]
+        },
+        {
+          "line": 11,
+          "note": "The chai change is still waiting in the working directory, untouched.",
+          "out": [
+            "$ git status",
+            "On branch main",
+            "",
+            "Changes not staged for commit:",
+            "  (use \"git add <file>...\" to update what will be committed)",
+            "  (use \"git restore <file>...\" to discard changes in working directory)",
+            "\tmodified:   chai.md",
+            "",
+            "no changes added to commit (use \"git add\" and/or \"git commit -a\")"
+          ]
+        }
+      ],
+      "varsTitle": "Repository",
+      "title": "Commit one change, keep the other",
+      "outro": "A commit only ever contains what is in the staging area. Anything you did not add waits for a later commit."
+    },
+    {
+      "type": "check",
+      "question": "After line 10, where is the chai change?",
+      "options": [
+        "In the second commit",
+        "Deleted by the commit",
+        "Still in the working directory, not staged",
+        "In the staging area"
+      ],
+      "answer": 2,
+      "explain": "Only `pancakes.md` was staged, so only it went into the commit. The chai change is still in your working directory."
+    }
+  ],
+  "editorCode": "git init\necho \"# Pancakes\" > pancakes.md\necho \"# Chai\" > chai.md\ngit add .\ngit commit -m \"Add pancake and chai recipes\"\necho \"Flour, milk, eggs\" >> pancakes.md\necho \"Tea, milk, spices\" >> chai.md\ngit add pancakes.md\ngit status\ngit commit -m \"List pancake ingredients\"\ngit status\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Create three recipe files: `soup.md`, `salad.md` and `bread.md`. Stage only `soup.md` and `bread.md` in ONE command, then check with `git status`.",
+      "starterCode": "git init\n# TODO: create soup.md, salad.md and bread.md (one echo each)\n# TODO: stage soup.md and bread.md with one git add\n# TODO: run git status\n"
+    },
+    {
+      "id": 2,
+      "question": "This script stages everything, but you only wanted the chores list. Change ONE line so `games.txt` stays unstaged.",
+      "starterCode": "git init\necho \"Tidy room\" > chores.txt\necho \"Chess, Minecraft\" > games.txt\ngit add .\ngit status\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What does `git add .` stage?",
+      "options": [
+        "Every change in this folder and the folders inside it",
+        "Only files whose names start with a dot",
+        "Only the most recent file"
+      ],
+      "answer": 0,
+      "explain": "The dot means the current folder. Git stages every new or changed file in it, including files in sub-folders."
+    },
+    {
+      "question": "`git add` printed nothing. How do you check that it worked?",
+      "options": [
+        "Run `git status`",
+        "Run `git add` again",
+        "Restart the terminal"
+      ],
+      "answer": 0,
+      "explain": "`git status` shows what is staged, under **Changes to be committed**."
+    },
+    {
+      "question": "You changed `a.txt` and `b.txt` but only want to commit `a.txt`. What do you run before committing?",
+      "options": [
+        "`git add .`",
+        "`git add a.txt`",
+        "`git add b.txt`"
+      ],
+      "answer": 1,
+      "explain": "Stage only the change you want. `b.txt` stays in the working directory for a later commit."
+    },
+    {
+      "question": "Why check `git status` before committing after `git add .`?",
+      "options": [
+        "`git commit` needs it to run",
+        "`git add .` may have staged files you did not mean to save",
+        "It makes the commit smaller"
+      ],
+      "answer": 1,
+      "explain": "`git add .` grabs every change in the folder. A quick look at the status catches anything you did not intend."
+    }
+  ]
+}

@@ -1,0 +1,382 @@
+{
+  "lessonId": "git_reflog",
+  "title": "Rescue with the Reflog",
+  "description": "Git secretly records everywhere HEAD has been. Use that record to get back commits you thought were lost.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "Git's Diary of HEAD"
+    },
+    {
+      "type": "paragraph",
+      "value": "Every time HEAD moves (a commit, an amend, a reset, a revert), Git writes a line in a private log called the **reflog**, short for reference log. `git reflog` prints it, newest first."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"Day 1: sunny\" > diary.txt\ngit add diary.txt\ngit commit -m \"Add day 1\"\necho \"Day 2: rainy\" >> diary.txt\ngit commit -am \"Add day 2\"\ngit commit --amend -m \"Add day 2 (rain)\"\ngit reset --soft HEAD~1\ngit reflog",
+      "output": [
+        "$ git reflog",
+        "de7be45 (HEAD -> main) HEAD@{0}: reset: moving to HEAD~1",
+        "fe87b0f HEAD@{1}: commit (amend): Add day 2 (rain)",
+        "8d6d3f3 HEAD@{2}: commit: Add day 2",
+        "de7be45 HEAD@{3}: commit (initial): Add day 1"
+      ],
+      "caption": "Every move is recorded, even the amend and the reset"
+    },
+    {
+      "type": "diagram",
+      "kind": "anatomy",
+      "parts": [
+        {
+          "code": "fe87b0f",
+          "label": "the commit",
+          "note": "Where HEAD pointed at that moment."
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "HEAD@{1}:",
+          "label": "how long ago",
+          "note": "HEAD one move ago. `HEAD@{0}` is now, `HEAD@{2}` is two moves ago."
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "commit (amend): Add day 2 (rain)",
+          "label": "what happened",
+          "note": "The action and its message."
+        }
+      ],
+      "title": "Reading one reflog line"
+    },
+    {
+      "type": "check",
+      "question": "What does `HEAD@{2}` mean?",
+      "options": [
+        "The second commit ever",
+        "Where HEAD was two moves ago",
+        "Two commits after HEAD",
+        "The second file"
+      ],
+      "answer": 1,
+      "explain": "`HEAD@{n}` counts moves in the reflog, newest first. `HEAD@{2}` is where HEAD was two moves ago."
+    },
+    {
+      "type": "heading",
+      "value": "Rescue a Lost Commit"
+    },
+    {
+      "type": "paragraph",
+      "value": "`git log` only shows commits you can reach from HEAD. After `reset --hard`, the rewound commits vanish from it. But the reflog still knows their hashes, so you can reset straight back."
+    },
+    {
+      "type": "stepper",
+      "code": "git init\necho \"Recipe: soup\" > cookbook.txt\ngit add cookbook.txt\ngit commit -m \"Add soup\"\necho \"Recipe: curry\" >> cookbook.txt\ngit commit -am \"Add curry\"\necho \"Recipe: cake\" >> cookbook.txt\ngit commit -am \"Add cake\"\ngit reset --hard HEAD~2\ngit log --oneline\ngit reflog\ngit reset --hard HEAD@{1}\ngit log --oneline\ncat cookbook.txt",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Set up a repository.",
+          "out": [
+            "$ git init",
+            "Initialized empty Git repository in /home/student/project/.git/"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "Write the first recipe.",
+          "out": [
+            "$ echo \"Recipe: soup\" > cookbook.txt"
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Stage it.",
+          "out": [
+            "$ git add cookbook.txt"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "Commit: soup.",
+          "out": [
+            "$ git commit -m \"Add soup\"",
+            "[main (root-commit) 713c363] Add soup",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 cookbook.txt"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "Add a second recipe.",
+          "out": [
+            "$ echo \"Recipe: curry\" >> cookbook.txt"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "Commit: curry.",
+          "out": [
+            "$ git commit -am \"Add curry\"",
+            "[main 8d215ae] Add curry",
+            " 1 file changed, 1 insertion(+)"
+          ]
+        },
+        {
+          "line": 7,
+          "note": "Add a third recipe.",
+          "out": [
+            "$ echo \"Recipe: cake\" >> cookbook.txt"
+          ]
+        },
+        {
+          "line": 8,
+          "note": "Commit: cake.",
+          "vars": {
+            "commits in log": "3"
+          },
+          "out": [
+            "$ git commit -am \"Add cake\"",
+            "[main b8e4803] Add cake",
+            " 1 file changed, 1 insertion(+)"
+          ]
+        },
+        {
+          "line": 9,
+          "note": "Oops: `--hard` two commits back. Curry and cake are gone from the files.",
+          "vars": {
+            "commits in log": "1"
+          },
+          "out": [
+            "$ git reset --hard HEAD~2",
+            "HEAD is now at 713c363 Add soup"
+          ]
+        },
+        {
+          "line": 10,
+          "note": "`git log` only shows the soup commit now.",
+          "out": [
+            "$ git log --oneline",
+            "713c363 (HEAD -> main) Add soup"
+          ]
+        },
+        {
+          "line": 11,
+          "note": "The reflog still remembers. `HEAD@{1}` is where HEAD was just before the reset: the cake commit.",
+          "out": [
+            "$ git reflog",
+            "713c363 (HEAD -> main) HEAD@{0}: reset: moving to HEAD~2",
+            "b8e4803 HEAD@{1}: commit: Add cake",
+            "8d215ae HEAD@{2}: commit: Add curry",
+            "713c363 HEAD@{3}: commit (initial): Add soup"
+          ]
+        },
+        {
+          "line": 12,
+          "note": "Reset hard to `HEAD@{1}` to jump back there.",
+          "vars": {
+            "commits in log": "3"
+          },
+          "out": [
+            "$ git reset --hard HEAD@{1}",
+            "HEAD is now at b8e4803 Add cake"
+          ]
+        },
+        {
+          "line": 13,
+          "note": "All three commits are back.",
+          "out": [
+            "$ git log --oneline",
+            "b8e4803 (HEAD -> main) Add cake",
+            "8d215ae Add curry",
+            "713c363 Add soup"
+          ]
+        },
+        {
+          "line": 14,
+          "note": "And so are all three recipes.",
+          "out": [
+            "$ cat cookbook.txt",
+            "Recipe: soup",
+            "Recipe: curry",
+            "Recipe: cake"
+          ]
+        }
+      ],
+      "varsTitle": "Repository",
+      "title": "Undo a bad reset --hard",
+      "outro": "You can also use the hash from the reflog instead: `git reset --hard <hash>` works the same way."
+    },
+    {
+      "type": "check",
+      "question": "You just ran a bad `git reset --hard`. Which command takes you back to where you were right before it?",
+      "options": [
+        "git reset --hard HEAD~1",
+        "git restore .",
+        "git revert HEAD",
+        "git reset --hard HEAD@{1}"
+      ],
+      "answer": 3,
+      "explain": "`HEAD@{1}` is where HEAD was one move ago, which is just before the reset. `HEAD~1` would go one more commit back instead."
+    },
+    {
+      "type": "heading",
+      "value": "What the Reflog Cannot Save"
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "Can rescue",
+          "tone": "good",
+          "code": "commits lost by\nreset --hard\ncommit --amend",
+          "text": "Anything that was **committed** at some point."
+        },
+        {
+          "title": "Cannot rescue",
+          "tone": "bad",
+          "code": "edits thrown away by\ngit restore\nreset --hard",
+          "text": "Changes that were **never committed**."
+        }
+      ],
+      "title": "The reflog only knows commits"
+    },
+    {
+      "type": "points",
+      "items": [
+        "The reflog lives only on **your** computer. It is not shared with anyone.",
+        "Old entries are cleaned up eventually (after about 90 days), so rescue soon.",
+        "The lesson: commit often. A committed mistake can always be fixed."
+      ]
+    },
+    {
+      "type": "check",
+      "question": "You discarded edits with `git restore` before ever committing them. Can the reflog bring them back?",
+      "options": [
+        "No, they were never committed",
+        "Yes, with HEAD@{1}",
+        "Yes, with git reflog --restore",
+        "Only on GitHub"
+      ],
+      "answer": 0,
+      "explain": "The reflog records where HEAD has been, and HEAD only ever points at commits. Uncommitted edits never get an entry."
+    },
+    {
+      "type": "heading",
+      "value": "Which Undo Do I Need?"
+    },
+    {
+      "type": "paragraph",
+      "value": "You now have a full toolbox. Pick the tool by asking where the mistake is:"
+    },
+    {
+      "type": "diagram",
+      "kind": "flow",
+      "steps": [
+        {
+          "icon": "✏️",
+          "label": "Bad edit, not staged",
+          "detail": "git restore <file>"
+        },
+        {
+          "icon": "🗂️",
+          "label": "Staged by mistake",
+          "detail": "git restore --staged <file>"
+        },
+        {
+          "icon": "🩹",
+          "label": "Last commit wrong, not shared",
+          "detail": "git commit --amend"
+        },
+        {
+          "icon": "↩️",
+          "label": "Commit wrong, already shared",
+          "detail": "git revert <commit>"
+        },
+        {
+          "icon": "⏪",
+          "label": "Throw away recent commits, not shared",
+          "detail": "git reset (--soft, --mixed or --hard)"
+        },
+        {
+          "icon": "🛟",
+          "label": "Lost a commit",
+          "detail": "git reflog, then git reset --hard HEAD@{n}"
+        }
+      ],
+      "title": "Undo decision guide",
+      "caption": "Commands near the top touch only your working files. Further down, they change history."
+    },
+    {
+      "type": "check",
+      "question": "You committed a broken page yesterday and your team already has it. Which tool fits?",
+      "options": [
+        "git commit --amend",
+        "git reset --hard HEAD~1",
+        "git revert",
+        "git restore"
+      ],
+      "answer": 2,
+      "explain": "Shared commit: never rewrite it. Revert adds an undo commit that everyone can take."
+    }
+  ],
+  "editorCode": "git init\necho \"Recipe: soup\" > cookbook.txt\ngit add cookbook.txt\ngit commit -m \"Add soup\"\necho \"Recipe: curry\" >> cookbook.txt\ngit commit -am \"Add curry\"\necho \"Recipe: cake\" >> cookbook.txt\ngit commit -am \"Add cake\"\ngit reset --hard HEAD~2\ngit log --oneline\ngit reflog\ngit reset --hard HEAD@{1}\ngit log --oneline\ncat cookbook.txt\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "A bad `reset --hard` lost the last commit. Use the reflog to find it and bring it back, then show the log.",
+      "starterCode": "git init\necho \"Song 1\" > playlist.txt\ngit add playlist.txt\ngit commit -m \"Add song 1\"\necho \"Song 2\" >> playlist.txt\ngit commit -am \"Add song 2\"\ngit reset --hard HEAD~1\n# TODO: look at the reflog\n# TODO: reset back to where HEAD was before the bad reset\n# TODO: show the history\n"
+    },
+    {
+      "id": 2,
+      "question": "Make two commits, amend the second, then run `git reflog`. Find the line that says `commit (amend)`. Which `HEAD@{n}` holds the commit from before the amend?",
+      "starterCode": "git init\n# TODO: make a first commit\n# TODO: make a second commit\n# TODO: amend the second commit with a new message\n# TODO: show the reflog\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What does `git reflog` show?",
+      "options": [
+        "Only the commits on GitHub",
+        "The files you changed today",
+        "Every place HEAD has pointed, newest first"
+      ],
+      "answer": 2,
+      "explain": "The reflog is Git's record of every move of HEAD: commits, amends, resets and more."
+    },
+    {
+      "question": "After a bad `git reset --hard HEAD~3`, which command undoes the reset?",
+      "options": [
+        "git reset --hard HEAD@{1}",
+        "git reset --hard HEAD~3",
+        "git restore --staged ."
+      ],
+      "answer": 0,
+      "explain": "`HEAD@{1}` is where HEAD was right before the reset, so resetting to it brings the three commits back."
+    },
+    {
+      "question": "Which of these can the reflog NOT rescue?",
+      "options": [
+        "Edits that were never committed",
+        "A commit lost with reset --hard",
+        "The commit replaced by an amend"
+      ],
+      "answer": 0,
+      "explain": "The reflog only records commits. Work that was never committed has no entry."
+    },
+    {
+      "question": "A mistake is in the last commit, which nobody else has yet. Which tool fits best?",
+      "options": [
+        "git reflog",
+        "git commit --amend",
+        "git restore --staged"
+      ],
+      "answer": 1,
+      "explain": "Amend is the quick fix for your own fresh last commit. Use revert instead if the commit is already shared."
+    }
+  ]
+}

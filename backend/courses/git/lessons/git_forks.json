@@ -1,0 +1,385 @@
+{
+  "lessonId": "git_forks",
+  "title": "Forks and Open Source",
+  "description": "Contribute to a project you do not own: fork it, change your copy, and send a pull request back.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "Open Source"
+    },
+    {
+      "type": "paragraph",
+      "value": "**Open source** projects share their code publicly, and anyone may suggest improvements. Much of the software you use, including Git itself, is built this way by people all over the world."
+    },
+    {
+      "type": "paragraph",
+      "value": "Pocket Lab's pretend GitHub has an open source project: `pocketlab/open-cookbook`. Try to add a recipe to it directly:"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "gh repo clone pocketlab/open-cookbook\ncd open-cookbook\necho \"# Fruit Salad\" > recipes/fruit-salad.md\ngit add recipes/fruit-salad.md\ngit commit -m \"Add a fruit salad recipe\"\ngit push",
+      "output": [
+        "$ git push",
+        "remote: Permission to pocketlab/open-cookbook.git denied to student.",
+        "fatal: unable to access 'https://github.com/pocketlab/open-cookbook.git/': The requested URL returned error: 403"
+      ],
+      "caption": "Push to someone else's repo"
+    },
+    {
+      "type": "paragraph",
+      "value": "**403** means forbidden. Cloning is allowed, but only the project's **maintainers** (the people who run it) may push. Imagine if any stranger could change any project!"
+    },
+    {
+      "type": "check",
+      "question": "Why is the push to `pocketlab/open-cookbook` refused?",
+      "options": [
+        "The recipe has a typo",
+        "Recipes are not allowed",
+        "You are not one of the people allowed to push to that repo",
+        "You forgot `git add`"
+      ],
+      "answer": 2,
+      "explain": "Anyone can read and clone a public repo, but only its maintainers and collaborators can push to it."
+    },
+    {
+      "type": "heading",
+      "value": "Forks"
+    },
+    {
+      "type": "paragraph",
+      "value": "A **fork** is your own copy of someone else's repository, on GitHub, under your account. You can push to your fork as much as you like, then ask the original project to pull your changes in."
+    },
+    {
+      "type": "diagram",
+      "kind": "flow",
+      "steps": [
+        {
+          "icon": "🏛️",
+          "label": "Original",
+          "detail": "`pocketlab/open-cookbook`"
+        },
+        {
+          "icon": "🍴",
+          "label": "Fork",
+          "detail": "`student/open-cookbook`, your copy on GitHub"
+        },
+        {
+          "icon": "💻",
+          "label": "Clone",
+          "detail": "your fork, onto your computer"
+        },
+        {
+          "icon": "⬆️",
+          "label": "Push",
+          "detail": "your branch to your fork"
+        },
+        {
+          "icon": "📬",
+          "label": "Pull request",
+          "detail": "from your fork back to the original"
+        }
+      ],
+      "title": "How contributing works"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "gh repo fork pocketlab/open-cookbook --clone\ncd open-cookbook\ngit remote -v",
+      "output": [
+        "$ gh repo fork pocketlab/open-cookbook --clone",
+        "✓ Created fork student/open-cookbook",
+        "Cloning into 'open-cookbook'...",
+        "✓ Cloned fork",
+        "! Repository pocketlab/open-cookbook set as the default repository. To learn more or change this selection, see: gh repo set-default",
+        "$ cd open-cookbook",
+        "$ git remote -v",
+        "origin\thttps://github.com/student/open-cookbook.git (fetch)",
+        "origin\thttps://github.com/student/open-cookbook.git (push)",
+        "upstream\thttps://github.com/pocketlab/open-cookbook.git (fetch)",
+        "upstream\thttps://github.com/pocketlab/open-cookbook.git (push)"
+      ],
+      "caption": "Fork and clone in one step"
+    },
+    {
+      "type": "points",
+      "items": [
+        "**`origin`** is your fork. You push here.",
+        "**`upstream`** is the original project. You fetch its new commits from here, but you cannot push to it.",
+        "`gh repo fork --clone` sets up both remotes for you."
+      ],
+      "title": "Two remotes"
+    },
+    {
+      "type": "heading",
+      "value": "Contributing"
+    },
+    {
+      "type": "paragraph",
+      "value": "The cookbook has an open issue, #3: \"Add a vegan recipe\". Here is the full contribution, from fork to merged PR. Read `CONTRIBUTING.md` first on real projects: it says how the maintainers like PRs to look."
+    },
+    {
+      "type": "stepper",
+      "code": "gh repo fork pocketlab/open-cookbook --clone\ncd open-cookbook\ngh issue view 3\ngit switch -c add-vegan-chili\nprintf \"# Vegan Chili\\nBeans, tomatoes, peppers and spices.\\n\" > recipes/vegan-chili.md\ngit add recipes/vegan-chili.md\ngit commit -m \"Add a vegan chili recipe\"\ngit push -u origin add-vegan-chili\ngh pr create --title \"Add a vegan chili recipe\" --body \"A hearty vegan recipe. Fixes #3\"\nteammate merge 4\ngh issue list",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Fork the project to your account and clone your fork.",
+          "vars": {
+            "origin": "student/open-cookbook",
+            "upstream": "pocketlab/open-cookbook"
+          },
+          "out": [
+            "$ gh repo fork pocketlab/open-cookbook --clone",
+            "✓ Created fork student/open-cookbook",
+            "Cloning into 'open-cookbook'...",
+            "✓ Cloned fork",
+            "! Repository pocketlab/open-cookbook set as the default repository. To learn more or change this selection, see: gh repo set-default"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "Go into the clone.",
+          "out": [
+            "$ cd open-cookbook"
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Read the issue you are going to fix.",
+          "out": [
+            "$ gh issue view 3",
+            "Add a vegan recipe #3",
+            "Open • pocketlab opened this issue",
+            "",
+            "The cookbook has no vegan recipes yet.",
+            "",
+            "View this issue on GitHub: https://github.com/pocketlab/open-cookbook/issues/3"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "Work on a feature branch, as always.",
+          "out": [
+            "$ git switch -c add-vegan-chili",
+            "Switched to a new branch 'add-vegan-chili'"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "Write the recipe in the `recipes/` folder, as CONTRIBUTING.md asks.",
+          "out": [
+            "$ printf \"# Vegan Chili\\nBeans, tomatoes, peppers and spices.\\n\" > recipes/vegan-chili.md"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "Stage it.",
+          "out": [
+            "$ git add recipes/vegan-chili.md"
+          ]
+        },
+        {
+          "line": 7,
+          "note": "Commit it.",
+          "out": [
+            "$ git commit -m \"Add a vegan chili recipe\"",
+            "[add-vegan-chili 2bc2514] Add a vegan chili recipe",
+            " 1 file changed, 2 insertions(+)",
+            " create mode 100644 recipes/vegan-chili.md"
+          ]
+        },
+        {
+          "line": 8,
+          "note": "Push the branch to `origin`, which is your fork.",
+          "vars": {
+            "your fork": "has add-vegan-chili"
+          },
+          "out": [
+            "$ git push -u origin add-vegan-chili",
+            "remote: ",
+            "remote: Create a pull request for 'add-vegan-chili' on GitHub by visiting:",
+            "remote:      https://github.com/student/open-cookbook/pull/new/add-vegan-chili",
+            "remote: ",
+            "To https://github.com/student/open-cookbook.git",
+            " * [new branch]      add-vegan-chili -> add-vegan-chili",
+            "branch 'add-vegan-chili' set up to track 'origin/add-vegan-chili'."
+          ]
+        },
+        {
+          "line": 9,
+          "note": "`gh pr create` sends the PR to the original project, from `student:add-vegan-chili`. Numbers 1 to 3 were already taken, so it is #4.",
+          "vars": {
+            "PR #4": "open"
+          },
+          "out": [
+            "$ gh pr create --title \"Add a vegan chili recipe\" --body \"A hearty vegan recipe. Fixes #3\"",
+            "",
+            "Creating pull request for student:add-vegan-chili into main in pocketlab/open-cookbook",
+            "",
+            "https://github.com/pocketlab/open-cookbook/pull/4"
+          ]
+        },
+        {
+          "line": 10,
+          "note": "Sam plays the cookbook's maintainer and merges your PR. `Fixes #3` closes the issue.",
+          "vars": {
+            "PR #4": "merged",
+            "issue #3": "closed"
+          },
+          "out": [
+            "$ teammate merge 4",
+            "Sam (maintainer) merged pull request pocketlab/open-cookbook#4 (Add a vegan chili recipe)",
+            "✓ Closed issue pocketlab/open-cookbook#3"
+          ]
+        },
+        {
+          "line": 11,
+          "note": "No open issues left. Your recipe is now part of the project!",
+          "out": [
+            "$ gh issue list",
+            "no open issues in pocketlab/open-cookbook"
+          ]
+        }
+      ],
+      "varsTitle": "Repository",
+      "title": "Your first open source contribution"
+    },
+    {
+      "type": "warning",
+      "value": "Here, `teammate merge 4` stands in for the project's maintainer. On a real project, a maintainer you have never met reviews your PR, may ask for changes, and merges when it is ready. Be patient and polite.",
+      "title": "Who merges?"
+    },
+    {
+      "type": "check",
+      "question": "You forked a project and pushed a branch to `origin`. Where does `gh pr create` send the pull request?",
+      "options": [
+        "To your own fork only",
+        "To every fork",
+        "To the original project",
+        "Nowhere, forks cannot have PRs"
+      ],
+      "answer": 2,
+      "explain": "From a fork, `gh pr create` opens the PR on the original project, asking its maintainers to merge your branch."
+    },
+    {
+      "type": "heading",
+      "value": "Keeping Your Fork Up to Date"
+    },
+    {
+      "type": "paragraph",
+      "value": "The original project keeps moving: other people's PRs get merged, including yours. Your fork does not update by itself. Bring the new commits in from `upstream`:"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "gh repo fork pocketlab/open-cookbook --clone\ncd open-cookbook\ngit switch -c add-vegan-chili\nprintf \"# Vegan Chili\\nBeans, tomatoes, peppers and spices.\\n\" > recipes/vegan-chili.md\ngit add recipes/vegan-chili.md\ngit commit -m \"Add a vegan chili recipe\"\ngit push -u origin add-vegan-chili\ngh pr create --title \"Add a vegan chili recipe\" --body \"A hearty vegan recipe. Fixes #3\"\nteammate merge 4\ngit switch main\ngit fetch upstream\ngit merge upstream/main\ngit push",
+      "output": [
+        "$ git switch main",
+        "Switched to branch 'main'",
+        "Your branch is up to date with 'origin/main'.",
+        "$ git fetch upstream",
+        "From https://github.com/pocketlab/open-cookbook",
+        "   d5ff960..6161d25  main       -> upstream/main",
+        "$ git merge upstream/main",
+        "Updating d5ff960..6161d25",
+        "Fast-forward",
+        " recipes/vegan-chili.md | 2 ++",
+        " 1 file changed, 2 insertions(+)",
+        " create mode 100644 recipes/vegan-chili.md",
+        "$ git push",
+        "To https://github.com/student/open-cookbook.git",
+        "   d5ff960..6161d25  main -> main"
+      ],
+      "caption": "Update your main from upstream, then your fork"
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "With Git",
+          "tone": "neutral",
+          "code": "git switch main\ngit fetch upstream\ngit merge upstream/main\ngit push",
+          "text": "Updates your computer first, then pushes to your fork."
+        },
+        {
+          "title": "With gh",
+          "tone": "neutral",
+          "code": "gh repo sync\ngit switch main\ngit pull",
+          "text": "Updates your fork on GitHub first, then you pull it down."
+        }
+      ],
+      "title": "Two ways to sync a fork",
+      "caption": "Sync before you start each new branch, so your work begins from the project's latest version."
+    },
+    {
+      "type": "check",
+      "question": "Which remote do you fetch the original project's new commits from?",
+      "options": [
+        "`upstream`",
+        "`origin`",
+        "`main`",
+        "`fork`"
+      ],
+      "answer": 0,
+      "explain": "`upstream` points at the original project. `origin` is your fork."
+    }
+  ],
+  "editorCode": "gh repo fork pocketlab/open-cookbook --clone\ncd open-cookbook\ngh issue view 3\ngit switch -c add-vegan-chili\nprintf \"# Vegan Chili\\nBeans, tomatoes, peppers and spices.\\n\" > recipes/vegan-chili.md\ngit add recipes/vegan-chili.md\ngit commit -m \"Add a vegan chili recipe\"\ngit push -u origin add-vegan-chili\ngh pr create --title \"Add a vegan chili recipe\" --body \"A hearty vegan recipe. Fixes #3\"\nteammate merge 4\ngh issue list\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Run the contribution. Then, in the terminal, run `git remote -v` and `gh browse` to look at your fork.",
+      "starterCode": "gh repo fork pocketlab/open-cookbook --clone\ncd open-cookbook\ngh issue view 3\ngit switch -c add-vegan-chili\nprintf \"# Vegan Chili\\nBeans, tomatoes, peppers and spices.\\n\" > recipes/vegan-chili.md\ngit add recipes/vegan-chili.md\ngit commit -m \"Add a vegan chili recipe\"\ngit push -u origin add-vegan-chili\ngh pr create --title \"Add a vegan chili recipe\" --body \"A hearty vegan recipe. Fixes #3\"\nteammate merge 4\ngh issue list\n"
+    },
+    {
+      "id": 2,
+      "question": "Contribute your own recipe to the open cookbook, closing issue #3, and then bring your fork up to date.",
+      "starterCode": "# TODO: fork pocketlab/open-cookbook and clone it, then cd into it\n# TODO: create a branch and write your recipe in recipes/\n# TODO: add, commit, and push the branch to origin\n# TODO: open a PR whose body says Fixes #3\n# TODO: let the maintainer merge it: teammate merge 4\n# TODO: switch to main, fetch upstream, merge upstream/main, and push\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What is a fork?",
+      "options": [
+        "Your own copy of someone else's repo, on GitHub",
+        "A branch on your computer",
+        "A deleted repository"
+      ],
+      "answer": 0,
+      "explain": "A fork is a copy of a repository under your GitHub account. You can push to it freely."
+    },
+    {
+      "question": "After `gh repo fork pocketlab/open-cookbook --clone`, what is `upstream`?",
+      "options": [
+        "Your fork",
+        "The original `pocketlab/open-cookbook`",
+        "Your `main` branch"
+      ],
+      "answer": 1,
+      "explain": "`origin` is your fork and `upstream` is the original project you forked from."
+    },
+    {
+      "question": "Pushing to someone else's repo gives `error: 403`. What does that mean?",
+      "options": [
+        "The internet is down",
+        "You are not allowed to push there",
+        "The repo is empty"
+      ],
+      "answer": 1,
+      "explain": "403 means forbidden. Fork the project and send a pull request instead."
+    },
+    {
+      "question": "How do you get the original project's latest commits into your fork?",
+      "options": [
+        "`git fetch upstream` then `git merge upstream/main`, then push",
+        "Delete the fork every week",
+        "`git push upstream`"
+      ],
+      "answer": 0,
+      "explain": "Fetch and merge from `upstream`, then push to your fork. `gh repo sync` does the GitHub side for you."
+    }
+  ]
+}

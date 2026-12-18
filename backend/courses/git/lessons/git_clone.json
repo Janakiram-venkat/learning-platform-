@@ -1,0 +1,322 @@
+{
+  "lessonId": "git_clone",
+  "title": "Cloning a Repository",
+  "description": "Copy a repository from GitHub to your computer, with its whole history and its remote ready to use.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "Copy a Repository Down"
+    },
+    {
+      "type": "paragraph",
+      "value": "So far you sent your own project up to GitHub. Often you want the opposite: a project that is already on GitHub, copied to your computer. **Cloning** downloads a full copy of a repository, including its entire history."
+    },
+    {
+      "type": "diagram",
+      "kind": "anatomy",
+      "parts": [
+        {
+          "code": "git clone",
+          "label": "copy a repository"
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "https://github.com/pocketlab/recipes.git",
+          "label": "its URL",
+          "note": "Find it on the repository page under the green Code button."
+        }
+      ],
+      "title": "Clone a repository"
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "Download ZIP",
+          "tone": "bad",
+          "code": "recipes-main.zip",
+          "text": "Just the files. No history, no remote, not a repository."
+        },
+        {
+          "title": "git clone",
+          "tone": "good",
+          "code": "git clone URL",
+          "text": "A real repository: every commit, every branch, and origin already set."
+        }
+      ],
+      "title": "Two ways to get a project"
+    },
+    {
+      "type": "check",
+      "question": "What does `git clone` give you that a ZIP download does not?",
+      "options": [
+        "The full history and a remote called origin",
+        "Smaller files",
+        "A GitHub account",
+        "Write access to the repository"
+      ],
+      "answer": 0,
+      "explain": "A clone is a complete repository with all its commits, already connected to the repository it came from."
+    },
+    {
+      "type": "heading",
+      "value": "Inside the Clone"
+    },
+    {
+      "type": "stepper",
+      "code": "git clone https://github.com/pocketlab/recipes.git\nls\ncd recipes\nls\ngit log --oneline\ngit remote -v\ngit status",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Clone pocketlab/recipes, a public repository made for practising.",
+          "vars": {
+            "folders": "recipes/"
+          },
+          "out": [
+            "$ git clone https://github.com/pocketlab/recipes.git",
+            "Cloning into 'recipes'..."
+          ]
+        },
+        {
+          "line": 2,
+          "note": "Clone made a new folder named after the repository.",
+          "out": [
+            "$ ls",
+            "recipes/"
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Go into it. All the Git commands for this project work in here.",
+          "vars": {
+            "you are in": "~/project/recipes"
+          },
+          "out": [
+            "$ cd recipes"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "The files from the latest commit.",
+          "out": [
+            "$ ls",
+            "README.md  chai.md  pancakes.md"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "The whole history came too: three commits. `origin/main` shows where main is on GitHub.",
+          "vars": {
+            "commits": "3"
+          },
+          "out": [
+            "$ git log --oneline",
+            "eb453d8 (HEAD -> main, origin/main) Add masala chai",
+            "e399c4e Add pancakes",
+            "34186a6 Start the recipe book"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "The remote is already set up, called origin.",
+          "vars": {
+            "remotes": "origin"
+          },
+          "out": [
+            "$ git remote -v",
+            "origin\thttps://github.com/pocketlab/recipes.git (fetch)",
+            "origin\thttps://github.com/pocketlab/recipes.git (push)"
+          ]
+        },
+        {
+          "line": 7,
+          "note": "main already tracks origin/main, and you are up to date.",
+          "out": [
+            "$ git status",
+            "On branch main",
+            "Your branch is up to date with 'origin/main'.",
+            "",
+            "nothing to commit, working tree clean"
+          ]
+        }
+      ],
+      "varsTitle": "Computer",
+      "title": "What a clone gives you"
+    },
+    {
+      "type": "warning",
+      "value": "Run `git clone` in the folder where you want the project to go, not inside another repository. Then `cd` into the new folder. Forgetting the `cd` is the most common clone mistake.",
+      "title": "Remember to cd"
+    },
+    {
+      "type": "heading",
+      "value": "origin Is Set Up for You"
+    },
+    {
+      "type": "points",
+      "items": [
+        "Clone names the remote **origin** and stores its URL. No `git remote add` needed.",
+        "Your `main` already tracks `origin/main`, so plain `git push` and `git pull` work.",
+        "`git branch -a` lists the remote-tracking branches too, written as `remotes/origin/main`.",
+        "Add a folder name at the end to choose your own: `git clone URL cookbook`. Or use `gh repo clone pocketlab/recipes`."
+      ],
+      "title": "What clone sets up"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git clone https://github.com/pocketlab/recipes.git\ncd recipes\ngit branch -vv\ngit branch -a",
+      "output": [
+        "$ git branch -vv",
+        "* main eb453d8 [origin/main] Add masala chai",
+        "$ git branch -a",
+        "* main",
+        "  remotes/origin/main"
+      ],
+      "caption": "Upstream and remote-tracking branches, ready on day one"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git clone https://github.com/pocketlab/recipes.git cookbook\nls",
+      "output": [
+        "$ git clone https://github.com/pocketlab/recipes.git cookbook",
+        "Cloning into 'cookbook'...",
+        "$ ls",
+        "cookbook/"
+      ],
+      "caption": "Choosing the folder name"
+    },
+    {
+      "type": "check",
+      "question": "You clone a repository. What do you need to do before `git push` knows where to go?",
+      "options": [
+        "Run git remote add origin URL",
+        "Run git push -u origin main once",
+        "Nothing, clone set up origin and the upstream",
+        "Run git init"
+      ],
+      "answer": 2,
+      "explain": "Cloning sets the remote and links main to origin/main, so pushing and pulling just work."
+    },
+    {
+      "type": "heading",
+      "value": "You Cannot Push Here"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git clone https://github.com/pocketlab/recipes.git\ncd recipes\necho \"Toast: bread, butter\" > toast.md\ngit add toast.md\ngit commit -m \"Add toast\"\ngit push",
+      "output": [
+        "$ echo \"Toast: bread, butter\" > toast.md",
+        "$ git add toast.md",
+        "$ git commit -m \"Add toast\"",
+        "[main 23accad] Add toast",
+        " 1 file changed, 1 insertion(+)",
+        " create mode 100644 toast.md",
+        "$ git push",
+        "remote: Permission to pocketlab/recipes.git denied to student.",
+        "fatal: unable to access 'https://github.com/pocketlab/recipes.git/': The requested URL returned error: 403"
+      ],
+      "caption": "Committing is fine. Pushing to someone else's repository is not."
+    },
+    {
+      "type": "paragraph",
+      "value": "Error **403** means forbidden. Anyone may clone a public repository, but only its owner and people they invite may push to it. Your commit is still safe on your computer."
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "Your own repository",
+          "tone": "good",
+          "code": "github.com/student/...",
+          "text": "Clone it, commit, push. All fine."
+        },
+        {
+          "title": "Someone else's",
+          "tone": "bad",
+          "code": "github.com/pocketlab/...",
+          "text": "Clone it and commit locally, but pushing gets 403."
+        }
+      ],
+      "title": "Who can push"
+    },
+    {
+      "type": "paragraph",
+      "value": "So how do people add to other people's projects? They make a **fork**: their own copy of the repository on GitHub, which they can push to. Forks are in Module 8."
+    },
+    {
+      "type": "check",
+      "question": "Why did `git push` fail with 403?",
+      "options": [
+        "The commit message is wrong",
+        "You forgot git remote add",
+        "You are not allowed to push to pocketlab's repository",
+        "The internet is down"
+      ],
+      "answer": 2,
+      "explain": "403 is GitHub saying no: your account has no permission to change that repository."
+    }
+  ],
+  "editorCode": "git clone https://github.com/pocketlab/recipes.git\nls\ncd recipes\nls\ngit log --oneline\ngit remote -v\ngit status\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Clone pocketlab/recipes into a folder called `my-recipes`, go into it, and show the history and the remote.",
+      "starterCode": "# TODO: clone https://github.com/pocketlab/recipes.git into a folder called my-recipes\n# TODO: go into the folder\n# TODO: show the history in one line per commit\n# TODO: show the remotes with their URLs\n"
+    },
+    {
+      "id": 2,
+      "question": "This script clones but then every Git command fails with `fatal: not a git repository`. Fix it.",
+      "starterCode": "git clone https://github.com/pocketlab/recipes.git\ngit log --oneline\ngit status\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What does `git clone URL` create?",
+      "options": [
+        "A new folder holding a full repository",
+        "A ZIP file",
+        "A new repository on GitHub"
+      ],
+      "answer": 0,
+      "explain": "Clone makes a folder named after the repository, with all files, commits and the origin remote."
+    },
+    {
+      "question": "After cloning, what is the remote called?",
+      "options": [
+        "origin",
+        "github",
+        "main"
+      ],
+      "answer": 0,
+      "explain": "Clone always names the remote it copied from `origin`."
+    },
+    {
+      "question": "You clone pocketlab/recipes, commit, and push. What happens?",
+      "options": [
+        "The push works",
+        "GitHub refuses it with error 403",
+        "Git deletes your commit"
+      ],
+      "answer": 1,
+      "explain": "You can clone and commit locally, but only the owner and invited people can push to pocketlab's repository."
+    },
+    {
+      "question": "In `git log --oneline` after a clone, what does `origin/main` mark?",
+      "options": [
+        "Your oldest commit",
+        "Where main is on GitHub",
+        "A file called main"
+      ],
+      "answer": 1,
+      "explain": "origin/main is the remote-tracking branch: the position of main on origin when you cloned."
+    }
+  ]
+}

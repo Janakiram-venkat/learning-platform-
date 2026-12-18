@@ -1,0 +1,209 @@
+{
+  "lessonId": "git_what_is_vc",
+  "title": "What Is Version Control?",
+  "description": "Why programmers never lose work, and the simple idea that makes it possible.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "The Problem"
+    },
+    {
+      "type": "paragraph",
+      "value": "You are writing an essay. You want to try a big change, but you are scared of losing the old version. So you make a copy. Then another. A week later your folder looks like this:"
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "Without version control",
+          "tone": "bad",
+          "code": "essay.docx\nessay_v2.docx\nessay_final.docx\nessay_final_REAL.docx\nessay_final_REAL_2.docx",
+          "text": "Which one is newest? What changed between them? Nobody knows."
+        },
+        {
+          "title": "With Git",
+          "tone": "good",
+          "code": "essay.md\n\n3 saved versions, each with\na date, an author and a reason",
+          "text": "One file. Every old version is still there, labelled."
+        }
+      ],
+      "title": "Two ways to keep old versions"
+    },
+    {
+      "type": "points",
+      "items": [
+        "**Version control** is a tool that remembers every saved version of your files.",
+        "You keep working on one set of files. The tool keeps the history for you.",
+        "**Git** is the most popular version control tool in the world. Almost every software team uses it."
+      ]
+    },
+    {
+      "type": "check",
+      "question": "What does version control do for you?",
+      "options": [
+        "It makes your files smaller",
+        "It checks your spelling",
+        "It remembers every saved version of your files",
+        "It uploads your files automatically"
+      ],
+      "answer": 2,
+      "explain": "Version control keeps a history of saved versions, so you can look back at, compare or return to any of them."
+    },
+    {
+      "type": "heading",
+      "value": "Snapshots"
+    },
+    {
+      "type": "analogy",
+      "emoji": "📸",
+      "real": "A photo album",
+      "concept": "A Git history",
+      "text": "Each time you save with Git, it takes a **snapshot**: a picture of all your project's files at that moment. The album keeps every picture in order, with a note about each one."
+    },
+    {
+      "type": "paragraph",
+      "value": "In Git, a saved snapshot is called a **commit**. Every commit records four things:"
+    },
+    {
+      "type": "points",
+      "items": [
+        {
+          "icon": "📄",
+          "text": "What",
+          "sub": "the exact contents of every file"
+        },
+        {
+          "icon": "🙋",
+          "text": "Who",
+          "sub": "the name of the person who saved it"
+        },
+        {
+          "icon": "🕒",
+          "text": "When",
+          "sub": "the date and time"
+        },
+        {
+          "icon": "💬",
+          "text": "Why",
+          "sub": "a short message describing the change"
+        }
+      ]
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"# My Essay\" > essay.md\ngit add essay.md\ngit commit -m \"Start the essay\"\necho \"Dogs make great pets.\" >> essay.md\ngit commit -am \"Write the first paragraph\"\necho \"They are loyal and kind.\" >> essay.md\ngit commit -am \"Add a reason\"\ngit log --oneline",
+      "output": [
+        "$ git log --oneline",
+        "468be9e (HEAD -> main) Add a reason",
+        "9bfc32e Write the first paragraph",
+        "c95fc30 Start the essay"
+      ],
+      "caption": "Three snapshots of an essay, newest first"
+    },
+    {
+      "type": "paragraph",
+      "value": "Do not worry about the commands yet. Look at the result: three commits, newest at the top, each with a short code and a message. You will type every one of these commands yourself in the next lessons."
+    },
+    {
+      "type": "heading",
+      "value": "What You Can Do With It"
+    },
+    {
+      "type": "points",
+      "items": [
+        {
+          "icon": "⏪",
+          "text": "Undo mistakes",
+          "sub": "go back to any earlier snapshot"
+        },
+        {
+          "icon": "🔍",
+          "text": "See what changed",
+          "sub": "compare any two versions line by line"
+        },
+        {
+          "icon": "🌿",
+          "text": "Experiment safely",
+          "sub": "try ideas on a side copy, called a branch"
+        },
+        {
+          "icon": "🤝",
+          "text": "Work as a team",
+          "sub": "combine changes from many people"
+        }
+      ],
+      "title": "Why every developer uses Git"
+    },
+    {
+      "type": "analogy",
+      "emoji": "🎮",
+      "real": "Save points in a video game",
+      "concept": "Commits",
+      "text": "Before a hard level you save the game. If it goes badly, you load the save and try again. Commits are save points for your project, and Git keeps all of them, not just the last one."
+    },
+    {
+      "type": "paragraph",
+      "value": "Git works with any kind of text file: code, web pages, notes, even essays. This course uses small text files so you can focus on Git itself."
+    },
+    {
+      "type": "check",
+      "question": "In Git, what is a commit?",
+      "options": [
+        "A saved snapshot of your project, with a message",
+        "A copy of Git itself",
+        "A file you delete",
+        "A website"
+      ],
+      "answer": 0,
+      "explain": "A commit is one snapshot in your project's history. It records the files, who saved them, when, and why."
+    }
+  ],
+  "editorCode": "git init\necho \"# My Essay\" > essay.md\ngit add essay.md\ngit commit -m \"Start the essay\"\necho \"Dogs make great pets.\" >> essay.md\ngit commit -am \"Write the first paragraph\"\necho \"They are loyal and kind.\" >> essay.md\ngit commit -am \"Add a reason\"\ngit log --oneline\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Press **Run**. Count the commits that `git log --oneline` prints. Which message is at the top, and why?",
+      "starterCode": "git init\necho \"# My Essay\" > essay.md\ngit add essay.md\ngit commit -m \"Start the essay\"\necho \"Dogs make great pets.\" >> essay.md\ngit commit -am \"Write the first paragraph\"\necho \"They are loyal and kind.\" >> essay.md\ngit commit -am \"Add a reason\"\ngit log --oneline\n"
+    },
+    {
+      "id": 2,
+      "question": "Add one more line to the essay and save a fourth snapshot. Copy the pattern of the `echo` and `git commit -am` lines, then run `git log --oneline` again.",
+      "starterCode": "git init\necho \"# My Essay\" > essay.md\ngit add essay.md\ngit commit -m \"Start the essay\"\necho \"Dogs make great pets.\" >> essay.md\ngit commit -am \"Write the first paragraph\"\necho \"They are loyal and kind.\" >> essay.md\ngit commit -am \"Add a reason\"\ngit log --oneline\n\n# TODO: add another line to essay.md with echo ... >> essay.md\n# TODO: save it with git commit -am \"your message\"\n# TODO: run git log --oneline again\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Your folder has `report_final.doc` and `report_final_2.doc`. What problem does version control solve here?",
+      "options": [
+        "It keeps one file and remembers every version, so you never need copies",
+        "It deletes the older copy for you",
+        "It merges the two files into one"
+      ],
+      "answer": 0,
+      "explain": "With version control you keep a single file. The tool stores each saved version, labelled with who, when and why."
+    },
+    {
+      "question": "Which of these does a Git commit NOT record?",
+      "options": [
+        "The message describing the change",
+        "How long you spent typing",
+        "Who made it"
+      ],
+      "answer": 1,
+      "explain": "A commit stores the files, the author, the date and time, and a message. It has no idea how long you worked."
+    },
+    {
+      "question": "In `git log --oneline`, where is the newest commit?",
+      "options": [
+        "At the bottom",
+        "At the top",
+        "In the middle"
+      ],
+      "answer": 1,
+      "explain": "Git lists history newest first, so the most recent snapshot is at the top."
+    }
+  ]
+}

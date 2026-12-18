@@ -1,0 +1,279 @@
+{
+  "lessonId": "git_three_areas",
+  "title": "The Three Areas",
+  "description": "Where your files live while you work, and why Git asks you to pack changes before saving them.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "Three Places for Your Work"
+    },
+    {
+      "type": "paragraph",
+      "value": "In Module 1 you saw a file listed as untracked. To save it, Git moves your work through three places. Every Git command you learn this module moves changes from one place to the next."
+    },
+    {
+      "type": "diagram",
+      "kind": "flow",
+      "steps": [
+        {
+          "icon": "📝",
+          "label": "Working directory",
+          "detail": "the files you can see and edit"
+        },
+        {
+          "icon": "📦",
+          "label": "Staging area",
+          "detail": "the changes you picked for the next snapshot"
+        },
+        {
+          "icon": "🗄️",
+          "label": "Repository",
+          "detail": "every snapshot you have saved, inside .git"
+        }
+      ],
+      "title": "Where your changes travel",
+      "caption": "`git add` moves a change into the staging area. `git commit` saves everything in the staging area into the repository."
+    },
+    {
+      "type": "points",
+      "items": [
+        "The **working directory** is your project folder: the files you open, edit and delete.",
+        "The **staging area** is a list of changes waiting to go into your next commit. It is also called the **index**.",
+        "The **repository** is the history: every commit, stored in the hidden `.git` folder."
+      ]
+    },
+    {
+      "type": "check",
+      "question": "You just edited `menu.txt` and saved it. Which area is the change in?",
+      "options": [
+        "The staging area",
+        "The repository",
+        "The working directory",
+        "On GitHub"
+      ],
+      "answer": 2,
+      "explain": "Editing a file only changes your working directory. Git does not stage or save anything until you tell it to."
+    },
+    {
+      "type": "heading",
+      "value": "Why a Staging Area?"
+    },
+    {
+      "type": "analogy",
+      "emoji": "📦",
+      "real": "Packing a box before sealing it",
+      "concept": "Staging, then committing",
+      "text": "You are posting a parcel. First you put things in the box, one at a time, and check what is inside. Only when it is right do you tape it shut and write a label. Staging is packing the box. Committing is sealing it with a label."
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "Save everything at once",
+          "tone": "bad",
+          "code": "fixed typo in README\nhalf-written chai recipe\nnew pancake photo",
+          "text": "One snapshot mixes three unrelated things, including unfinished work."
+        },
+        {
+          "title": "Pick what goes in",
+          "tone": "good",
+          "code": "fixed typo in README",
+          "text": "You stage just the finished change. The rest waits in your working directory for a later commit."
+        }
+      ],
+      "title": "What staging lets you do"
+    },
+    {
+      "type": "paragraph",
+      "value": "Most of the time you will stage everything you changed. The staging area matters when you have done two different jobs and want each one saved as its own snapshot."
+    },
+    {
+      "type": "check",
+      "question": "Why does Git have a staging area?",
+      "options": [
+        "So you choose exactly which changes go into the next commit",
+        "To make files load faster",
+        "To send files to GitHub",
+        "To delete old commits"
+      ],
+      "answer": 0,
+      "explain": "The staging area lets you build each commit on purpose, a bit like packing a box before you seal it."
+    },
+    {
+      "type": "heading",
+      "value": "Watch a File Move"
+    },
+    {
+      "type": "paragraph",
+      "value": "Here a recipe travels through all three areas. Watch the side panel, and read what `git status` says at each stop."
+    },
+    {
+      "type": "stepper",
+      "code": "git init\necho \"# Pancakes\" > pancakes.md\ngit status\ngit add pancakes.md\ngit status\ngit commit -m \"Add pancake recipe\"\ngit status",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Make the folder a repository. All three areas are empty.",
+          "vars": {
+            "working directory": "empty",
+            "staging area": "empty",
+            "repository": "0 commits"
+          },
+          "out": [
+            "$ git init",
+            "Initialized empty Git repository in /home/student/project/.git/"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "Write a new file. It exists only in the working directory.",
+          "vars": {
+            "working directory": "pancakes.md (new)"
+          },
+          "out": [
+            "$ echo \"# Pancakes\" > pancakes.md"
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Git lists it as **untracked**: it is in the working directory and nowhere else.",
+          "out": [
+            "$ git status",
+            "On branch main",
+            "",
+            "No commits yet",
+            "",
+            "Untracked files:",
+            "  (use \"git add <file>...\" to include in what will be committed)",
+            "\tpancakes.md",
+            "",
+            "nothing added to commit but untracked files present (use \"git add\" to track)"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "`git add` puts the file in the staging area. Git prints nothing when it works.",
+          "vars": {
+            "staging area": "pancakes.md"
+          },
+          "out": [
+            "$ git add pancakes.md"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "Now the file is under **Changes to be committed**: it is packed in the box.",
+          "out": [
+            "$ git status",
+            "On branch main",
+            "",
+            "No commits yet",
+            "",
+            "Changes to be committed:",
+            "  (use \"git rm --cached <file>...\" to unstage)",
+            "\tnew file:   pancakes.md"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "`git commit` seals the box. The staged file becomes the first snapshot in the repository.",
+          "vars": {
+            "staging area": "empty",
+            "repository": "1 commit"
+          },
+          "out": [
+            "$ git commit -m \"Add pancake recipe\"",
+            "[main (root-commit) 128fbff] Add pancake recipe",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 pancakes.md"
+          ]
+        },
+        {
+          "line": 7,
+          "note": "Everything is saved. The working directory matches the last commit, so Git calls it **clean**.",
+          "vars": {
+            "working directory": "clean"
+          },
+          "out": [
+            "$ git status",
+            "On branch main",
+            "",
+            "nothing to commit, working tree clean"
+          ]
+        }
+      ],
+      "varsTitle": "Three areas",
+      "title": "One file, three areas",
+      "outro": "The next two lessons look closely at `git add` and `git commit`, one at a time."
+    },
+    {
+      "type": "check",
+      "question": "Right after `git add pancakes.md` (line 4), where is the file's content ready to go?",
+      "options": [
+        "Only in the working directory",
+        "Already in the repository",
+        "Nowhere, `git add` deletes it",
+        "In the staging area, waiting for a commit"
+      ],
+      "answer": 3,
+      "explain": "`git add` copies the file into the staging area. It is not saved in the repository until you commit."
+    }
+  ],
+  "editorCode": "git init\necho \"# Pancakes\" > pancakes.md\ngit status\ngit add pancakes.md\ngit status\ngit commit -m \"Add pancake recipe\"\ngit status\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Press **Run** and step through the output. Between which two commands does the file move from untracked to **Changes to be committed**?",
+      "starterCode": "git init\necho \"# Pancakes\" > pancakes.md\ngit status\ngit add pancakes.md\ngit status\ngit commit -m \"Add pancake recipe\"\ngit status\n"
+    },
+    {
+      "id": 2,
+      "question": "Make a repository with a file called `chai.md`. Stage it and run `git status`, but do NOT commit yet. Which heading is your file under?",
+      "starterCode": "git init\n# TODO: create chai.md with one line in it\n# TODO: stage chai.md\n# TODO: run git status\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Which area holds the files you open and edit?",
+      "options": [
+        "The repository",
+        "The working directory",
+        "The staging area"
+      ],
+      "answer": 1,
+      "explain": "The working directory is your normal project folder. Git only stages or saves changes when you ask."
+    },
+    {
+      "question": "What is another name for the staging area?",
+      "options": [
+        "The history",
+        "The index",
+        "The remote"
+      ],
+      "answer": 1,
+      "explain": "Git's own messages and documentation sometimes call the staging area the index. Both names mean the same thing."
+    },
+    {
+      "question": "In the box analogy, what does `git commit` do?",
+      "options": [
+        "Seals the box and labels it",
+        "Puts one item in the box",
+        "Throws the box away"
+      ],
+      "answer": 0,
+      "explain": "Staging is packing the box. A commit seals what is inside and labels it with your message."
+    },
+    {
+      "question": "You staged a file but never committed. Is it in the repository's history yet?",
+      "options": [
+        "No, only a commit adds it to the history",
+        "Yes, staging saves it for good",
+        "Only if the file is small"
+      ],
+      "answer": 0,
+      "explain": "Staged changes are waiting for the next commit. Only `git commit` stores a snapshot in the repository."
+    }
+  ]
+}

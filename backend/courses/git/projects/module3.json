@@ -1,0 +1,88 @@
+{
+  "moduleId": 3,
+  "title": "Tidy Up the Game Notes",
+  "emoji": "🧹",
+  "brief": "The notes for a space game were committed in a hurry: a secret key and a crash log went in, and one file has a clumsy name. Clean up the repository without losing a single file, and leave a clear record of what you did.",
+  "problem": {
+    "goal": "Add a .gitignore, stop tracking secrets.txt and debug.log while keeping them on disk, rename lvls.txt to levels.txt with Git, commit the tidy up, and show the history.",
+    "example": {
+      "typed": [
+        "git rm --cached ...",
+        "git mv ...",
+        "git commit -m \"Tidy up the game notes\"",
+        "git log --oneline",
+        "git status",
+        "ls"
+      ],
+      "output": [
+        " delete mode 100644 secrets.txt",
+        " rename lvls.txt => levels.txt (100%)",
+        "nothing to commit, working tree clean",
+        "README.md  debug.log  levels.txt  secrets.txt"
+      ]
+    },
+    "rules": [
+      "Leave the setup lines at the top exactly as they are.",
+      "`.gitignore` must ignore `secrets.txt` and every `.log` file, and it must be committed.",
+      "`secrets.txt` and `debug.log` must still exist on disk at the end.",
+      "Rename with `git mv`, and make one commit with the message `Tidy up the game notes`.",
+      "Finish with `git log --oneline`, then `git status`, then `ls`, so the checker can see the result."
+    ]
+  },
+  "steps": [
+    "Run the starter first and read the setup's commit output: which files went in?",
+    "Use `git show --stat` to see the files in that first commit.",
+    "Write `.gitignore` with `printf`, one pattern per line.",
+    "Untrack the two files with `git rm --cached`, and rename with `git mv`.",
+    "Stage `.gitignore`, check `git status`, then commit.",
+    "Finish with `git log --oneline`, `git status` and `ls`, then press Check Project."
+  ],
+  "starterCode": "# 🧹 Project: Tidy Up the Game Notes\n# Write one command per line. Press Run to run them all from the top.\n\n# --- Setup: builds a messy repository. Leave these lines as they are. ---\ngit init\necho \"# Space Quest: game notes\" > README.md\nprintf \"Level 1: the moon base\\nLevel 2: the comet field\\n\" > lvls.txt\necho \"API_KEY=pocket-1234\" > secrets.txt\necho \"Game crashed on level 2\" > debug.log\ngit add .\ngit commit -m \"Add the game notes\"\n# --- End of setup ---\n\n# TODO 1: look at the first commit with a summary of the files it holds\n\n\n# TODO 2: write a .gitignore that ignores secrets.txt and every .log file\n\n\n# TODO 3: stop tracking secrets.txt and debug.log, but keep both files on disk\n\n\n# TODO 4: rename lvls.txt to levels.txt with Git\n\n\n# TODO 5: stage .gitignore, check git status, then commit with the message:\n#         Tidy up the game notes\n\n\n# TODO 6: show the history one line per commit, then git status, then ls\n\n",
+  "hints": [
+    "Press Run on the untouched starter. The setup commit lists every file it created, including the two that should never have gone in.",
+    "For several lines in one file, `printf \"photos/\\n.DS_Store\\n\" > .gitignore` writes two patterns, one per line. Yours need `secrets.txt` and a pattern for every `.log` file.",
+    "Plain `git rm` would delete your files. The lesson's chess club removed `visits.log` from Git and kept it on disk: use the same option.",
+    "`git rm` and `git mv` stage their changes for you. Only the new `.gitignore` needs a `git add` before you commit.",
+    "If `git status` at the end still lists untracked files, check your `.gitignore` patterns against the exact file names."
+  ],
+  "tests": [
+    {
+      "name": "The secret and the log are no longer tracked",
+      "input": [],
+      "expect": [
+        "delete mode 100644 secrets.txt",
+        "delete mode 100644 debug.log"
+      ]
+    },
+    {
+      "name": ".gitignore is committed",
+      "input": [],
+      "expect": [
+        "create mode 100644 .gitignore"
+      ]
+    },
+    {
+      "name": "lvls.txt was renamed with git mv",
+      "input": [],
+      "expect": [
+        "rename lvls.txt => levels.txt (100%)"
+      ]
+    },
+    {
+      "name": "The history shows the tidy up and nothing is left over",
+      "input": [],
+      "expect": [
+        "(HEAD -> main) Tidy up the game notes",
+        "nothing to commit, working tree clean"
+      ]
+    },
+    {
+      "name": "Every file is still on disk",
+      "input": [],
+      "expect": [
+        "README.md  debug.log  levels.txt  secrets.txt"
+      ]
+    }
+  ],
+  "successMessage": "The game notes are tidy! 🧹 Your secret and your log are safe on disk but out of Git, the file has a clear name, and the history explains it all. Next module: undoing mistakes."
+}

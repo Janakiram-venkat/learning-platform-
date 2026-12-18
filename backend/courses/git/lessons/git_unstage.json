@@ -1,0 +1,277 @@
+{
+  "lessonId": "git_unstage",
+  "title": "Unstaging Files",
+  "description": "Staged something you did not mean to? Take it back out of the next commit without losing your work.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "Staged by Mistake"
+    },
+    {
+      "type": "paragraph",
+      "value": "`git add .` is handy, but it stages everything, including files you never meant to commit. To **unstage** a file means to take it back out of the staging area, so it will not go into the next commit."
+    },
+    {
+      "type": "stepper",
+      "code": "git init\necho \"Dear diary, today was fun.\" > diary.txt\ngit add diary.txt\ngit commit -m \"Start diary\"\necho \"Went swimming.\" >> diary.txt\necho \"My locker code is 4321\" > secret.txt\ngit add .\ngit status\ngit restore --staged secret.txt\ngit status\ngit commit -m \"Write about swimming\"",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Set up a repository.",
+          "out": [
+            "$ git init",
+            "Initialized empty Git repository in /home/student/project/.git/"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "Write the first diary entry.",
+          "out": [
+            "$ echo \"Dear diary, today was fun.\" > diary.txt"
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Stage it.",
+          "out": [
+            "$ git add diary.txt"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "Commit it.",
+          "out": [
+            "$ git commit -m \"Start diary\"",
+            "[main (root-commit) 284cdb9] Start diary",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 diary.txt"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "Add a new line to the diary.",
+          "out": [
+            "$ echo \"Went swimming.\" >> diary.txt"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "Make a private file that should never be committed.",
+          "out": [
+            "$ echo \"My locker code is 4321\" > secret.txt"
+          ]
+        },
+        {
+          "line": 7,
+          "note": "`git add .` stages both files. Oops.",
+          "vars": {
+            "diary.txt": "staged",
+            "secret.txt": "staged"
+          },
+          "out": [
+            "$ git add ."
+          ]
+        },
+        {
+          "line": 8,
+          "note": "Both are under **Changes to be committed**. Read the hint: `use \"git restore --staged <file>...\" to unstage`.",
+          "out": [
+            "$ git status",
+            "On branch main",
+            "",
+            "Changes to be committed:",
+            "  (use \"git restore --staged <file>...\" to unstage)",
+            "\tmodified:   diary.txt",
+            "\tnew file:   secret.txt"
+          ]
+        },
+        {
+          "line": 9,
+          "note": "`git restore --staged secret.txt` takes the secret back out of the staging area.",
+          "vars": {
+            "secret.txt": "untracked"
+          },
+          "out": [
+            "$ git restore --staged secret.txt"
+          ]
+        },
+        {
+          "line": 10,
+          "note": "Now only the diary is staged. The secret is untracked again.",
+          "out": [
+            "$ git status",
+            "On branch main",
+            "",
+            "Changes to be committed:",
+            "  (use \"git restore --staged <file>...\" to unstage)",
+            "\tmodified:   diary.txt",
+            "",
+            "Untracked files:",
+            "  (use \"git add <file>...\" to include in what will be committed)",
+            "\tsecret.txt"
+          ]
+        },
+        {
+          "line": 11,
+          "note": "The commit holds the diary change and nothing else.",
+          "vars": {
+            "diary.txt": "committed"
+          },
+          "out": [
+            "$ git commit -m \"Write about swimming\"",
+            "[main 7209510] Write about swimming",
+            " 1 file changed, 1 insertion(+)"
+          ]
+        }
+      ],
+      "varsTitle": "Repository",
+      "title": "Take a file out of the next commit",
+      "outro": "To stop the secret being staged again, you could list it in `.gitignore`, like you did in Module 3."
+    },
+    {
+      "type": "check",
+      "question": "What does `git restore --staged secret.txt` do?",
+      "options": [
+        "Deletes secret.txt",
+        "Commits secret.txt",
+        "Restores an old version of secret.txt",
+        "Takes secret.txt out of the staging area"
+      ],
+      "answer": 3,
+      "explain": "`--staged` means \"work on the staging area\". The file leaves the next commit but stays on disk."
+    },
+    {
+      "type": "heading",
+      "value": "Your Edits Stay Put"
+    },
+    {
+      "type": "paragraph",
+      "value": "Unstaging only changes the staging area. The file in your working directory is not touched, so your edits are still there."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"Chorus: la la la\" > song.txt\ngit add song.txt\ngit commit -m \"Add chorus\"\necho \"Verse: hey hey\" >> song.txt\ngit add song.txt\ngit restore --staged song.txt\ngit status -s\ngit diff",
+      "output": [
+        "$ git restore --staged song.txt",
+        "$ git status -s",
+        " M song.txt",
+        "$ git diff",
+        "diff --git a/song.txt b/song.txt",
+        "index c30b07c..2a2c2cd 100644",
+        "--- a/song.txt",
+        "+++ b/song.txt",
+        "@@ -1 +1,2 @@",
+        " Chorus: la la la",
+        "+Verse: hey hey"
+      ],
+      "caption": "The verse is unstaged, but still in the file"
+    },
+    {
+      "type": "points",
+      "items": [
+        "` M song.txt` in `git status -s`: the space before `M` means modified but **not** staged.",
+        "`git diff` still shows the new verse line. Nothing was lost.",
+        "Stage it again with `git add` whenever you are ready."
+      ]
+    },
+    {
+      "type": "analogy",
+      "emoji": "🧺",
+      "real": "Taking an item out of your shopping basket",
+      "concept": "Unstaging",
+      "text": "You put it back on the shelf, not in the bin. It is still in the shop and you can pick it up again later. Unstaging puts your change back in the working directory, not in the trash."
+    },
+    {
+      "type": "heading",
+      "value": "restore or restore --staged?"
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "git restore file",
+          "tone": "bad",
+          "code": "git restore notes.txt",
+          "text": "Works on the **working directory**. Throws your edits away for good."
+        },
+        {
+          "title": "git restore --staged file",
+          "tone": "good",
+          "code": "git restore --staged notes.txt",
+          "text": "Works on the **staging area**. Unstages the file and keeps your edits."
+        }
+      ],
+      "title": "One word, a big difference",
+      "caption": "Red here means careful, not wrong: discarding is sometimes exactly what you want."
+    },
+    {
+      "type": "points",
+      "items": [
+        "To get a staged file fully back to the last commit, run both: `--staged` first, then plain `git restore`.",
+        "Older tutorials use `git reset file.txt` to unstage. It does the same job.",
+        "In a new repository with no commits yet, the hint says `git rm --cached <file>` instead, which you met in Module 3."
+      ],
+      "title": "Good to know"
+    },
+    {
+      "type": "check",
+      "question": "You staged `essay.txt` but want to keep editing before committing. Which command is safe?",
+      "options": [
+        "git restore --staged essay.txt",
+        "git restore essay.txt",
+        "rm essay.txt",
+        "git commit essay.txt"
+      ],
+      "answer": 0,
+      "explain": "`--staged` only unstages. Plain `git restore` would throw away your edits."
+    }
+  ],
+  "editorCode": "git init\necho \"Dear diary, today was fun.\" > diary.txt\ngit add diary.txt\ngit commit -m \"Start diary\"\necho \"Went swimming.\" >> diary.txt\necho \"My locker code is 4321\" > secret.txt\ngit add .\ngit status\ngit restore --staged secret.txt\ngit status\ngit commit -m \"Write about swimming\"\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "You staged `todo.txt` and `draft.txt`, but only `todo.txt` is ready. Unstage the draft, commit the todo list, and show the status.",
+      "starterCode": "git init\necho \"Plan the party\" > todo.txt\ngit add todo.txt\ngit commit -m \"Start todo list\"\necho \"Buy balloons\" >> todo.txt\necho \"half-finished idea\" > draft.txt\ngit add .\n# TODO: unstage draft.txt\n# TODO: commit todo.txt with a clear message\n# TODO: run git status to see draft.txt still waiting\n"
+    },
+    {
+      "id": 2,
+      "question": "Unstage `lyrics.txt`, then prove the new line is still in the file with `git diff` and `cat`.",
+      "starterCode": "git init\necho \"Line one\" > lyrics.txt\ngit add lyrics.txt\ngit commit -m \"Start lyrics\"\necho \"Line two\" >> lyrics.txt\ngit add lyrics.txt\n# TODO: unstage lyrics.txt\n# TODO: show the unstaged change\n# TODO: print the file\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Which command unstages `photo.png` and keeps your changes to it?",
+      "options": [
+        "git restore photo.png",
+        "git rm photo.png",
+        "git restore --staged photo.png"
+      ],
+      "answer": 2,
+      "explain": "`git restore --staged` moves the file out of the staging area and leaves the file itself alone."
+    },
+    {
+      "question": "After `git restore --staged notes.txt`, where are your edits to notes.txt?",
+      "options": [
+        "In the last commit",
+        "Deleted",
+        "Still in the file in your working directory"
+      ],
+      "answer": 2,
+      "explain": "Unstaging only changes the staging area. The file on disk keeps every edit."
+    },
+    {
+      "question": "`git add .` staged a file with a password in it. What is the best first step?",
+      "options": [
+        "Unstage it with `git restore --staged`",
+        "Commit it and fix it later",
+        "Run `git init` again"
+      ],
+      "answer": 0,
+      "explain": "Unstage it before committing. Then add it to `.gitignore` so it is not staged again."
+    }
+  ]
+}

@@ -1,0 +1,346 @@
+{
+  "lessonId": "git_merge_ff",
+  "title": "Fast-Forward Merges",
+  "description": "Bring a finished branch back into main. When main has not moved, Git simply slides the label forward.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "Bringing Work Home"
+    },
+    {
+      "type": "paragraph",
+      "value": "In Module 5 you built features on their own branches. Sooner or later a feature is finished and belongs on `main`. Joining the commits of one branch into another is called a **merge**."
+    },
+    {
+      "type": "analogy",
+      "emoji": "🛤️",
+      "real": "A side road joining the main road",
+      "concept": "Merging a branch",
+      "text": "You took a side road to build something without blocking traffic. When it is done, the side road joins the main road again, and everyone driving on main can use what you built."
+    },
+    {
+      "type": "diagram",
+      "kind": "anatomy",
+      "parts": [
+        {
+          "code": "git merge",
+          "label": "join another branch in"
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "tour-dates",
+          "label": "the branch to bring in",
+          "note": "Its commits are added to the branch you are on now."
+        }
+      ],
+      "title": "The merge command",
+      "caption": "The branch you are ON is the one that changes. The branch you NAME stays exactly as it was."
+    },
+    {
+      "type": "points",
+      "items": [
+        "The branch you are on is the **receiving branch**. Usually that is `main`.",
+        "So the first step is always to **switch to the receiving branch**.",
+        "Then run `git merge` with the name of the branch that has the new work."
+      ]
+    },
+    {
+      "type": "check",
+      "question": "You want the work from `contact-page` on `main`. Which branch must you be on when you run `git merge contact-page`?",
+      "options": [
+        "`contact-page`",
+        "Any branch",
+        "`main`",
+        "A brand new branch"
+      ],
+      "answer": 2,
+      "explain": "The branch you are on receives the commits. Switch to `main` first, then merge `contact-page` into it."
+    },
+    {
+      "type": "heading",
+      "value": "Fast-Forward"
+    },
+    {
+      "type": "paragraph",
+      "value": "Here `main` has not moved since you made the branch. The branch is simply `main` plus some new commits. Git does not need to join anything: it just slides the `main` label forward to the newest commit. This is a **fast-forward** merge."
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "Before git merge",
+          "tone": "neutral",
+          "code": "* Add tour dates   (tour-dates)\n* Start the site   (main)",
+          "text": "`main` is one commit behind, on a straight line."
+        },
+        {
+          "title": "After git merge",
+          "tone": "good",
+          "code": "* Add tour dates   (main, tour-dates)\n* Start the site",
+          "text": "`main` moved up to the same commit. No new commit was made."
+        }
+      ],
+      "title": "The label slides forward"
+    },
+    {
+      "type": "analogy",
+      "emoji": "📖",
+      "real": "A bookmark in a book",
+      "concept": "The main label",
+      "text": "Your friend read two chapters ahead. To catch up you do not rewrite anything: you just move your bookmark forward to where they are."
+    },
+    {
+      "type": "check",
+      "question": "What does a fast-forward merge create?",
+      "options": [
+        "No new commit: the branch label just moves forward",
+        "A new merge commit",
+        "A copy of every file",
+        "A new branch"
+      ],
+      "answer": 0,
+      "explain": "In a fast-forward, the receiving branch has nothing new of its own, so Git only moves its label to the other branch's newest commit."
+    },
+    {
+      "type": "heading",
+      "value": "Watch It Run"
+    },
+    {
+      "type": "stepper",
+      "code": "git init\necho \"# Band Website\" > index.md\ngit add index.md\ngit commit -m \"Start the site\"\ngit switch -c tour-dates\necho \"Tour: May 3 in Leeds\" >> index.md\ngit commit -am \"Add tour dates\"\ngit switch main\ngit log --oneline --graph --all\ngit merge tour-dates\ngit log --oneline --graph --all\ngit branch -d tour-dates\ngit branch",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Start a repository for the band's website.",
+          "out": [
+            "$ git init",
+            "Initialized empty Git repository in /home/student/project/.git/"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "Write the home page.",
+          "out": [
+            "$ echo \"# Band Website\" > index.md"
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Stage it.",
+          "out": [
+            "$ git add index.md"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "First commit on `main`.",
+          "vars": {
+            "main": "Start the site"
+          },
+          "out": [
+            "$ git commit -m \"Start the site\"",
+            "[main (root-commit) c4e7612] Start the site",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 index.md"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "Make a branch for the tour dates and switch to it.",
+          "vars": {
+            "HEAD": "tour-dates",
+            "tour-dates": "Start the site"
+          },
+          "out": [
+            "$ git switch -c tour-dates",
+            "Switched to a new branch 'tour-dates'"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "Add a line to the home page.",
+          "out": [
+            "$ echo \"Tour: May 3 in Leeds\" >> index.md"
+          ]
+        },
+        {
+          "line": 7,
+          "note": "Commit it. Only `tour-dates` moves.",
+          "vars": {
+            "tour-dates": "Add tour dates"
+          },
+          "out": [
+            "$ git commit -am \"Add tour dates\"",
+            "[tour-dates f04119d] Add tour dates",
+            " 1 file changed, 1 insertion(+)"
+          ]
+        },
+        {
+          "line": 8,
+          "note": "Switch back to the receiving branch, `main`. The tour line disappears from your folder for now.",
+          "vars": {
+            "HEAD": "main"
+          },
+          "out": [
+            "$ git switch main",
+            "Switched to branch 'main'"
+          ]
+        },
+        {
+          "line": 9,
+          "note": "The graph shows `tour-dates` one commit ahead of `main`, on a straight line.",
+          "out": [
+            "$ git log --oneline --graph --all",
+            "* f04119d (tour-dates) Add tour dates",
+            "* c4e7612 (HEAD -> main) Start the site"
+          ]
+        },
+        {
+          "line": 10,
+          "note": "Merge. Git prints `Fast-forward` and lists the files that changed.",
+          "vars": {
+            "main": "Add tour dates"
+          },
+          "out": [
+            "$ git merge tour-dates",
+            "Updating c4e7612..f04119d",
+            "Fast-forward",
+            " index.md | 1 +",
+            " 1 file changed, 1 insertion(+)"
+          ]
+        },
+        {
+          "line": 11,
+          "note": "Now `main` and `tour-dates` point at the same commit. Still a straight line.",
+          "out": [
+            "$ git log --oneline --graph --all",
+            "* f04119d (HEAD -> main, tour-dates) Add tour dates",
+            "* c4e7612 Start the site"
+          ]
+        },
+        {
+          "line": 12,
+          "note": "The work is safely on `main`, so delete the branch with `-d`.",
+          "vars": {
+            "tour-dates": null
+          },
+          "out": [
+            "$ git branch -d tour-dates",
+            "Deleted branch tour-dates (was f04119d)."
+          ]
+        },
+        {
+          "line": 13,
+          "note": "Only `main` is left.",
+          "out": [
+            "$ git branch",
+            "* main"
+          ]
+        }
+      ],
+      "varsTitle": "Repository",
+      "title": "A fast-forward merge",
+      "outro": "Load it into the editor and try adding a second commit on `tour-dates` before the merge."
+    },
+    {
+      "type": "paragraph",
+      "value": "`Updating c4e7612..f04119d` tells you where `main` was and where it is now. The lines below it are the same summary `git commit` prints: which files changed and how much."
+    },
+    {
+      "type": "heading",
+      "value": "Tidy Up"
+    },
+    {
+      "type": "points",
+      "items": [
+        "After a merge, the branch's commits are part of `main`. The branch label is no longer needed.",
+        "`git branch -d name` deletes it. Your commits are not deleted, only the label.",
+        "`-d` refuses if the branch has work that is not merged yet. That makes it a safe habit."
+      ],
+      "title": "Delete merged branches"
+    },
+    {
+      "type": "warning",
+      "value": "Merging the wrong way round is a common mix-up. If you are still on the feature branch and run `git merge main`, Git says `Already up to date.` and `main` does not change.",
+      "title": "Check which branch you are on"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"# Band Website\" > index.md\ngit add index.md\ngit commit -m \"Start the site\"\ngit switch -c tour-dates\necho \"Tour: May 3 in Leeds\" >> index.md\ngit commit -am \"Add tour dates\"\ngit merge main\ngit switch main\ngit merge tour-dates",
+      "output": [
+        "$ git merge main",
+        "Already up to date.",
+        "$ git switch main",
+        "Switched to branch 'main'",
+        "$ git merge tour-dates",
+        "Updating c4e7612..f04119d",
+        "Fast-forward",
+        " index.md | 1 +",
+        " 1 file changed, 1 insertion(+)"
+      ],
+      "caption": "Merging from the wrong branch does nothing. Switch first, then merge."
+    },
+    {
+      "type": "check",
+      "question": "You run `git merge feature` and Git prints `Already up to date.` What does that mean?",
+      "options": [
+        "The merge failed with an error",
+        "Git deleted `feature`",
+        "Git made a merge commit",
+        "The branch you are on already has every commit from `feature`"
+      ],
+      "answer": 3,
+      "explain": "There was nothing new to bring in. Check with `git branch` that you are on the receiving branch."
+    }
+  ],
+  "editorCode": "git init\necho \"# Band Website\" > index.md\ngit add index.md\ngit commit -m \"Start the site\"\ngit switch -c tour-dates\necho \"Tour: May 3 in Leeds\" >> index.md\ngit commit -am \"Add tour dates\"\ngit switch main\ngit log --oneline --graph --all\ngit merge tour-dates\ngit log --oneline --graph --all\ngit branch -d tour-dates\ngit branch\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Press **Run** and watch `main` catch up. Then add a second feature: make a branch `photos`, commit a new file `photos.md` on it, and fast-forward `main` to include it.",
+      "starterCode": "git init\necho \"# Band Website\" > index.md\ngit add index.md\ngit commit -m \"Start the site\"\ngit switch -c tour-dates\necho \"Tour: May 3 in Leeds\" >> index.md\ngit commit -am \"Add tour dates\"\ngit switch main\ngit log --oneline --graph --all\ngit merge tour-dates\ngit log --oneline --graph --all\ngit branch -d tour-dates\ngit branch\n\n# TODO: make and switch to a branch called photos\n# TODO: create photos.md with one line, then add and commit it\n# TODO: switch back to main\n# TODO: merge photos and look for Fast-forward\n# TODO: delete the photos branch\n"
+    },
+    {
+      "id": 2,
+      "question": "This script merges in the wrong direction, so `main` never gets the lyrics. Fix it so `main` ends up with the `lyrics.md` file.",
+      "starterCode": "git init\necho \"# Songs\" > songs.md\ngit add songs.md\ngit commit -m \"Start song list\"\ngit switch -c lyrics\necho \"La la la\" > lyrics.md\ngit add lyrics.md\ngit commit -m \"Add lyrics\"\ngit merge main\ngit log --oneline --all\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Which branch changes when you run `git merge feature`?",
+      "options": [
+        "`feature`",
+        "The branch you are on",
+        "Both branches"
+      ],
+      "answer": 1,
+      "explain": "The branch you are on receives the commits. The branch you name is left as it was."
+    },
+    {
+      "question": "When does Git do a fast-forward merge?",
+      "options": [
+        "When both branches have new commits",
+        "When the receiving branch has not moved since the other branch was made",
+        "When the files are very small"
+      ],
+      "answer": 1,
+      "explain": "If the receiving branch is simply behind on the same line, Git only needs to move its label forward."
+    },
+    {
+      "question": "After merging, what does `git branch -d feature` delete?",
+      "options": [
+        "Only the `feature` label",
+        "The commits made on `feature`",
+        "The files that `feature` added"
+      ],
+      "answer": 0,
+      "explain": "The commits are now part of `main`. Deleting the branch only removes the label that pointed at them."
+    }
+  ]
+}

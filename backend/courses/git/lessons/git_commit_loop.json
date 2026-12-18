@@ -1,0 +1,487 @@
+{
+  "lessonId": "git_commit_loop",
+  "title": "The Edit, Add, Commit Loop",
+  "description": "The rhythm you will use every day with Git, plus a shortcut and the one thing it skips.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "The Daily Cycle"
+    },
+    {
+      "type": "diagram",
+      "kind": "flow",
+      "steps": [
+        {
+          "icon": "✏️",
+          "label": "Edit",
+          "detail": "change files in the working directory"
+        },
+        {
+          "icon": "🔍",
+          "label": "Check",
+          "detail": "`git status` shows what changed"
+        },
+        {
+          "icon": "📦",
+          "label": "Add",
+          "detail": "stage the changes for this snapshot"
+        },
+        {
+          "icon": "💾",
+          "label": "Commit",
+          "detail": "save them with a clear message"
+        }
+      ],
+      "title": "The loop",
+      "caption": "Then you start again with the next small change."
+    },
+    {
+      "type": "stepper",
+      "code": "git init\necho \"# Diary\" > diary.md\ngit add diary.md\ngit commit -m \"Start the diary\"\necho \"Monday: learned git add\" >> diary.md\ngit status -s\ngit add diary.md\ngit commit -m \"Write about Monday\"\necho \"Tuesday: learned git commit\" >> diary.md\ngit status -s\ngit add diary.md\ngit commit -m \"Write about Tuesday\"\ngit status",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Make a repository.",
+          "out": [
+            "$ git init",
+            "Initialized empty Git repository in /home/student/project/.git/"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "Start the diary file.",
+          "out": [
+            "$ echo \"# Diary\" > diary.md"
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Stage it.",
+          "out": [
+            "$ git add diary.md"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "First commit.",
+          "vars": {
+            "commits": "1"
+          },
+          "out": [
+            "$ git commit -m \"Start the diary\"",
+            "[main (root-commit) e1ef893] Start the diary",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 diary.md"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "**Edit**: write about Monday.",
+          "vars": {
+            "diary.md": "changed"
+          },
+          "out": [
+            "$ echo \"Monday: learned git add\" >> diary.md"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "**Check**: ` M` means changed but not staged.",
+          "out": [
+            "$ git status -s",
+            " M diary.md"
+          ]
+        },
+        {
+          "line": 7,
+          "note": "**Add**: stage the change.",
+          "vars": {
+            "diary.md": "staged"
+          },
+          "out": [
+            "$ git add diary.md"
+          ]
+        },
+        {
+          "line": 8,
+          "note": "**Commit**: save it.",
+          "vars": {
+            "diary.md": "saved",
+            "commits": "2"
+          },
+          "out": [
+            "$ git commit -m \"Write about Monday\"",
+            "[main b3a9ef5] Write about Monday",
+            " 1 file changed, 1 insertion(+)"
+          ]
+        },
+        {
+          "line": 9,
+          "note": "Round two. **Edit** again.",
+          "vars": {
+            "diary.md": "changed"
+          },
+          "out": [
+            "$ echo \"Tuesday: learned git commit\" >> diary.md"
+          ]
+        },
+        {
+          "line": 10,
+          "note": "**Check**.",
+          "out": [
+            "$ git status -s",
+            " M diary.md"
+          ]
+        },
+        {
+          "line": 11,
+          "note": "**Add**.",
+          "vars": {
+            "diary.md": "staged"
+          },
+          "out": [
+            "$ git add diary.md"
+          ]
+        },
+        {
+          "line": 12,
+          "note": "**Commit**.",
+          "vars": {
+            "diary.md": "saved",
+            "commits": "3"
+          },
+          "out": [
+            "$ git commit -m \"Write about Tuesday\"",
+            "[main 020ceb6] Write about Tuesday",
+            " 1 file changed, 1 insertion(+)"
+          ]
+        },
+        {
+          "line": 13,
+          "note": "Clean again, ready for the next round.",
+          "out": [
+            "$ git status",
+            "On branch main",
+            "",
+            "nothing to commit, working tree clean"
+          ]
+        }
+      ],
+      "varsTitle": "Repository",
+      "title": "Two trips round the loop"
+    },
+    {
+      "type": "check",
+      "question": "What is the usual order of the loop?",
+      "options": [
+        "Commit, edit, add",
+        "Add, commit, edit",
+        "Edit, commit, add",
+        "Edit, add, commit"
+      ],
+      "answer": 3,
+      "explain": "You change files, stage what you want to save, then commit it. Checking `git status` in between keeps you on track."
+    },
+    {
+      "type": "heading",
+      "value": "A Shortcut: git commit -am"
+    },
+    {
+      "type": "paragraph",
+      "value": "When you only changed files Git already tracks, you can stage and commit in one go. `-a` means **all**: stage every change to a tracked file first."
+    },
+    {
+      "type": "diagram",
+      "kind": "anatomy",
+      "parts": [
+        {
+          "code": "git commit",
+          "label": "commit"
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "-a",
+          "label": "all tracked changes",
+          "note": "Stages every modified file Git already knows, just before committing."
+        },
+        {
+          "code": "m",
+          "label": "message",
+          "note": "`-am` is `-a` and `-m` squeezed together."
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "\"Write about Monday\"",
+          "label": "the message"
+        }
+      ],
+      "title": "Two options in one"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"# Diary\" > diary.md\ngit add diary.md\ngit commit -m \"Start the diary\"\necho \"Monday: learned git add\" >> diary.md\ngit commit -am \"Write about Monday\"",
+      "output": [
+        "$ git commit -am \"Write about Monday\"",
+        "[main b3a9ef5] Write about Monday",
+        " 1 file changed, 1 insertion(+)"
+      ],
+      "caption": "No git add needed for a file Git already tracks"
+    },
+    {
+      "type": "check",
+      "question": "What does `-a` add to `git commit`?",
+      "options": [
+        "It adds every file, including new ones",
+        "It stages every change to files Git already tracks",
+        "It adds a body to the message",
+        "It amends the last commit"
+      ],
+      "answer": 1,
+      "explain": "`-a` stages changes to tracked files only, then the commit happens as normal."
+    },
+    {
+      "type": "heading",
+      "value": "Why -a Skips New Files"
+    },
+    {
+      "type": "paragraph",
+      "value": "A **tracked** file is one that is already in a commit. `-a` only stages tracked files. A brand new file is untracked, so `-a` leaves it behind."
+    },
+    {
+      "type": "stepper",
+      "code": "git init\necho \"# Diary\" > diary.md\ngit add diary.md\ngit commit -m \"Start the diary\"\necho \"Wednesday: rainy\" >> diary.md\necho \"# Photos\" > photos.md\ngit commit -am \"Write about Wednesday\"\ngit status\ngit add photos.md\ngit commit -m \"Add a photos page\"\ngit status",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Make a repository.",
+          "out": [
+            "$ git init",
+            "Initialized empty Git repository in /home/student/project/.git/"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "Start the diary.",
+          "out": [
+            "$ echo \"# Diary\" > diary.md"
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Stage it.",
+          "out": [
+            "$ git add diary.md"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "First commit. `diary.md` is now tracked.",
+          "vars": {
+            "tracked": "diary.md",
+            "commits": "1"
+          },
+          "out": [
+            "$ git commit -m \"Start the diary\"",
+            "[main (root-commit) e1ef893] Start the diary",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 diary.md"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "Change the tracked diary.",
+          "out": [
+            "$ echo \"Wednesday: rainy\" >> diary.md"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "Create a brand new, untracked file.",
+          "vars": {
+            "untracked": "photos.md"
+          },
+          "out": [
+            "$ echo \"# Photos\" > photos.md"
+          ]
+        },
+        {
+          "line": 7,
+          "note": "`-am` stages and commits the diary change. `photos.md` is not mentioned.",
+          "vars": {
+            "commits": "2"
+          },
+          "out": [
+            "$ git commit -am \"Write about Wednesday\"",
+            "[main 2619a61] Write about Wednesday",
+            " 1 file changed, 1 insertion(+)"
+          ]
+        },
+        {
+          "line": 8,
+          "note": "`photos.md` is still untracked. The shortcut skipped it.",
+          "out": [
+            "$ git status",
+            "On branch main",
+            "",
+            "Untracked files:",
+            "  (use \"git add <file>...\" to include in what will be committed)",
+            "\tphotos.md",
+            "",
+            "nothing added to commit but untracked files present (use \"git add\" to track)"
+          ]
+        },
+        {
+          "line": 9,
+          "note": "New files always need `git add` the first time.",
+          "vars": {
+            "untracked": null,
+            "staged": "photos.md"
+          },
+          "out": [
+            "$ git add photos.md"
+          ]
+        },
+        {
+          "line": 10,
+          "note": "Now it is committed.",
+          "vars": {
+            "staged": null,
+            "tracked": "diary.md, photos.md",
+            "commits": "3"
+          },
+          "out": [
+            "$ git commit -m \"Add a photos page\"",
+            "[main 457a4c3] Add a photos page",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 photos.md"
+          ]
+        },
+        {
+          "line": 11,
+          "note": "Clean.",
+          "out": [
+            "$ git status",
+            "On branch main",
+            "",
+            "nothing to commit, working tree clean"
+          ]
+        }
+      ],
+      "varsTitle": "Repository",
+      "title": "The file that got left behind"
+    },
+    {
+      "type": "warning",
+      "value": "Git skips new files on purpose. A new file might be a test, a secret or a mistake, so Git wants you to choose it with `git add` once. After its first commit, `-a` includes it every time.",
+      "title": "Not a bug"
+    },
+    {
+      "type": "check",
+      "question": "You edited `index.html` (tracked) and made `about.html` (new). You run `git commit -am \"Update site\"`. What is in the commit?",
+      "options": [
+        "Both files",
+        "Only `index.html`",
+        "Only `about.html`",
+        "Nothing"
+      ],
+      "answer": 1,
+      "explain": "`-a` only stages tracked files. `about.html` is new, so it stays untracked until you `git add` it."
+    },
+    {
+      "type": "heading",
+      "value": "Good Habits"
+    },
+    {
+      "type": "points",
+      "items": [
+        "**Run `git status` before and after committing.** It takes a second and catches surprises.",
+        "**Commit small and often.** Each finished step is worth a snapshot.",
+        "**Use `git add` for new files**, then `git commit -am` is fine for later edits.",
+        "**Finish with a clean working tree**: `nothing to commit, working tree clean`."
+      ],
+      "title": "Keep these"
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "git add, then commit",
+          "tone": "neutral",
+          "code": "git add soup.md\ngit commit -m \"Add soup recipe\"",
+          "text": "Use it for new files, or to commit only some of your changes."
+        },
+        {
+          "title": "git commit -am",
+          "tone": "neutral",
+          "code": "git commit -am \"List soup ingredients\"",
+          "text": "Use it when every change to your tracked files belongs in this one commit."
+        }
+      ],
+      "title": "Which one when?"
+    },
+    {
+      "type": "check",
+      "question": "When is `git commit -am` the wrong choice?",
+      "options": [
+        "When you changed one tracked file",
+        "When you have a clear message",
+        "When the working tree will be clean afterwards",
+        "When you want to commit only some of your changed files"
+      ],
+      "answer": 3,
+      "explain": "`-a` stages every tracked change at once. To pick only some, use `git add` with file names."
+    }
+  ],
+  "editorCode": "git init\necho \"# Diary\" > diary.md\ngit add diary.md\ngit commit -m \"Start the diary\"\necho \"Monday: learned git add\" >> diary.md\ngit status -s\ngit add diary.md\ngit commit -m \"Write about Monday\"\necho \"Tuesday: learned git commit\" >> diary.md\ngit status -s\ngit add diary.md\ngit commit -m \"Write about Tuesday\"\ngit status\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Continue the diary loop: add a line about Wednesday and commit it with `git commit -am`, then check that the tree is clean.",
+      "starterCode": "git init\necho \"# Diary\" > diary.md\ngit add diary.md\ngit commit -m \"Start the diary\"\necho \"Monday: learned git add\" >> diary.md\ngit status -s\ngit add diary.md\ngit commit -m \"Write about Monday\"\necho \"Tuesday: learned git commit\" >> diary.md\ngit status -s\ngit add diary.md\ngit commit -m \"Write about Tuesday\"\ngit status\n# TODO: add a line about Wednesday to diary.md with >>\n# TODO: commit it with git commit -am and a clear message\n# TODO: run git status\n"
+    },
+    {
+      "id": 2,
+      "question": "This script ends with `photos.md` still untracked. Add the missing line so it ends with a clean working tree.",
+      "starterCode": "git init\necho \"# Diary\" > diary.md\ngit add diary.md\ngit commit -m \"Start the diary\"\necho \"# Photos\" > photos.md\ngit commit -am \"Add a photos page\"\ngit status\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Which files does `git commit -am` stage?",
+      "options": [
+        "Only files that Git already tracks",
+        "Every file in the folder",
+        "Only new files"
+      ],
+      "answer": 0,
+      "explain": "`-a` covers tracked files. New, untracked files still need `git add`."
+    },
+    {
+      "question": "You made a brand new file. What must happen before any commit includes it?",
+      "options": [
+        "Nothing, Git adds it for you",
+        "You rename it",
+        "You stage it once with `git add`"
+      ],
+      "answer": 2,
+      "explain": "New files are untracked until you add them. After their first commit, `-a` includes them."
+    },
+    {
+      "question": "What is a good way to finish a piece of work?",
+      "options": [
+        "With uncommitted changes, to save time",
+        "By deleting the `.git` folder",
+        "With a clean working tree"
+      ],
+      "answer": 2,
+      "explain": "When `git status` says the working tree is clean, everything you did is safely in a commit."
+    }
+  ]
+}

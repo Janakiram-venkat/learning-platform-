@@ -1,0 +1,83 @@
+{
+  "moduleId": 7,
+  "title": "Publish Your Portfolio",
+  "emoji": "🌐",
+  "brief": "A portfolio only works if people can see it. Put your portfolio repository on GitHub: create it there, connect it with a remote, push your commits, and then push an update the way you will every day from now on.",
+  "problem": {
+    "goal": "Write a script that builds a small portfolio repository, publishes it to a new public GitHub repository with an upstream, pushes one more commit, and shows the result.",
+    "example": {
+      "typed": [
+        "gh repo create portfolio --public",
+        "git remote add origin https://github.com/student/portfolio.git",
+        "git push -u origin main",
+        "git push",
+        "git status",
+        "gh browse"
+      ],
+      "output": [
+        " * [new branch]      main -> main",
+        "branch 'main' set up to track 'origin/main'.",
+        "Your branch is ahead of 'origin/main' by 1 commit.",
+        "Your branch is up to date with 'origin/main'."
+      ]
+    },
+    "rules": [
+      "The folder and the GitHub repository must both be called exactly `portfolio`.",
+      "README.md must start with the line `# My Portfolio`, and you need at least two commits before the first push.",
+      "Do it the long way: `gh repo create`, then `git remote add`, then `git push -u origin main` (not the `--source=. --push` shortcut).",
+      "After the first push, make one more commit and run `git status` so the checker sees you are ahead, then push it with plain `git push`.",
+      "Finish with `git status` and then `gh browse`."
+    ]
+  },
+  "steps": [
+    "Make the `portfolio` folder, `cd` into it and run `git init`.",
+    "Write README.md with `# My Portfolio` and commit it. Add a line about yourself and commit again.",
+    "Create the GitHub repository with `gh repo create portfolio --public`.",
+    "Add the remote with `git remote add origin` and the URL, then push with `git push -u origin main`.",
+    "Add another line, commit, run `git status` (ahead by 1), then `git push`.",
+    "Run `git status` and `gh browse`, then press Check Project."
+  ],
+  "starterCode": "# 🌐 Project: Publish Your Portfolio\n# Write one command per line. Press Run to run them all from the top.\n\n# TODO 1: make a folder called portfolio, go into it, and turn it into a repository\n\n\n# TODO 2: write README.md with the heading line  # My Portfolio\n#         then stage and commit it\n\n\n# TODO 3: add a line about yourself to README.md and commit again\n\n\n# TODO 4: create a public repository called portfolio on GitHub (use gh)\n\n\n# TODO 5: add the remote origin: https://github.com/student/portfolio.git\n\n\n# TODO 6: push main to origin and set its upstream\n\n\n# TODO 7: add one more line to README.md, commit it, and run git status\n\n\n# TODO 8: push again (the short way), then run git status and gh browse\n\n",
+  "hints": [
+    "Build it in pieces. Fill in TODO 1 and 2, press Run, and check that `git commit` prints `[main (root-commit)`. Then move on.",
+    "For TODO 3, `git commit -am \"message\"` stages and commits a changed file in one go.",
+    "In the lesson, the diary repository was made with `gh repo create diary --private`. Yours is public and has a different name.",
+    "If the push says `Repository not found`, the GitHub repository does not exist yet or the URL has a typo. If it says `has no upstream branch`, add `-u origin main` the first time.",
+    "Your `git status` after the third commit should say `ahead of 'origin/main' by 1 commit`. After `git push` it should say `up to date`."
+  ],
+  "tests": [
+    {
+      "name": "The portfolio repository was created on GitHub",
+      "input": [],
+      "expect": [
+        "Created repository student/portfolio on GitHub"
+      ]
+    },
+    {
+      "name": "main was pushed with an upstream",
+      "input": [],
+      "expect": [
+        "To https://github.com/student/portfolio.git",
+        " * [new branch]      main -> main",
+        "branch 'main' set up to track 'origin/main'."
+      ]
+    },
+    {
+      "name": "A new commit made you ahead of origin/main",
+      "input": [],
+      "expect": [
+        "Your branch is ahead of 'origin/main' by 1 commit."
+      ]
+    },
+    {
+      "name": "Everything is pushed and the page shows your README",
+      "input": [],
+      "expect": [
+        "Your branch is up to date with 'origin/main'.",
+        "github.com/student/portfolio  (Public)",
+        "│ # My Portfolio"
+      ]
+    }
+  ],
+  "successMessage": "Your portfolio is live on GitHub! 🌐 You created a repository, connected it with a remote, pushed with an upstream and pushed an update. Next module, you work with other people: pull requests, code review, issues and forks."
+}

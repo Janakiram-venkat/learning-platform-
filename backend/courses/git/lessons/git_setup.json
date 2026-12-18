@@ -1,0 +1,214 @@
+{
+  "lessonId": "git_setup",
+  "title": "Setting Up Git",
+  "description": "Install Git on your own computer and tell it who you are. You only ever do this once.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "Installing Git"
+    },
+    {
+      "type": "paragraph",
+      "value": "The practice terminal already has Git. When you want Git on your own computer, install it once:"
+    },
+    {
+      "type": "points",
+      "items": [
+        {
+          "icon": "🪟",
+          "text": "Windows",
+          "sub": "download Git for Windows from git-scm.com and run the installer. It also gives you a terminal called Git Bash."
+        },
+        {
+          "icon": "🍎",
+          "text": "macOS",
+          "sub": "open Terminal and type `git --version`. If Git is missing, macOS offers to install it for you."
+        },
+        {
+          "icon": "🐧",
+          "text": "Linux",
+          "sub": "use your package manager, for example `sudo apt install git`."
+        }
+      ],
+      "title": "Pick your system"
+    },
+    {
+      "type": "paragraph",
+      "value": "Then check it worked. If Git answers with a version number, you are ready."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git --version",
+      "output": [
+        "$ git --version",
+        "git version 2.47.0"
+      ],
+      "caption": "Is Git installed?"
+    },
+    {
+      "type": "heading",
+      "value": "Tell Git Who You Are"
+    },
+    {
+      "type": "paragraph",
+      "value": "Every commit records who made it. So before your first commit, Git needs your **name** and **email**. You set them with `git config`:"
+    },
+    {
+      "type": "diagram",
+      "kind": "anatomy",
+      "parts": [
+        {
+          "code": "git config",
+          "label": "change a setting"
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "--global",
+          "label": "for every project",
+          "note": "Save it once for your whole computer, not just one project."
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "user.name",
+          "label": "which setting"
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "\"Ada Lovelace\"",
+          "label": "the value",
+          "note": "Quotes keep the two words together as one value."
+        }
+      ],
+      "title": "Setting your name"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git --version\ngit config --global user.name \"Ada Lovelace\"\ngit config --global user.email \"ada@example.com\"\ngit config user.name\ngit config --global --list",
+      "output": [
+        "$ git --version",
+        "git version 2.47.0",
+        "$ git config --global user.name \"Ada Lovelace\"",
+        "$ git config --global user.email \"ada@example.com\"",
+        "$ git config user.name",
+        "Ada Lovelace",
+        "$ git config --global --list",
+        "user.name=Ada Lovelace",
+        "user.email=ada@example.com",
+        "init.defaultbranch=main",
+        "pull.rebase=false"
+      ],
+      "caption": "Set your name and email, then check them"
+    },
+    {
+      "type": "warning",
+      "value": "On GitHub, use the same email as your GitHub account. That is how GitHub links your commits to your profile.",
+      "title": "Which email?"
+    },
+    {
+      "type": "check",
+      "question": "Why does Git need your name and email?",
+      "options": [
+        "To send you newsletters",
+        "To log in to GitHub",
+        "To record who made each commit",
+        "To install itself"
+      ],
+      "answer": 2,
+      "explain": "Your name and email are written into every commit you make, so everyone can see who changed what."
+    },
+    {
+      "type": "heading",
+      "value": "Reading Settings"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git config user.name\ngit config user.email",
+      "output": [
+        "$ git config user.name",
+        "Student",
+        "$ git config user.email",
+        "student@pocketlab.dev"
+      ],
+      "caption": "Read settings back"
+    },
+    {
+      "type": "points",
+      "items": [
+        "`git config user.name` with no value **reads** the setting instead of changing it.",
+        "`git config --global --list` shows every global setting at once.",
+        "`init.defaultbranch=main` means new projects start on a branch called `main`. You will meet branches in Module 5."
+      ]
+    },
+    {
+      "type": "paragraph",
+      "value": "The practice terminal starts each run already set up as `Student`, the way your own computer will be after this lesson. You can change it any time by running `git config` again."
+    },
+    {
+      "type": "check",
+      "question": "You run `git config --global user.name` with nothing after it. What happens?",
+      "options": [
+        "Git prints the name it currently has",
+        "Your name is deleted",
+        "Git shows an error",
+        "Git asks you to type a name"
+      ],
+      "answer": 0,
+      "explain": "With no value, `git config` reads the setting and prints it."
+    }
+  ],
+  "editorCode": "git --version\ngit config --global user.name \"Ada Lovelace\"\ngit config --global user.email \"ada@example.com\"\ngit config user.name\ngit config --global --list\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Set your own name and email with `git config --global`, then print both settings to check them.",
+      "starterCode": "# TODO: set user.name to your name\n# TODO: set user.email to your email\n# TODO: print user.name\n# TODO: print user.email\n"
+    },
+    {
+      "id": 2,
+      "question": "Run `git config --global --list`. Which setting decides the name of the first branch in a new project?",
+      "starterCode": "git config --global --list\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "How often do you need to set your name and email with `--global`?",
+      "options": [
+        "Once per computer",
+        "Before every commit",
+        "Once per file"
+      ],
+      "answer": 0,
+      "explain": "`--global` saves the setting for every project on that computer, so once is enough."
+    },
+    {
+      "question": "What does `git --version` tell you?",
+      "options": [
+        "How many commits you have",
+        "Which version of Git is installed, which proves it works",
+        "Your GitHub username"
+      ],
+      "answer": 1,
+      "explain": "If `git --version` prints a version number, Git is installed and ready."
+    },
+    {
+      "question": "Why are there quotes in `git config --global user.name \"Ada Lovelace\"`?",
+      "options": [
+        "Git requires quotes around every value",
+        "They keep the two words together as one value",
+        "They make the name bold"
+      ],
+      "answer": 1,
+      "explain": "Without quotes the terminal would treat `Ada` and `Lovelace` as two separate arguments."
+    }
+  ]
+}

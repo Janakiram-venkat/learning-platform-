@@ -1,0 +1,37 @@
+{
+  "moduleId": 3,
+  "title": "Exploring History",
+  "lessons": [
+    {
+      "lessonId": "git_log",
+      "title": "Reading the Log",
+      "duration": "15 min"
+    },
+    {
+      "lessonId": "git_diff",
+      "title": "Seeing Changes with git diff",
+      "duration": "20 min"
+    },
+    {
+      "lessonId": "git_show",
+      "title": "Inspecting a Commit",
+      "duration": "15 min"
+    },
+    {
+      "lessonId": "git_refs",
+      "title": "HEAD and Commit References",
+      "duration": "20 min"
+    },
+    {
+      "lessonId": "git_ignore",
+      "title": "Ignoring Files",
+      "duration": "20 min"
+    },
+    {
+      "lessonId": "git_rm_mv",
+      "title": "Removing and Renaming Files",
+      "duration": "20 min"
+    }
+  ],
+  "hasProject": true
+}

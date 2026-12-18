@@ -55,8 +55,30 @@ const CLS = {
   builtin: 'text-led',
 };
 
+// Terminal commands (the Git course): the command at the start of each line,
+// its --flags, quoted text and # comments.
+const SH_TOKEN = /(#[^\n]*)|("(?:[^"\\\n]|\\.)*"?|'[^'\n]*'?)|(^[ \t]*(?:\$ )?[\w.-]+|(?<=(?:&&|;)[ \t]*)[\w.-]+)|((?<=\s)--?[\w-]+(?:=\S*)?)/gm;
+const SHELL_LANGUAGES = new Set(['git', 'bash', 'shell', 'sh']);
+
+function highlightShell(text) {
+  const out = [];
+  let last = 0;
+  let key = 0;
+  for (const m of text.matchAll(SH_TOKEN)) {
+    const [whole, comment, string, command, flag] = m;
+    const cls = comment ? CLS.comment : string ? CLS.string : command ? CLS.keyword : flag ? CLS.builtin : null;
+    if (!cls) continue;
+    if (m.index > last) out.push(text.slice(last, m.index));
+    out.push(<span key={key++} className={cls}>{whole}</span>);
+    last = m.index + whole.length;
+  }
+  if (last < text.length) out.push(text.slice(last));
+  return out;
+}
+
 export function highlight(code, language = 'python') {
   const text = String(code ?? '');
+  if (SHELL_LANGUAGES.has(language)) return highlightShell(text);
   const isPy = language === 'python';
   const isC = language === 'java' || language === 'cpp';
   const out = [];

@@ -1,0 +1,92 @@
+{
+  "moduleId": 5,
+  "title": "Band Website Branches",
+  "emoji": "🎸",
+  "brief": "Your band's website works, and two new pages are on the way: a tour page and a photo gallery. Build each one on its own branch so the working site on `main` is never touched.",
+  "problem": {
+    "goal": "Write a script that builds a band website with two commits on main, then grows two feature branches with their own commits, and finishes back on an untouched main.",
+    "example": {
+      "typed": [
+        "git switch -c feature/tour",
+        "git commit ...",
+        "git switch main",
+        "git log --oneline --graph --all",
+        "git branch -v"
+      ],
+      "output": [
+        "Switched to a new branch 'feature/tour'",
+        "| * ... (feature/tour) Add second tour date",
+        "|/",
+        "* ... (HEAD -> main) Add about page"
+      ]
+    },
+    "rules": [
+      "Work in a folder called `band-site`, inside the folder the terminal starts in.",
+      "`main` gets exactly two commits: `index.html`, then `about.html`. Never commit anything else on `main`.",
+      "Branch `feature/tour` (made from `main`) gets at least two commits that change `tour.html`.",
+      "Branch `feature/gallery` (also made from `main`) gets at least one commit that adds `gallery.html`.",
+      "Finish on `main` and end with `git log --oneline --graph --all` and then `git branch -v`, so the checker can see every branch."
+    ]
+  },
+  "steps": [
+    "Make the `band-site` folder, go into it and run `git init`.",
+    "Commit `index.html`, then commit `about.html`. Both commits are on `main`.",
+    "Run `git switch -c feature/tour`, then commit `tour.html` twice (add a line with `>>` the second time).",
+    "Switch back to `main` BEFORE you create `feature/gallery`, so the gallery grows from main, not from the tour branch.",
+    "Commit `gallery.html` on `feature/gallery`, switch back to `main`, run `ls`, draw the graph and list the branches."
+  ],
+  "starterCode": "# 🎸 Project: Band Website Branches\n# Write one command per line. Press Run to run them all from the top.\n\n# TODO 1: make a folder called band-site, go into it, and turn it into a repository\n\n\n# TODO 2: on main, commit index.html, then commit about.html (two commits)\n\n\n# TODO 3: create and switch to feature/tour, then make two commits on tour.html\n\n\n# TODO 4: go back to main, then create and switch to feature/gallery\n#         and commit gallery.html\n\n\n# TODO 5: go back to main and show that it only has index.html and about.html\n\n\n# TODO 6: draw every branch, then list the branches with their latest commit\n\n",
+  "hints": [
+    "Press Run often. Every commit line starts with the branch it landed on, like `[main ...]` or `[feature/tour ...]`. If the wrong name appears, you were on the wrong branch.",
+    "In the lessons, `git switch -c lyrics` made a lyrics branch and moved onto it in one step. Do the same with your feature branch names.",
+    "If your graph shows `feature/gallery` sitting on top of the tour commits, you created it while still on `feature/tour`. Run `git switch main` first.",
+    "The graph should split into two lines with a `|/` where they part. Both feature lines grow from the `Add about page` commit.",
+    "At the end, `git branch -v` should show `*` next to `main`. If it is next to a feature branch, add a `git switch main` before the last two commands."
+  ],
+  "tests": [
+    {
+      "name": "band-site is a repository with a first commit on main",
+      "input": [],
+      "expect": [
+        "Initialized empty Git repository in /home/student/project/band-site/.git/",
+        "[main (root-commit)"
+      ]
+    },
+    {
+      "name": "feature/tour was created and has commits",
+      "input": [],
+      "expect": [
+        "Switched to a new branch 'feature/tour'",
+        "[feature/tour "
+      ]
+    },
+    {
+      "name": "feature/gallery was created and has commits",
+      "input": [],
+      "expect": [
+        "Switched to a new branch 'feature/gallery'",
+        "[feature/gallery "
+      ]
+    },
+    {
+      "name": "The graph shows two lines growing from main",
+      "input": [],
+      "expect": [
+        "|/",
+        "(feature/tour)",
+        "(feature/gallery)",
+        "(HEAD -> main)"
+      ]
+    },
+    {
+      "name": "You finish on main with all three branches listed",
+      "input": [],
+      "expect": [
+        "* main ",
+        "  feature/tour ",
+        "  feature/gallery "
+      ]
+    }
+  ],
+  "successMessage": "Your band website has three lines of work! 🎸 `main` still holds the working site, while the tour and gallery pages grow safely on their own branches. In Module 6 you will merge them back into `main`."
+}

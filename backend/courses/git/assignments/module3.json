@@ -1,0 +1,164 @@
+{
+  "moduleId": 3,
+  "title": "Exploring History Checkpoint",
+  "intro": "You can read the log, read a diff, inspect any commit, point at commits with HEAD~n, and keep your repository tidy. Eleven rounds, one from every idea in this module. Get them right first time to earn three stars!",
+  "emoji": "🔍",
+  "rounds": [
+    {
+      "type": "concept",
+      "prompt": "What does `git log --oneline` show for each commit?",
+      "options": [
+        "The short hash and the message",
+        "The full diff",
+        "Only the author",
+        "The file names"
+      ],
+      "answer": 0,
+      "explain": "`--oneline` squeezes each entry into one line: a 7-character hash and the commit message."
+    },
+    {
+      "type": "predict",
+      "prompt": "What does the last command print?",
+      "code": "git init\necho \"Rock\" > songs.txt\ngit add songs.txt\ngit commit -m \"Add Rock\"\necho \"Pop\" >> songs.txt\ngit commit -am \"Add Pop\"\necho \"Jazz\" >> songs.txt\ngit commit -am \"Add Jazz\"\ngit log --oneline -n 1",
+      "options": [
+        "The `Add Rock` commit only",
+        "All three commits",
+        "Nothing",
+        "The `Add Jazz` commit only"
+      ],
+      "answer": 3,
+      "explain": "The log starts with the newest commit, and `-n 1` stops after one entry: `Add Jazz`."
+    },
+    {
+      "type": "concept",
+      "prompt": "In a diff, what does the line `-Level 2: the asteroid belt` mean?",
+      "options": [
+        "That line was added",
+        "That line was removed",
+        "That line did not change",
+        "That line has an error"
+      ],
+      "answer": 1,
+      "explain": "`-` marks a line from the old version that is not in the new one."
+    },
+    {
+      "type": "predict",
+      "prompt": "You edited `menu.txt` and ran `git add menu.txt`. What does plain `git diff` print now?",
+      "code": "git diff",
+      "options": [
+        "The changes to menu.txt",
+        "Nothing",
+        "fatal: no changes",
+        "The last commit"
+      ],
+      "answer": 1,
+      "explain": "Plain `git diff` shows only unstaged changes, and you staged them all. `git diff --staged` would show them."
+    },
+    {
+      "type": "concept",
+      "prompt": "Which command prints `poem.txt` exactly as it was one commit ago?",
+      "options": [
+        "git diff poem.txt",
+        "git log -- poem.txt",
+        "cat HEAD~1 poem.txt",
+        "git show HEAD~1:poem.txt"
+      ],
+      "answer": 3,
+      "explain": "`commit:file` asks `git show` for a file's contents in that commit, and `HEAD~1` is one commit back."
+    },
+    {
+      "type": "concept",
+      "prompt": "HEAD is your newest commit. What is `HEAD~2`?",
+      "options": [
+        "Two commits before HEAD",
+        "The second commit ever made",
+        "Two commits after HEAD",
+        "A branch called 2"
+      ],
+      "answer": 0,
+      "explain": "`~2` counts two steps back from HEAD, following each commit's parent."
+    },
+    {
+      "type": "predict",
+      "prompt": "Which files does the final `git status -s` list?",
+      "code": "git init\necho \"hi\" > README.md\necho \"oops\" > crash.log\necho \"key=123\" > secrets.txt\nprintf \"*.log\\nsecrets.txt\\n\" > .gitignore\ngit status -s",
+      "options": [
+        "README.md only",
+        "All four files",
+        ".gitignore and README.md",
+        "crash.log and secrets.txt"
+      ],
+      "answer": 2,
+      "explain": "`crash.log` matches `*.log` and `secrets.txt` is listed by name, so both are ignored. `.gitignore` itself is a normal untracked file."
+    },
+    {
+      "type": "bug",
+      "prompt": "`game.log` was committed last week. Now `*.log` is in `.gitignore`, but `git status` still says `modified: game.log`. What is the fix?",
+      "code": "echo \"*.log\" > .gitignore\necho \"Crashed again\" >> game.log\ngit status",
+      "options": [
+        "Add `*.log` to `.gitignore` again",
+        "`git add -f game.log`",
+        "`git rm --cached game.log`, then commit",
+        "`rm .gitignore`"
+      ],
+      "answer": 2,
+      "explain": "`game.log` was committed before the rule existed, so Git still tracks it. `git rm --cached` stops tracking it and keeps the file."
+    },
+    {
+      "type": "match",
+      "prompt": "Match each command to what it does.",
+      "pairs": [
+        {
+          "left": "git log",
+          "right": "Lists the commits, newest first"
+        },
+        {
+          "left": "git diff",
+          "right": "Shows unstaged line changes"
+        },
+        {
+          "left": "git diff --staged",
+          "right": "Shows what the next commit will contain"
+        },
+        {
+          "left": "git show",
+          "right": "Shows one commit and its changes"
+        },
+        {
+          "left": "git rm --cached",
+          "right": "Stops tracking a file but keeps it on disk"
+        },
+        {
+          "left": "git mv",
+          "right": "Renames a file and stages the rename"
+        }
+      ],
+      "explain": "The first four look at history and changes. The last two change what Git tracks."
+    },
+    {
+      "type": "order",
+      "prompt": "`debug.log` was committed by mistake. Stop tracking it, make sure no log file is ever added again, commit, and check the result.",
+      "solution": [
+        "git rm --cached debug.log",
+        "echo \"*.log\" > .gitignore",
+        "git add .gitignore",
+        "git commit -m \"Stop tracking debug.log\"",
+        "git status"
+      ],
+      "explain": "Untrack the file and write the rule, stage the new `.gitignore`, then commit. `git status` should report a clean working tree."
+    },
+    {
+      "type": "predict",
+      "prompt": "What does `git status -s` show for the rename?",
+      "code": "git mv lvl.txt levels.txt\ngit status -s",
+      "options": [
+        "R  lvl.txt -> levels.txt",
+        "D  lvl.txt",
+        "?? levels.txt",
+        "M  levels.txt"
+      ],
+      "answer": 0,
+      "explain": "`git mv` stages a rename, which short status shows as `R` with the old and new names."
+    }
+  ]
+}

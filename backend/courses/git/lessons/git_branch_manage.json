@@ -1,0 +1,396 @@
+{
+  "lessonId": "git_branch_manage",
+  "title": "Managing Branches",
+  "description": "List branches with their latest commit, rename them, delete the ones you no longer need, and name them well.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "List Branches"
+    },
+    {
+      "type": "paragraph",
+      "value": "`git branch -v` lists every branch together with the commit it points at. `-v` means verbose: show more detail."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"<h1>The Pocket Rockets</h1>\" > index.html\ngit add index.html\ngit commit -m \"Add home page\"\ngit branch fix/typo\ngit switch -c feature/tour\necho \"May 3: Town Hall\" > tour.html\ngit add tour.html\ngit commit -m \"Add tour page\"\ngit switch main\ngit branch -v",
+      "output": [
+        "$ git branch -v",
+        "  feature/tour d5a768c Add tour page",
+        "  fix/typo     c1d735d Add home page",
+        "* main         c1d735d Add home page"
+      ],
+      "caption": "Three branches and where they point"
+    },
+    {
+      "type": "diagram",
+      "kind": "anatomy",
+      "parts": [
+        {
+          "code": "feature/tour",
+          "label": "branch name"
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "d5a768c",
+          "label": "latest commit",
+          "note": "The commit this label points at."
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "Add tour page",
+          "label": "its message"
+        }
+      ],
+      "title": "One line of git branch -v"
+    },
+    {
+      "type": "check",
+      "question": "In `git branch -v`, `main` and `fix/typo` show the same hash. What does that mean?",
+      "options": [
+        "Both labels point at the same commit",
+        "One of them is broken",
+        "They are the same branch",
+        "fix/typo was deleted"
+      ],
+      "answer": 0,
+      "explain": "Two branches can point at one commit. `fix/typo` was made from `main` and has no commits of its own yet."
+    },
+    {
+      "type": "heading",
+      "value": "Rename a Branch"
+    },
+    {
+      "type": "diagram",
+      "kind": "anatomy",
+      "parts": [
+        {
+          "code": "git branch -m",
+          "label": "move (rename)"
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "photos",
+          "label": "old name",
+          "note": "Leave it out to rename the branch you are on."
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "feature/gallery",
+          "label": "new name"
+        }
+      ],
+      "title": "Renaming"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"<h1>The Pocket Rockets</h1>\" > index.html\ngit add index.html\ngit commit -m \"Add home page\"\ngit branch photos\ngit branch -m photos feature/gallery\ngit switch -c tour-stuff\ngit branch -m feature/tour\ngit branch",
+      "output": [
+        "$ git branch photos",
+        "$ git branch -m photos feature/gallery",
+        "$ git switch -c tour-stuff",
+        "Switched to a new branch 'tour-stuff'",
+        "$ git branch -m feature/tour",
+        "$ git branch",
+        "  feature/gallery",
+        "* feature/tour",
+        "  main"
+      ],
+      "caption": "Rename another branch, then the current one"
+    },
+    {
+      "type": "points",
+      "items": [
+        "`git branch -m old new` renames any branch.",
+        "`git branch -m new` renames the branch you are on.",
+        "Renaming only changes the label. The commits stay the same."
+      ]
+    },
+    {
+      "type": "heading",
+      "value": "Delete a Branch"
+    },
+    {
+      "type": "stepper",
+      "code": "git init\necho \"<h1>The Pocket Rockets</h1>\" > index.html\ngit add index.html\ngit commit -m \"Add home page\"\ngit branch fix/typo\ngit switch -c feature/merch\necho \"T-shirts and posters\" > merch.html\ngit add merch.html\ngit commit -m \"Add merch page\"\ngit switch main\ngit branch -d fix/typo\ngit branch -d feature/merch\ngit branch -D feature/merch\ngit branch -v",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Start the repository.",
+          "out": [
+            "$ git init",
+            "Initialized empty Git repository in /home/student/project/.git/"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "Write the home page.",
+          "out": [
+            "$ echo \"<h1>The Pocket Rockets</h1>\" > index.html"
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Stage it.",
+          "out": [
+            "$ git add index.html"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "First commit, on `main`.",
+          "out": [
+            "$ git commit -m \"Add home page\"",
+            "[main (root-commit) c1d735d] Add home page",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 index.html"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "Make `fix/typo`. It has no commits of its own.",
+          "vars": {
+            "branches": "main, fix/typo"
+          },
+          "out": [
+            "$ git branch fix/typo"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "Create `feature/merch` and switch to it.",
+          "vars": {
+            "branches": "main, fix/typo, feature/merch"
+          },
+          "out": [
+            "$ git switch -c feature/merch",
+            "Switched to a new branch 'feature/merch'"
+          ]
+        },
+        {
+          "line": 7,
+          "note": "Write a merch page.",
+          "out": [
+            "$ echo \"T-shirts and posters\" > merch.html"
+          ]
+        },
+        {
+          "line": 8,
+          "note": "Stage it.",
+          "out": [
+            "$ git add merch.html"
+          ]
+        },
+        {
+          "line": 9,
+          "note": "Commit it on `feature/merch`.",
+          "out": [
+            "$ git commit -m \"Add merch page\"",
+            "[feature/merch 5d6f0f2] Add merch page",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 merch.html"
+          ]
+        },
+        {
+          "line": 10,
+          "note": "Back to `main`. You cannot delete the branch you are on, so leave it first.",
+          "out": [
+            "$ git switch main",
+            "Switched to branch 'main'"
+          ]
+        },
+        {
+          "line": 11,
+          "note": "`-d` deletes `fix/typo`. Its commit is still part of `main`, so nothing is lost.",
+          "vars": {
+            "branches": "main, feature/merch"
+          },
+          "out": [
+            "$ git branch -d fix/typo",
+            "Deleted branch fix/typo (was c1d735d)."
+          ]
+        },
+        {
+          "line": 12,
+          "note": "Git refuses: `feature/merch` has a commit that `main` does not have. Deleting it would lose that work.",
+          "out": [
+            "$ git branch -d feature/merch",
+            "error: the branch 'feature/merch' is not fully merged",
+            "hint: If you are sure you want to delete it, run 'git branch -D feature/merch'"
+          ]
+        },
+        {
+          "line": 13,
+          "note": "Capital `-D` forces the delete. The merch commit is no longer on any branch.",
+          "vars": {
+            "branches": "main"
+          },
+          "out": [
+            "$ git branch -D feature/merch",
+            "Deleted branch feature/merch (was 5d6f0f2)."
+          ]
+        },
+        {
+          "line": 14,
+          "note": "Only `main` is left.",
+          "out": [
+            "$ git branch -v",
+            "* main c1d735d Add home page"
+          ]
+        }
+      ],
+      "varsTitle": "Repository",
+      "title": "-d and -D",
+      "outro": "Not fully merged means: this branch has commits that are not part of the branch you are on. Module 6 shows how to merge them in, after which `-d` works."
+    },
+    {
+      "type": "warning",
+      "value": "Only use `-D` when you are sure you want to throw the branch's work away. For a short while you could still find the commit with `git reflog`, but do not rely on it.",
+      "title": "-D means delete anyway"
+    },
+    {
+      "type": "check",
+      "question": "`git branch -d idea` says the branch is not fully merged. What does that mean?",
+      "options": [
+        "The branch name is wrong",
+        "You are on that branch",
+        "The branch is empty",
+        "The branch has commits that would be lost"
+      ],
+      "answer": 3,
+      "explain": "Git is protecting work. Use `-D` only if you really want to lose those commits."
+    },
+    {
+      "type": "heading",
+      "value": "Naming Branches"
+    },
+    {
+      "type": "paragraph",
+      "value": "Branch names cannot contain spaces. Teams usually start each name with a word that says what kind of work it is, then a slash."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"<h1>The Pocket Rockets</h1>\" > index.html\ngit add index.html\ngit commit -m \"Add home page\"\ngit branch \"new tour page\"\ngit branch feature/tour-page\ngit branch fix/footer-typo\ngit branch docs/readme\ngit branch",
+      "output": [
+        "$ git branch \"new tour page\"",
+        "fatal: 'new tour page' is not a valid branch name",
+        "$ git branch feature/tour-page",
+        "$ git branch fix/footer-typo",
+        "$ git branch docs/readme",
+        "$ git branch",
+        "  docs/readme",
+        "  feature/tour-page",
+        "  fix/footer-typo",
+        "* main"
+      ],
+      "caption": "One name Git rejects, three good ones"
+    },
+    {
+      "type": "points",
+      "items": [
+        {
+          "icon": "✨",
+          "text": "feature/...",
+          "sub": "something new, like `feature/tour-page`"
+        },
+        {
+          "icon": "🩹",
+          "text": "fix/...",
+          "sub": "a bug fix, like `fix/footer-typo`"
+        },
+        {
+          "icon": "📝",
+          "text": "docs/...",
+          "sub": "writing or instructions, like `docs/readme`"
+        }
+      ],
+      "title": "Common prefixes"
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "Hard to read",
+          "tone": "bad",
+          "code": "stuff\nnew2\nTomsBranch",
+          "text": "Nobody can tell what these are for."
+        },
+        {
+          "title": "Clear",
+          "tone": "good",
+          "code": "feature/tour-page\nfix/footer-typo",
+          "text": "Short, lowercase, words joined with hyphens."
+        }
+      ],
+      "title": "Good and bad names"
+    }
+  ],
+  "editorCode": "git init\necho \"<h1>The Pocket Rockets</h1>\" > index.html\ngit add index.html\ngit commit -m \"Add home page\"\ngit branch fix/typo\ngit switch -c feature/merch\necho \"T-shirts and posters\" > merch.html\ngit add merch.html\ngit commit -m \"Add merch page\"\ngit switch main\ngit branch -d fix/typo\ngit branch -d feature/merch\ngit branch -D feature/merch\ngit branch -v\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Press **Run**. Then make a branch called `idea`, rename it to `feature/setlist`, and list the branches with `git branch -v`.",
+      "starterCode": "git init\necho \"<h1>The Pocket Rockets</h1>\" > index.html\ngit add index.html\ngit commit -m \"Add home page\"\ngit branch fix/typo\ngit switch -c feature/merch\necho \"T-shirts and posters\" > merch.html\ngit add merch.html\ngit commit -m \"Add merch page\"\ngit switch main\ngit branch -d fix/typo\ngit branch -d feature/merch\ngit branch -D feature/merch\ngit branch -v\n# TODO: make a branch called idea\n# TODO: rename it to feature/setlist\n# TODO: list branches with git branch -v\n"
+    },
+    {
+      "id": 2,
+      "question": "This script stops with an error when deleting `feature/poster`. Read the error, then change ONE line so the branch is deleted anyway.",
+      "starterCode": "git init\necho \"<h1>The Pocket Rockets</h1>\" > index.html\ngit add index.html\ngit commit -m \"Add home page\"\ngit switch -c feature/poster\necho \"Gig poster\" > poster.html\ngit add poster.html\ngit commit -m \"Add poster\"\ngit switch main\n# TODO: this delete stops with an error, change it so the branch is deleted anyway\ngit branch -d feature/poster\ngit branch -v\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Which command renames the branch you are on to `feature/tour`?",
+      "options": [
+        "git switch -m feature/tour",
+        "git branch -m feature/tour",
+        "git rename feature/tour"
+      ],
+      "answer": 1,
+      "explain": "`git branch -m new-name` renames the current branch. Add the old name first to rename a different one."
+    },
+    {
+      "question": "What is the difference between `-d` and `-D`?",
+      "options": [
+        "There is no difference",
+        "`-d` is safe and refuses to lose commits, `-D` deletes anyway",
+        "`-D` deletes every branch"
+      ],
+      "answer": 1,
+      "explain": "`-d` checks first. `-D` forces the delete even when commits would be left off every branch."
+    },
+    {
+      "question": "Which is the best branch name for adding a contact page?",
+      "options": [
+        "feature/contact-page",
+        "new stuff",
+        "Branch2"
+      ],
+      "answer": 0,
+      "explain": "A prefix plus a short, hyphenated description says exactly what the branch is for. Spaces are not allowed at all."
+    },
+    {
+      "question": "You try `git branch -d main` while on `main`. What happens?",
+      "options": [
+        "Git refuses, because you cannot delete the branch you are on",
+        "main is deleted",
+        "Git switches branch for you"
+      ],
+      "answer": 0,
+      "explain": "Switch to another branch first. Git never deletes the branch HEAD points at."
+    }
+  ]
+}

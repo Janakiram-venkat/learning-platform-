@@ -1,0 +1,340 @@
+{
+  "lessonId": "git_branch_intro",
+  "title": "What Is a Branch?",
+  "description": "Branches let you try ideas side by side. Meet the simple idea behind them: a label that points at a commit.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "Parallel Timelines"
+    },
+    {
+      "type": "analogy",
+      "emoji": "🌌",
+      "real": "Parallel timelines in a story",
+      "concept": "Branches",
+      "text": "In some stories the hero's world splits in two. In one timeline she takes the train, in the other she misses it. Both stories carry on from the same moment. A **branch** in Git works the same way: a separate line of commits that grows from one point in history."
+    },
+    {
+      "type": "paragraph",
+      "value": "Your band website works. Now you want to try a new gallery page, but you do not want a half-finished page in the working version. With a branch you build the gallery on its own line, and the working version stays exactly as it was."
+    },
+    {
+      "type": "points",
+      "items": [
+        "A **branch** is a line of work in your repository.",
+        "You can have many branches. Each one can get its own commits.",
+        "Branches are cheap and fast. Developers make one for almost every new idea."
+      ]
+    },
+    {
+      "type": "check",
+      "question": "Why would you make a branch?",
+      "options": [
+        "To delete old commits",
+        "To make the repository smaller",
+        "To try an idea without changing the working version",
+        "To rename your files"
+      ],
+      "answer": 2,
+      "explain": "A branch gives your idea its own line of commits, so the main version of the project is not touched while you work."
+    },
+    {
+      "type": "heading",
+      "value": "A Label on a Commit"
+    },
+    {
+      "type": "paragraph",
+      "value": "Here is the surprising part: a branch is not a copy of your files. It is just a **label** with a name, stuck on one commit."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"<h1>The Pocket Rockets</h1>\" > index.html\ngit add index.html\ngit commit -m \"Add home page\"\necho \"<p>We play every Friday.</p>\" >> index.html\ngit commit -am \"Add gig night\"\ngit log --oneline",
+      "output": [
+        "$ git log --oneline",
+        "976d5de (HEAD -> main) Add gig night",
+        "c1d735d Add home page"
+      ],
+      "caption": "Two commits on the band website"
+    },
+    {
+      "type": "diagram",
+      "kind": "anatomy",
+      "parts": [
+        {
+          "code": "976d5de",
+          "label": "commit",
+          "note": "The newest commit's short hash."
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "(HEAD -> main)",
+          "label": "labels",
+          "note": "The branch `main` points at this commit, and `HEAD` points at `main`."
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "Add gig night",
+          "label": "message"
+        }
+      ],
+      "title": "Reading the labels in git log",
+      "caption": "Git prints labels in brackets next to the commit they point at."
+    },
+    {
+      "type": "points",
+      "items": [
+        "`main` is just a branch. Git made it for you when you ran `git init`. It is not special.",
+        "The label is **movable**: each new commit moves it forward to the newest commit.",
+        "Because a branch is only a name and a pointer, making one takes no time and almost no space."
+      ],
+      "title": "What a branch really is"
+    },
+    {
+      "type": "heading",
+      "value": "HEAD: You Are Here"
+    },
+    {
+      "type": "analogy",
+      "emoji": "📍",
+      "real": "The \"You are here\" dot on a map",
+      "concept": "HEAD",
+      "text": "A shopping centre map has a dot that shows where you are standing. Git has one too, called **HEAD**. HEAD points at the branch you are on right now, and that branch points at a commit."
+    },
+    {
+      "type": "stepper",
+      "code": "git init\necho \"<h1>The Pocket Rockets</h1>\" > index.html\ngit add index.html\ngit commit -m \"Add home page\"\necho \"<p>We play every Friday.</p>\" >> index.html\ngit commit -am \"Add gig night\"\ngit branch\ngit status\ngit branch new-songs\ngit branch\ngit log --oneline",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Start a repository for the band website.",
+          "out": [
+            "$ git init",
+            "Initialized empty Git repository in /home/student/project/.git/"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "Write the home page.",
+          "out": [
+            "$ echo \"<h1>The Pocket Rockets</h1>\" > index.html"
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Stage it.",
+          "out": [
+            "$ git add index.html"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "First commit. Git creates the `main` branch and points it here.",
+          "vars": {
+            "main": "Add home page",
+            "HEAD": "main"
+          },
+          "out": [
+            "$ git commit -m \"Add home page\"",
+            "[main (root-commit) c1d735d] Add home page",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 index.html"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "Add a second line to the page.",
+          "out": [
+            "$ echo \"<p>We play every Friday.</p>\" >> index.html"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "Second commit. The `main` label moves forward to it.",
+          "vars": {
+            "main": "Add gig night"
+          },
+          "out": [
+            "$ git commit -am \"Add gig night\"",
+            "[main 976d5de] Add gig night",
+            " 1 file changed, 1 insertion(+)"
+          ]
+        },
+        {
+          "line": 7,
+          "note": "`git branch` lists the branches. There is only one, and `*` marks the one you are on.",
+          "out": [
+            "$ git branch",
+            "* main"
+          ]
+        },
+        {
+          "line": 8,
+          "note": "`git status` also says which branch you are on: `On branch main`.",
+          "out": [
+            "$ git status",
+            "On branch main",
+            "",
+            "nothing to commit, working tree clean"
+          ]
+        },
+        {
+          "line": 9,
+          "note": "`git branch new-songs` makes a new label on the current commit. It prints nothing.",
+          "vars": {
+            "new-songs": "Add gig night"
+          },
+          "out": [
+            "$ git branch new-songs"
+          ]
+        },
+        {
+          "line": 10,
+          "note": "Now there are two branches. The `*` is still on `main`, so HEAD has not moved.",
+          "out": [
+            "$ git branch",
+            "* main",
+            "  new-songs"
+          ]
+        },
+        {
+          "line": 11,
+          "note": "Both labels point at the newest commit. `HEAD -> main` means HEAD points at `main`.",
+          "out": [
+            "$ git log --oneline",
+            "976d5de (HEAD -> main, new-songs) Add gig night",
+            "c1d735d Add home page"
+          ]
+        }
+      ],
+      "varsTitle": "Repository",
+      "title": "Labels and HEAD",
+      "outro": "Making a branch did not copy any files and did not change where you are. It only added a second label."
+    },
+    {
+      "type": "check",
+      "question": "In `git log --oneline` you see `(HEAD -> main, new-songs)`. What does that tell you?",
+      "options": [
+        "You are on `main`, and `new-songs` points at the same commit",
+        "There are two copies of every file",
+        "You are on `new-songs`",
+        "The commit has been deleted"
+      ],
+      "answer": 0,
+      "explain": "Both labels sit on that commit. The arrow shows HEAD points at `main`, so `main` is the branch you are on."
+    },
+    {
+      "type": "heading",
+      "value": "Why Branches Matter"
+    },
+    {
+      "type": "points",
+      "items": [
+        {
+          "icon": "🧪",
+          "text": "Experiment safely",
+          "sub": "try a risky idea on its own branch, throw it away if it fails"
+        },
+        {
+          "icon": "✅",
+          "text": "Keep main working",
+          "sub": "the main branch always holds a version that works"
+        },
+        {
+          "icon": "🔀",
+          "text": "Do two jobs at once",
+          "sub": "a new page on one branch, a quick fix on another"
+        },
+        {
+          "icon": "🤝",
+          "text": "Work in a team",
+          "sub": "each person builds on their own branch, without getting in the way"
+        }
+      ],
+      "title": "What branches give you"
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "One line only",
+          "tone": "bad",
+          "code": "main: home, gig night, half a gallery",
+          "text": "The unfinished gallery is mixed into the working site."
+        },
+        {
+          "title": "With a branch",
+          "tone": "good",
+          "code": "main:    home, gig night\ngallery: home, gig night, gallery",
+          "text": "The working site stays clean. The gallery grows on its own line."
+        }
+      ],
+      "title": "Building a gallery page"
+    },
+    {
+      "type": "paragraph",
+      "value": "Later in Module 6 you will learn how to bring a finished branch back into `main`. This module is all about making branches and moving between them."
+    }
+  ],
+  "editorCode": "git init\necho \"<h1>The Pocket Rockets</h1>\" > index.html\ngit add index.html\ngit commit -m \"Add home page\"\necho \"<p>We play every Friday.</p>\" >> index.html\ngit commit -am \"Add gig night\"\ngit branch\ngit status\ngit branch new-songs\ngit branch\ngit log --oneline\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Press **Run**. Then add a third branch called `merch` and run `git branch` again. How many labels point at the newest commit?",
+      "starterCode": "git init\necho \"<h1>The Pocket Rockets</h1>\" > index.html\ngit add index.html\ngit commit -m \"Add home page\"\necho \"<p>We play every Friday.</p>\" >> index.html\ngit commit -am \"Add gig night\"\ngit branch\ngit status\ngit branch new-songs\ngit branch\ngit log --oneline\n# TODO: make a branch called merch\n# TODO: list the branches again\n# TODO: run git log --oneline and read the labels\n"
+    },
+    {
+      "id": 2,
+      "question": "Make two commits of your own on a diary project, then make a branch called `holiday`. Finish with `git log --oneline`.",
+      "starterCode": "git init\n# TODO: create monday.txt and commit it\n# TODO: add a line to monday.txt and commit again\n# TODO: make a branch called holiday\n# TODO: run git log --oneline\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What is a branch in Git?",
+      "options": [
+        "A movable label that points at a commit",
+        "A full copy of every file",
+        "A backup on GitHub"
+      ],
+      "answer": 0,
+      "explain": "A branch is just a name pointing at one commit. That is why making one is instant."
+    },
+    {
+      "question": "What does HEAD point at, most of the time?",
+      "options": [
+        "The oldest commit",
+        "The branch you are on right now",
+        "GitHub"
+      ],
+      "answer": 1,
+      "explain": "HEAD is the \"You are here\" marker. It points at your current branch, which points at a commit."
+    },
+    {
+      "question": "Is `main` different from other branches?",
+      "options": [
+        "Yes, it can never change",
+        "No, it is a normal branch that Git made for you",
+        "Yes, it is stored on GitHub"
+      ],
+      "answer": 1,
+      "explain": "`main` is the branch `git init` sets up first. Apart from its name, it works like any other branch."
+    },
+    {
+      "question": "You make a new commit while on `main`. What happens to the `main` label?",
+      "options": [
+        "It moves forward to the new commit",
+        "It stays on the old commit",
+        "It is deleted"
+      ],
+      "answer": 0,
+      "explain": "Branch labels move: the branch you are on always follows your newest commit."
+    }
+  ]
+}

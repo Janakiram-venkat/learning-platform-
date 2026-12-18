@@ -1,0 +1,330 @@
+{
+  "lessonId": "git_auth",
+  "title": "HTTPS and SSH Keys",
+  "description": "How GitHub checks that a push really comes from you: tokens over HTTPS, or an SSH key.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "Proving It Is You"
+    },
+    {
+      "type": "paragraph",
+      "value": "GitHub only lets you push to repositories you are allowed to change. So every push has to prove who you are. There are two ways, and the start of your remote's URL decides which one Git uses."
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "HTTPS",
+          "tone": "neutral",
+          "code": "https://github.com/student/diary.git",
+          "text": "Prove it with a **token**, a special password made just for Git."
+        },
+        {
+          "title": "SSH",
+          "tone": "neutral",
+          "code": "git@github.com:student/diary.git",
+          "text": "Prove it with a **key** file stored on your computer."
+        }
+      ],
+      "title": "Two kinds of remote URL"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "gh auth status",
+      "output": [
+        "$ gh auth status",
+        "github.com",
+        "  ✓ Logged in to github.com account student (keyring)",
+        "  - Active account: true",
+        "  - Git operations protocol: https"
+      ],
+      "caption": "The practice terminal is logged in, using HTTPS"
+    },
+    {
+      "type": "paragraph",
+      "value": "The practice terminal is already logged in for HTTPS, which is why every push in this module just worked. On your own computer you set this up once."
+    },
+    {
+      "type": "check",
+      "question": "What decides whether Git uses HTTPS or SSH for a push?",
+      "options": [
+        "The branch name",
+        "The remote's URL",
+        "The size of the commit",
+        "The time of day"
+      ],
+      "answer": 1,
+      "explain": "A URL starting with `https://` uses HTTPS. One starting with `git@github.com:` uses SSH."
+    },
+    {
+      "type": "heading",
+      "value": "HTTPS and Tokens"
+    },
+    {
+      "type": "paragraph",
+      "value": "With HTTPS, Git asks for a username and password the first time you push. GitHub no longer accepts your account password here. You give a **personal access token** instead: a long, random password that you create on GitHub for Git to use."
+    },
+    {
+      "type": "diagram",
+      "kind": "flow",
+      "steps": [
+        {
+          "icon": "⚙️",
+          "label": "Settings",
+          "detail": "on github.com, under your profile picture"
+        },
+        {
+          "icon": "🛠️",
+          "label": "Developer settings",
+          "detail": "at the bottom of the menu"
+        },
+        {
+          "icon": "🎟️",
+          "label": "Generate a token",
+          "detail": "choose which repositories and when it expires"
+        },
+        {
+          "icon": "📋",
+          "label": "Copy it once",
+          "detail": "GitHub never shows it again"
+        },
+        {
+          "icon": "🔑",
+          "label": "Paste as the password",
+          "detail": "when Git asks"
+        }
+      ],
+      "title": "Making a personal access token"
+    },
+    {
+      "type": "points",
+      "items": [
+        "Easier: `gh auth login` logs you in through your browser and sets up Git for you.",
+        "Your computer's **credential manager** remembers the token, so Git does not ask every time.",
+        "Tokens expire. When one does, make a new one the same way."
+      ]
+    },
+    {
+      "type": "warning",
+      "value": "A token is as powerful as your password. Never put it in a file, a commit or a message. If one leaks, delete it on GitHub straight away.",
+      "title": "Keep it secret"
+    },
+    {
+      "type": "heading",
+      "value": "Make an SSH Key"
+    },
+    {
+      "type": "analogy",
+      "emoji": "🔐",
+      "real": "A padlock and its key",
+      "concept": "An SSH key pair",
+      "text": "An **SSH key** is a pair of files. The **public key** is like a padlock: you can hand out copies, and GitHub fixes one to your account. The **private key** is the only key that opens that padlock, and it never leaves your computer."
+    },
+    {
+      "type": "stepper",
+      "code": "ssh -T git@github.com\nssh-keygen -t ed25519 -C \"student@pocketlab.dev\"\nls ~/.ssh\ncat ~/.ssh/id_ed25519.pub\ngh ssh-key add ~/.ssh/id_ed25519.pub\nssh -T git@github.com",
+      "steps": [
+        {
+          "line": 1,
+          "note": "`ssh -T` tests the connection to GitHub. With no key yet, GitHub says `Permission denied (publickey)`.",
+          "out": [
+            "$ ssh -T git@github.com",
+            "git@github.com: Permission denied (publickey)."
+          ]
+        },
+        {
+          "line": 2,
+          "note": "Make a new key pair. `-t ed25519` picks a modern, secure type. `-C` adds a label, usually your email.",
+          "vars": {
+            "private key": "~/.ssh/id_ed25519",
+            "public key": "~/.ssh/id_ed25519.pub"
+          },
+          "out": [
+            "$ ssh-keygen -t ed25519 -C \"student@pocketlab.dev\"",
+            "Generating public/private ed25519 key pair.",
+            "Your identification has been saved in /home/student/.ssh/id_ed25519",
+            "Your public key has been saved in /home/student/.ssh/id_ed25519.pub",
+            "The key fingerprint is:",
+            "SHA256:pXa1Kj2fQ4mN8sT0vY6wZ3bC9dE7gH5iL2oR4uW8xA student@pocketlab.dev"
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Two files: `id_ed25519` is the private key, `id_ed25519.pub` is the public key.",
+          "out": [
+            "$ ls ~/.ssh",
+            "id_ed25519  id_ed25519.pub"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "The public key is one line of text. This is the part you give to GitHub.",
+          "out": [
+            "$ cat ~/.ssh/id_ed25519.pub",
+            "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIPocketLabPracticeKeyOnly student@pocketlab.dev"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "Add the public key to your GitHub account.",
+          "vars": {
+            "on GitHub": "your public key"
+          },
+          "out": [
+            "$ gh ssh-key add ~/.ssh/id_ed25519.pub",
+            "✓ Public key added to your account"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "Test again. GitHub recognises your key and greets you by username.",
+          "out": [
+            "$ ssh -T git@github.com",
+            "Hi student! You've successfully authenticated, but GitHub does not provide shell access."
+          ]
+        }
+      ],
+      "varsTitle": "Computer",
+      "title": "Create a key and give GitHub the public half",
+      "outro": "On a real computer, `ssh-keygen` asks where to save the key (press Enter for the default) and for a passphrase, an extra password that protects the key. On the website you can also add a key under Settings, SSH and GPG keys."
+    },
+    {
+      "type": "warning",
+      "value": "`id_ed25519.pub` (with `.pub`) is public: safe to give to GitHub. `id_ed25519` (no `.pub`) is private: never share it, never commit it, never paste it anywhere.",
+      "title": "Which file is secret?"
+    },
+    {
+      "type": "check",
+      "question": "Which file do you give to GitHub?",
+      "options": [
+        "id_ed25519",
+        "Both files",
+        "Neither, GitHub makes its own",
+        "id_ed25519.pub"
+      ],
+      "answer": 3,
+      "explain": "Only the public key, the one ending in `.pub`. The private key stays on your computer."
+    },
+    {
+      "type": "heading",
+      "value": "SSH Remote URLs"
+    },
+    {
+      "type": "diagram",
+      "kind": "anatomy",
+      "parts": [
+        {
+          "code": "git",
+          "label": "user",
+          "note": "Every SSH connection to GitHub logs in as `git`. Your key tells GitHub who you really are."
+        },
+        {
+          "code": "@"
+        },
+        {
+          "code": "github.com",
+          "label": "the server"
+        },
+        {
+          "code": ":"
+        },
+        {
+          "code": "student/diary.git",
+          "label": "owner and repository",
+          "note": "The same owner/name as in the HTTPS URL."
+        }
+      ],
+      "title": "An SSH remote URL"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"# My Diary\" > README.md\ngit add README.md\ngit commit -m \"Start my diary\"\ngh repo create diary --private\ngit remote add origin git@github.com:student/diary.git\ngit push -u origin main",
+      "output": [
+        "$ git remote add origin git@github.com:student/diary.git",
+        "$ git push -u origin main",
+        "git@github.com: Permission denied (publickey).",
+        "fatal: Could not read from remote repository.",
+        "",
+        "Please make sure you have the correct access rights",
+        "and the repository exists."
+      ],
+      "caption": "An SSH remote, but no key added yet"
+    },
+    {
+      "type": "paragraph",
+      "value": "`Permission denied (publickey)` means GitHub found no key it knows. Make a key and add it with `gh ssh-key add`, then push again. To switch an existing repository between HTTPS and SSH, change the URL with `git remote set-url origin NEW-URL`."
+    },
+    {
+      "type": "check",
+      "question": "A push to `git@github.com:student/diary.git` fails with `Permission denied (publickey)`. What is missing?",
+      "options": [
+        "An SSH key added to your GitHub account",
+        "A personal access token",
+        "A README.md",
+        "The -u option"
+      ],
+      "answer": 0,
+      "explain": "SSH URLs need a key. Create one with ssh-keygen and add the public half with `gh ssh-key add`."
+    }
+  ],
+  "editorCode": "ssh -T git@github.com\nssh-keygen -t ed25519 -C \"student@pocketlab.dev\"\nls ~/.ssh\ncat ~/.ssh/id_ed25519.pub\ngh ssh-key add ~/.ssh/id_ed25519.pub\nssh -T git@github.com\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Make an SSH key, look at its public half, give it to GitHub, and test the connection.",
+      "starterCode": "# TODO: make an ed25519 key labelled with your email\n# TODO: list the files in ~/.ssh\n# TODO: print the public key\n# TODO: add the public key to GitHub with gh\n# TODO: test the connection with ssh -T\n"
+    },
+    {
+      "id": 2,
+      "question": "This push fails because the remote uses SSH and there is no key. The practice terminal is logged in for HTTPS, so switch the remote to HTTPS and push again.",
+      "starterCode": "git init\necho \"# My Diary\" > README.md\ngit add README.md\ngit commit -m \"Start my diary\"\ngh repo create diary --private\ngit remote add origin git@github.com:student/diary.git\ngit push -u origin main\n# TODO: change origin's URL to https://github.com/student/diary.git\n# TODO: push main again with upstream\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What does GitHub accept instead of your account password for HTTPS pushes?",
+      "options": [
+        "Your email address",
+        "Your username twice",
+        "A personal access token"
+      ],
+      "answer": 2,
+      "explain": "Passwords no longer work for Git over HTTPS. You use a personal access token, or let `gh auth login` set things up."
+    },
+    {
+      "question": "Which part of an SSH key pair must never be shared?",
+      "options": [
+        "The .pub file",
+        "The label after -C",
+        "The private key file without .pub"
+      ],
+      "answer": 2,
+      "explain": "The private key proves who you are. Anyone who has it could push as you."
+    },
+    {
+      "question": "Which of these is an SSH remote URL?",
+      "options": [
+        "git@github.com:student/diary.git",
+        "https://github.com/student/diary.git",
+        "github.com/student"
+      ],
+      "answer": 0,
+      "explain": "SSH URLs start with `git@github.com:`. HTTPS URLs start with `https://`."
+    },
+    {
+      "question": "What does `ssh -T git@github.com` do?",
+      "options": [
+        "Tests whether GitHub accepts your SSH key",
+        "Creates a new key",
+        "Pushes your code"
+      ],
+      "answer": 0,
+      "explain": "It connects to GitHub and reports whether your key works, greeting you by username if it does."
+    }
+  ]
+}

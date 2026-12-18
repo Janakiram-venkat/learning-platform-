@@ -1,0 +1,339 @@
+{
+  "lessonId": "git_branch_work",
+  "title": "Working on a Branch",
+  "description": "Commit on a branch, switch back and forth, and see both lines of history at once.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "Commits Stay on Their Branch"
+    },
+    {
+      "type": "paragraph",
+      "value": "Commits you make on a branch belong to that branch. `main` does not see them, so the working site is never touched."
+    },
+    {
+      "type": "stepper",
+      "code": "git init\necho \"<h1>The Pocket Rockets</h1>\" > index.html\ngit add index.html\ngit commit -m \"Add home page\"\ngit switch -c lyrics\necho \"Verse one: we started in a garage\" > lyrics.html\ngit add lyrics.html\ngit commit -m \"Add lyrics page\"\ngit log --oneline\ngit switch main\ngit log --oneline\nls",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Start the repository.",
+          "out": [
+            "$ git init",
+            "Initialized empty Git repository in /home/student/project/.git/"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "Write the home page.",
+          "out": [
+            "$ echo \"<h1>The Pocket Rockets</h1>\" > index.html"
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Stage it.",
+          "out": [
+            "$ git add index.html"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "First commit, on `main`.",
+          "vars": {
+            "main": "1 commit",
+            "HEAD": "main"
+          },
+          "out": [
+            "$ git commit -m \"Add home page\"",
+            "[main (root-commit) c1d735d] Add home page",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 index.html"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "Create a `lyrics` branch and move onto it.",
+          "vars": {
+            "lyrics": "1 commit",
+            "HEAD": "lyrics"
+          },
+          "out": [
+            "$ git switch -c lyrics",
+            "Switched to a new branch 'lyrics'"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "Write a lyrics page.",
+          "out": [
+            "$ echo \"Verse one: we started in a garage\" > lyrics.html"
+          ]
+        },
+        {
+          "line": 7,
+          "note": "Stage it.",
+          "out": [
+            "$ git add lyrics.html"
+          ]
+        },
+        {
+          "line": 8,
+          "note": "Commit it. The line starts `[lyrics ...]`.",
+          "vars": {
+            "lyrics": "2 commits"
+          },
+          "out": [
+            "$ git commit -m \"Add lyrics page\"",
+            "[lyrics a3a8971] Add lyrics page",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 lyrics.html"
+          ]
+        },
+        {
+          "line": 9,
+          "note": "On `lyrics` the log shows both commits. `main` is one step behind.",
+          "out": [
+            "$ git log --oneline",
+            "a3a8971 (HEAD -> lyrics) Add lyrics page",
+            "c1d735d (main) Add home page"
+          ]
+        },
+        {
+          "line": 10,
+          "note": "Go back to `main`.",
+          "vars": {
+            "HEAD": "main"
+          },
+          "out": [
+            "$ git switch main",
+            "Switched to branch 'main'"
+          ]
+        },
+        {
+          "line": 11,
+          "note": "`main` only has the home page commit. The lyrics commit is not part of it.",
+          "out": [
+            "$ git log --oneline",
+            "c1d735d (HEAD -> main) Add home page"
+          ]
+        },
+        {
+          "line": 12,
+          "note": "And `lyrics.html` has gone from the folder.",
+          "out": [
+            "$ ls",
+            "index.html"
+          ]
+        }
+      ],
+      "varsTitle": "Repository",
+      "title": "A commit on a side branch",
+      "outro": "Plain `git log` only shows the history of the branch you are on."
+    },
+    {
+      "type": "check",
+      "question": "You commit on `lyrics`, then switch to `main` and run `git log --oneline`. Is the lyrics commit listed?",
+      "options": [
+        "Yes, at the top",
+        "No, it belongs to the lyrics branch",
+        "Only its message",
+        "Git shows an error"
+      ],
+      "answer": 1,
+      "explain": "`git log` follows the current branch. The lyrics commit lives on `lyrics`, not on `main`."
+    },
+    {
+      "type": "heading",
+      "value": "Files Change When You Switch"
+    },
+    {
+      "type": "paragraph",
+      "value": "When you switch branches, Git rewrites the files in your folder to match the newest commit of that branch. Nothing is lost: the files are safe in the commits."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"<h1>The Pocket Rockets</h1>\" > index.html\ngit add index.html\ngit commit -m \"Add home page\"\ngit switch -c lyrics\necho \"Verse one: we started in a garage\" > lyrics.html\ngit add lyrics.html\ngit commit -m \"Add lyrics page\"\ngit switch main\nls\ngit switch lyrics\nls\ncat lyrics.html",
+      "output": [
+        "$ git switch main",
+        "Switched to branch 'main'",
+        "$ ls",
+        "index.html",
+        "$ git switch lyrics",
+        "Switched to branch 'lyrics'",
+        "$ ls",
+        "index.html  lyrics.html",
+        "$ cat lyrics.html",
+        "Verse one: we started in a garage"
+      ],
+      "caption": "lyrics.html disappears on main and comes back on lyrics"
+    },
+    {
+      "type": "analogy",
+      "emoji": "👕",
+      "real": "Two outfits in a wardrobe",
+      "concept": "Switching branches",
+      "text": "Your wardrobe holds a school uniform and a football kit. Changing into the kit does not throw the uniform away: it is still on its hanger. Switching branches is like changing outfits. Git hangs one version up and puts the other one on."
+    },
+    {
+      "type": "warning",
+      "value": "Git can only swap what is committed. Commit your work before you switch. If you cannot commit yet, the last lesson of this module shows a way to put changes aside.",
+      "title": "Commit first"
+    },
+    {
+      "type": "heading",
+      "value": "See Both Lines"
+    },
+    {
+      "type": "paragraph",
+      "value": "To see every branch at once, add two options to `git log`: `--graph` draws the lines, and `--all` includes every branch, not only the current one."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"<h1>The Pocket Rockets</h1>\" > index.html\ngit add index.html\ngit commit -m \"Add home page\"\ngit switch -c lyrics\necho \"Verse one: we started in a garage\" > lyrics.html\ngit add lyrics.html\ngit commit -m \"Add lyrics page\"\ngit switch main\necho \"May 3: Town Hall\" > tour.html\ngit add tour.html\ngit commit -m \"Add tour dates\"\ngit log --oneline --graph --all",
+      "output": [
+        "$ git log --oneline --graph --all",
+        "* f8095f2 (HEAD -> main) Add tour dates",
+        "| * a3a8971 (lyrics) Add lyrics page",
+        "|/",
+        "* c1d735d Add home page"
+      ],
+      "caption": "main and lyrics have each moved on"
+    },
+    {
+      "type": "diagram",
+      "kind": "anatomy",
+      "parts": [
+        {
+          "code": "*",
+          "label": "a commit"
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "|",
+          "label": "a line of history"
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "|/",
+          "label": "where a branch split off"
+        }
+      ],
+      "title": "Reading the graph",
+      "caption": "Read it from the bottom up: one line, then a split, then two lines growing side by side."
+    },
+    {
+      "type": "points",
+      "items": [
+        "`--oneline` keeps each commit to one line.",
+        "`--graph` draws the lines on the left.",
+        "`--all` shows every branch, not just the one you are on."
+      ],
+      "title": "The three options"
+    },
+    {
+      "type": "check",
+      "question": "Which command shows the commits of ALL branches as a drawing?",
+      "options": [
+        "git log",
+        "git log --oneline",
+        "git branch",
+        "git log --oneline --graph --all"
+      ],
+      "answer": 3,
+      "explain": "`--all` includes every branch and `--graph` draws how the lines split."
+    },
+    {
+      "type": "heading",
+      "value": "A Safe Way to Work"
+    },
+    {
+      "type": "diagram",
+      "kind": "flow",
+      "steps": [
+        {
+          "icon": "✅",
+          "label": "main works",
+          "detail": "keep it that way"
+        },
+        {
+          "icon": "🌱",
+          "label": "Branch off",
+          "detail": "`git switch -c lyrics`"
+        },
+        {
+          "icon": "💾",
+          "label": "Commit freely",
+          "detail": "as many commits as you like"
+        },
+        {
+          "icon": "👀",
+          "label": "Check the graph",
+          "detail": "`git log --oneline --graph --all`"
+        },
+        {
+          "icon": "🔀",
+          "label": "Bring it back",
+          "detail": "Module 6 teaches merging"
+        }
+      ],
+      "title": "The branch workflow"
+    },
+    {
+      "type": "paragraph",
+      "value": "If an idea goes badly, you just switch back to `main`. It is exactly as you left it."
+    }
+  ],
+  "editorCode": "git init\necho \"<h1>The Pocket Rockets</h1>\" > index.html\ngit add index.html\ngit commit -m \"Add home page\"\ngit switch -c lyrics\necho \"Verse one: we started in a garage\" > lyrics.html\ngit add lyrics.html\ngit commit -m \"Add lyrics page\"\ngit switch main\necho \"May 3: Town Hall\" > tour.html\ngit add tour.html\ngit commit -m \"Add tour dates\"\ngit log --oneline --graph --all\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Press **Run**. Then switch to `lyrics`, add a second verse to `lyrics.html`, commit it, and draw the graph again. Which line got longer?",
+      "starterCode": "git init\necho \"<h1>The Pocket Rockets</h1>\" > index.html\ngit add index.html\ngit commit -m \"Add home page\"\ngit switch -c lyrics\necho \"Verse one: we started in a garage\" > lyrics.html\ngit add lyrics.html\ngit commit -m \"Add lyrics page\"\ngit switch main\necho \"May 3: Town Hall\" > tour.html\ngit add tour.html\ngit commit -m \"Add tour dates\"\ngit log --oneline --graph --all\n# TODO: switch to lyrics\n# TODO: add a line to lyrics.html with >> and commit it\n# TODO: run git log --oneline --graph --all\n"
+    },
+    {
+      "id": 2,
+      "question": "Build two lines yourself: commit a recipe on `main`, branch off to `desserts`, commit a cake recipe there, go back to `main` and commit a soup recipe. Finish with the graph.",
+      "starterCode": "git init\n# TODO: create pancakes.txt and commit it on main\n# TODO: create and switch to desserts\n# TODO: create cake.txt and commit it\n# TODO: switch back to main\n# TODO: create soup.txt and commit it\n# TODO: run git log --oneline --graph --all\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "You are on `main`. Where does your next commit go?",
+      "options": [
+        "Onto main",
+        "Onto every branch",
+        "Onto the newest branch"
+      ],
+      "answer": 0,
+      "explain": "Commits always go onto the branch HEAD points at, which is the one you are on."
+    },
+    {
+      "question": "You switch from `lyrics` to `main`. What happens to `lyrics.html`, which only exists on lyrics?",
+      "options": [
+        "It is deleted forever",
+        "It is copied to main",
+        "It disappears from the folder but stays safe in its commit"
+      ],
+      "answer": 2,
+      "explain": "Git makes the folder match `main`. The file comes back when you switch to `lyrics` again."
+    },
+    {
+      "question": "What does `--all` add to `git log`?",
+      "options": [
+        "Every file's contents",
+        "Older commits that were deleted",
+        "Commits from every branch"
+      ],
+      "answer": 2,
+      "explain": "Without `--all`, `git log` only follows the current branch."
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "moduleId": 5,
+  "title": "Branches",
+  "lessons": [
+    {
+      "lessonId": "git_branch_intro",
+      "title": "What Is a Branch?",
+      "duration": "15 min"
+    },
+    {
+      "lessonId": "git_branch_create",
+      "title": "Creating and Switching Branches",
+      "duration": "15 min"
+    },
+    {
+      "lessonId": "git_branch_work",
+      "title": "Working on a Branch",
+      "duration": "15 min"
+    },
+    {
+      "lessonId": "git_branch_manage",
+      "title": "Managing Branches",
+      "duration": "15 min"
+    },
+    {
+      "lessonId": "git_detached_head",
+      "title": "Detached HEAD",
+      "duration": "15 min"
+    },
+    {
+      "lessonId": "git_stash",
+      "title": "Stashing Unfinished Work",
+      "duration": "15 min"
+    }
+  ],
+  "hasProject": true
+}

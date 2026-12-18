@@ -1,0 +1,99 @@
+{
+  "moduleId": 8,
+  "title": "Ship It as a Team",
+  "emoji": "🚀",
+  "brief": "This is it: the whole course in one project. You and Sam are launching your coding club's website. Put it on GitHub, plan the work with an issue, build a feature on a branch, get it reviewed and merged, survive a teammate's push on release day, and ship version 1.0 with a tag.",
+  "problem": {
+    "goal": "Write one script that runs a complete team workflow on a `team-site` repository: issue, feature branch, pull request, review with requested changes, fix, approval, merge, pulling a teammate's push, and a pushed `v1.0` tag.",
+    "example": {
+      "typed": [
+        "gh issue create ...",
+        "gh pr create --title ... --body \"... Closes #1\"",
+        "teammate review 2 --request-changes --body ...",
+        "gh pr merge 2 --squash --delete-branch",
+        "git pull",
+        "git push origin v1.0"
+      ],
+      "output": [
+        "Sam requested changes on pull request #2",
+        "✓ Closed issue student/team-site#1",
+        " ! [rejected]        main -> main (fetch first)",
+        " * [new tag]         v1.0 -> v1.0"
+      ]
+    },
+    "rules": [
+      "The folder and the GitHub repo must both be called exactly `team-site`.",
+      "Open the issue before the pull request, so the issue is #1 and the PR is #2.",
+      "The feature must be on its own branch, merged through the PR with `--delete-branch`. The PR's body must close the issue.",
+      "Sam must first request changes, and approve only after you push a fix to the same branch.",
+      "After the merge, run Sam's `teammate append` command from TODO 7 before you push your release notes, and get your push through.",
+      "Finish with `git log --oneline --graph` and then `gh browse`, so the checker can see the tag and the repo."
+    ]
+  },
+  "steps": [
+    "Set up `team-site` with a README.md and an index.html, commit, and put it on GitHub.",
+    "Open an issue for an about page.",
+    "Build `about.html` on a feature branch, push it, and open a PR that says `Closes #1`.",
+    "Get changes requested, push a fix, then get Sam's approval.",
+    "Merge with `--delete-branch` and check you are back on an up-to-date `main`.",
+    "Let Sam push, commit your release notes, and pull before your push goes through.",
+    "Tag `v1.0` with `git tag -a`, push the tag, and finish with `git log --oneline --graph` and `gh browse`."
+  ],
+  "starterCode": "# 🚀 Project: Ship It as a Team\n# Write one command per line. Press Run to run them all from the top.\n# Remember: `teammate` is a Pocket Lab helper that plays Sam, your teammate.\n\n# TODO 1: make a folder called team-site, go into it and turn it into a repository.\n#         Write README.md and index.html, then commit them both.\n\n\n# TODO 2: create team-site on GitHub, connect it as origin, and push main.\n\n\n# TODO 3: open an issue asking for an about page.\n\n\n# TODO 4: on a feature branch, write about.html and commit it.\n#         Push the branch, then open a PR whose body closes the issue.\n\n\n# TODO 5: Sam reviews it. Ask for changes with:\n#         teammate review <PR number> --request-changes --body \"Please add our club motto.\"\n#         Then fix about.html, commit, push, and get Sam's approval with --approve.\n\n\n# TODO 6: merge the PR with a style of your choice and --delete-branch.\n\n\n# TODO 7: release day. Sam pushes a last-minute change:\n#         teammate append README.md \"Maintained by Sam and Student.\" -m \"Add maintainers\"\n#         On main, add a line to CHANGES.md, commit it, and push.\n#         If the push is rejected, pull Sam's work in (resolve any conflict), then push.\n\n\n# TODO 8: tag the release as an annotated v1.0 and push the tag to GitHub.\n\n\n# TODO 9: finish with git log --oneline --graph and gh browse.\n\n",
+  "hints": [
+    "Build it one TODO at a time and press Run after each. Every run starts from scratch, so the whole script runs every time.",
+    "Issues and PRs share numbers. If your issue is #1, your PR will be #2, so the review and merge commands use 2.",
+    "If `gh pr merge` says the PR is not mergeable, Sam still has changes requested. Push your fix to the same branch, then run `teammate review` again with `--approve`.",
+    "Release day: `git push` printing `(fetch first)` is expected. In the lesson, the band site fixed it with `git pull` and then `git push` again.",
+    "Tags do not travel with a plain `git push`. The game in the last lesson pushed its tag with `git push origin v1.0`."
+  ],
+  "tests": [
+    {
+      "name": "The team repo and an issue are on GitHub",
+      "input": [],
+      "expect": [
+        "✓ Created repository student/team-site on GitHub",
+        "Creating issue in student/team-site"
+      ]
+    },
+    {
+      "name": "A feature branch was pushed and a PR opened",
+      "input": [],
+      "expect": [
+        "Create a pull request for",
+        "Creating pull request for",
+        "into main in student/team-site"
+      ]
+    },
+    {
+      "name": "Reviewed, approved, merged, and the issue closed",
+      "input": [],
+      "expect": [
+        "Sam requested changes on pull request",
+        "Sam approved pull request",
+        "merged pull request student/team-site#",
+        "✓ Closed issue student/team-site#1",
+        "✓ Deleted remote branch"
+      ]
+    },
+    {
+      "name": "Sam's push was pulled in before yours",
+      "input": [],
+      "expect": [
+        "Sam pushed a commit to student/team-site (main)",
+        "(fetch first)",
+        "-> origin/main"
+      ]
+    },
+    {
+      "name": "v1.0 is tagged and on GitHub",
+      "input": [],
+      "expect": [
+        "[new tag]         v1.0 -> v1.0",
+        "tag: v1.0",
+        "1 branch   1 tag"
+      ]
+    }
+  ],
+  "successMessage": "You shipped it! 🚀 Issue, branch, pull request, review, merge, a teammate's push and a tagged v1.0 release: that is exactly how real software teams work every day. You started this course with `git init` and finished it running a team project on GitHub. Congratulations on completing Git & GitHub. Now go build something, and share it with the world."
+}

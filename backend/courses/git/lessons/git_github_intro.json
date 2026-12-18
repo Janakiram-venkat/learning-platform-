@@ -1,0 +1,314 @@
+{
+  "lessonId": "git_github_intro",
+  "title": "What GitHub Gives You",
+  "description": "Why your repositories belong online too, and a tour of what GitHub shows about them.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "Why Put Your Work Online"
+    },
+    {
+      "type": "paragraph",
+      "value": "Every repository you have made so far lives only on your computer. If the laptop breaks or gets lost, the whole history goes with it. **GitHub** fixes that: it **hosts** your repositories, which means it keeps a copy on its own computers on the internet."
+    },
+    {
+      "type": "analogy",
+      "emoji": "🔑",
+      "real": "A spare key at a friend's house",
+      "concept": "A copy on GitHub",
+      "text": "If you lose your house key, you are not locked out: a friend has a spare. GitHub keeps a full spare copy of your repository, every commit included, so losing your laptop does not mean losing your work."
+    },
+    {
+      "type": "points",
+      "items": [
+        {
+          "icon": "🛟",
+          "text": "Backup",
+          "sub": "a full copy of every commit, safe if your computer dies"
+        },
+        {
+          "icon": "🌍",
+          "text": "Work anywhere",
+          "sub": "get your project onto any computer in a minute"
+        },
+        {
+          "icon": "🔗",
+          "text": "Share",
+          "sub": "send one link and anyone can see your project"
+        },
+        {
+          "icon": "🤝",
+          "text": "Teamwork",
+          "sub": "several people work on one project (Module 8)"
+        }
+      ],
+      "title": "What GitHub gives you"
+    },
+    {
+      "type": "check",
+      "question": "Your laptop stops working. Which of your projects can you get back?",
+      "options": [
+        "All of them, Git saves everything online automatically",
+        "None, Git history is lost with the laptop",
+        "Only the ones you copied to GitHub",
+        "Only the newest commit of each"
+      ],
+      "answer": 2,
+      "explain": "Git keeps history on your own computer. Only repositories you have sent to GitHub have a copy somewhere else."
+    },
+    {
+      "type": "heading",
+      "value": "Your Account and Profile"
+    },
+    {
+      "type": "paragraph",
+      "value": "To use the real GitHub, go to **github.com** and click **Sign up**. You choose a **username**, give an email and a password, and confirm the email. GitHub accounts are for people aged 13 or older, so check with a parent or teacher first."
+    },
+    {
+      "type": "diagram",
+      "kind": "anatomy",
+      "parts": [
+        {
+          "code": "github.com",
+          "label": "the website"
+        },
+        {
+          "code": "/"
+        },
+        {
+          "code": "student",
+          "label": "owner",
+          "note": "The username of the account the repository belongs to."
+        },
+        {
+          "code": "/"
+        },
+        {
+          "code": "space-facts",
+          "label": "repository",
+          "note": "The name you gave the repository."
+        }
+      ],
+      "title": "Every repository has its own address",
+      "caption": "The practice terminal's GitHub account is called `student`, so your repos live at github.com/student/..."
+    },
+    {
+      "type": "points",
+      "items": [
+        "Your **profile** is the page github.com/your-username. It lists your public repositories and shows a grid of squares that turn green on days you push commits.",
+        "Pick a username you would be happy for a teacher to see. It appears in the address of every repository you make.",
+        "Use the same email in `git config` as on your account (Module 1), so GitHub links your commits to your profile."
+      ]
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "gh auth status",
+      "output": [
+        "$ gh auth status",
+        "github.com",
+        "  ✓ Logged in to github.com account student (keyring)",
+        "  - Active account: true",
+        "  - Git operations protocol: https"
+      ],
+      "caption": "The practice terminal is already logged in as student"
+    },
+    {
+      "type": "heading",
+      "value": "Public or Private"
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "Public",
+          "tone": "neutral",
+          "code": "gh repo create my-site --public",
+          "text": "**Anyone** on the internet can see and download it. Only you, and people you invite, can change it."
+        },
+        {
+          "title": "Private",
+          "tone": "neutral",
+          "code": "gh repo create my-diary --private",
+          "text": "Only you, and people you invite, can see it at all."
+        }
+      ],
+      "title": "Two kinds of repository"
+    },
+    {
+      "type": "paragraph",
+      "value": "You choose when you create a repository, and you can change it later in the repository's **Settings**. Portfolios and open source projects are public. Work you are not ready to show can be private."
+    },
+    {
+      "type": "warning",
+      "value": "Never commit passwords, keys or personal details like your address or phone number. In a public repository anyone can read them, and deleting the file later does not remove it from the history.",
+      "title": "Public means public"
+    },
+    {
+      "type": "check",
+      "question": "A stranger finds your public repository. What can they do?",
+      "options": [
+        "Read and download it, but not change it",
+        "Push their own commits to it",
+        "Delete it",
+        "Nothing, they cannot see it"
+      ],
+      "answer": 0,
+      "explain": "Public repositories can be seen and copied by anyone, but only you and people you invite can change them."
+    },
+    {
+      "type": "heading",
+      "value": "The Repository Page"
+    },
+    {
+      "type": "paragraph",
+      "value": "Every repository on GitHub has its own page. The command `gh browse` opens the current repository's page in your web browser. Add `-R owner/name` to open any other repository's page instead."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "gh browse -R pocketlab/recipes",
+      "output": [
+        "$ gh browse -R pocketlab/recipes",
+        "Opening https://github.com/pocketlab/recipes in your browser.",
+        "┌ github.com/pocketlab/recipes  (Public)",
+        "│ A tiny recipe collection for practising git clone",
+        "│",
+        "│ ⎇ main   1 branch   0 tags",
+        "│ Pocket Lab: Add masala chai   eb453d8   3 commits",
+        "│",
+        "│   📄 chai.md",
+        "│   📄 pancakes.md",
+        "│   📄 README.md",
+        "│",
+        "│ README.md",
+        "│ ─────────",
+        "│ # Recipes",
+        "│ ",
+        "│ A small collection of recipes, kept in Git.",
+        "└"
+      ],
+      "caption": "The page of pocketlab/recipes, a public repository made for practising"
+    },
+    {
+      "type": "points",
+      "items": [
+        "**Top line**: the owner and name, and whether it is Public or Private.",
+        "**Branches and commits**: how many branches, and the newest commit with its author and hash.",
+        "**Files**: everything in the latest commit of `main`.",
+        "**README.md**: shown under the file list, so visitors read it first."
+      ],
+      "title": "Reading the page"
+    },
+    {
+      "type": "warning",
+      "value": "The practice terminal cannot open a browser, so `gh browse` draws the page as text. On a real computer it opens the page on github.com, with the same parts in the same order.",
+      "title": "In the practice terminal"
+    },
+    {
+      "type": "heading",
+      "value": "README.md: The Front Page"
+    },
+    {
+      "type": "paragraph",
+      "value": "A file called **README.md** is special. GitHub shows it on the repository page, so it is the first thing visitors read. Use it to say what the project is and how to use it."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\nprintf \"# Space Facts\\n\\nFun facts about the planets, one file per planet.\\n\" > README.md\necho \"Mars has the tallest volcano in the solar system.\" > mars.md\ngit add .\ngit commit -m \"Start the space facts site\"\ngh repo create space-facts --public --source=. --push\ngh browse",
+      "output": [
+        "$ gh browse",
+        "Opening https://github.com/student/space-facts in your browser.",
+        "┌ github.com/student/space-facts  (Public)",
+        "│",
+        "│ ⎇ main   1 branch   0 tags",
+        "│ Student: Start the space facts site   ebe0acb   1 commit",
+        "│",
+        "│   📄 mars.md",
+        "│   📄 README.md",
+        "│",
+        "│ README.md",
+        "│ ─────────",
+        "│ # Space Facts",
+        "│ ",
+        "│ Fun facts about the planets, one file per planet.",
+        "└"
+      ],
+      "caption": "A README shown on the repository page"
+    },
+    {
+      "type": "paragraph",
+      "value": "Do not worry about how this repository got onto GitHub: you will do that step by step in the next two lessons. The `.md` ending means **Markdown**, a simple way to format text. On GitHub, a line starting with `#` becomes a big heading."
+    },
+    {
+      "type": "check",
+      "question": "Which file does GitHub show on a repository's front page?",
+      "options": [
+        "The file you changed most recently",
+        "The .git folder",
+        "index.txt",
+        "README.md"
+      ],
+      "answer": 3,
+      "explain": "GitHub looks for a file called README.md and shows it under the file list."
+    }
+  ],
+  "editorCode": "gh auth status\ngh browse -R pocketlab/recipes\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Run the script. On the pocketlab/recipes page, how many commits are there, and what is the newest commit's message?",
+      "starterCode": "gh auth status\ngh browse -R pocketlab/recipes\n"
+    },
+    {
+      "id": 2,
+      "question": "Make a README for your band's repository and look at it on its GitHub page.",
+      "starterCode": "git init\n# TODO: write README.md whose first line is a # heading with your band's name\n# TODO: add a second line saying what music the band plays\n# TODO: stage and commit README.md\n# This line puts the repository on GitHub (you will learn it in the next two lessons):\ngh repo create my-band --public --source=. --push\n# TODO: run gh browse and find your README on the page\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What does it mean that GitHub **hosts** your repository?",
+      "options": [
+        "It installs Git on your laptop",
+        "It keeps a copy on its computers on the internet",
+        "It checks your code for mistakes"
+      ],
+      "answer": 1,
+      "explain": "Hosting means GitHub stores a copy of your repository online, where you and others can reach it."
+    },
+    {
+      "question": "In github.com/maya/pet-shop, what is `maya`?",
+      "options": [
+        "The repository name",
+        "The owner's username",
+        "The branch"
+      ],
+      "answer": 1,
+      "explain": "The address is github.com/owner/repository, so `maya` is the account that owns the `pet-shop` repository."
+    },
+    {
+      "question": "Who can change a public repository?",
+      "options": [
+        "Only the owner and people they invite",
+        "Anyone on the internet",
+        "Nobody, public repositories are read-only"
+      ],
+      "answer": 0,
+      "explain": "Anyone can see a public repository, but only the owner and invited collaborators can push changes to it."
+    },
+    {
+      "question": "Why should a project have a README.md?",
+      "options": [
+        "GitHub shows it on the front page to explain the project",
+        "Git refuses to commit without one",
+        "It stores the history"
+      ],
+      "answer": 0,
+      "explain": "README.md is the project's front page on GitHub. It tells visitors what the project is."
+    }
+  ]
+}

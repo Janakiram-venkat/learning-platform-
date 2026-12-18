@@ -1,0 +1,314 @@
+{
+  "lessonId": "git_issues",
+  "title": "Issues",
+  "description": "GitHub's to-do list for a project: report bugs, plan features, and close them with pull requests.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "What Is an Issue?"
+    },
+    {
+      "type": "paragraph",
+      "value": "An **issue** is a note on a project's GitHub page about something to do: a bug to fix, a feature to add, or a question. Each issue gets a number, like #1, and its own page for discussion."
+    },
+    {
+      "type": "analogy",
+      "emoji": "🗒️",
+      "real": "Sticky notes on a team board",
+      "concept": "Issues",
+      "text": "Everyone can add a note, everyone can read them, and when a job is done, its note comes down. Issues are that board, kept on GitHub next to the code."
+    },
+    {
+      "type": "points",
+      "items": [
+        {
+          "icon": "🐞",
+          "text": "Bug report",
+          "sub": "\"The contact page link is broken\""
+        },
+        {
+          "icon": "✨",
+          "text": "Feature idea",
+          "sub": "\"Add a page with the meeting room\""
+        },
+        {
+          "icon": "❓",
+          "text": "Question",
+          "sub": "\"Which font should headings use?\""
+        }
+      ],
+      "title": "Typical issues"
+    },
+    {
+      "type": "check",
+      "question": "Which of these is a good use for an issue?",
+      "options": [
+        "Storing the website's images",
+        "Reporting that a link on the site is broken",
+        "Saving a commit",
+        "Creating a branch"
+      ],
+      "answer": 1,
+      "explain": "Issues track work to do: bugs, ideas and questions. Files and commits live in the repository itself."
+    },
+    {
+      "type": "heading",
+      "value": "Issues From the Terminal"
+    },
+    {
+      "type": "paragraph",
+      "value": "On github.com, issues live under the **Issues** tab, with a green **New issue** button. From the terminal, `gh issue` does the same jobs:"
+    },
+    {
+      "type": "stepper",
+      "code": "git init && printf \"# Chess Club\\nWe meet on Fridays.\\n\" > README.md && git add README.md && git commit -m \"Start the club website\"\ngh repo create chess-club --public && git remote add origin https://github.com/student/chess-club.git && git push -u origin main\ngh issue create --title \"Add a page with the meeting room\" --body \"New members do not know where we meet.\"\ngh issue create --title \"Typo in README: Fridys\" --body \"The README says Fridys.\"\ngh issue list\ngh issue view 1\ngh issue close 2\ngh issue list",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Set-up: a chess club website repository with one commit.",
+          "out": [
+            "$ git init && printf \"# Chess Club\\nWe meet on Fridays.\\n\" > README.md && git add README.md && git commit -m \"Start the club website\"",
+            "Initialized empty Git repository in /home/student/project/.git/",
+            "[main (root-commit) fc8308c] Start the club website",
+            " 1 file changed, 2 insertions(+)",
+            " create mode 100644 README.md"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "Set-up: put it on GitHub as `chess-club`.",
+          "out": [
+            "$ gh repo create chess-club --public && git remote add origin https://github.com/student/chess-club.git && git push -u origin main",
+            "✓ Created repository student/chess-club on GitHub",
+            "  https://github.com/student/chess-club",
+            "To https://github.com/student/chess-club.git",
+            " * [new branch]      main -> main",
+            "branch 'main' set up to track 'origin/main'."
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Create an issue with a title and a body. It is issue #1.",
+          "vars": {
+            "open issues": "#1"
+          },
+          "out": [
+            "$ gh issue create --title \"Add a page with the meeting room\" --body \"New members do not know where we meet.\"",
+            "",
+            "Creating issue in student/chess-club",
+            "",
+            "https://github.com/student/chess-club/issues/1"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "Create a second one. It is #2.",
+          "vars": {
+            "open issues": "#1, #2"
+          },
+          "out": [
+            "$ gh issue create --title \"Typo in README: Fridys\" --body \"The README says Fridys.\"",
+            "",
+            "Creating issue in student/chess-club",
+            "",
+            "https://github.com/student/chess-club/issues/2"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "List the open issues, newest first.",
+          "out": [
+            "$ gh issue list",
+            "Showing 2 of 2 open issues in student/chess-club",
+            "",
+            "#2\tOPEN\tTypo in README: Fridys",
+            "#1\tOPEN\tAdd a page with the meeting room"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "View one issue: its title, state, who opened it, and the description.",
+          "out": [
+            "$ gh issue view 1",
+            "Add a page with the meeting room #1",
+            "Open • student opened this issue",
+            "",
+            "New members do not know where we meet.",
+            "",
+            "View this issue on GitHub: https://github.com/student/chess-club/issues/1"
+          ]
+        },
+        {
+          "line": 7,
+          "note": "Close #2. On a real project you close an issue when it is done, or if it is not going to be done.",
+          "vars": {
+            "open issues": "#1",
+            "closed": "#2"
+          },
+          "out": [
+            "$ gh issue close 2",
+            "✓ Closed issue student/chess-club#2 (Typo in README: Fridys)"
+          ]
+        },
+        {
+          "line": 8,
+          "note": "Only #1 is still open.",
+          "out": [
+            "$ gh issue list",
+            "Showing 1 of 1 open issue in student/chess-club",
+            "",
+            "#1\tOPEN\tAdd a page with the meeting room"
+          ]
+        }
+      ],
+      "varsTitle": "Repository",
+      "title": "Create, list, view, close",
+      "outro": "Closed issues are not deleted. `gh issue list --state all` still shows them, and `gh issue reopen 2` brings one back."
+    },
+    {
+      "type": "heading",
+      "value": "Writing a Good Issue"
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "Vague",
+          "tone": "bad",
+          "code": "Title: it's broken\nBody:  pls fix",
+          "text": "What is broken? Where? Nobody can start work on this."
+        },
+        {
+          "title": "Useful",
+          "tone": "good",
+          "code": "Title: Contact link on home page goes nowhere\nBody:  1. Open the home page\n       2. Click \"Contact\"\n       Expected: the contact page\n       Actual: a \"page not found\" error",
+          "text": "Anyone can see the problem for themselves in seconds."
+        }
+      ],
+      "title": "Two bug reports"
+    },
+    {
+      "type": "points",
+      "items": [
+        "**A clear title** that says what is wrong or what is wanted.",
+        "**Steps to see it**: what to click or run.",
+        "**Expected vs actual**: what should happen, and what happens instead.",
+        "**One problem per issue**, so each can be closed on its own."
+      ],
+      "title": "A good bug report has"
+    },
+    {
+      "type": "check",
+      "question": "Which issue title is most useful?",
+      "options": [
+        "Help!!",
+        "Bug",
+        "Please read",
+        "Menu button does nothing on the home page"
+      ],
+      "answer": 3,
+      "explain": "A good title says exactly what is wrong and where, so people can find and fix it."
+    },
+    {
+      "type": "heading",
+      "value": "Closing Issues With a PR"
+    },
+    {
+      "type": "paragraph",
+      "value": "Write **`Closes #1`** in a PR's description, and GitHub links the two. When the PR is merged into the default branch, issue #1 closes by itself. `Fixes #1` and `Resolves #1` work too. (`teammate` below is the Pocket Lab helper playing Sam, not a real command.)"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init && printf \"# Chess Club\\nWe meet on Fridays.\\n\" > README.md && git add README.md && git commit -m \"Start the club website\"\ngh repo create chess-club --public && git remote add origin https://github.com/student/chess-club.git && git push -u origin main\ngh issue create --title \"Add a page with the meeting room\" --body \"New members do not know where we meet.\"\ngit switch -c add-room-page\necho \"We meet in Room 12, next to the library.\" > room.md\ngit add room.md\ngit commit -m \"Add the meeting room page\"\ngit push -u origin add-room-page\ngh pr create --title \"Add the meeting room page\" --body \"Adds room.md. Closes #1\"\nteammate review 2 --approve --body \"Thanks!\"\ngh pr merge 2 --squash --delete-branch\ngh issue list\ngh issue view 1",
+      "output": [
+        "$ gh pr create --title \"Add the meeting room page\" --body \"Adds room.md. Closes #1\"",
+        "",
+        "Creating pull request for add-room-page into main in student/chess-club",
+        "",
+        "https://github.com/student/chess-club/pull/2",
+        "$ teammate review 2 --approve --body \"Thanks!\"",
+        "Sam approved pull request #2",
+        "$ gh pr merge 2 --squash --delete-branch",
+        "✓ Squashed and merged pull request student/chess-club#2 (Add the meeting room page)",
+        "✓ Closed issue student/chess-club#1",
+        "✓ Deleted local branch add-room-page and switched to branch main",
+        "✓ Deleted remote branch add-room-page",
+        "$ gh issue list",
+        "no open issues in student/chess-club",
+        "$ gh issue view 1",
+        "Add a page with the meeting room #1",
+        "Closed • student opened this issue",
+        "",
+        "New members do not know where we meet.",
+        "",
+        "View this issue on GitHub: https://github.com/student/chess-club/issues/1"
+      ],
+      "caption": "The PR closes issue #1 when it merges"
+    },
+    {
+      "type": "warning",
+      "value": "Issues and pull requests share one numbering. Issue #1 came first, so this PR became #2. Always check the number `gh` prints.",
+      "title": "Why #2?"
+    },
+    {
+      "type": "check",
+      "question": "A PR says `Fixes #7` in its description. When does issue #7 close?",
+      "options": [
+        "When the PR is merged",
+        "When the PR is opened",
+        "Never, you must close it yourself",
+        "When someone comments"
+      ],
+      "answer": 0,
+      "explain": "The keyword links the PR to the issue. The issue closes the moment the PR is merged into the default branch."
+    }
+  ],
+  "editorCode": "git init && printf \"# Chess Club\\nWe meet on Fridays.\\n\" > README.md && git add README.md && git commit -m \"Start the club website\"\ngh repo create chess-club --public && git remote add origin https://github.com/student/chess-club.git && git push -u origin main\ngh issue create --title \"Add a page with the meeting room\" --body \"New members do not know where we meet.\"\ngit switch -c add-room-page\necho \"We meet in Room 12, next to the library.\" > room.md\ngit add room.md\ngit commit -m \"Add the meeting room page\"\ngit push -u origin add-room-page\ngh pr create --title \"Add the meeting room page\" --body \"Adds room.md. Closes #1\"\nteammate review 2 --approve --body \"Thanks!\"\ngh pr merge 2 --squash --delete-branch\ngh issue list\ngh issue view 1\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Open two issues for the chess club site: one feature idea and one bug report. Then list them, view one and close the other.",
+      "starterCode": "git init && printf \"# Chess Club\\nWe meet on Fridays.\\n\" > README.md && git add README.md && git commit -m \"Start the club website\"\ngh repo create chess-club --public && git remote add origin https://github.com/student/chess-club.git && git push -u origin main\n# TODO: create a feature-idea issue with gh issue create --title \"...\" --body \"...\"\n# TODO: create a bug-report issue with steps, expected and actual in the body\n# TODO: list the open issues\n# TODO: view issue 1, then close issue 2\n"
+    },
+    {
+      "id": 2,
+      "question": "Issue #1 asks for a page listing the club's tournaments. Do the work on a branch and open a PR that closes the issue when it merges.",
+      "starterCode": "git init && printf \"# Chess Club\\nWe meet on Fridays.\\n\" > README.md && git add README.md && git commit -m \"Start the club website\"\ngh repo create chess-club --public && git remote add origin https://github.com/student/chess-club.git && git push -u origin main\ngh issue create --title \"Add a tournaments page\" --body \"List the tournaments we play in.\"\n# TODO: create a branch, write tournaments.md, add and commit it\n# TODO: push the branch\n# TODO: open a PR whose body links issue #1 with a closing keyword\n# TODO: merge the PR (it will be #2), then run gh issue list\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What is an issue on GitHub?",
+      "options": [
+        "A broken commit",
+        "A kind of branch",
+        "A note about work to do, like a bug or an idea"
+      ],
+      "answer": 2,
+      "explain": "Issues are a project's shared to-do list: bugs, feature ideas and questions."
+    },
+    {
+      "question": "What does `gh issue close 4` do?",
+      "options": [
+        "Deletes issue #4 forever",
+        "Closes pull request #4 without merging",
+        "Marks issue #4 as closed"
+      ],
+      "answer": 2,
+      "explain": "Closing marks the issue as done. It is still there with `--state all`, and it can be reopened."
+    },
+    {
+      "question": "You want issue #5 to close automatically. What do you write in your PR's description?",
+      "options": [
+        "`Closes #5`",
+        "`Issue 5`",
+        "`#5 done?`"
+      ],
+      "answer": 0,
+      "explain": "`Closes #5` (or `Fixes #5`, `Resolves #5`) closes the issue when the PR is merged."
+    }
+  ]
+}

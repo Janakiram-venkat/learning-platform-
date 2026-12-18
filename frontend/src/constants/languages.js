@@ -9,6 +9,8 @@ export const LANGUAGES = {
   python: { label: 'Python', monaco: 'python', extension: 'py' },
   java: { label: 'Java', monaco: 'java', extension: 'java' },
   cpp: { label: 'C++', monaco: 'cpp', extension: 'cpp' },
+  // The Git course's "code" is a list of terminal commands for the simulator.
+  git: { label: 'Git', monaco: 'shell', extension: 'sh', shell: true },
 };
 
 export const DEFAULT_LANGUAGE = 'python';
@@ -31,5 +33,7 @@ export function languageMeta(id) {
  */
 export function editorFilename(languageId, stem = 'main') {
   const meta = languageMeta(languageId);
-  return languageId === 'java' ? 'Main.java' : `${stem}.${meta.extension}`;
+  if (languageId === 'java') return 'Main.java';
+  if (languageId === 'git') return 'commands.sh';
+  return `${stem}.${meta.extension}`;
 }

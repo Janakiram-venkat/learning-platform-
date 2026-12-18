@@ -1,0 +1,37 @@
+{
+  "moduleId": 2,
+  "title": "Saving Snapshots",
+  "lessons": [
+    {
+      "lessonId": "git_three_areas",
+      "title": "The Three Areas",
+      "duration": "15 min"
+    },
+    {
+      "lessonId": "git_add",
+      "title": "Staging with git add",
+      "duration": "15 min"
+    },
+    {
+      "lessonId": "git_commit",
+      "title": "Making a Commit",
+      "duration": "15 min"
+    },
+    {
+      "lessonId": "git_reading_status",
+      "title": "Reading git status",
+      "duration": "15 min"
+    },
+    {
+      "lessonId": "git_commit_messages",
+      "title": "Writing Good Commit Messages",
+      "duration": "15 min"
+    },
+    {
+      "lessonId": "git_commit_loop",
+      "title": "The Edit, Add, Commit Loop",
+      "duration": "15 min"
+    }
+  ],
+  "hasProject": true
+}

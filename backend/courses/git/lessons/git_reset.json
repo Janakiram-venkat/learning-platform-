@@ -1,0 +1,353 @@
+{
+  "lessonId": "git_reset",
+  "title": "Rewinding with git reset",
+  "description": "Move your project back to an earlier commit, and choose what happens to the changes you rewind over.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "What reset Does"
+    },
+    {
+      "type": "paragraph",
+      "value": "`git reset <commit>` moves **HEAD** back to an earlier commit. The commits after it drop out of `git log`, as if you had never made them. What happens to their changes depends on the mode you choose."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"Level 1: forest\" > levels.txt\ngit add levels.txt\ngit commit -m \"Add level 1\"\necho \"Level 2: caves\" >> levels.txt\ngit commit -am \"Add level 2\"\ngit reset --soft HEAD~1\ngit log --oneline\ngit status",
+      "output": [
+        "$ git reset --soft HEAD~1",
+        "$ git log --oneline",
+        "15d40e7 (HEAD -> main) Add level 1",
+        "$ git status",
+        "On branch main",
+        "",
+        "Changes to be committed:",
+        "  (use \"git restore --staged <file>...\" to unstage)",
+        "\tmodified:   levels.txt"
+      ],
+      "caption": "Rewind one commit; the change waits in the staging area"
+    },
+    {
+      "type": "points",
+      "items": [
+        "`HEAD~1` means one commit before HEAD, as you saw in Module 3.",
+        "Here `Add level 2` is gone from the log, but its change is still staged.",
+        "Commit again with a better message, and it is as if you redid the commit."
+      ]
+    },
+    {
+      "type": "check",
+      "question": "After `git reset --soft HEAD~1`, what happened to the last commit's changes?",
+      "options": [
+        "They are deleted",
+        "They are staged, ready to commit again",
+        "They are in a new branch",
+        "They are in the stash"
+      ],
+      "answer": 1,
+      "explain": "`--soft` only moves HEAD back. The changes stay in the staging area."
+    },
+    {
+      "type": "heading",
+      "value": "Three Modes"
+    },
+    {
+      "type": "paragraph",
+      "value": "Reset has three modes. All three move HEAD back. They differ in how much else they undo:"
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "--soft",
+          "tone": "good",
+          "code": "git reset --soft HEAD~1",
+          "text": "**Commits:** undone. **Staging area:** keeps the changes. **Files:** unchanged."
+        },
+        {
+          "title": "--mixed (default)",
+          "tone": "neutral",
+          "code": "git reset HEAD~1",
+          "text": "**Commits:** undone. **Staging area:** cleared. **Files:** unchanged, edits still there."
+        },
+        {
+          "title": "--hard",
+          "tone": "bad",
+          "code": "git reset --hard HEAD~1",
+          "text": "**Commits:** undone. **Staging area:** cleared. **Files:** changes thrown away."
+        }
+      ],
+      "title": "What each mode undoes",
+      "caption": "With no mode, git reset uses --mixed."
+    },
+    {
+      "type": "analogy",
+      "emoji": "🧹",
+      "real": "Tidying up after a cooking session",
+      "concept": "The three reset modes",
+      "text": "Soft: put the plates back on the counter, still full. Mixed: scrape the food back into the pots. Hard: tip everything in the bin. Each one undoes the meal, but you lose more each time."
+    },
+    {
+      "type": "check",
+      "question": "Which mode throws away the changes in your files?",
+      "options": [
+        "--soft",
+        "--mixed",
+        "None of them",
+        "--hard"
+      ],
+      "answer": 3,
+      "explain": "Only `--hard` changes your working directory. Soft and mixed keep every edit in your files."
+    },
+    {
+      "type": "heading",
+      "value": "Try Each Mode"
+    },
+    {
+      "type": "paragraph",
+      "value": "Here is one project with four commits. Watch what each mode does to the staging area and to the file. Each reset goes back one more commit."
+    },
+    {
+      "type": "stepper",
+      "code": "git init\necho \"Level 1: forest\" > levels.txt && git add levels.txt && git commit -m \"Add level 1\"\necho \"Level 2: caves\" >> levels.txt && git commit -am \"Add level 2\"\necho \"Level 3: castle\" >> levels.txt && git commit -am \"Add level 3\"\necho \"Level 4: moon\" >> levels.txt && git commit -am \"Add level 4\"\ngit reset --soft HEAD~1\ngit status -s\ngit reset HEAD~1\ngit status -s\ngit reset --hard HEAD~1\ngit log --oneline\ncat levels.txt",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Set up a repository.",
+          "out": [
+            "$ git init",
+            "Initialized empty Git repository in /home/student/project/.git/"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "Commit level 1. `&&` runs several commands on one line.",
+          "out": [
+            "$ echo \"Level 1: forest\" > levels.txt && git add levels.txt && git commit -m \"Add level 1\"",
+            "[main (root-commit) 15d40e7] Add level 1",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 levels.txt"
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Commit level 2.",
+          "out": [
+            "$ echo \"Level 2: caves\" >> levels.txt && git commit -am \"Add level 2\"",
+            "[main e3f8e3c] Add level 2",
+            " 1 file changed, 1 insertion(+)"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "Commit level 3.",
+          "out": [
+            "$ echo \"Level 3: castle\" >> levels.txt && git commit -am \"Add level 3\"",
+            "[main 428f539] Add level 3",
+            " 1 file changed, 1 insertion(+)"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "Commit level 4. Four commits now.",
+          "vars": {
+            "commits": "4",
+            "staged": "nothing",
+            "levels.txt": "levels 1-4"
+          },
+          "out": [
+            "$ echo \"Level 4: moon\" >> levels.txt && git commit -am \"Add level 4\"",
+            "[main 87109c9] Add level 4",
+            " 1 file changed, 1 insertion(+)"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "`--soft`: back to level 3. Level 4's change is staged.",
+          "vars": {
+            "commits": "3",
+            "staged": "level 4"
+          },
+          "out": [
+            "$ git reset --soft HEAD~1"
+          ]
+        },
+        {
+          "line": 7,
+          "note": "`M ` with the M in the first column: staged.",
+          "out": [
+            "$ git status -s",
+            "M  levels.txt"
+          ]
+        },
+        {
+          "line": 8,
+          "note": "No mode means `--mixed`: back to level 2. Git lists what is now unstaged.",
+          "vars": {
+            "commits": "2",
+            "staged": "nothing",
+            "levels.txt": "levels 1-4 (unstaged)"
+          },
+          "out": [
+            "$ git reset HEAD~1",
+            "Unstaged changes after reset:",
+            "M\tlevels.txt"
+          ]
+        },
+        {
+          "line": 9,
+          "note": "` M` with the M in the second column: modified but not staged. Levels 3 and 4 are still in the file.",
+          "out": [
+            "$ git status -s",
+            " M levels.txt"
+          ]
+        },
+        {
+          "line": 10,
+          "note": "`--hard`: back to level 1, and the file is reset too.",
+          "vars": {
+            "commits": "1",
+            "levels.txt": "level 1 only"
+          },
+          "out": [
+            "$ git reset --hard HEAD~1",
+            "HEAD is now at 15d40e7 Add level 1"
+          ]
+        },
+        {
+          "line": 11,
+          "note": "Only the first commit is left.",
+          "out": [
+            "$ git log --oneline",
+            "15d40e7 (HEAD -> main) Add level 1"
+          ]
+        },
+        {
+          "line": 12,
+          "note": "The file holds only level 1. The rest is gone from your files.",
+          "out": [
+            "$ cat levels.txt",
+            "Level 1: forest"
+          ]
+        }
+      ],
+      "varsTitle": "Repository",
+      "title": "Soft, mixed and hard on the same project",
+      "outro": "Each reset counted back from wherever HEAD was at that moment."
+    },
+    {
+      "type": "check",
+      "question": "Right after line 8 (`git reset HEAD~1`), which levels are in `levels.txt`?",
+      "options": [
+        "Levels 1 to 4",
+        "Only level 1",
+        "Levels 1 and 2",
+        "The file is empty"
+      ],
+      "answer": 0,
+      "explain": "Mixed reset never touches your files. The commits are undone and unstaged, but the file still holds all four levels."
+    },
+    {
+      "type": "heading",
+      "value": "Careful with --hard"
+    },
+    {
+      "type": "warning",
+      "value": "`git reset --hard` deletes uncommitted work from your files. Git asks no questions and has no undo for changes that were never committed.",
+      "title": "--hard is the dangerous one"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"Shopping: bread\" > list.txt\ngit add list.txt\ngit commit -m \"Start list\"\necho \"Shopping: cake, cake, cake\" > list.txt\ngit reset --hard\ngit status",
+      "output": [
+        "$ git reset --hard",
+        "HEAD is now at 14bbaf4 Start list",
+        "$ git status",
+        "On branch main",
+        "",
+        "nothing to commit, working tree clean"
+      ],
+      "caption": "`git reset --hard` with no commit throws away every uncommitted change"
+    },
+    {
+      "type": "points",
+      "items": [
+        "Only reset commits you have **not shared** yet. For shared commits, use `git revert`.",
+        "Run `git status` and `git diff` before any `--hard` reset.",
+        "Lost a commit with `--hard`? Do not panic. The next lesson shows how to get it back."
+      ],
+      "title": "Rules for reset"
+    },
+    {
+      "type": "check",
+      "question": "You want to undo your last two commits but keep all their changes in your files, unstaged. Which command?",
+      "options": [
+        "git reset --hard HEAD~2",
+        "git revert HEAD",
+        "git reset HEAD~2",
+        "git restore ."
+      ],
+      "answer": 2,
+      "explain": "Plain `git reset` is `--mixed`: it undoes the commits and unstages their changes, but your files keep every edit."
+    }
+  ],
+  "editorCode": "git init\necho \"Level 1: forest\" > levels.txt && git add levels.txt && git commit -m \"Add level 1\"\necho \"Level 2: caves\" >> levels.txt && git commit -am \"Add level 2\"\necho \"Level 3: castle\" >> levels.txt && git commit -am \"Add level 3\"\necho \"Level 4: moon\" >> levels.txt && git commit -am \"Add level 4\"\ngit reset --soft HEAD~1\ngit status -s\ngit reset HEAD~1\ngit status -s\ngit reset --hard HEAD~1\ngit log --oneline\ncat levels.txt\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Your last commit message is awful. Undo the commit with `--soft`, check that the change is still staged, then commit again with a good message.",
+      "starterCode": "git init\necho \"Pizza\" > menu.txt\ngit add menu.txt\ngit commit -m \"Add menu\"\necho \"Pasta\" >> menu.txt\ngit commit -am \"stuff\"\n# TODO: undo the last commit, keeping its change staged\n# TODO: check the status\n# TODO: commit again with a clear message\n# TODO: show the history\n"
+    },
+    {
+      "id": 2,
+      "question": "Throw away the last two commits completely with `--hard`, then show the log and the file.",
+      "starterCode": "git init\necho \"Chapter 1\" > story.txt\ngit add story.txt\ngit commit -m \"Write chapter 1\"\necho \"Chapter 2 (bad)\" >> story.txt\ngit commit -am \"Write chapter 2\"\necho \"Chapter 3 (worse)\" >> story.txt\ngit commit -am \"Write chapter 3\"\n# TODO: reset hard, two commits back\n# TODO: show the history\n# TODO: print story.txt\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What does `git reset` do if you give no mode?",
+      "options": [
+        "Runs `--soft`",
+        "Runs `--hard`",
+        "Runs `--mixed`"
+      ],
+      "answer": 2,
+      "explain": "`--mixed` is the default: commits undone, changes unstaged, files kept."
+    },
+    {
+      "question": "Which reset mode keeps the undone changes staged?",
+      "options": [
+        "--soft",
+        "--mixed",
+        "--hard"
+      ],
+      "answer": 0,
+      "explain": "`--soft` moves HEAD and leaves the staging area alone, so the changes are still staged."
+    },
+    {
+      "question": "Your commit is already on your team's copy. Should you remove it with `git reset`?",
+      "options": [
+        "No, use `git revert` for shared commits",
+        "Yes, reset is always safe",
+        "Yes, but only with --soft"
+      ],
+      "answer": 0,
+      "explain": "Reset rewrites history, which confuses anyone who already has the commit. Revert adds an undo commit instead."
+    },
+    {
+      "question": "What happens to uncommitted edits when you run `git reset --hard`?",
+      "options": [
+        "They are staged",
+        "They are thrown away",
+        "They are committed"
+      ],
+      "answer": 1,
+      "explain": "`--hard` makes your files match the commit, so any uncommitted edits are lost."
+    }
+  ]
+}

@@ -1,0 +1,346 @@
+{
+  "lessonId": "git_ignore",
+  "title": "Ignoring Files",
+  "description": "Some files should never go into Git: passwords, logs, build output. A .gitignore file keeps them out.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "Files Git Should Not Save"
+    },
+    {
+      "type": "paragraph",
+      "value": "Not every file in your project belongs in its history. Some are private, some are made by programs, and some are just clutter."
+    },
+    {
+      "type": "points",
+      "items": [
+        {
+          "icon": "🔐",
+          "text": "Secrets",
+          "sub": "passwords and keys, like `secrets.txt` or `.env`. Anyone who sees the repo could use them."
+        },
+        {
+          "icon": "🏗️",
+          "text": "Build output",
+          "sub": "files a program makes from your code, like a `build/` folder. You can always make them again."
+        },
+        {
+          "icon": "📜",
+          "text": "Logs",
+          "sub": "`.log` files a program writes while it runs. They change all the time."
+        },
+        {
+          "icon": "🧹",
+          "text": "Editor and system junk",
+          "sub": "files like `.DS_Store` (macOS) or `.vscode/` settings."
+        }
+      ],
+      "title": "What to keep out"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"# Space Quest\" > README.md\necho \"API_KEY=pocket-1234\" > secrets.txt\necho \"Game crashed on level 2\" > game.log\nmkdir build\necho \"compiled game\" > build/game.exe\ngit status",
+      "output": [
+        "$ git status",
+        "On branch main",
+        "",
+        "No commits yet",
+        "",
+        "Untracked files:",
+        "  (use \"git add <file>...\" to include in what will be committed)",
+        "\tREADME.md",
+        "\tbuild/",
+        "\tgame.log",
+        "\tsecrets.txt",
+        "",
+        "nothing added to commit but untracked files present (use \"git add\" to track)"
+      ],
+      "caption": "A game project with files that should not be committed"
+    },
+    {
+      "type": "warning",
+      "value": "Once a secret is committed, it stays in the history even if you delete the file later. Keep it out from the start.",
+      "title": "Secrets are forever"
+    },
+    {
+      "type": "heading",
+      "value": "Writing .gitignore"
+    },
+    {
+      "type": "paragraph",
+      "value": "A file called **.gitignore** in your project lists what Git should **ignore**: act as if it is not there. Each line is one **pattern**, a rule that matches file names."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "# Secrets: never commit these\nsecrets.txt\n\n# Logs\n*.log\n\n# Build output\nbuild/",
+      "caption": "A .gitignore for the game"
+    },
+    {
+      "type": "points",
+      "items": [
+        "`secrets.txt` matches a file with exactly that name.",
+        "`*.log` matches every name ending in `.log`. The `*` stands for any characters.",
+        "`build/` with a slash matches a whole folder and everything in it.",
+        "Lines starting with `#` are comments for humans. Blank lines are skipped."
+      ],
+      "title": "Four kinds of line"
+    },
+    {
+      "type": "check",
+      "question": "Which pattern ignores `crash.log` and `debug.log` but not `notes.txt`?",
+      "options": [
+        "log",
+        "*.log",
+        "*.txt",
+        "debug.log"
+      ],
+      "answer": 1,
+      "explain": "`*` matches any characters, so `*.log` matches every file whose name ends in `.log`."
+    },
+    {
+      "type": "heading",
+      "value": "Watch Them Vanish"
+    },
+    {
+      "type": "paragraph",
+      "value": "On a real computer you would write `.gitignore` in your code editor. The practice terminal has no editor, so the script writes it with `printf`, where `\\n` starts a new line."
+    },
+    {
+      "type": "stepper",
+      "code": "git init\necho \"# Space Quest\" > README.md\necho \"API_KEY=pocket-1234\" > secrets.txt\necho \"Game crashed on level 2\" > game.log\nmkdir build\necho \"compiled game\" > build/game.exe\ngit status -s\nprintf \"secrets.txt\\n*.log\\nbuild/\\n\" > .gitignore\ngit status -s\ngit add .\ngit commit -m \"Start Space Quest\"",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Start a repository.",
+          "out": [
+            "$ git init",
+            "Initialized empty Git repository in /home/student/project/.git/"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "The game's README: this belongs in Git.",
+          "out": [
+            "$ echo \"# Space Quest\" > README.md"
+          ]
+        },
+        {
+          "line": 3,
+          "note": "A secret key: this must stay out.",
+          "out": [
+            "$ echo \"API_KEY=pocket-1234\" > secrets.txt"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "A log file the game wrote.",
+          "out": [
+            "$ echo \"Game crashed on level 2\" > game.log"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "A build folder...",
+          "out": [
+            "$ mkdir build"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "...holding a file a program made.",
+          "out": [
+            "$ echo \"compiled game\" > build/game.exe"
+          ]
+        },
+        {
+          "line": 7,
+          "note": "Short status: `??` means untracked. All four are listed.",
+          "vars": {
+            "untracked": "4 entries"
+          },
+          "out": [
+            "$ git status -s",
+            "?? README.md",
+            "?? build/",
+            "?? game.log",
+            "?? secrets.txt"
+          ]
+        },
+        {
+          "line": 8,
+          "note": "Write a `.gitignore` with three patterns, one per line.",
+          "vars": {
+            ".gitignore": "3 patterns"
+          },
+          "out": [
+            "$ printf \"secrets.txt\\n*.log\\nbuild/\\n\" > .gitignore"
+          ]
+        },
+        {
+          "line": 9,
+          "note": "The ignored files vanish. Only `.gitignore` and `README.md` are left.",
+          "vars": {
+            "untracked": ".gitignore, README.md"
+          },
+          "out": [
+            "$ git status -s",
+            "?? .gitignore",
+            "?? README.md"
+          ]
+        },
+        {
+          "line": 10,
+          "note": "`git add .` stages everything that is not ignored.",
+          "out": [
+            "$ git add ."
+          ]
+        },
+        {
+          "line": 11,
+          "note": "The commit holds just two files. The secret is safe.",
+          "vars": {
+            "commits": "1",
+            "ignored": "secrets.txt, game.log, build/"
+          },
+          "out": [
+            "$ git commit -m \"Start Space Quest\"",
+            "[main (root-commit) 95ecc7a] Start Space Quest",
+            " 2 files changed, 4 insertions(+)",
+            " create mode 100644 .gitignore",
+            " create mode 100644 README.md"
+          ]
+        }
+      ],
+      "varsTitle": "Repository",
+      "title": "From messy to tidy",
+      "outro": "Commit `.gitignore` itself, so everyone who works on the project ignores the same files."
+    },
+    {
+      "type": "check",
+      "question": "After the `.gitignore` is written, why does `git status -s` stop listing `game.log`?",
+      "options": [
+        "The file was deleted",
+        "It was committed",
+        "Git only lists one file",
+        "It matches the `*.log` pattern, so Git ignores it"
+      ],
+      "answer": 3,
+      "explain": "Ignored files still exist on disk. Git simply stops mentioning them and `git add .` skips them."
+    },
+    {
+      "type": "heading",
+      "value": "Rules With Exceptions"
+    },
+    {
+      "type": "paragraph",
+      "value": "What if you really need to commit one ignored file? Git refuses at first and tells you how to insist."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"# Space Quest\" > README.md\necho \"API_KEY=pocket-1234\" > secrets.txt\necho \"Game crashed on level 2\" > game.log\nmkdir build\necho \"compiled game\" > build/game.exe\nprintf \"secrets.txt\\n*.log\\nbuild/\\n\" > .gitignore\ngit add game.log\ngit add -f game.log\ngit status -s",
+      "output": [
+        "$ git add game.log",
+        "The following paths are ignored by one of your .gitignore files:",
+        "game.log",
+        "hint: Use -f if you really want to add them.",
+        "hint: Disable this message with \"git config set advice.addIgnoredFile false\"",
+        "$ git add -f game.log",
+        "$ git status -s",
+        "A  game.log",
+        "?? .gitignore",
+        "?? README.md"
+      ],
+      "caption": "Adding an ignored file on purpose"
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "Untracked files",
+          "tone": "good",
+          "code": "game.log  (never committed)",
+          "text": "`.gitignore` works: Git ignores the file."
+        },
+        {
+          "title": "Tracked files",
+          "tone": "bad",
+          "code": "game.log  (already committed)",
+          "text": "`.gitignore` does nothing: Git keeps tracking it. The next lesson shows how to stop."
+        }
+      ],
+      "title": "What .gitignore affects"
+    },
+    {
+      "type": "check",
+      "question": "`notes.log` was committed last week. Today you add `*.log` to `.gitignore`. What happens to `notes.log`?",
+      "options": [
+        "Git keeps tracking it",
+        "Git deletes it",
+        "Git removes it from history",
+        "Git renames it"
+      ],
+      "answer": 0,
+      "explain": "`.gitignore` only stops untracked files from being added. A file Git already tracks stays tracked until you tell Git to stop."
+    }
+  ],
+  "editorCode": "git init\necho \"# Space Quest\" > README.md\necho \"API_KEY=pocket-1234\" > secrets.txt\necho \"Game crashed on level 2\" > game.log\nmkdir build\necho \"compiled game\" > build/game.exe\ngit status -s\nprintf \"secrets.txt\\n*.log\\nbuild/\\n\" > .gitignore\ngit status -s\ngit add .\ngit commit -m \"Start Space Quest\"\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "This band website has a `photos/` folder of huge pictures and a `.DS_Store` file. Write a `.gitignore` that ignores both, then show the short status.",
+      "starterCode": "git init\necho \"<h1>The Rusty Spoons</h1>\" > index.html\nmkdir photos\necho \"big picture\" > photos/gig.jpg\ntouch .DS_Store\ngit status -s\n\n# TODO: write a .gitignore that ignores the photos folder and .DS_Store\n# TODO: show the short status again\n"
+    },
+    {
+      "id": 2,
+      "question": "Ignore every `.log` file, but then force-add `important.log` anyway. Finish with `git status -s`.",
+      "starterCode": "git init\necho \"debug\" > debug.log\necho \"keep me\" > important.log\n\n# TODO: write a .gitignore that ignores every .log file\n# TODO: force-add important.log\n# TODO: show the short status\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Which of these should usually go in `.gitignore`?",
+      "options": [
+        "README.md",
+        "Your main code file",
+        "A file holding a password"
+      ],
+      "answer": 2,
+      "explain": "Secrets, logs and build output stay out of Git. Your code and README are what the repository is for."
+    },
+    {
+      "question": "What does `build/` in a `.gitignore` match?",
+      "options": [
+        "Only files called build",
+        "Nothing, folders cannot be ignored",
+        "The whole build folder and everything in it"
+      ],
+      "answer": 2,
+      "explain": "A pattern ending in `/` matches a folder, and everything inside it is ignored too."
+    },
+    {
+      "question": "Git refuses to add an ignored file. How do you add it anyway?",
+      "options": [
+        "git add -f file",
+        "git add --ignore file",
+        "git commit -f file"
+      ],
+      "answer": 0,
+      "explain": "`-f` means force. Use it only when you really mean to commit that file."
+    },
+    {
+      "question": "Should `.gitignore` itself be committed?",
+      "options": [
+        "Yes, so everyone on the project ignores the same files",
+        "No, Git ignores it automatically",
+        "Only on GitHub"
+      ],
+      "answer": 0,
+      "explain": "`.gitignore` is a normal file. Committing it shares the rules with everyone."
+    }
+  ]
+}

@@ -37,6 +37,13 @@ export const TRACKS = [
     traits: { code: 3, machines: 2, puzzles: 2, games: 2, foundation: 1 },
   },
   {
+    ref: 'TRK-GIT', title: 'Git & GitHub', tagline: 'Never lose your work',
+    line: 'Beginner friendly',
+    desc: 'Save every version, undo mistakes, branch out, then team up on GitHub. Every command runs in a safe practice terminal.',
+    status: 'NEW', led: '#F05032', to: '/course/git/lesson/git_what_is_vc',
+    traits: { code: 2, share: 2, foundation: 2, web: 1, brandNew: 1 },
+  },
+  {
     ref: 'TRK-AI', title: 'AI & Machine Learning', tagline: 'Teach a machine to see',
     line: 'Explorer',
     desc: 'Feed a model your own examples, train it, then try to fool it. AI you can actually poke at.',

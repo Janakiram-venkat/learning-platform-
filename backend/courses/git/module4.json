@@ -1,0 +1,37 @@
+{
+  "moduleId": 4,
+  "title": "Undoing Mistakes",
+  "lessons": [
+    {
+      "lessonId": "git_restore",
+      "title": "Discarding Changes",
+      "duration": "15 min"
+    },
+    {
+      "lessonId": "git_unstage",
+      "title": "Unstaging Files",
+      "duration": "10 min"
+    },
+    {
+      "lessonId": "git_amend",
+      "title": "Fixing the Last Commit",
+      "duration": "15 min"
+    },
+    {
+      "lessonId": "git_revert",
+      "title": "Undoing a Commit Safely",
+      "duration": "15 min"
+    },
+    {
+      "lessonId": "git_reset",
+      "title": "Rewinding with git reset",
+      "duration": "20 min"
+    },
+    {
+      "lessonId": "git_reflog",
+      "title": "Rescue with the Reflog",
+      "duration": "15 min"
+    }
+  ],
+  "hasProject": true
+}

@@ -1,0 +1,386 @@
+{
+  "lessonId": "git_stash",
+  "title": "Stashing Unfinished Work",
+  "description": "Put half-finished changes aside for a moment, switch branches, and bring them back later.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "Blocked by Your Own Changes"
+    },
+    {
+      "type": "paragraph",
+      "value": "You are halfway through a change on `main` when you need to look at another branch. You try to switch, and Git stops you:"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"Welcome to our site\" > index.html\ngit add index.html\ngit commit -m \"Add home page\"\ngit switch -c new-look\necho \"Welcome to The Pocket Rockets\" > index.html\ngit commit -am \"New welcome text\"\ngit switch main\necho \"Tickets on sale now\" >> index.html\ngit switch new-look",
+      "output": [
+        "$ git switch new-look",
+        "error: Your local changes to the following files would be overwritten by checkout:",
+        "\tindex.html",
+        "Please commit your changes or stash them before you switch branches.",
+        "Aborting"
+      ],
+      "caption": "index.html is different on new-look, and you have unsaved changes to it"
+    },
+    {
+      "type": "points",
+      "items": [
+        "Switching would replace `index.html` with the version from `new-look`, and your new line would be lost.",
+        "So Git refuses and changes nothing. Read the advice: commit your changes or **stash** them.",
+        "If a changed file is the same on both branches, Git lets you switch and carries the change along. The error only appears when work would be lost."
+      ]
+    },
+    {
+      "type": "check",
+      "question": "Why does Git refuse to switch here?",
+      "options": [
+        "The branch does not exist",
+        "Switching would overwrite changes you have not committed",
+        "You are in detached HEAD",
+        "The file is too big"
+      ],
+      "answer": 1,
+      "explain": "Git never throws away uncommitted work without being told to. It stops and asks you to commit or stash first."
+    },
+    {
+      "type": "heading",
+      "value": "git stash"
+    },
+    {
+      "type": "analogy",
+      "emoji": "🗃️",
+      "real": "Clearing your desk into a drawer",
+      "concept": "git stash",
+      "text": "Someone needs your desk for a minute. You sweep your half-done homework into a drawer, and the desk is clear. Later you take it out and carry on. `git stash` is that drawer: it saves your uncommitted changes and gives you a clean folder."
+    },
+    {
+      "type": "stepper",
+      "code": "git init\necho \"Welcome to our site\" > index.html\ngit add index.html\ngit commit -m \"Add home page\"\ngit switch -c new-look\necho \"Welcome to The Pocket Rockets\" > index.html\ngit commit -am \"New welcome text\"\ngit switch main\necho \"Tickets on sale now\" >> index.html\ngit stash\ngit status\ngit switch new-look\ngit switch main\ngit stash pop",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Start the repository.",
+          "out": [
+            "$ git init",
+            "Initialized empty Git repository in /home/student/project/.git/"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "Write the home page.",
+          "out": [
+            "$ echo \"Welcome to our site\" > index.html"
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Stage it.",
+          "out": [
+            "$ git add index.html"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "First commit, on `main`.",
+          "out": [
+            "$ git commit -m \"Add home page\"",
+            "[main (root-commit) 10112bc] Add home page",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 index.html"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "Make a `new-look` branch.",
+          "out": [
+            "$ git switch -c new-look",
+            "Switched to a new branch 'new-look'"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "Change the welcome text there.",
+          "out": [
+            "$ echo \"Welcome to The Pocket Rockets\" > index.html"
+          ]
+        },
+        {
+          "line": 7,
+          "note": "Commit it on `new-look`.",
+          "out": [
+            "$ git commit -am \"New welcome text\"",
+            "[new-look f586278] New welcome text",
+            " 1 file changed, 1 insertion(+), 1 deletion(-)"
+          ]
+        },
+        {
+          "line": 8,
+          "note": "Back to `main`.",
+          "out": [
+            "$ git switch main",
+            "Switched to branch 'main'"
+          ]
+        },
+        {
+          "line": 9,
+          "note": "Start a change that is not ready to commit.",
+          "vars": {
+            "index.html": "modified"
+          },
+          "out": [
+            "$ echo \"Tickets on sale now\" >> index.html"
+          ]
+        },
+        {
+          "line": 10,
+          "note": "`git stash` saves the change and clears it from the folder.",
+          "vars": {
+            "index.html": "clean",
+            "stash": "1 entry"
+          },
+          "out": [
+            "$ git stash",
+            "Saved working directory and index state WIP on main: 10112bc Add home page"
+          ]
+        },
+        {
+          "line": 11,
+          "note": "The working tree is clean again.",
+          "out": [
+            "$ git status",
+            "On branch main",
+            "",
+            "nothing to commit, working tree clean"
+          ]
+        },
+        {
+          "line": 12,
+          "note": "Now switching works.",
+          "vars": {
+            "HEAD": "new-look"
+          },
+          "out": [
+            "$ git switch new-look",
+            "Switched to branch 'new-look'"
+          ]
+        },
+        {
+          "line": 13,
+          "note": "Done looking. Come back to `main`.",
+          "vars": {
+            "HEAD": "main"
+          },
+          "out": [
+            "$ git switch main",
+            "Switched to branch 'main'"
+          ]
+        },
+        {
+          "line": 14,
+          "note": "`git stash pop` puts the change back and removes it from the stash.",
+          "vars": {
+            "index.html": "modified",
+            "stash": "empty"
+          },
+          "out": [
+            "$ git stash pop",
+            "On branch main",
+            "",
+            "Changes not staged for commit:",
+            "  (use \"git add <file>...\" to update what will be committed)",
+            "  (use \"git restore <file>...\" to discard changes in working directory)",
+            "\tmodified:   index.html",
+            "",
+            "no changes added to commit (use \"git add\" and/or \"git commit -a\")",
+            "Dropped refs/stash@{0} (4a9f5bfc176660d1f4907010978b2a7bf1fe7517)"
+          ]
+        }
+      ],
+      "varsTitle": "Repository",
+      "title": "Stash, switch, pop",
+      "outro": "Your unfinished line is back, exactly where you left it."
+    },
+    {
+      "type": "check",
+      "question": "What does `git stash pop` do?",
+      "options": [
+        "Deletes the stash without using it",
+        "Makes a commit",
+        "Switches branch",
+        "Brings the newest stashed changes back and removes them from the stash"
+      ],
+      "answer": 3,
+      "explain": "`pop` applies the newest stash to your folder and then drops it from the list."
+    },
+    {
+      "type": "heading",
+      "value": "Stash Options"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"<h1>The Pocket Rockets</h1>\" > index.html\ngit add index.html\ngit commit -m \"Add home page\"\necho \"<p>Tickets on sale now</p>\" >> index.html\necho \"T-shirts and posters\" > merch.html\ngit stash -m \"tickets line\"\ngit status\ngit stash -u -m \"merch page draft\"\ngit stash list\ngit status",
+      "output": [
+        "$ git stash -m \"tickets line\"",
+        "Saved working directory and index state On main: tickets line",
+        "$ git status",
+        "On branch main",
+        "",
+        "Untracked files:",
+        "  (use \"git add <file>...\" to include in what will be committed)",
+        "\tmerch.html",
+        "",
+        "nothing added to commit but untracked files present (use \"git add\" to track)",
+        "$ git stash -u -m \"merch page draft\"",
+        "Saved working directory and index state On main: merch page draft",
+        "$ git stash list",
+        "stash@{0}: On main: merch page draft",
+        "stash@{1}: On main: tickets line",
+        "$ git status",
+        "On branch main",
+        "",
+        "nothing to commit, working tree clean"
+      ],
+      "caption": "Name your stashes, and include new files with -u"
+    },
+    {
+      "type": "points",
+      "items": [
+        "`git stash -m \"message\"` gives the stash a name you will recognise later.",
+        "A plain stash leaves **untracked** files where they are. Add `-u` to stash them too.",
+        "`git stash list` shows every stash, newest as `stash@{0}`.",
+        "`git stash pop` always takes the newest one first."
+      ],
+      "title": "The stash commands"
+    },
+    {
+      "type": "check",
+      "question": "You stash, but your new file `merch.html` is still in the folder. Why?",
+      "options": [
+        "It is untracked, and plain stash leaves untracked files alone",
+        "Stash only saves committed files",
+        "The stash is full",
+        "You are on the wrong branch"
+      ],
+      "answer": 0,
+      "explain": "Git only stashes files it is tracking unless you add `-u`."
+    },
+    {
+      "type": "heading",
+      "value": "Good Habits"
+    },
+    {
+      "type": "diagram",
+      "kind": "flow",
+      "steps": [
+        {
+          "icon": "✋",
+          "label": "Stash",
+          "detail": "`git stash -m \"what it is\"`"
+        },
+        {
+          "icon": "🔀",
+          "label": "Switch",
+          "detail": "do the other job"
+        },
+        {
+          "icon": "🔙",
+          "label": "Switch back",
+          "detail": "to the branch you were on"
+        },
+        {
+          "icon": "📤",
+          "label": "Pop",
+          "detail": "`git stash pop`"
+        }
+      ],
+      "title": "A quick interruption"
+    },
+    {
+      "type": "points",
+      "items": [
+        "A stash is for a short pause. Pop it again soon so you do not forget it.",
+        "For longer work, a commit on its own branch is safer and easier to find.",
+        "Pop the stash on the branch where you made the changes."
+      ],
+      "title": "Use stash wisely"
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "Stash",
+          "tone": "neutral",
+          "code": "git stash",
+          "text": "Quick and temporary. No commit message needed."
+        },
+        {
+          "title": "Commit on a branch",
+          "tone": "good",
+          "code": "git switch -c wip/tickets\ngit commit -am \"Tickets, not done\"",
+          "text": "Shows up in the log and is hard to lose."
+        }
+      ],
+      "title": "Two ways to put work aside"
+    }
+  ],
+  "editorCode": "git init\necho \"Welcome to our site\" > index.html\ngit add index.html\ngit commit -m \"Add home page\"\ngit switch -c new-look\necho \"Welcome to The Pocket Rockets\" > index.html\ngit commit -am \"New welcome text\"\ngit switch main\necho \"Tickets on sale now\" >> index.html\ngit stash\ngit status\ngit switch new-look\ngit switch main\ngit stash pop\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "This script fails at `git switch new-look`. Fill in the TODOs so the change is put aside, the switch works, and the change comes back on `main`.",
+      "starterCode": "git init\necho \"Welcome to our site\" > index.html\ngit add index.html\ngit commit -m \"Add home page\"\ngit switch -c new-look\necho \"Welcome to The Pocket Rockets\" > index.html\ngit commit -am \"New welcome text\"\ngit switch main\necho \"Tickets on sale now\" >> index.html\n# TODO: put the change aside\ngit switch new-look\n# TODO: switch back to main\n# TODO: bring the change back\n# TODO: print index.html\n"
+    },
+    {
+      "id": 2,
+      "question": "Make two named stashes, list them, then pop one and list again. Which one came back first?",
+      "starterCode": "git init\necho \"<h1>The Pocket Rockets</h1>\" > index.html\ngit add index.html\ngit commit -m \"Add home page\"\n# TODO: add a line to index.html, then stash it with -m \"first idea\"\n# TODO: add a different line, then stash it with -m \"second idea\"\n# TODO: run git stash list\n# TODO: pop once and run git stash list again\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "When does `git switch` stop with \"would be overwritten\"?",
+      "options": [
+        "Whenever you have any untracked file",
+        "Every time you switch",
+        "When switching would replace a file you changed but did not commit"
+      ],
+      "answer": 2,
+      "explain": "Git only refuses if the switch would destroy uncommitted changes."
+    },
+    {
+      "question": "Which command also stashes untracked files?",
+      "options": [
+        "git stash list",
+        "git stash pop",
+        "git stash -u"
+      ],
+      "answer": 2,
+      "explain": "`-u` (untracked) includes new files Git is not tracking yet."
+    },
+    {
+      "question": "You have three stashes. Which one does `git stash pop` bring back?",
+      "options": [
+        "The newest, stash@{0}",
+        "The oldest",
+        "All three"
+      ],
+      "answer": 0,
+      "explain": "Stashes stack up. `pop` always takes the newest one from the top."
+    },
+    {
+      "question": "You need to put work aside for a few days. What is the safer choice?",
+      "options": [
+        "Commit it on its own branch",
+        "Stash it and hope you remember",
+        "Delete the files"
+      ],
+      "answer": 0,
+      "explain": "Stashes are easy to forget. A branch with a commit shows up in `git branch` and the log."
+    }
+  ]
+}

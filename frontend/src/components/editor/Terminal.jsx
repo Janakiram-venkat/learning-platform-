@@ -14,9 +14,14 @@ const LINE_STYLE = {
   // console.warn in the web-dev runner: a real problem, but not a thrown error.
   warn: 'text-signal',
   sys: 'text-white/35 italic',
+  // A command echoed in the Git simulator's transcript.
+  cmd: 'text-white font-semibold',
 };
 
-export default function Terminal({ lines, running, waiting, onSubmit, emptyHint }) {
+// `shell` turns the panel into a command prompt (the Git course): the prompt
+// stays open after a run and reads "$", since what is typed is a command
+// rather than an answer to a program.
+export default function Terminal({ lines, running, waiting, onSubmit, emptyHint, shell = false }) {
   const [draft, setDraft] = useState('');
   const inputRef = useRef(null);
   const scrollRef = useRef(null);
@@ -47,7 +52,7 @@ export default function Terminal({ lines, running, waiting, onSubmit, emptyHint 
         {running ? (
           <span className="animate-pulse text-led">Running…</span>
         ) : waiting ? (
-          <span className="text-led">Waiting for input</span>
+          <span className="text-led">{shell ? 'Ready for commands' : 'Waiting for input'}</span>
         ) : null}
       </div>
 
@@ -57,19 +62,21 @@ export default function Terminal({ lines, running, waiting, onSubmit, emptyHint 
         className="flex-1 overflow-y-auto px-4 py-3"
       >
         {!hasContent && (
-          <p className="text-white/40">{emptyHint || 'Run your code to see the output here…'}</p>
+          <p className="text-white/40">{emptyHint || (shell
+            ? 'Press Run to run your commands, then keep typing commands at the prompt.'
+            : 'Run your code to see the output here…')}</p>
         )}
 
         {lines.map((l) => (
           <div key={l.id} className={`whitespace-pre-wrap break-words ${LINE_STYLE[l.type]}`}>
-            {l.type === 'in' ? <span className="text-white/30">❯ </span> : null}
+            {l.type === 'in' ? <span className="text-white/30">{shell ? '$ ' : '❯ '}</span> : null}
             {l.text}
           </div>
         ))}
 
         {waiting && (
           <div className="mt-0.5 flex items-center gap-2 text-led">
-            <span className="text-white/30">❯</span>
+            <span className="text-white/30">{shell ? '$' : '❯'}</span>
             <input
               ref={inputRef}
               value={draft}
@@ -77,7 +84,7 @@ export default function Terminal({ lines, running, waiting, onSubmit, emptyHint 
               onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); send(); } }}
               spellCheck={false}
               autoComplete="off"
-              placeholder="type your input, then press Enter"
+              placeholder={shell ? 'type a command, then press Enter' : 'type your input, then press Enter'}
               className="flex-1 bg-transparent text-led placeholder:text-white/25 focus:outline-none"
             />
             <button

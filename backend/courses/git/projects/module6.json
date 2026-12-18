@@ -1,0 +1,91 @@
+{
+  "moduleId": 6,
+  "title": "Merge Day",
+  "emoji": "🔀",
+  "brief": "Three writers worked on the same robot story at once. One wrote an ending, and two others each rewrote the title. Today you bring all their work home to `main`: a fast-forward, a merge commit and a real conflict to resolve.",
+  "problem": {
+    "goal": "Build a story repository with three branches, merge them all into main, resolve the conflict, and show a clean, joined-up history.",
+    "example": {
+      "typed": [
+        "git merge ending",
+        "git merge spooky-title",
+        "git merge funny-title",
+        "git add story.md",
+        "git commit"
+      ],
+      "output": [
+        "Fast-forward",
+        "Merge made by the 'ort' strategy.",
+        "CONFLICT (content): Merge conflict in story.md",
+        "All conflicts fixed but you are still merging.",
+        "nothing to commit, working tree clean"
+      ]
+    },
+    "rules": [
+      "Use the branch names `ending`, `spooky-title` and `funny-title`, all made from the same first commit on `main`.",
+      "`spooky-title` and `funny-title` must both change the title line of `story.md`. `ending` must only add `ending.md`.",
+      "Merge in this order: `ending`, then `spooky-title`, then `funny-title`.",
+      "Run `git status` once during the conflict and once more after `git add`.",
+      "Finish the merge with plain `git commit`, then end with `git log --oneline --graph` and `git status`."
+    ]
+  },
+  "steps": [
+    "Create `story.md` with `printf` and make the first commit on `main`.",
+    "Make each branch from `main`: switch back to `main` before every `git switch -c`.",
+    "On each title branch, change the title with `sed -i 's/old/new/' story.md` and commit with `-am`.",
+    "Switch to `main` and merge the three branches in order. The third one conflicts.",
+    "Rewrite `story.md` with `printf`, check it with `cat`, then `git add`, `git status` and `git commit`.",
+    "Delete the branches with `git branch -d`, then run `git log --oneline --graph` and `git status`."
+  ],
+  "starterCode": "# 🔀 Project: Merge Day\n# Write one command per line. Press Run to run them all from the top.\n\n# TODO 1: make a repository with story.md holding two lines:\n#         Title: The Lost Robot\n#         Once upon a time, a robot lost its way.\n#         then commit it on main\n\n\n# TODO 2: make a branch called ending (from main) that adds a new file ending.md, and commit it\n\n\n# TODO 3: switch back to main, make a branch called spooky-title,\n#         change the title line to Title: The Haunted Robot, and commit it\n\n\n# TODO 4: switch back to main, make a branch called funny-title,\n#         change the title line to Title: The Robot Who Lost Its Socks, and commit it\n\n\n# TODO 5: switch to main and merge ending (it should fast-forward)\n\n\n# TODO 6: merge spooky-title, then merge funny-title (this one conflicts)\n#         run git status to see the conflict\n\n\n# TODO 7: resolve it: rewrite story.md with a title that mixes both,\n#         git add it, run git status, then finish with git commit\n\n\n# TODO 8: delete the three merged branches, then finish with\n#         git log --oneline --graph and git status\n\n",
+  "hints": [
+    "Build it in pieces. Write TODO 1 and 2, press Run, and check `git log --oneline --all` before going on.",
+    "If `ending` does not fast-forward, `main` probably got an extra commit before the merge. All three branches should be made before you merge anything.",
+    "To make two branches clash, they must change the same line. In the lessons, `sed -i 's/Friday/Saturday/' index.md` on one branch and `sed -i 's/Friday/Sunday/' index.md` on the other did exactly that.",
+    "To resolve, rewrite the whole file with `printf` so it has no marker lines, for example `printf \"Title: ...\\nOnce upon a time...\\n\" > story.md`. Then `git add story.md`.",
+    "Use plain `git commit` with no `-m` to conclude the merge: Git gives it the message `Merge branch 'funny-title'`."
+  ],
+  "tests": [
+    {
+      "name": "The ending branch fast-forwards",
+      "input": [],
+      "expect": [
+        "Fast-forward",
+        "create mode 100644 ending.md"
+      ]
+    },
+    {
+      "name": "spooky-title joins with a merge commit",
+      "input": [],
+      "expect": [
+        "Merge made by the 'ort' strategy."
+      ]
+    },
+    {
+      "name": "funny-title causes a conflict",
+      "input": [],
+      "expect": [
+        "CONFLICT (content): Merge conflict in story.md",
+        "both modified:   story.md"
+      ]
+    },
+    {
+      "name": "The conflict is resolved and the merge concluded",
+      "input": [],
+      "expect": [
+        "All conflicts fixed but you are still merging.",
+        "] Merge branch 'funny-title'"
+      ]
+    },
+    {
+      "name": "The history joins up and the tree is clean",
+      "input": [],
+      "expect": [
+        "Merge branch 'spooky-title'",
+        "|\\",
+        "nothing to commit, working tree clean"
+      ]
+    }
+  ],
+  "successMessage": "Merge day done! 🔀 You fast-forwarded one branch, joined another with a merge commit, and settled a real conflict by hand. Next module, your repository goes online: GitHub and remotes."
+}

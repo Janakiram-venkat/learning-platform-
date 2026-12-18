@@ -1,0 +1,164 @@
+{
+  "moduleId": 6,
+  "title": "Merging Checkpoint",
+  "intro": "Fast-forwards, merge commits, conflicts, rebasing and cherry-picking. Eleven rounds covering everything in this module. Get them right first time to earn three stars!",
+  "emoji": "🔀",
+  "rounds": [
+    {
+      "type": "concept",
+      "prompt": "What happens in a fast-forward merge?",
+      "options": [
+        "The receiving branch's label slides forward to the other branch's newest commit",
+        "Git makes a merge commit with two parents",
+        "Git copies one commit",
+        "Git deletes the merged branch"
+      ],
+      "answer": 0,
+      "explain": "When the receiving branch has not moved, it is simply behind. Git just moves its label forward: no new commit."
+    },
+    {
+      "type": "predict",
+      "prompt": "Which line does the merge print?",
+      "code": "git init\necho \"# Band Website\" > index.md\ngit add index.md\ngit commit -m \"Start the site\"\ngit switch -c tour-dates\necho \"Tour: May 3\" >> index.md\ngit commit -am \"Add tour dates\"\ngit switch main\ngit merge tour-dates",
+      "options": [
+        "Merge made by the 'ort' strategy.",
+        "CONFLICT (content): Merge conflict in index.md",
+        "Already up to date.",
+        "Fast-forward"
+      ],
+      "answer": 3,
+      "explain": "`main` made no commits after the branch was created, so Git can fast-forward."
+    },
+    {
+      "type": "predict",
+      "prompt": "Both branches made a commit after they split, in different files. What does the merge print?",
+      "code": "git switch -c gallery\n# ... commit gallery.md on gallery ...\ngit switch main\n# ... commit contact.md on main ...\ngit merge gallery",
+      "options": [
+        "Fast-forward",
+        "Merge made by the 'ort' strategy.",
+        "CONFLICT (content): Merge conflict in gallery.md",
+        "Already up to date."
+      ],
+      "answer": 1,
+      "explain": "Both lines moved, so Git does a three-way merge and records it in a new merge commit. Different files do not conflict."
+    },
+    {
+      "type": "concept",
+      "prompt": "How many parents does a merge commit have?",
+      "options": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "answer": 2,
+      "explain": "It joins two lines of history: the old tip of the receiving branch and the tip of the merged branch."
+    },
+    {
+      "type": "bug",
+      "prompt": "The learner wanted the tour dates on `main`, but Git says `Already up to date.` and `main` is unchanged. What went wrong?",
+      "code": "git switch -c tour-dates\necho \"Tour: May 3\" >> index.md\ngit commit -am \"Add tour dates\"\ngit merge main",
+      "options": [
+        "They forgot `--no-ff`",
+        "They merged while still on `tour-dates`; switch to `main` and run `git merge tour-dates`",
+        "The branch name needs quotes",
+        "They must delete `tour-dates` first"
+      ],
+      "answer": 1,
+      "explain": "The branch you are on is the one that receives. Switch to `main` first, then merge the feature branch into it."
+    },
+    {
+      "type": "predict",
+      "prompt": "Both branches changed the line `Next gig: Friday`. After `git merge new-date`, what does `git status` list?",
+      "code": "git merge new-date\ngit status",
+      "options": [
+        "new file:   index.md",
+        "nothing to commit, working tree clean",
+        "deleted:   index.md",
+        "both modified:   index.md"
+      ],
+      "answer": 3,
+      "explain": "A conflicted file shows up under Unmerged paths as `both modified` until you resolve it and `git add` it."
+    },
+    {
+      "type": "bug",
+      "prompt": "The merge commit was made, but the website now shows strange lines. What was missed?",
+      "code": "git merge new-date\n# CONFLICT in index.md\ngit add index.md\ngit commit",
+      "options": [
+        "The file was never edited, so the conflict markers were committed",
+        "`git add` should have been `git rm`",
+        "The merge needed `--no-ff`",
+        "`git commit` needs `--abort`"
+      ],
+      "answer": 0,
+      "explain": "Git does not check the file. Edit it to the final version and remove every marker line before `git add`."
+    },
+    {
+      "type": "concept",
+      "prompt": "What is the golden rule of rebasing?",
+      "options": [
+        "Always rebase `main` before merging",
+        "Only rebase after a conflict",
+        "Never rebase commits that other people already have",
+        "Rebase every commit twice"
+      ],
+      "answer": 2,
+      "explain": "Rebase replaces commits with new copies. Anyone who already has the old ones ends up with a history that no longer matches yours."
+    },
+    {
+      "type": "concept",
+      "prompt": "You cherry-pick a bug fix from `feature` onto `main`. What is true afterwards?",
+      "options": [
+        "The fix was moved off `feature`",
+        "Every commit from `feature` is on `main`",
+        "`main` has a new commit with the same change and a new hash",
+        "`main` and `feature` are now the same branch"
+      ],
+      "answer": 2,
+      "explain": "Cherry-pick copies one commit. The original stays on `feature`, and the copy on `main` has a new hash."
+    },
+    {
+      "type": "match",
+      "prompt": "Match each command to what it does.",
+      "pairs": [
+        {
+          "left": "git merge feature",
+          "right": "Joins feature's commits into the branch you are on"
+        },
+        {
+          "left": "git merge --no-ff feature",
+          "right": "Always records the join as a merge commit"
+        },
+        {
+          "left": "git merge --abort",
+          "right": "Cancels a conflicted merge"
+        },
+        {
+          "left": "git rebase main",
+          "right": "Replays your branch's commits on top of main"
+        },
+        {
+          "left": "git cherry-pick",
+          "right": "Copies one commit onto the branch you are on"
+        },
+        {
+          "left": "git branch -d feature",
+          "right": "Deletes a branch that is already merged"
+        }
+      ],
+      "explain": "Merge joins whole branches, rebase replays them, cherry-pick copies a single commit, and `-d` tidies up afterwards."
+    },
+    {
+      "type": "order",
+      "prompt": "A merge stopped with a conflict in `index.md`. Put the steps to finish it in order.",
+      "solution": [
+        "git merge new-date",
+        "printf \"# Band Website\\nNext gig: Saturday\\n\" > index.md",
+        "git add index.md",
+        "git status",
+        "git commit"
+      ],
+      "explain": "Write the final version without markers, mark it resolved with `git add`, check that all conflicts are fixed, then commit to conclude the merge."
+    }
+  ]
+}

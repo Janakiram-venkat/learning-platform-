@@ -1,0 +1,42 @@
+{
+  "moduleId": 8,
+  "title": "Collaborating on GitHub",
+  "lessons": [
+    {
+      "lessonId": "git_feature_workflow",
+      "title": "The Feature Branch Workflow",
+      "duration": "20 min"
+    },
+    {
+      "lessonId": "git_pull_requests",
+      "title": "Pull Requests",
+      "duration": "20 min"
+    },
+    {
+      "lessonId": "git_code_review",
+      "title": "Code Review",
+      "duration": "25 min"
+    },
+    {
+      "lessonId": "git_issues",
+      "title": "Issues",
+      "duration": "20 min"
+    },
+    {
+      "lessonId": "git_remote_conflicts",
+      "title": "When the Remote Has Moved On",
+      "duration": "25 min"
+    },
+    {
+      "lessonId": "git_forks",
+      "title": "Forks and Open Source",
+      "duration": "25 min"
+    },
+    {
+      "lessonId": "git_tags_releases",
+      "title": "Tags and Releases",
+      "duration": "20 min"
+    }
+  ],
+  "hasProject": true
+}

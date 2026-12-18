@@ -1,0 +1,381 @@
+{
+  "lessonId": "git_detached_head",
+  "title": "Detached HEAD",
+  "description": "Visit an old commit to look around, understand the scary-sounding message, and keep any work you make there.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "Visiting the Past"
+    },
+    {
+      "type": "paragraph",
+      "value": "Sometimes you want to see your project exactly as it was a few commits ago. You can move HEAD straight onto an old commit with `git switch --detach`."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"1. Opening song\" > setlist.txt\ngit add setlist.txt\ngit commit -m \"Start the setlist\"\necho \"2. Slow song\" >> setlist.txt\ngit commit -am \"Add a slow song\"\necho \"3. Big finish\" >> setlist.txt\ngit commit -am \"Add the big finish\"\ngit switch --detach HEAD~2\ncat setlist.txt",
+      "output": [
+        "$ git switch --detach HEAD~2",
+        "Note: switching to 'HEAD~2'.",
+        "",
+        "You are in 'detached HEAD' state. You can look around, make experimental",
+        "changes and commit them, and you can discard any commits you make in this",
+        "state without impacting any branches by switching back to a branch.",
+        "",
+        "If you want to create a new branch to retain commits you create, you may",
+        "do so (now or later) by using -c with the switch command. Example:",
+        "",
+        "  git switch -c <new-branch-name>",
+        "",
+        "Or undo this operation with:",
+        "",
+        "  git switch -",
+        "",
+        "HEAD is now at d6b8a6e Start the setlist",
+        "$ cat setlist.txt",
+        "1. Opening song"
+      ],
+      "caption": "Go back two commits and read the old setlist"
+    },
+    {
+      "type": "points",
+      "items": [
+        "`HEAD~2` means two commits before the current one, as you learned in Module 3.",
+        "The folder now holds the files as they were in that commit: the setlist has one song.",
+        "Git warns you that you are in **detached HEAD** state. It sounds alarming, but it is normal and safe."
+      ]
+    },
+    {
+      "type": "analogy",
+      "emoji": "🏛️",
+      "real": "Visiting a museum",
+      "concept": "Detached HEAD",
+      "text": "In a museum you can walk around an old room and look at everything. You are a visitor, though: nothing you leave there is kept. Detached HEAD is a visit to an old commit."
+    },
+    {
+      "type": "heading",
+      "value": "HEAD Without a Branch"
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "Normal",
+          "tone": "good",
+          "code": "HEAD -> main -> commit",
+          "text": "HEAD points at a branch. New commits move the branch forward."
+        },
+        {
+          "title": "Detached",
+          "tone": "neutral",
+          "code": "HEAD -> commit",
+          "text": "HEAD points straight at a commit, with no branch in between."
+        }
+      ],
+      "title": "Where HEAD points"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"1. Opening song\" > setlist.txt\ngit add setlist.txt\ngit commit -m \"Start the setlist\"\necho \"2. Slow song\" >> setlist.txt\ngit commit -am \"Add a slow song\"\necho \"3. Big finish\" >> setlist.txt\ngit commit -am \"Add the big finish\"\ngit switch --detach HEAD~2\ngit status\ngit branch\ngit log --oneline --all",
+      "output": [
+        "$ git status",
+        "HEAD detached at d6b8a6e",
+        "",
+        "nothing to commit, working tree clean",
+        "$ git branch",
+        "* (HEAD detached at d6b8a6e)",
+        "  main",
+        "$ git log --oneline --all",
+        "117904a (main) Add the big finish",
+        "7a00622 Add a slow song",
+        "d6b8a6e (HEAD) Start the setlist"
+      ],
+      "caption": "Git tells you clearly that HEAD is detached"
+    },
+    {
+      "type": "points",
+      "items": [
+        "`git status` says `HEAD detached at` instead of `On branch`.",
+        "`git branch` shows `(HEAD detached at ...)` as the current line.",
+        "`git log --oneline --all` shows `(HEAD)` alone, without an arrow to a branch."
+      ]
+    },
+    {
+      "type": "check",
+      "question": "`git status` prints `HEAD detached at d6b8a6e`. What does it mean?",
+      "options": [
+        "The repository is broken",
+        "The commit was deleted",
+        "HEAD points at a commit, not a branch",
+        "You are on main"
+      ],
+      "answer": 2,
+      "explain": "Detached simply means HEAD is not attached to any branch. You are looking at one commit directly."
+    },
+    {
+      "type": "heading",
+      "value": "Commits Left Behind"
+    },
+    {
+      "type": "paragraph",
+      "value": "You can commit in detached HEAD state. But no branch label follows those commits, so they are easy to lose."
+    },
+    {
+      "type": "stepper",
+      "code": "git init\necho \"1. Opening song\" > setlist.txt\ngit add setlist.txt\ngit commit -m \"Start the setlist\"\necho \"2. Slow song\" >> setlist.txt\ngit commit -am \"Add a slow song\"\ngit switch --detach HEAD~1\necho \"2. Drum solo\" >> setlist.txt\ngit commit -am \"Try a drum solo\"\ngit log --oneline --graph --all\ngit switch main\ngit log --oneline --all",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Start the repository.",
+          "out": [
+            "$ git init",
+            "Initialized empty Git repository in /home/student/project/.git/"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "Write the first line of the setlist.",
+          "out": [
+            "$ echo \"1. Opening song\" > setlist.txt"
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Stage it.",
+          "out": [
+            "$ git add setlist.txt"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "First commit.",
+          "out": [
+            "$ git commit -m \"Start the setlist\"",
+            "[main (root-commit) d6b8a6e] Start the setlist",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 setlist.txt"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "Add a second song.",
+          "out": [
+            "$ echo \"2. Slow song\" >> setlist.txt"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "Second commit. `main` points here.",
+          "vars": {
+            "HEAD": "main"
+          },
+          "out": [
+            "$ git commit -am \"Add a slow song\"",
+            "[main 7a00622] Add a slow song",
+            " 1 file changed, 1 insertion(+)"
+          ]
+        },
+        {
+          "line": 7,
+          "note": "Visit the first commit. HEAD is now detached.",
+          "vars": {
+            "HEAD": "commit 1 (detached)"
+          },
+          "out": [
+            "$ git switch --detach HEAD~1",
+            "Note: switching to 'HEAD~1'.",
+            "",
+            "You are in 'detached HEAD' state. You can look around, make experimental",
+            "changes and commit them, and you can discard any commits you make in this",
+            "state without impacting any branches by switching back to a branch.",
+            "",
+            "If you want to create a new branch to retain commits you create, you may",
+            "do so (now or later) by using -c with the switch command. Example:",
+            "",
+            "  git switch -c <new-branch-name>",
+            "",
+            "Or undo this operation with:",
+            "",
+            "  git switch -",
+            "",
+            "HEAD is now at d6b8a6e Start the setlist"
+          ]
+        },
+        {
+          "line": 8,
+          "note": "Try a different second song.",
+          "out": [
+            "$ echo \"2. Drum solo\" >> setlist.txt"
+          ]
+        },
+        {
+          "line": 9,
+          "note": "Commit it. Git says `[detached HEAD ...]`: no branch moved.",
+          "vars": {
+            "drum solo": "no branch"
+          },
+          "out": [
+            "$ git commit -am \"Try a drum solo\"",
+            "[detached HEAD 500fe25] Try a drum solo",
+            " 1 file changed, 1 insertion(+)"
+          ]
+        },
+        {
+          "line": 10,
+          "note": "The graph shows the new commit on its own line, labelled only `HEAD`.",
+          "out": [
+            "$ git log --oneline --graph --all",
+            "* 500fe25 (HEAD) Try a drum solo",
+            "| * 7a00622 (main) Add a slow song",
+            "|/",
+            "* d6b8a6e Start the setlist"
+          ]
+        },
+        {
+          "line": 11,
+          "note": "Switch back to `main`. Git warns that you are leaving 1 commit behind and prints its hash.",
+          "vars": {
+            "HEAD": "main",
+            "drum solo": "left behind"
+          },
+          "out": [
+            "$ git switch main",
+            "Warning: you are leaving 1 commit behind, not connected to",
+            "any of your branches:",
+            "",
+            "  500fe25 Try a drum solo",
+            "",
+            "If you want to keep it by creating a new branch, this may be a good time",
+            "to do so with:",
+            "",
+            " git branch <new-branch-name> 500fe25",
+            "",
+            "Switched to branch 'main'"
+          ]
+        },
+        {
+          "line": 12,
+          "note": "The drum solo commit is gone from the log. No branch points at it.",
+          "out": [
+            "$ git log --oneline --all",
+            "7a00622 (HEAD -> main) Add a slow song",
+            "d6b8a6e Start the setlist"
+          ]
+        }
+      ],
+      "varsTitle": "Repository",
+      "title": "Committing on a detached HEAD",
+      "outro": "The commit still exists for a while, and `git reflog` can find it, but nothing points at it any more."
+    },
+    {
+      "type": "check",
+      "question": "You commit while HEAD is detached, then run `git switch main`. What happens to that commit?",
+      "options": [
+        "It moves onto main",
+        "Git refuses to switch",
+        "It is left behind, with no branch pointing at it",
+        "It becomes a new branch automatically"
+      ],
+      "answer": 2,
+      "explain": "No label followed the commit, so leaving it means nothing points at it. Git warns you about this."
+    },
+    {
+      "type": "heading",
+      "value": "Keep Your Experiment"
+    },
+    {
+      "type": "paragraph",
+      "value": "The fix is simple: while you are still on the detached commit, give it a branch with `git switch -c`. The detached HEAD message suggests exactly this."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"1. Opening song\" > setlist.txt\ngit add setlist.txt\ngit commit -m \"Start the setlist\"\necho \"2. Slow song\" >> setlist.txt\ngit commit -am \"Add a slow song\"\ngit switch --detach HEAD~1\necho \"2. Drum solo\" >> setlist.txt\ngit commit -am \"Try a drum solo\"\ngit switch -c drum-solo\ngit log --oneline --graph --all",
+      "output": [
+        "$ git log --oneline --graph --all",
+        "* 500fe25 (HEAD -> drum-solo) Try a drum solo",
+        "| * 7a00622 (main) Add a slow song",
+        "|/",
+        "* d6b8a6e Start the setlist"
+      ],
+      "caption": "Turn the experiment into a branch called drum-solo"
+    },
+    {
+      "type": "points",
+      "items": [
+        "`git switch -c name` makes a branch right where you are, so the label follows your commits.",
+        "Already switched away? Git's warning printed the commit's hash. `git branch name <hash>` puts a label back on it.",
+        "Only looking? Return with `git switch main`, or `git switch -` to go back to the branch you were on."
+      ],
+      "title": "Ways out of detached HEAD"
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "Newer",
+          "tone": "neutral",
+          "code": "git switch --detach HEAD~2",
+          "text": "You must ask for detached HEAD on purpose."
+        },
+        {
+          "title": "Older",
+          "tone": "neutral",
+          "code": "git checkout HEAD~2",
+          "text": "Does the same thing. Common in older tutorials."
+        }
+      ],
+      "title": "Two ways to visit an old commit"
+    }
+  ],
+  "editorCode": "git init\necho \"1. Opening song\" > setlist.txt\ngit add setlist.txt\ngit commit -m \"Start the setlist\"\necho \"2. Slow song\" >> setlist.txt\ngit commit -am \"Add a slow song\"\ngit switch --detach HEAD~1\necho \"2. Drum solo\" >> setlist.txt\ngit commit -am \"Try a drum solo\"\ngit log --oneline --graph --all\ngit switch main\ngit log --oneline --all\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Press **Run** and read the warning from `git switch main`. Then change the script so the drum solo commit is kept on a branch called `drum-solo` before you switch to main.",
+      "starterCode": "git init\necho \"1. Opening song\" > setlist.txt\ngit add setlist.txt\ngit commit -m \"Start the setlist\"\necho \"2. Slow song\" >> setlist.txt\ngit commit -am \"Add a slow song\"\ngit switch --detach HEAD~1\necho \"2. Drum solo\" >> setlist.txt\ngit commit -am \"Try a drum solo\"\ngit log --oneline --graph --all\n# TODO: keep the drum solo commit on a branch called drum-solo\ngit switch main\ngit log --oneline --all\n"
+    },
+    {
+      "id": 2,
+      "question": "Visit the first commit of this diary with `git checkout`, print the file, then go back to `main`.",
+      "starterCode": "git init\necho \"Day 1: rain\" > diary.txt\ngit add diary.txt\ngit commit -m \"Day 1\"\necho \"Day 2: sun\" >> diary.txt\ngit commit -am \"Day 2\"\n# TODO: visit the commit before HEAD with git checkout\n# TODO: print diary.txt\n# TODO: switch back to main\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What is detached HEAD?",
+      "options": [
+        "HEAD points at a commit instead of a branch",
+        "A deleted repository",
+        "A branch with no commits"
+      ],
+      "answer": 0,
+      "explain": "Normally HEAD points at a branch. When it points straight at a commit, it is detached."
+    },
+    {
+      "question": "Which command visits the commit two steps back on purpose?",
+      "options": [
+        "git switch --detach HEAD~2",
+        "git switch HEAD~2",
+        "git branch HEAD~2"
+      ],
+      "answer": 0,
+      "explain": "`git switch` needs `--detach` to move onto a commit. Without it, Git expects a branch name."
+    },
+    {
+      "question": "You made a commit on a detached HEAD and want to keep it. What should you run before switching away?",
+      "options": [
+        "git status",
+        "git switch -c my-idea",
+        "git branch -D main"
+      ],
+      "answer": 1,
+      "explain": "Making a branch puts a label on the commit, so it will not be left behind."
+    }
+  ]
+}

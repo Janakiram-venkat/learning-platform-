@@ -1,0 +1,77 @@
+{
+  "moduleId": 1,
+  "title": "Portfolio Repository",
+  "emoji": "🗂️",
+  "brief": "Every project you build from now on starts the same way: a folder, a first file, and a Git repository. Set up the folder for your portfolio website, ready for its first commit in Module 2.",
+  "problem": {
+    "goal": "Write a script that creates a portfolio folder, turns it into a repository, writes a two line README.md, and shows that Git can see the new file.",
+    "example": {
+      "typed": [
+        "mkdir portfolio",
+        "cd portfolio",
+        "git init",
+        "echo ... > README.md",
+        "git status"
+      ],
+      "output": [
+        "Initialized empty Git repository in /home/student/project/portfolio/.git/",
+        "No commits yet",
+        "Untracked files:",
+        "\tREADME.md"
+      ]
+    },
+    "rules": [
+      "The folder must be called exactly `portfolio`, inside the folder the terminal starts in.",
+      "README.md must start with the line `# My Portfolio`. The second line can be anything.",
+      "Finish with `ls -a` and then `git status`, so the checker can see the `.git` folder and your untracked README.md."
+    ]
+  },
+  "steps": [
+    "Make the folder with `mkdir`, then step into it with `cd`.",
+    "Run `git init` inside the folder.",
+    "Write the first line with `echo \"# My Portfolio\" > README.md`, then a second line with `>>`.",
+    "Check the file with `cat README.md`.",
+    "Run `ls -a`, then `git status`, then press Check Project."
+  ],
+  "starterCode": "# 🗂️ Project: Set Up Your Portfolio Repository\n# Write one command per line. Press Run to run them all from the top.\n\n# TODO 1: make a folder called portfolio and go into it\n\n\n# TODO 2: turn the folder into a Git repository\n\n\n# TODO 3: create README.md whose first line is:  # My Portfolio\n#         then add a second line with your name, using >>\n\n\n# TODO 4: print README.md to check it\n\n\n# TODO 5: show the hidden .git folder, then ask Git for the status\n\n",
+  "hints": [
+    "Press Run before you change anything: the script is all comments, so nothing happens. Then add your first command under TODO 1 and run again.",
+    "Two commands for TODO 1: one to make a folder, one to move into it. In the lesson, `mkdir notes` then `cd notes` did the same for a folder called notes.",
+    "If `git init` reports `/home/student/project/.git/` instead of `/home/student/project/portfolio/.git/`, you ran it before going into the folder.",
+    "For a heading line, the `#` belongs inside the quotes: `echo \"# My Recipes\" > recipes.md` writes a file whose first line is `# My Recipes`.",
+    "The second line needs two arrows. One arrow would wipe out your heading."
+  ],
+  "tests": [
+    {
+      "name": "The portfolio folder is a repository",
+      "input": [],
+      "expect": [
+        "Initialized empty Git repository in /home/student/project/portfolio/.git/"
+      ]
+    },
+    {
+      "name": "README.md starts with the right heading",
+      "input": [],
+      "expect": [
+        "# My Portfolio"
+      ]
+    },
+    {
+      "name": "The hidden .git folder is shown",
+      "input": [],
+      "expect": [
+        ".git/"
+      ]
+    },
+    {
+      "name": "Git sees README.md, not yet tracked",
+      "input": [],
+      "expect": [
+        "No commits yet",
+        "Untracked files:",
+        "README.md"
+      ]
+    }
+  ],
+  "successMessage": "Your portfolio repository is ready! 🗂️ You made a project folder, turned it into a Git repository and checked what Git sees. Next module, you save your very first snapshot."
+}

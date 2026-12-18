@@ -1,0 +1,391 @@
+{
+  "lessonId": "git_fetch_pull",
+  "title": "Fetching and Pulling",
+  "description": "Bring a teammate's new commits from GitHub down to your computer with git fetch and git pull.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "When Someone Else Pushes"
+    },
+    {
+      "type": "paragraph",
+      "value": "On a team, other people push to the same GitHub repository. Their commits land on GitHub, but your computer does not know about them until you ask. This lesson is about asking."
+    },
+    {
+      "type": "paragraph",
+      "value": "The practice terminal has no real coworkers, so it has a helper called `teammate`. It is a Pocket Lab command, **not part of Git**. It plays Sam, a teammate who pushes a commit to your repository on GitHub, just like a real coworker would."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"# Band Practice\" > notes.md\ngit add notes.md\ngit commit -m \"Start practice notes\"\ngh repo create band-notes --public --source=. --push\nteammate append notes.md \"Bring the new drum sticks\" -m \"Add a reminder\"",
+      "output": [
+        "$ teammate append notes.md \"Bring the new drum sticks\" -m \"Add a reminder\"",
+        "Sam pushed a commit to student/band-notes (main): 4140858 Add a reminder"
+      ],
+      "caption": "Sam pushes a commit to your repository"
+    },
+    {
+      "type": "diagram",
+      "kind": "flow",
+      "steps": [
+        {
+          "icon": "🧑‍🎤",
+          "label": "Sam pushes",
+          "detail": "a new commit lands on GitHub"
+        },
+        {
+          "icon": "☁️",
+          "label": "GitHub is ahead",
+          "detail": "your computer has not heard yet"
+        },
+        {
+          "icon": "⬇️",
+          "label": "git fetch",
+          "detail": "download the news"
+        },
+        {
+          "icon": "🔀",
+          "label": "merge",
+          "detail": "add it to your own branch"
+        }
+      ],
+      "title": "Getting a teammate's work"
+    },
+    {
+      "type": "heading",
+      "value": "git fetch"
+    },
+    {
+      "type": "stepper",
+      "code": "git init\necho \"# Band Practice\" > notes.md\ngit add notes.md\ngit commit -m \"Start practice notes\"\ngh repo create band-notes --public --source=. --push\nteammate append notes.md \"Bring the new drum sticks\" -m \"Add a reminder\"\ngit status\ngit fetch\ngit status\ngit log --oneline --all\ncat notes.md",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Start the band's notes repository.",
+          "out": [
+            "$ git init",
+            "Initialized empty Git repository in /home/student/project/.git/"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "Write the notes file.",
+          "out": [
+            "$ echo \"# Band Practice\" > notes.md"
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Stage it.",
+          "out": [
+            "$ git add notes.md"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "Commit it.",
+          "vars": {
+            "your main": "1 commit"
+          },
+          "out": [
+            "$ git commit -m \"Start practice notes\"",
+            "[main (root-commit) 57a61a8] Start practice notes",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 notes.md"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "Create the GitHub repository and push, with the shortcut from lesson 3.",
+          "vars": {
+            "GitHub main": "1 commit",
+            "origin/main": "1 commit"
+          },
+          "out": [
+            "$ gh repo create band-notes --public --source=. --push",
+            "✓ Created repository student/band-notes on GitHub",
+            "  https://github.com/student/band-notes",
+            "✓ Added remote https://github.com/student/band-notes.git",
+            "✓ Pushed commits to https://github.com/student/band-notes.git"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "`teammate` (Pocket Lab's stand-in for Sam) pushes a new commit to GitHub.",
+          "vars": {
+            "GitHub main": "2 commits"
+          },
+          "out": [
+            "$ teammate append notes.md \"Bring the new drum sticks\" -m \"Add a reminder\"",
+            "Sam pushed a commit to student/band-notes (main): 4140858 Add a reminder"
+          ]
+        },
+        {
+          "line": 7,
+          "note": "Up to date? Git compares with `origin/main`, its bookmark from the last time it talked to GitHub. It has not heard about Sam's commit yet.",
+          "out": [
+            "$ git status",
+            "On branch main",
+            "Your branch is up to date with 'origin/main'.",
+            "",
+            "nothing to commit, working tree clean"
+          ]
+        },
+        {
+          "line": 8,
+          "note": "`git fetch` downloads new commits and moves `origin/main` forward.",
+          "vars": {
+            "origin/main": "2 commits"
+          },
+          "out": [
+            "$ git fetch",
+            "From https://github.com/student/band-notes",
+            "   57a61a8..4140858  main       -> origin/main"
+          ]
+        },
+        {
+          "line": 9,
+          "note": "Now Git knows: you are behind by 1 commit.",
+          "out": [
+            "$ git status",
+            "On branch main",
+            "Your branch is behind 'origin/main' by 1 commit, and can be fast-forwarded.",
+            "  (use \"git pull\" to update your local branch)",
+            "",
+            "nothing to commit, working tree clean"
+          ]
+        },
+        {
+          "line": 10,
+          "note": "Sam's commit sits on `origin/main`. Your `main` has not moved.",
+          "out": [
+            "$ git log --oneline --all",
+            "4140858 (origin/main) Add a reminder",
+            "57a61a8 (HEAD -> main) Start practice notes"
+          ]
+        },
+        {
+          "line": 11,
+          "note": "Your file is unchanged. Fetch never touches your files or your branches.",
+          "out": [
+            "$ cat notes.md",
+            "# Band Practice"
+          ]
+        }
+      ],
+      "varsTitle": "Repository",
+      "title": "Fetch downloads, but does not change your work"
+    },
+    {
+      "type": "paragraph",
+      "value": "`git fetch` is always safe: it only updates the **origin/...** bookmarks. Use it whenever you want to see what changed on GitHub before you take it."
+    },
+    {
+      "type": "check",
+      "question": "At line 7, Sam has already pushed, but `git status` says up to date. Why?",
+      "options": [
+        "Sam's push failed",
+        "git status never looks at remotes",
+        "You need to run git push first",
+        "Git compares with origin/main, which only moves when you fetch"
+      ],
+      "answer": 3,
+      "explain": "git status does not go online. It compares with origin/main, and only fetch (or pull) updates that."
+    },
+    {
+      "type": "heading",
+      "value": "git pull"
+    },
+    {
+      "type": "paragraph",
+      "value": "Once you have fetched, you merge `origin/main` into your branch, just like merging any branch in Module 6. Because this is so common, one command does both."
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "git fetch",
+          "tone": "neutral",
+          "code": "git fetch",
+          "text": "Download new commits. Update origin/main. Your files stay the same."
+        },
+        {
+          "title": "git pull",
+          "tone": "good",
+          "code": "git pull",
+          "text": "A fetch, then a merge of origin/main into your current branch."
+        }
+      ],
+      "title": "pull = fetch + merge"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"# Band Practice\" > notes.md\ngit add notes.md\ngit commit -m \"Start practice notes\"\ngh repo create band-notes --public --source=. --push\nteammate append notes.md \"Bring the new drum sticks\" -m \"Add a reminder\"\ngit pull\ncat notes.md\ngit log --oneline",
+      "output": [
+        "$ git pull",
+        "From https://github.com/student/band-notes",
+        "   57a61a8..4140858  main       -> origin/main",
+        "Updating 57a61a8..4140858",
+        "Fast-forward",
+        " notes.md | 1 +",
+        " 1 file changed, 1 insertion(+)",
+        "$ cat notes.md",
+        "# Band Practice",
+        "Bring the new drum sticks",
+        "$ git log --oneline",
+        "4140858 (HEAD -> main, origin/main) Add a reminder",
+        "57a61a8 Start practice notes"
+      ],
+      "caption": "One command brings Sam's commit into your main"
+    },
+    {
+      "type": "points",
+      "items": [
+        "**Fast-forward**: you had no new commits of your own, so Git just slid `main` forward to Sam's commit.",
+        "`HEAD -> main, origin/main` on the same commit means you match GitHub again.",
+        "`git pull` uses the upstream, so it knows to pull from origin's main."
+      ]
+    },
+    {
+      "type": "check",
+      "question": "What does `git pull` do?",
+      "options": [
+        "Fetches from the remote, then merges into your branch",
+        "Only downloads, like fetch",
+        "Uploads your commits",
+        "Deletes your local changes"
+      ],
+      "answer": 0,
+      "explain": "git pull is git fetch followed by a merge of the upstream branch."
+    },
+    {
+      "type": "heading",
+      "value": "A Simple Routine"
+    },
+    {
+      "type": "diagram",
+      "kind": "flow",
+      "steps": [
+        {
+          "icon": "⬇️",
+          "label": "git pull",
+          "detail": "start with everyone's latest work"
+        },
+        {
+          "icon": "✏️",
+          "label": "Work and commit",
+          "detail": "small commits, good messages"
+        },
+        {
+          "icon": "⬆️",
+          "label": "git push",
+          "detail": "share your commits when you are done"
+        }
+      ],
+      "title": "Every working session"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"# Band Practice\" > notes.md\ngit add notes.md\ngit commit -m \"Start practice notes\"\ngh repo create band-notes --public --source=. --push\nteammate append notes.md \"Practice is on Saturday\" -m \"Add the practice day\"\ngit pull\necho \"Song list: Yellow Submarine\" >> notes.md\ngit commit -am \"Add the song list\"\ngit push\ngit status",
+      "output": [
+        "$ git pull",
+        "From https://github.com/student/band-notes",
+        "   57a61a8..6969f66  main       -> origin/main",
+        "Updating 57a61a8..6969f66",
+        "Fast-forward",
+        " notes.md | 1 +",
+        " 1 file changed, 1 insertion(+)",
+        "$ echo \"Song list: Yellow Submarine\" >> notes.md",
+        "$ git commit -am \"Add the song list\"",
+        "[main 23b2a0f] Add the song list",
+        " 1 file changed, 1 insertion(+)",
+        "$ git push",
+        "To https://github.com/student/band-notes.git",
+        "   6969f66..23b2a0f  main -> main",
+        "$ git status",
+        "On branch main",
+        "Your branch is up to date with 'origin/main'.",
+        "",
+        "nothing to commit, working tree clean"
+      ],
+      "caption": "Pull, work, push"
+    },
+    {
+      "type": "warning",
+      "value": "If you and Sam both commit before you pull, `git pull` has to make a merge commit, and may even hit a conflict. Module 8 shows how to handle that. For now: pull before you start, and commit your changes before you pull.",
+      "title": "Pull first"
+    },
+    {
+      "type": "check",
+      "question": "You sit down to work on a shared project. What should you run first?",
+      "options": [
+        "git push",
+        "git init",
+        "git pull",
+        "git clone again"
+      ],
+      "answer": 2,
+      "explain": "Pulling first gives you everyone's latest commits, so your new work starts from the newest version."
+    }
+  ],
+  "editorCode": "git init\necho \"# Band Practice\" > notes.md\ngit add notes.md\ngit commit -m \"Start practice notes\"\ngh repo create band-notes --public --source=. --push\nteammate append notes.md \"Bring the new drum sticks\" -m \"Add a reminder\"\ngit status\ngit fetch\ngit status\ngit log --oneline --all\ncat notes.md\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Sam has pushed a new line. Fetch it, look at it, and only then pull it into your main.",
+      "starterCode": "git init\necho \"# Band Practice\" > notes.md\ngit add notes.md\ngit commit -m \"Start practice notes\"\ngh repo create band-notes --public --source=. --push\nteammate append notes.md \"Learn the chorus\" -m \"Add homework\"\n# TODO: download Sam's commit without changing your files\n# TODO: run git status to see that you are behind\n# TODO: show the history of all branches in one line each\n# TODO: bring Sam's commit into your main\n# TODO: print notes.md\n"
+    },
+    {
+      "id": 2,
+      "question": "Sam pushes twice in a row. Bring both commits down with one command, then check you match GitHub.",
+      "starterCode": "git init\necho \"# Band Practice\" > notes.md\ngit add notes.md\ngit commit -m \"Start practice notes\"\ngh repo create band-notes --public --source=. --push\nteammate append notes.md \"Tune the guitars\"\nteammate edit notes.md \"Band Practice\" \"Band Practice Notes\"\n# TODO: fetch and merge in one command\n# TODO: run git status\n# TODO: print notes.md\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What does `git fetch` change?",
+      "options": [
+        "Your files and your main branch",
+        "The repository on GitHub",
+        "Only the remote-tracking branches like origin/main"
+      ],
+      "answer": 2,
+      "explain": "Fetch downloads commits and moves origin/main. It never changes your files or your own branches."
+    },
+    {
+      "question": "`git status` says `Your branch is behind 'origin/main' by 1 commit`. What do you run?",
+      "options": [
+        "git pull",
+        "git push",
+        "git remote add"
+      ],
+      "answer": 0,
+      "explain": "Behind means GitHub has a commit you do not. `git pull` brings it into your branch."
+    },
+    {
+      "question": "Which is true about `git pull`?",
+      "options": [
+        "It is a fetch followed by a merge",
+        "It is the same as git push",
+        "It only works on cloned repositories"
+      ],
+      "answer": 0,
+      "explain": "Pull does a fetch, then merges the upstream branch into your current branch."
+    },
+    {
+      "question": "What is `teammate` in the practice terminal?",
+      "options": [
+        "A Git command for teams",
+        "A Pocket Lab helper that plays a coworker pushing to GitHub",
+        "A GitHub feature"
+      ],
+      "answer": 1,
+      "explain": "teammate is not part of Git. It stands in for a real coworker, so you can practise pulling on your own."
+    }
+  ]
+}

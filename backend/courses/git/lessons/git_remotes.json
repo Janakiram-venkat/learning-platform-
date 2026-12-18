@@ -1,0 +1,346 @@
+{
+  "lessonId": "git_remotes",
+  "title": "Creating a Repository and a Remote",
+  "description": "Make an empty repository on GitHub and teach your local repository where it lives.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "Create the Repository on GitHub"
+    },
+    {
+      "type": "paragraph",
+      "value": "Before you can send commits to GitHub, a repository has to exist there to receive them. On the website you make one with the **New repository** button:"
+    },
+    {
+      "type": "diagram",
+      "kind": "flow",
+      "steps": [
+        {
+          "icon": "➕",
+          "label": "New repository",
+          "detail": "the + menu at the top right of github.com"
+        },
+        {
+          "icon": "✏️",
+          "label": "Name it",
+          "detail": "for example recipe-book"
+        },
+        {
+          "icon": "🔓",
+          "label": "Public or Private",
+          "detail": "you can change this later"
+        },
+        {
+          "icon": "✅",
+          "label": "Create repository",
+          "detail": "GitHub makes it and shows its address"
+        }
+      ],
+      "title": "On github.com"
+    },
+    {
+      "type": "warning",
+      "value": "When your project already exists on your computer, leave **Add a README file** unticked. Otherwise GitHub makes a first commit of its own, your history and GitHub's start differently, and your first push is refused.",
+      "title": "Start it empty"
+    },
+    {
+      "type": "diagram",
+      "kind": "anatomy",
+      "parts": [
+        {
+          "code": "gh repo create",
+          "label": "make a repository on GitHub"
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "recipe-book",
+          "label": "its name",
+          "note": "It will live at github.com/student/recipe-book."
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "--public",
+          "label": "who can see it",
+          "note": "Or `--private`."
+        }
+      ],
+      "title": "The same thing from the terminal"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "gh repo create recipe-book --public",
+      "output": [
+        "$ gh repo create recipe-book --public",
+        "✓ Created repository student/recipe-book on GitHub",
+        "  https://github.com/student/recipe-book"
+      ],
+      "caption": "Create an empty repository on GitHub"
+    },
+    {
+      "type": "heading",
+      "value": "What Is a Remote?"
+    },
+    {
+      "type": "paragraph",
+      "value": "Now there are two repositories: one on your computer and an empty one on GitHub. Your local repository needs to know where the other one lives. A **remote** is a short name that Git saves for the address (URL) of another copy of your repository."
+    },
+    {
+      "type": "analogy",
+      "emoji": "📱",
+      "real": "A contact in your phone",
+      "concept": "A remote",
+      "text": "You do not type your friend's number every time you call. You save it once as \"Sam\" and then just tap Sam. A remote saves a repository's URL under a short name, so you can type `origin` instead of the whole address."
+    },
+    {
+      "type": "diagram",
+      "kind": "anatomy",
+      "parts": [
+        {
+          "code": "git remote add",
+          "label": "save a new remote"
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "origin",
+          "label": "the short name"
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "https://github.com/student/recipe-book.git",
+          "label": "the URL",
+          "note": "The repository's address with `.git` on the end."
+        }
+      ],
+      "title": "Adding a remote"
+    },
+    {
+      "type": "check",
+      "question": "What is a remote?",
+      "options": [
+        "A commit that lives on GitHub",
+        "A branch on your computer",
+        "A saved name for the URL of another copy of the repository",
+        "A GitHub password"
+      ],
+      "answer": 2,
+      "explain": "A remote is a nickname, like `origin`, that Git stores together with a repository's URL."
+    },
+    {
+      "type": "heading",
+      "value": "Adding a Remote"
+    },
+    {
+      "type": "stepper",
+      "code": "git init\necho \"# Recipe Book\" > README.md\ngit add README.md\ngit commit -m \"Start the recipe book\"\ngh repo create recipe-book --public\ngit remote -v\ngit remote add origin https://github.com/student/recipe-book.git\ngit remote -v",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Start a local repository.",
+          "out": [
+            "$ git init",
+            "Initialized empty Git repository in /home/student/project/.git/"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "Write a README for the project.",
+          "out": [
+            "$ echo \"# Recipe Book\" > README.md"
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Stage it.",
+          "out": [
+            "$ git add README.md"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "Make the first commit. So far everything is on your computer only.",
+          "vars": {
+            "local commits": "1"
+          },
+          "out": [
+            "$ git commit -m \"Start the recipe book\"",
+            "[main (root-commit) 296051d] Start the recipe book",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 README.md"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "Create an empty repository called recipe-book on GitHub.",
+          "vars": {
+            "on GitHub": "recipe-book (empty)"
+          },
+          "out": [
+            "$ gh repo create recipe-book --public",
+            "✓ Created repository student/recipe-book on GitHub",
+            "  https://github.com/student/recipe-book"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "`git remote -v` lists the remotes. There are none yet, so nothing is printed.",
+          "out": [
+            "$ git remote -v"
+          ]
+        },
+        {
+          "line": 7,
+          "note": "Save GitHub's URL under the name `origin`. Git prints nothing when it works.",
+          "vars": {
+            "remotes": "origin"
+          },
+          "out": [
+            "$ git remote add origin https://github.com/student/recipe-book.git"
+          ]
+        },
+        {
+          "line": 8,
+          "note": "Now `origin` is listed twice: Git uses the same URL to download (fetch) and to upload (push).",
+          "out": [
+            "$ git remote -v",
+            "origin\thttps://github.com/student/recipe-book.git (fetch)",
+            "origin\thttps://github.com/student/recipe-book.git (push)"
+          ]
+        }
+      ],
+      "varsTitle": "Repository",
+      "title": "Connect a project to its GitHub repository",
+      "outro": "Adding a remote sends nothing. It only saves the address. Sending commits is `git push`, in the next lesson."
+    },
+    {
+      "type": "points",
+      "items": [
+        "`-v` means verbose: show the URLs too. `git remote` on its own lists just the names.",
+        "Copy the URL from the output of `gh repo create`, or from the green **Code** button on the repository page.",
+        "The URL must match the repository exactly, including the owner's username."
+      ]
+    },
+    {
+      "type": "check",
+      "question": "You just ran `git remote add origin ...`. How many of your commits are on GitHub now?",
+      "options": [
+        "All of them",
+        "Only the newest one",
+        "None",
+        "Only README.md"
+      ],
+      "answer": 2,
+      "explain": "`git remote add` only stores an address. Nothing is uploaded until you push."
+    },
+    {
+      "type": "heading",
+      "value": "Why origin?"
+    },
+    {
+      "type": "points",
+      "items": [
+        "**origin** is just a name. Git does not treat it in any special way.",
+        "It is a habit everyone shares: origin means the main copy your project came from or is published to.",
+        "`git clone` names its remote origin for you (lesson 4), so every tutorial and teammate expects it."
+      ],
+      "title": "A name, not a rule"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\ngit remote add origin https://github.com/student/recipe-bok.git\ngit remote add origin https://github.com/student/recipe-book.git\ngit remote set-url origin https://github.com/student/recipe-book.git\ngit remote -v",
+      "output": [
+        "$ git init",
+        "Initialized empty Git repository in /home/student/project/.git/",
+        "$ git remote add origin https://github.com/student/recipe-bok.git",
+        "$ git remote add origin https://github.com/student/recipe-book.git",
+        "error: remote origin already exists.",
+        "$ git remote set-url origin https://github.com/student/recipe-book.git",
+        "$ git remote -v",
+        "origin\thttps://github.com/student/recipe-book.git (fetch)",
+        "origin\thttps://github.com/student/recipe-book.git (push)"
+      ],
+      "caption": "Fixing a typo in the URL"
+    },
+    {
+      "type": "paragraph",
+      "value": "Each remote name can be used once, so adding `origin` a second time is an error. To change a remote's address use `git remote set-url`, and to delete it use `git remote remove origin`."
+    },
+    {
+      "type": "check",
+      "question": "Why do most projects call their remote origin?",
+      "options": [
+        "It is a habit everyone follows, but any name would work",
+        "Git only accepts that name",
+        "GitHub requires it",
+        "It makes pushing faster"
+      ],
+      "answer": 0,
+      "explain": "You could call it anything. Using origin means everyone, and every tool, knows what you mean."
+    }
+  ],
+  "editorCode": "git init\necho \"# Recipe Book\" > README.md\ngit add README.md\ngit commit -m \"Start the recipe book\"\ngh repo create recipe-book --public\ngit remote -v\ngit remote add origin https://github.com/student/recipe-book.git\ngit remote -v\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Set up a private diary repository and connect it to GitHub. Finish with `git remote -v` showing origin.",
+      "starterCode": "git init\necho \"# My Diary\" > README.md\ngit add README.md\ngit commit -m \"Start my diary\"\n# TODO: create a private repository called diary on GitHub\n# TODO: add the remote origin with the URL https://github.com/student/diary.git\n# TODO: list the remotes with their URLs\n"
+    },
+    {
+      "id": 2,
+      "question": "The remote below has a typo in the repository name. Fix it without removing the remote, then check it.",
+      "starterCode": "git init\ngit remote add origin https://github.com/student/scool-club.git\n# TODO: change origin's URL to https://github.com/student/school-club.git\n# TODO: list the remotes with their URLs\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What must exist before you can push your project to GitHub?",
+      "options": [
+        "A repository on GitHub to receive it",
+        "A README.md file",
+        "A second branch"
+      ],
+      "answer": 0,
+      "explain": "Git can only push to a repository that already exists on GitHub. Create it on the website or with `gh repo create`."
+    },
+    {
+      "question": "What does `git remote add origin URL` do?",
+      "options": [
+        "Uploads your commits to the URL",
+        "Saves the URL under the name origin",
+        "Downloads the repository at the URL"
+      ],
+      "answer": 1,
+      "explain": "It only stores the address under a short name. Uploading is `git push`."
+    },
+    {
+      "question": "`git remote -v` prints each remote twice, marked `(fetch)` and `(push)`. Why?",
+      "options": [
+        "You added it twice by mistake",
+        "It shows the URL used for downloading and the URL used for uploading",
+        "One is on GitHub and one is local"
+      ],
+      "answer": 1,
+      "explain": "Git can use different URLs for fetching and pushing. Usually they are the same, as here."
+    },
+    {
+      "question": "You get `error: remote origin already exists.` What should you use to change its URL?",
+      "options": [
+        "git remote set-url origin NEW-URL",
+        "git init again",
+        "git remote add origin2 NEW-URL"
+      ],
+      "answer": 0,
+      "explain": "`git remote set-url` changes the address of a remote you already have."
+    }
+  ]
+}

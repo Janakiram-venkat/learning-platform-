@@ -1,0 +1,37 @@
+{
+  "moduleId": 6,
+  "title": "Merging",
+  "lessons": [
+    {
+      "lessonId": "git_merge_ff",
+      "title": "Fast-Forward Merges",
+      "duration": "15 min"
+    },
+    {
+      "lessonId": "git_merge_three_way",
+      "title": "Three-Way Merges",
+      "duration": "15 min"
+    },
+    {
+      "lessonId": "git_conflicts",
+      "title": "Merge Conflicts",
+      "duration": "15 min"
+    },
+    {
+      "lessonId": "git_resolve_conflicts",
+      "title": "Resolving Conflicts",
+      "duration": "20 min"
+    },
+    {
+      "lessonId": "git_rebase",
+      "title": "Rebasing",
+      "duration": "20 min"
+    },
+    {
+      "lessonId": "git_cherry_pick",
+      "title": "Cherry-Picking",
+      "duration": "15 min"
+    }
+  ],
+  "hasProject": true
+}

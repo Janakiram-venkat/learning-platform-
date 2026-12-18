@@ -1,0 +1,317 @@
+{
+  "lessonId": "git_branch_create",
+  "title": "Creating and Switching Branches",
+  "description": "Make a new branch, move onto it, and watch the label follow your commits.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "Make a Branch"
+    },
+    {
+      "type": "diagram",
+      "kind": "anatomy",
+      "parts": [
+        {
+          "code": "git branch",
+          "label": "the branch command"
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "gallery",
+          "label": "new branch name",
+          "note": "The label is stuck on the commit you are on now."
+        }
+      ],
+      "title": "Creating a branch"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"<h1>The Pocket Rockets</h1>\" > index.html\ngit add index.html\ngit commit -m \"Add home page\"\ngit branch gallery\ngit branch",
+      "output": [
+        "$ git branch gallery",
+        "$ git branch",
+        "  gallery",
+        "* main"
+      ],
+      "caption": "Make a gallery branch and list the branches"
+    },
+    {
+      "type": "points",
+      "items": [
+        "`git branch name` creates the branch. It prints nothing when it works.",
+        "It does **not** move you onto the new branch. The `*` is still next to `main`.",
+        "`git branch` with no name lists every branch."
+      ]
+    },
+    {
+      "type": "check",
+      "question": "You run `git branch gallery`. Which branch are you on afterwards?",
+      "options": [
+        "main, the branch you were on before",
+        "gallery",
+        "No branch at all",
+        "Both"
+      ],
+      "answer": 0,
+      "explain": "`git branch` only makes the label. To move onto it you need `git switch`."
+    },
+    {
+      "type": "heading",
+      "value": "Switch to It"
+    },
+    {
+      "type": "paragraph",
+      "value": "To move onto a branch, use `git switch`. Git moves HEAD to that branch, so your next commit goes there."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"<h1>The Pocket Rockets</h1>\" > index.html\ngit add index.html\ngit commit -m \"Add home page\"\ngit branch gallery\ngit switch gallery\ngit branch\ngit status",
+      "output": [
+        "$ git switch gallery",
+        "Switched to branch 'gallery'",
+        "$ git branch",
+        "* gallery",
+        "  main",
+        "$ git status",
+        "On branch gallery",
+        "",
+        "nothing to commit, working tree clean"
+      ],
+      "caption": "Create, then switch"
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "Two steps",
+          "tone": "neutral",
+          "code": "git branch gallery\ngit switch gallery",
+          "text": "Make the label, then move onto it."
+        },
+        {
+          "title": "One step",
+          "tone": "good",
+          "code": "git switch -c gallery",
+          "text": "`-c` means create. Makes the branch and switches to it in one go."
+        }
+      ],
+      "title": "Two ways to start a branch"
+    },
+    {
+      "type": "warning",
+      "value": "`git switch` arrived in Git 2.23 (2019). Older tutorials use `git checkout gallery` to switch and `git checkout -b gallery` to create and switch. Both still work. This course uses `switch` because it does one clear job.",
+      "title": "You will also see checkout"
+    },
+    {
+      "type": "heading",
+      "value": "The Label Moves"
+    },
+    {
+      "type": "stepper",
+      "code": "git init\necho \"<h1>The Pocket Rockets</h1>\" > index.html\ngit add index.html\ngit commit -m \"Add home page\"\ngit switch -c gallery\ngit log --oneline\necho \"Photos from our first gig\" > gallery.html\ngit add gallery.html\ngit commit -m \"Add gallery page\"\ngit log --oneline",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Start the repository.",
+          "out": [
+            "$ git init",
+            "Initialized empty Git repository in /home/student/project/.git/"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "Write the home page.",
+          "out": [
+            "$ echo \"<h1>The Pocket Rockets</h1>\" > index.html"
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Stage it.",
+          "out": [
+            "$ git add index.html"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "First commit, on `main`.",
+          "vars": {
+            "main": "Add home page",
+            "HEAD": "main"
+          },
+          "out": [
+            "$ git commit -m \"Add home page\"",
+            "[main (root-commit) c1d735d] Add home page",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 index.html"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "`git switch -c gallery` creates the branch and moves onto it.",
+          "vars": {
+            "gallery": "Add home page",
+            "HEAD": "gallery"
+          },
+          "out": [
+            "$ git switch -c gallery",
+            "Switched to a new branch 'gallery'"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "Both labels point at the same commit. HEAD now points at `gallery`.",
+          "out": [
+            "$ git log --oneline",
+            "c1d735d (HEAD -> gallery, main) Add home page"
+          ]
+        },
+        {
+          "line": 7,
+          "note": "Write a new gallery page.",
+          "out": [
+            "$ echo \"Photos from our first gig\" > gallery.html"
+          ]
+        },
+        {
+          "line": 8,
+          "note": "Stage it.",
+          "out": [
+            "$ git add gallery.html"
+          ]
+        },
+        {
+          "line": 9,
+          "note": "The commit line starts with `[gallery ...]`: the commit went onto the gallery branch.",
+          "vars": {
+            "gallery": "Add gallery page"
+          },
+          "out": [
+            "$ git commit -m \"Add gallery page\"",
+            "[gallery 1c88fd5] Add gallery page",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 gallery.html"
+          ]
+        },
+        {
+          "line": 10,
+          "note": "`gallery` moved forward to the new commit. `main` stayed behind on the home page.",
+          "out": [
+            "$ git log --oneline",
+            "1c88fd5 (HEAD -> gallery) Add gallery page",
+            "c1d735d (main) Add home page"
+          ]
+        }
+      ],
+      "varsTitle": "Repository",
+      "title": "Committing on a new branch",
+      "outro": "Only the branch you are on moves. That is how `main` stays safe while you work."
+    },
+    {
+      "type": "check",
+      "question": "You are on `gallery` and make a commit. Which label moves?",
+      "options": [
+        "main",
+        "Both",
+        "gallery",
+        "Neither"
+      ],
+      "answer": 2,
+      "explain": "Only the current branch (the one HEAD points at) moves forward to the new commit."
+    },
+    {
+      "type": "heading",
+      "value": "Where Am I?"
+    },
+    {
+      "type": "paragraph",
+      "value": "Some terminals show the branch name in the prompt, but many do not. When you are unsure, ask Git. Two commands always tell you:"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"<h1>The Pocket Rockets</h1>\" > index.html\ngit add index.html\ngit commit -m \"Add home page\"\ngit switch -c gallery\ngit branch\ngit status\ngit switch galery",
+      "output": [
+        "$ git branch",
+        "* gallery",
+        "  main",
+        "$ git status",
+        "On branch gallery",
+        "",
+        "nothing to commit, working tree clean",
+        "$ git switch galery",
+        "fatal: invalid reference: galery"
+      ],
+      "caption": "Ask Git which branch you are on"
+    },
+    {
+      "type": "points",
+      "items": [
+        "`git branch`: the `*` marks your current branch.",
+        "`git status`: the first line says `On branch ...`.",
+        "A typo in a branch name gives `fatal: invalid reference`. Check the spelling with `git branch`."
+      ]
+    }
+  ],
+  "editorCode": "git init\necho \"<h1>The Pocket Rockets</h1>\" > index.html\ngit add index.html\ngit commit -m \"Add home page\"\ngit switch -c gallery\ngit log --oneline\necho \"Photos from our first gig\" > gallery.html\ngit add gallery.html\ngit commit -m \"Add gallery page\"\ngit log --oneline\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Run the script, then switch back to `main` with `git switch main` and run `git log --oneline` again. Which label does HEAD point at now?",
+      "starterCode": "git init\necho \"<h1>The Pocket Rockets</h1>\" > index.html\ngit add index.html\ngit commit -m \"Add home page\"\ngit switch -c gallery\ngit log --oneline\necho \"Photos from our first gig\" > gallery.html\ngit add gallery.html\ngit commit -m \"Add gallery page\"\ngit log --oneline\n# TODO: switch back to main\n# TODO: run git log --oneline\n"
+    },
+    {
+      "id": 2,
+      "question": "Create a branch called `tour` and switch to it in ONE command. Commit a `tour.html` file there, then prove which branch you are on.",
+      "starterCode": "git init\necho \"<h1>The Pocket Rockets</h1>\" > index.html\ngit add index.html\ngit commit -m \"Add home page\"\n# TODO: create and switch to tour in one command\n# TODO: create tour.html and commit it\n# TODO: run git status\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Which command creates a branch AND switches to it?",
+      "options": [
+        "git branch tour",
+        "git switch tour",
+        "git switch -c tour"
+      ],
+      "answer": 2,
+      "explain": "`git switch -c` creates and switches. Plain `git switch tour` only works if `tour` already exists."
+    },
+    {
+      "question": "What does `git checkout -b tour` do?",
+      "options": [
+        "Creates tour and switches to it, the older way",
+        "Deletes tour",
+        "Lists branches"
+      ],
+      "answer": 0,
+      "explain": "`git checkout -b` is the older command for the same job as `git switch -c`."
+    },
+    {
+      "question": "Which command shows your current branch with a `*`?",
+      "options": [
+        "git branch",
+        "git log",
+        "git add"
+      ],
+      "answer": 0,
+      "explain": "`git branch` lists all branches and marks the current one with `*`. `git status` also says `On branch ...`."
+    },
+    {
+      "question": "You run `git switch tour` but `tour` does not exist yet. What happens?",
+      "options": [
+        "Git creates it for you",
+        "Git prints `fatal: invalid reference: tour`",
+        "Git deletes main"
+      ],
+      "answer": 1,
+      "explain": "`git switch` only moves to an existing branch. Use `git switch -c tour` to create it."
+    }
+  ]
+}

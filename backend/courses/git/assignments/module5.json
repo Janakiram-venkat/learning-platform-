@@ -1,0 +1,166 @@
+{
+  "moduleId": 5,
+  "title": "Branches Checkpoint",
+  "intro": "You can now make branches, move between them, tidy them up, visit the past and put work aside. Eleven rounds cover every idea in this module. Get them right first time to earn three stars!",
+  "emoji": "🌿",
+  "rounds": [
+    {
+      "type": "concept",
+      "prompt": "What is a branch in Git?",
+      "options": [
+        "A full copy of the project folder",
+        "A movable label that points at a commit",
+        "A backup stored on GitHub",
+        "A list of files to ignore"
+      ],
+      "answer": 1,
+      "explain": "A branch is just a name pointing at one commit. Each new commit on that branch moves the label forward."
+    },
+    {
+      "type": "concept",
+      "prompt": "Normally, what does HEAD point at?",
+      "options": [
+        "The first commit ever made",
+        "The branch you are on",
+        "The newest branch created",
+        "The remote on GitHub"
+      ],
+      "answer": 1,
+      "explain": "HEAD is your \"You are here\" marker. It points at the current branch, and the branch points at a commit."
+    },
+    {
+      "type": "predict",
+      "prompt": "What does the last `git branch` print?",
+      "code": "git branch gallery\ngit branch",
+      "options": [
+        "* gallery\n  main",
+        "* main",
+        "gallery",
+        "  gallery\n* main"
+      ],
+      "answer": 3,
+      "explain": "`git branch gallery` makes the label but does not switch to it, so the `*` stays on `main`."
+    },
+    {
+      "type": "predict",
+      "prompt": "`index.html` was committed on `main` first. What does `ls` print at the end?",
+      "code": "git switch -c gallery\necho \"Photos\" > gallery.html\ngit add gallery.html\ngit commit -m \"Add gallery page\"\ngit switch main\nls",
+      "options": [
+        "index.html",
+        "gallery.html  index.html",
+        "gallery.html",
+        "Nothing"
+      ],
+      "answer": 0,
+      "explain": "`gallery.html` was committed on the gallery branch. Switching to `main` makes the folder match main, which only has `index.html`."
+    },
+    {
+      "type": "bug",
+      "prompt": "This prints `fatal: invalid reference: tour`. What is the fix?",
+      "code": "git switch tour",
+      "options": [
+        "Use `git branch -d tour`",
+        "Run `git init` again",
+        "Use `git switch -c tour` to create the branch first",
+        "Use `git switch --detach tour`"
+      ],
+      "answer": 2,
+      "explain": "`git switch` only moves to a branch that exists. `-c` creates it and switches in one step."
+    },
+    {
+      "type": "predict",
+      "prompt": "`feature/poster` has one commit that `main` does not. What does the last line print?",
+      "code": "git switch main\ngit branch -d feature/poster",
+      "options": [
+        "Deleted branch feature/poster",
+        "fatal: invalid reference: feature/poster",
+        "error: the branch 'feature/poster' is not fully merged",
+        "Nothing"
+      ],
+      "answer": 2,
+      "explain": "`-d` refuses to delete a branch whose commits would be lost. `-D` would force it."
+    },
+    {
+      "type": "concept",
+      "prompt": "You committed while HEAD was detached. How do you keep that commit before switching away?",
+      "options": [
+        "`git switch -c my-idea`",
+        "`git stash`",
+        "`git branch -D main`",
+        "`git status`"
+      ],
+      "answer": 0,
+      "explain": "Making a branch right there puts a label on the commit, so it is not left behind."
+    },
+    {
+      "type": "bug",
+      "prompt": "`git switch new-look` fails with \"Your local changes ... would be overwritten\". You are not ready to commit. What do you run first?",
+      "code": "git switch new-look",
+      "options": [
+        "`git branch -D new-look`",
+        "`git log --all`",
+        "`git switch -c main`",
+        "`git stash`"
+      ],
+      "answer": 3,
+      "explain": "`git stash` puts your unfinished changes aside, so the switch can go ahead. `git stash pop` brings them back later."
+    },
+    {
+      "type": "predict",
+      "prompt": "What does `git status` say at the end?",
+      "code": "echo \"Draft\" >> index.html\ngit stash\ngit status",
+      "options": [
+        "modified:   index.html",
+        "nothing to commit, working tree clean",
+        "HEAD detached at main",
+        "No stash entries found."
+      ],
+      "answer": 1,
+      "explain": "`git stash` saves the change and removes it from the folder, so the working tree is clean."
+    },
+    {
+      "type": "match",
+      "prompt": "Match each command to what it does.",
+      "pairs": [
+        {
+          "left": "git switch -c tour",
+          "right": "Creates tour and moves onto it"
+        },
+        {
+          "left": "git branch -v",
+          "right": "Lists branches with their latest commit"
+        },
+        {
+          "left": "git branch -m tour gigs",
+          "right": "Renames a branch"
+        },
+        {
+          "left": "git branch -D tour",
+          "right": "Deletes a branch even if work is lost"
+        },
+        {
+          "left": "git switch --detach HEAD~1",
+          "right": "Visits an older commit directly"
+        },
+        {
+          "left": "git stash -u",
+          "right": "Puts changes and new files aside"
+        }
+      ],
+      "explain": "These are the everyday branch commands: create, list, rename, delete, visit the past, and put work aside."
+    },
+    {
+      "type": "order",
+      "prompt": "On `main`, start a tour branch, commit a tour page on it, go back to `main`, and draw every branch.",
+      "solution": [
+        "git switch -c feature/tour",
+        "echo \"May 3\" > tour.html",
+        "git add tour.html",
+        "git commit -m \"Add tour page\"",
+        "git switch main",
+        "git log --oneline --graph --all"
+      ],
+      "explain": "Create and switch first so the commit lands on the new branch. Switching back before the graph shows `main` untouched beside the tour line."
+    }
+  ]
+}

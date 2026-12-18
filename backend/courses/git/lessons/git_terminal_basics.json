@@ -1,0 +1,336 @@
+{
+  "lessonId": "git_terminal_basics",
+  "title": "The Terminal",
+  "description": "Git is used by typing commands. Learn the handful of terminal commands you need to move around and make files.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "Talking to Your Computer"
+    },
+    {
+      "type": "paragraph",
+      "value": "Most of the time you use a computer by clicking. A **terminal** lets you use it by typing instead: you type a command, press Enter, and the computer answers with text."
+    },
+    {
+      "type": "paragraph",
+      "value": "Developers use Git from the terminal because it is fast and works the same on every computer. Every command is one line:"
+    },
+    {
+      "type": "diagram",
+      "kind": "anatomy",
+      "parts": [
+        {
+          "code": "ls",
+          "label": "command",
+          "note": "The program to run. `ls` lists files."
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "-a",
+          "label": "option",
+          "note": "Also called a flag. Starts with `-` and changes how the command behaves. `-a` means show all files, even hidden ones."
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "notes",
+          "label": "argument",
+          "note": "What to run the command on: here, the folder called notes."
+        }
+      ],
+      "title": "The parts of a command",
+      "caption": "Not every command needs options or arguments. `pwd` on its own is a complete command."
+    },
+    {
+      "type": "check",
+      "question": "In `mkdir photos`, what is `photos`?",
+      "options": [
+        "The command",
+        "An option",
+        "The prompt",
+        "The argument"
+      ],
+      "answer": 3,
+      "explain": "`mkdir` is the command (make directory) and `photos` is its argument: the name of the folder to make."
+    },
+    {
+      "type": "heading",
+      "value": "Moving Around"
+    },
+    {
+      "type": "paragraph",
+      "value": "Your files live in **folders**, which the terminal calls **directories**. At any moment, the terminal is *in* one directory, called the **working directory**."
+    },
+    {
+      "type": "points",
+      "items": [
+        "`pwd`: print working directory. Where am I?",
+        "`ls`: list what is in this directory. Folders end with `/`.",
+        "`mkdir name`: make a new directory.",
+        "`cd name`: change directory, to go into a folder. `cd ..` goes back up one level."
+      ],
+      "title": "Four commands for getting around"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "pwd\nmkdir notes\nls\ncd notes\npwd",
+      "output": [
+        "$ pwd",
+        "/home/student/project",
+        "$ mkdir notes",
+        "$ ls",
+        "notes/",
+        "$ cd notes",
+        "$ pwd",
+        "/home/student/project/notes"
+      ],
+      "caption": "Make a folder and step into it"
+    },
+    {
+      "type": "warning",
+      "value": "The practice terminal starts every run in a folder called `project`, inside your home folder. The terminal writes your home folder as `~`, so this is `~/project`.",
+      "title": "Where you start"
+    },
+    {
+      "type": "heading",
+      "value": "Making Files"
+    },
+    {
+      "type": "paragraph",
+      "value": "To write a file from the terminal, use `echo` with an arrow. The arrow sends the text into a file instead of onto the screen."
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "> replaces",
+          "tone": "neutral",
+          "code": "echo \"Hello\" > note.txt",
+          "text": "Creates `note.txt`, or wipes it and starts again if it already exists."
+        },
+        {
+          "title": ">> adds",
+          "tone": "neutral",
+          "code": "echo \"More\" >> note.txt",
+          "text": "Adds a new line to the end and keeps what was already there."
+        }
+      ],
+      "title": "One arrow or two"
+    },
+    {
+      "type": "paragraph",
+      "value": "`cat file` prints a file's contents, so you can check what you wrote."
+    },
+    {
+      "type": "check",
+      "question": "`list.txt` holds one line. You run `echo \"eggs\" > list.txt`. How many lines does it have now?",
+      "options": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "answer": 1,
+      "explain": "A single `>` replaces the whole file, so only the new line `eggs` is left. To keep the old line you would use `>>`."
+    },
+    {
+      "type": "heading",
+      "value": "Watch It Run"
+    },
+    {
+      "type": "paragraph",
+      "value": "Here is everything from this lesson in one script. Step through it and watch where you are and what each file holds."
+    },
+    {
+      "type": "stepper",
+      "code": "pwd\nls\nmkdir notes\nls\ncd notes\npwd\necho \"Buy milk\" > todo.txt\necho \"Call Gran\" >> todo.txt\ncat todo.txt\nls\ncd ..\npwd",
+      "steps": [
+        {
+          "line": 1,
+          "note": "`pwd` shows where you are: the `project` folder in your home folder.",
+          "vars": {
+            "you are in": "~/project"
+          },
+          "out": [
+            "$ pwd",
+            "/home/student/project"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "`ls` lists the folder. It is empty, so nothing is printed.",
+          "out": [
+            "$ ls"
+          ]
+        },
+        {
+          "line": 3,
+          "note": "`mkdir notes` makes a new folder called `notes`.",
+          "vars": {
+            "folders": "notes/"
+          },
+          "out": [
+            "$ mkdir notes"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "Now `ls` shows it. The `/` at the end means it is a folder.",
+          "out": [
+            "$ ls",
+            "notes/"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "`cd notes` moves into the new folder.",
+          "vars": {
+            "you are in": "~/project/notes"
+          },
+          "out": [
+            "$ cd notes"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "`pwd` confirms you are inside `notes` now.",
+          "out": [
+            "$ pwd",
+            "/home/student/project/notes"
+          ]
+        },
+        {
+          "line": 7,
+          "note": "`>` creates `todo.txt` with one line in it.",
+          "vars": {
+            "todo.txt": "1 line"
+          },
+          "out": [
+            "$ echo \"Buy milk\" > todo.txt"
+          ]
+        },
+        {
+          "line": 8,
+          "note": "`>>` adds a second line to the end.",
+          "vars": {
+            "todo.txt": "2 lines"
+          },
+          "out": [
+            "$ echo \"Call Gran\" >> todo.txt"
+          ]
+        },
+        {
+          "line": 9,
+          "note": "`cat` prints the file, so you can see both lines.",
+          "out": [
+            "$ cat todo.txt",
+            "Buy milk",
+            "Call Gran"
+          ]
+        },
+        {
+          "line": 10,
+          "note": "`ls` shows the one file in this folder.",
+          "out": [
+            "$ ls",
+            "todo.txt"
+          ]
+        },
+        {
+          "line": 11,
+          "note": "`cd ..` goes back up to the folder above.",
+          "vars": {
+            "you are in": "~/project"
+          },
+          "out": [
+            "$ cd .."
+          ]
+        },
+        {
+          "line": 12,
+          "note": "Back in `project` again.",
+          "out": [
+            "$ pwd",
+            "/home/student/project"
+          ]
+        }
+      ],
+      "varsTitle": "Computer",
+      "title": "A tour of the terminal",
+      "outro": "Try it: load this into the editor and add a `shopping.txt` file of your own."
+    },
+    {
+      "type": "check",
+      "question": "After line 11 (`cd ..`), which folder are you in?",
+      "options": [
+        "~/project/notes",
+        "~/project",
+        "~",
+        "/"
+      ],
+      "answer": 1,
+      "explain": "`cd ..` goes up one level, from `notes` back to `project`."
+    }
+  ],
+  "editorCode": "pwd\nls\nmkdir notes\nls\ncd notes\npwd\necho \"Buy milk\" > todo.txt\necho \"Call Gran\" >> todo.txt\ncat todo.txt\nls\ncd ..\npwd\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Make a folder called `games`, go into it, and create `favourites.txt` holding three game names, one per line. Finish with `cat favourites.txt`.",
+      "starterCode": "# TODO: make a folder called games\n# TODO: go into it\n# TODO: write three lines into favourites.txt (one > then two >>)\n# TODO: print the file with cat\n"
+    },
+    {
+      "id": 2,
+      "question": "Something is wrong: this script ends with only one line in `poem.txt`. Fix it so the file keeps all three lines.",
+      "starterCode": "echo \"Roses are red\" > poem.txt\necho \"Violets are blue\" > poem.txt\necho \"Git saves my work\" > poem.txt\ncat poem.txt\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Which command tells you which directory you are in?",
+      "options": [
+        "ls",
+        "pwd",
+        "cd"
+      ],
+      "answer": 1,
+      "explain": "`pwd` stands for print working directory. `ls` lists what is inside it and `cd` moves you somewhere else."
+    },
+    {
+      "question": "You are in `~/project/notes`. Where does `cd ..` take you?",
+      "options": [
+        "~/project",
+        "~/project/notes/..",
+        "The root of the computer"
+      ],
+      "answer": 0,
+      "explain": "`..` means the folder one level up, so you go from `notes` back to `project`."
+    },
+    {
+      "question": "What is the difference between `>` and `>>`?",
+      "options": [
+        "`>` replaces the file, `>>` adds to the end",
+        "`>` adds to the end, `>>` replaces the file",
+        "There is no difference"
+      ],
+      "answer": 0,
+      "explain": "One arrow starts the file fresh. Two arrows append a new line and keep the old contents."
+    },
+    {
+      "question": "In `ls -a`, what kind of thing is `-a`?",
+      "options": [
+        "An argument",
+        "A command",
+        "An option"
+      ],
+      "answer": 2,
+      "explain": "Words starting with `-` are options (flags). They change how the command behaves."
+    }
+  ]
+}

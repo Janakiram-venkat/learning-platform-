@@ -99,6 +99,20 @@ export function CppIcon(props) {
   );
 }
 
+// Git - a commit graph traced like PCB copper: a main line, a branch that
+// splits off and merges back, commits as solder pads.
+export function GitIcon(props) {
+  return (
+    <svg {...base} {...props}>
+      <path d="M16 8v32" />
+      <path d="M16 15c0 6 16 4 16 11s-16 5-16 11" />
+      <circle cx="16" cy="10" r="3" fill="white" />
+      <circle cx="32" cy="26" r="3" fill="white" />
+      <circle cx="16" cy="38" r="3" fill={STROKE} stroke="none" />
+    </svg>
+  );
+}
+
 // Web - wireframe globe, latitude + meridian, with two ports at the equator.
 export function WebIcon(props) {
   return (
@@ -158,6 +172,7 @@ export const TRACK_ICONS = {
   'TRK-PY':   PythonIcon,
   'TRK-JAVA': JavaIcon,
   'TRK-CPP':  CppIcon,
+  'TRK-GIT':  GitIcon,
   'TRK-AI':   AiIcon,
   'TRK-GAME': GameIcon,
   'TRK-BOT':  RoboticsIcon,

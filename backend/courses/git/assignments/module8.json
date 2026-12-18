@@ -1,0 +1,164 @@
+{
+  "moduleId": 8,
+  "title": "Collaborating on GitHub Checkpoint",
+  "intro": "Feature branches, pull requests, reviews, issues, rejected pushes, forks and tags: the whole of GitHub teamwork. Eleven rounds stand between you and the finish line. Get them right first time to earn three stars!",
+  "emoji": "🤝",
+  "rounds": [
+    {
+      "type": "concept",
+      "prompt": "On a team, where should you make a new feature?",
+      "options": [
+        "Straight on `main`",
+        "In a new repository",
+        "On a teammate's computer",
+        "On its own feature branch, merged through a pull request"
+      ],
+      "answer": 3,
+      "explain": "Each change gets its own short-lived branch and joins `main` through a reviewed pull request, so `main` always works."
+    },
+    {
+      "type": "order",
+      "prompt": "Put one feature cycle in order, from starting the branch to cleaning up.",
+      "solution": [
+        "git switch -c add-faq",
+        "git add faq.md",
+        "git commit -m \"Add FAQ\"",
+        "git push -u origin add-faq",
+        "gh pr create --title \"Add FAQ\" --body \"Closes #1\"",
+        "gh pr merge 2 --squash --delete-branch"
+      ],
+      "explain": "Branch, stage and commit, push the branch, open the PR, then merge it. `--delete-branch` also switches you back to an up-to-date `main`."
+    },
+    {
+      "type": "predict",
+      "prompt": "Sam pushed while you were working. What does your last `git push` print?",
+      "code": "git init\necho \"# Team notes\" > notes.md\ngit add notes.md && git commit -m \"Start notes\"\ngh repo create notes --public\ngit remote add origin https://github.com/student/notes.git\ngit push -u origin main\nteammate append notes.md \"Sam was here\"\necho \"Meeting at 3\" >> notes.md\ngit commit -am \"Add meeting time\"\ngit push",
+      "options": [
+        "! [rejected]        main -> main (fetch first)",
+        "Everything up-to-date",
+        "main -> main (new branch)",
+        "fatal: not a git repository"
+      ],
+      "answer": 0,
+      "explain": "GitHub's `main` has Sam's commit and yours does not, so the push is rejected until you pull."
+    },
+    {
+      "type": "bug",
+      "prompt": "The push was rejected with `(fetch first)`. A classmate suggests a fix. Which fix is right?",
+      "code": "git push\n! [rejected]        main -> main (fetch first)",
+      "options": [
+        "`git push -f`",
+        "`git reset --hard origin/main`",
+        "`git pull`, then `git push`",
+        "Delete the repo and clone it again"
+      ],
+      "answer": 2,
+      "explain": "Pulling merges the teammate's commit with yours, then the push goes through. Forcing would delete their commit, and a hard reset would delete yours."
+    },
+    {
+      "type": "predict",
+      "prompt": "Sam requested changes on PR #1. What happens when you try to merge it?",
+      "code": "git switch -c add-faq\necho \"Q: When do we meet?\" > faq.md\ngit add faq.md && git commit -m \"Add FAQ\"\ngit push -u origin add-faq\ngh pr create --title \"Add FAQ\" --body \"First questions\"\nteammate review 1 --request-changes --body \"Add answers please\"\ngh pr merge 1 --squash",
+      "options": [
+        "It merges as normal",
+        "The PR is deleted",
+        "The merge is refused until the changes are approved",
+        "Sam's comment is removed"
+      ],
+      "answer": 2,
+      "explain": "With changes requested, the practice GitHub (like a repo that requires reviews) refuses the merge. Push a fix and get an approval first."
+    },
+    {
+      "type": "concept",
+      "prompt": "A reviewer asked for changes on your PR. How do you update it?",
+      "options": [
+        "Push new commits to the same branch",
+        "Open a second PR",
+        "Edit the PR's number",
+        "Merge it anyway"
+      ],
+      "answer": 0,
+      "explain": "A PR follows its branch. New commits pushed there show up in the PR straight away."
+    },
+    {
+      "type": "predict",
+      "prompt": "Issue #1 is the only issue. What does the final `gh issue list` print?",
+      "code": "gh issue create --title \"Add a FAQ page\" --body \"People keep asking the same things.\"\ngit switch -c add-faq\necho \"Q: When do we meet?\" > faq.md\ngit add faq.md && git commit -m \"Add FAQ\"\ngit push -u origin add-faq\ngh pr create --title \"Add FAQ\" --body \"Closes #1\"\nteammate review 2 --approve\ngh pr merge 2 --squash --delete-branch\ngh issue list",
+      "options": [
+        "#1\tOPEN\tAdd a FAQ page",
+        "#2\tOPEN\tAdd FAQ",
+        "GraphQL: Could not resolve",
+        "no open issues in student/club"
+      ],
+      "answer": 3,
+      "explain": "The PR body says `Closes #1`, so merging PR #2 closes issue #1. Nothing is left open."
+    },
+    {
+      "type": "concept",
+      "prompt": "Which merge style turns all of a PR's commits into ONE commit on `main`?",
+      "options": [
+        "`gh pr merge --merge`",
+        "`gh pr merge --squash`",
+        "`gh pr merge --rebase`",
+        "`git merge --ff-only`"
+      ],
+      "answer": 1,
+      "explain": "Squash combines the PR's commits into a single new commit. `--merge` keeps them all plus a merge commit, `--rebase` replays each one."
+    },
+    {
+      "type": "match",
+      "prompt": "Match each term to its meaning.",
+      "pairs": [
+        {
+          "left": "Pull request",
+          "right": "A request to merge a branch, with review"
+        },
+        {
+          "left": "Issue",
+          "right": "A note about a bug, idea or task"
+        },
+        {
+          "left": "Fork",
+          "right": "Your own copy of someone else's repo"
+        },
+        {
+          "left": "upstream",
+          "right": "The remote for the original project"
+        },
+        {
+          "left": "Tag",
+          "right": "A fixed name for one commit, like v1.0"
+        },
+        {
+          "left": "Code review",
+          "right": "A teammate reading changes before merge"
+        }
+      ],
+      "explain": "These are the words of GitHub teamwork. You will hear all of them on any software team."
+    },
+    {
+      "type": "order",
+      "prompt": "You forked and cloned the open cookbook and wrote `recipes/soup.md`. Get it to the maintainers.",
+      "solution": [
+        "git switch -c add-soup",
+        "git add recipes/soup.md",
+        "git commit -m \"Add a soup recipe\"",
+        "git push -u origin add-soup",
+        "gh pr create --title \"Add a soup recipe\" --body \"Fixes #3\""
+      ],
+      "explain": "Work on a branch, commit the recipe, push the branch to your fork (`origin`), then open a PR, which goes to the original project."
+    },
+    {
+      "type": "concept",
+      "prompt": "Your app is at `v2.1.0`. You add a new feature that breaks nothing. What is the next version?",
+      "options": [
+        "`v3.0.0`",
+        "`v2.2.0`",
+        "`v2.1.1`",
+        "`v2.1.0-new`"
+      ],
+      "answer": 1,
+      "explain": "New, backwards-compatible features bump MINOR and reset PATCH to 0. Bug fixes bump PATCH, breaking changes bump MAJOR."
+    }
+  ]
+}

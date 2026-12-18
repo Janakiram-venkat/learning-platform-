@@ -1,0 +1,374 @@
+{
+  "lessonId": "git_merge_three_way",
+  "title": "Three-Way Merges",
+  "description": "When both branches have new commits, Git joins them with a merge commit that has two parents.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "Both Branches Moved"
+    },
+    {
+      "type": "paragraph",
+      "value": "Fast-forward only works when the receiving branch has stayed still. Often it has not: while you built the gallery, someone added a contact page on `main`. Now the history has split into two lines."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"# Band Website\" > index.md\ngit add index.md\ngit commit -m \"Start the site\"\ngit switch -c gallery\necho \"Photos from our first gig\" > gallery.md\ngit add gallery.md\ngit commit -m \"Add gallery page\"\ngit switch main\necho \"Email: band@example.com\" > contact.md\ngit add contact.md\ngit commit -m \"Add contact page\"\ngit log --oneline --graph --all",
+      "output": [
+        "$ git log --oneline --graph --all",
+        "* 177c81e (HEAD -> main) Add contact page",
+        "| * 406ddaf (gallery) Add gallery page",
+        "|/",
+        "* c4e7612 Start the site"
+      ],
+      "caption": "Each branch has a commit the other one does not have"
+    },
+    {
+      "type": "points",
+      "items": [
+        "`main` has `Add contact page`. `gallery` has `Add gallery page`.",
+        "Neither branch is simply ahead of the other, so the label cannot just slide forward.",
+        "Git has to combine the two lines of work into one."
+      ]
+    },
+    {
+      "type": "check",
+      "question": "Why can this NOT be a fast-forward?",
+      "options": [
+        "Both branches have commits the other one does not have",
+        "The branch names are too long",
+        "`gallery` has no commits",
+        "`main` was deleted"
+      ],
+      "answer": 0,
+      "explain": "Fast-forward needs the receiving branch to be directly behind. Here the two branches split, so Git must join them."
+    },
+    {
+      "type": "heading",
+      "value": "Three Snapshots"
+    },
+    {
+      "type": "paragraph",
+      "value": "To join the lines, Git looks at three commits. The **merge base** is the last commit both branches share: where they split. Git compares each branch tip with the merge base to find what each side changed, then keeps both sets of changes."
+    },
+    {
+      "type": "diagram",
+      "kind": "flow",
+      "steps": [
+        {
+          "icon": "🌱",
+          "label": "Merge base",
+          "detail": "`Start the site`: where the branches split"
+        },
+        {
+          "icon": "🏠",
+          "label": "Tip of main",
+          "detail": "added `contact.md`"
+        },
+        {
+          "icon": "🖼️",
+          "label": "Tip of gallery",
+          "detail": "added `gallery.md`"
+        },
+        {
+          "icon": "🔗",
+          "label": "Merge commit",
+          "detail": "a new snapshot with both changes"
+        }
+      ],
+      "title": "A three-way merge",
+      "caption": "Three snapshots go in, which is where the name comes from."
+    },
+    {
+      "type": "analogy",
+      "emoji": "🧩",
+      "real": "Two friends editing copies of one poster",
+      "concept": "A three-way merge",
+      "text": "You both started from the same poster. One added a photo, the other added a date. Holding the original next to both copies, you can see exactly what each person added, and make one poster with both."
+    },
+    {
+      "type": "heading",
+      "value": "The Merge Commit"
+    },
+    {
+      "type": "stepper",
+      "code": "git init\necho \"# Band Website\" > index.md\ngit add index.md\ngit commit -m \"Start the site\"\ngit switch -c gallery\necho \"Photos from our first gig\" > gallery.md\ngit add gallery.md\ngit commit -m \"Add gallery page\"\ngit switch main\necho \"Email: band@example.com\" > contact.md\ngit add contact.md\ngit commit -m \"Add contact page\"\ngit merge gallery\ngit log --oneline --graph --all",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Start the band's repository.",
+          "out": [
+            "$ git init",
+            "Initialized empty Git repository in /home/student/project/.git/"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "Write the home page.",
+          "out": [
+            "$ echo \"# Band Website\" > index.md"
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Stage it.",
+          "out": [
+            "$ git add index.md"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "First commit: this will be the merge base.",
+          "vars": {
+            "main": "Start the site"
+          },
+          "out": [
+            "$ git commit -m \"Start the site\"",
+            "[main (root-commit) c4e7612] Start the site",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 index.md"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "Make the `gallery` branch and switch to it.",
+          "out": [
+            "$ git switch -c gallery",
+            "Switched to a new branch 'gallery'"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "Write the gallery page.",
+          "out": [
+            "$ echo \"Photos from our first gig\" > gallery.md"
+          ]
+        },
+        {
+          "line": 7,
+          "note": "Stage it.",
+          "out": [
+            "$ git add gallery.md"
+          ]
+        },
+        {
+          "line": 8,
+          "note": "Commit on `gallery`.",
+          "vars": {
+            "gallery": "Add gallery page"
+          },
+          "out": [
+            "$ git commit -m \"Add gallery page\"",
+            "[gallery 406ddaf] Add gallery page",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 gallery.md"
+          ]
+        },
+        {
+          "line": 9,
+          "note": "Back to `main`.",
+          "out": [
+            "$ git switch main",
+            "Switched to branch 'main'"
+          ]
+        },
+        {
+          "line": 10,
+          "note": "Meanwhile, a contact page is written on `main`.",
+          "out": [
+            "$ echo \"Email: band@example.com\" > contact.md"
+          ]
+        },
+        {
+          "line": 11,
+          "note": "Stage it.",
+          "out": [
+            "$ git add contact.md"
+          ]
+        },
+        {
+          "line": 12,
+          "note": "Commit on `main`. The two branches have now split.",
+          "vars": {
+            "main": "Add contact page"
+          },
+          "out": [
+            "$ git commit -m \"Add contact page\"",
+            "[main 177c81e] Add contact page",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 contact.md"
+          ]
+        },
+        {
+          "line": 13,
+          "note": "Merge. Git combines both sides and prints `Merge made by the 'ort' strategy.` (ort is the name of Git's merging method.)",
+          "vars": {
+            "main": "Merge branch 'gallery'",
+            "parents": "2"
+          },
+          "out": [
+            "$ git merge gallery",
+            "Merge made by the 'ort' strategy.",
+            " gallery.md | 1 +",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 gallery.md"
+          ]
+        },
+        {
+          "line": 14,
+          "note": "The graph shows the two lines joining at the new commit `Merge branch 'gallery'`.",
+          "out": [
+            "$ git log --oneline --graph --all",
+            "*   c8fe0fa (HEAD -> main) Merge branch 'gallery'",
+            "|\\",
+            "* | 177c81e Add contact page",
+            "| * 406ddaf (gallery) Add gallery page",
+            "|/",
+            "* c4e7612 Start the site"
+          ]
+        }
+      ],
+      "varsTitle": "Repository",
+      "title": "Joining two lines of work"
+    },
+    {
+      "type": "paragraph",
+      "value": "Git made a brand new commit, called a **merge commit**, with the message `Merge branch 'gallery'`. Unlike every commit so far, it has **two parents**: the old tip of `main` and the tip of `gallery`."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"# Band Website\" > index.md\ngit add index.md\ngit commit -m \"Start the site\"\ngit switch -c gallery\necho \"Photos from our first gig\" > gallery.md\ngit add gallery.md\ngit commit -m \"Add gallery page\"\ngit switch main\necho \"Email: band@example.com\" > contact.md\ngit add contact.md\ngit commit -m \"Add contact page\"\ngit merge gallery\ngit log --oneline --graph --all\ngit log -1",
+      "output": [
+        "$ git log -1",
+        "commit c8fe0fa5fd57ae2c489e0612b441e1b666780251 (HEAD -> main)",
+        "Merge: 177c81e 406ddaf",
+        "Author: Student <student@pocketlab.dev>",
+        "Date:   Mon Oct 12 09:04:00 2026 +0000",
+        "",
+        "    Merge branch 'gallery'"
+      ],
+      "caption": "The `Merge:` line lists both parents"
+    },
+    {
+      "type": "warning",
+      "value": "On a real computer, Git opens your text editor with the message `Merge branch 'gallery'` ready. Save and close it to finish the merge. The practice terminal uses that message for you.",
+      "title": "Real computers"
+    },
+    {
+      "type": "heading",
+      "value": "Always a Merge Commit"
+    },
+    {
+      "type": "paragraph",
+      "value": "Some teams like every feature to show up as its own join in the history, even when a fast-forward was possible. `git merge --no-ff` (no fast-forward) always makes a merge commit."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"# Band Website\" > index.md\ngit add index.md\ngit commit -m \"Start the site\"\ngit switch -c tour-dates\necho \"Tour: May 3 in Leeds\" >> index.md\ngit commit -am \"Add tour dates\"\ngit switch main\ngit merge --no-ff tour-dates\ngit log --oneline --graph",
+      "output": [
+        "$ git merge --no-ff tour-dates",
+        "Merge made by the 'ort' strategy.",
+        " index.md | 1 +",
+        " 1 file changed, 1 insertion(+)",
+        "$ git log --oneline --graph",
+        "*   3e23a57 (HEAD -> main) Merge branch 'tour-dates'",
+        "|\\",
+        "| * f04119d (tour-dates) Add tour dates",
+        "|/",
+        "* c4e7612 Start the site"
+      ],
+      "caption": "The same tour dates branch as last lesson, merged with --no-ff"
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "git merge",
+          "tone": "neutral",
+          "code": "Fast-forward",
+          "text": "When possible, just moves the label. A straight, simple history."
+        },
+        {
+          "title": "git merge --no-ff",
+          "tone": "neutral",
+          "code": "Merge made by the 'ort' strategy.",
+          "text": "Always a merge commit. You can see where each feature joined."
+        }
+      ],
+      "title": "Two styles",
+      "caption": "Both are fine. Teams pick one and stick to it."
+    },
+    {
+      "type": "check",
+      "question": "A merge commit has how many parents?",
+      "options": [
+        "0",
+        "1",
+        "2",
+        "3"
+      ],
+      "answer": 2,
+      "explain": "A merge commit joins two lines of history, so it points back to both of them: two parents."
+    }
+  ],
+  "editorCode": "git init\necho \"# Band Website\" > index.md\ngit add index.md\ngit commit -m \"Start the site\"\ngit switch -c gallery\necho \"Photos from our first gig\" > gallery.md\ngit add gallery.md\ngit commit -m \"Add gallery page\"\ngit switch main\necho \"Email: band@example.com\" > contact.md\ngit add contact.md\ngit commit -m \"Add contact page\"\ngit merge gallery\ngit log --oneline --graph --all\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Press **Run** to see the two lines join. Then switch to a new branch `merch`, commit a `merch.md` file, add one more commit on `main`, and merge `merch` into `main`. Finish with `git log --oneline --graph`.",
+      "starterCode": "git init\necho \"# Band Website\" > index.md\ngit add index.md\ngit commit -m \"Start the site\"\ngit switch -c gallery\necho \"Photos from our first gig\" > gallery.md\ngit add gallery.md\ngit commit -m \"Add gallery page\"\ngit switch main\necho \"Email: band@example.com\" > contact.md\ngit add contact.md\ngit commit -m \"Add contact page\"\ngit merge gallery\ngit log --oneline --graph --all\n# TODO: make and switch to a branch called merch, commit merch.md on it\n# TODO: switch to main and commit a change to index.md (use >>)\n# TODO: merge merch into main\n# TODO: show the graph with git log --oneline --graph\n"
+    },
+    {
+      "id": 2,
+      "question": "Run this. It fast-forwards. Change the merge line so Git makes a merge commit anyway, and check the graph shows the join.",
+      "starterCode": "git init\necho \"# Band Website\" > index.md\ngit add index.md\ngit commit -m \"Start the site\"\ngit switch -c tour-dates\necho \"Tour: May 3 in Leeds\" >> index.md\ngit commit -am \"Add tour dates\"\ngit switch main\n# TODO: change the next line so Git always makes a merge commit\ngit merge tour-dates\ngit log --oneline --graph\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What is the merge base?",
+      "options": [
+        "The newest commit on `main`",
+        "The first commit in the repository",
+        "The last commit both branches share"
+      ],
+      "answer": 2,
+      "explain": "The merge base is where the two branches split. Git compares each tip with it to see what each side changed."
+    },
+    {
+      "question": "What does `Merge made by the 'ort' strategy.` tell you?",
+      "options": [
+        "The merge failed",
+        "Git did a fast-forward",
+        "Git made a merge commit to join two lines of work"
+      ],
+      "answer": 2,
+      "explain": "That line appears when Git combines two lines of history with a new merge commit. A fast-forward prints `Fast-forward` instead."
+    },
+    {
+      "question": "What does `--no-ff` do?",
+      "options": [
+        "Makes a merge commit even when a fast-forward was possible",
+        "Stops the merge",
+        "Deletes the branch after merging"
+      ],
+      "answer": 0,
+      "explain": "`--no-ff` means no fast-forward: Git always records the join as a merge commit."
+    },
+    {
+      "question": "In `git log --graph`, what does `|/` show?",
+      "options": [
+        "Two lines of history meeting at their shared commit",
+        "A branch being deleted",
+        "An error"
+      ],
+      "answer": 0,
+      "explain": "The graph draws each line of history. `|/` is where a side line connects back to the commit it started from."
+    }
+  ]
+}

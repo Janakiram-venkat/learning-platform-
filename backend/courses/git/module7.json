@@ -1,0 +1,37 @@
+{
+  "moduleId": 7,
+  "title": "GitHub and Remotes",
+  "lessons": [
+    {
+      "lessonId": "git_github_intro",
+      "title": "What GitHub Gives You",
+      "duration": "15 min"
+    },
+    {
+      "lessonId": "git_remotes",
+      "title": "Creating a Repository and a Remote",
+      "duration": "15 min"
+    },
+    {
+      "lessonId": "git_push",
+      "title": "Pushing Your Work",
+      "duration": "20 min"
+    },
+    {
+      "lessonId": "git_clone",
+      "title": "Cloning a Repository",
+      "duration": "15 min"
+    },
+    {
+      "lessonId": "git_fetch_pull",
+      "title": "Fetching and Pulling",
+      "duration": "20 min"
+    },
+    {
+      "lessonId": "git_auth",
+      "title": "HTTPS and SSH Keys",
+      "duration": "20 min"
+    }
+  ],
+  "hasProject": true
+}

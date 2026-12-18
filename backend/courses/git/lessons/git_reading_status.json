@@ -1,0 +1,289 @@
+{
+  "lessonId": "git_reading_status",
+  "title": "Reading git status",
+  "description": "Read every part of git status, in its long form and its two-letter short form.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "The Long Form"
+    },
+    {
+      "type": "paragraph",
+      "value": "Here one recipe journal has a change in every possible place. `git status` sorts them into sections."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"# Recipe Journal\" > README.md\necho \"# Pancakes\" > pancakes.md\ngit add .\ngit commit -m \"Add README and pancakes\"\necho \"# Chai\" > chai.md\necho \"Flour, milk, eggs\" >> pancakes.md\ngit add chai.md pancakes.md\necho \"Recipes I love.\" >> README.md\necho \"# Toast\" > toast.md\ngit status",
+      "output": [
+        "$ git status",
+        "On branch main",
+        "",
+        "Changes to be committed:",
+        "  (use \"git restore --staged <file>...\" to unstage)",
+        "\tnew file:   chai.md",
+        "\tmodified:   pancakes.md",
+        "",
+        "Changes not staged for commit:",
+        "  (use \"git add <file>...\" to update what will be committed)",
+        "  (use \"git restore <file>...\" to discard changes in working directory)",
+        "\tmodified:   README.md",
+        "",
+        "Untracked files:",
+        "  (use \"git add <file>...\" to include in what will be committed)",
+        "\ttoast.md"
+      ],
+      "caption": "Every kind of change at once"
+    },
+    {
+      "type": "points",
+      "items": [
+        "`On branch main`: the branch you are on.",
+        "**Changes to be committed**: staged. These go into your next commit.",
+        "**Changes not staged for commit**: tracked files you changed but have not added yet.",
+        "**Untracked files**: new files Git has never saved."
+      ],
+      "title": "Top to bottom"
+    },
+    {
+      "type": "check",
+      "question": "In the output above, which file will the next commit include?",
+      "options": [
+        "toast.md",
+        "chai.md",
+        "README.md",
+        "None of them"
+      ],
+      "answer": 1,
+      "explain": "`chai.md` and `pancakes.md` are under **Changes to be committed**. `README.md` is changed but not staged, and `toast.md` is untracked."
+    },
+    {
+      "type": "heading",
+      "value": "Section by Section"
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "Changes to be committed",
+          "tone": "good",
+          "code": "new file:   chai.md\nmodified:   pancakes.md",
+          "text": "In the box. `new file` means Git has never saved it before. `modified` means an older version is already in a commit."
+        },
+        {
+          "title": "Changes not staged",
+          "tone": "neutral",
+          "code": "modified:   README.md",
+          "text": "Git knows this file, and you changed it, but the change is not in the box yet."
+        },
+        {
+          "title": "Untracked files",
+          "tone": "neutral",
+          "code": "toast.md",
+          "text": "A file Git has never been told about."
+        }
+      ],
+      "title": "The three sections",
+      "caption": "On a real computer, staged lines are green and the others are red."
+    },
+    {
+      "type": "paragraph",
+      "value": "The lines in brackets are **hints**: Git reminds you which command moves a file to another section. You can ignore them once you know the commands."
+    },
+    {
+      "type": "analogy",
+      "emoji": "🧺",
+      "real": "Sorting laundry into baskets",
+      "concept": "git status",
+      "text": "Clean and folded, ready to put away. Worn, needs washing. Brand new, still has the tag on. `git status` sorts every file into a basket like this, so you know what to do next."
+    },
+    {
+      "type": "check",
+      "question": "A file is listed as `modified` under **Changes not staged for commit**. What do you run to put it in the next commit?",
+      "options": [
+        "`git init`",
+        "`git status -s`",
+        "Nothing, it is already staged",
+        "`git add` with the file name"
+      ],
+      "answer": 3,
+      "explain": "The hint says it: `git add <file>` moves the change into the staging area."
+    },
+    {
+      "type": "heading",
+      "value": "The Short Form"
+    },
+    {
+      "type": "paragraph",
+      "value": "The long form is clear but long. `git status -s` (short) gives one line per file, with a two-character code in front."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"# Recipe Journal\" > README.md\necho \"# Pancakes\" > pancakes.md\ngit add .\ngit commit -m \"Add README and pancakes\"\necho \"# Chai\" > chai.md\necho \"Flour, milk, eggs\" >> pancakes.md\ngit add chai.md pancakes.md\necho \"Recipes I love.\" >> README.md\necho \"# Toast\" > toast.md\ngit status -s",
+      "output": [
+        "$ git status -s",
+        " M README.md",
+        "A  chai.md",
+        "M  pancakes.md",
+        "?? toast.md"
+      ],
+      "caption": "The same state, in short form"
+    },
+    {
+      "type": "diagram",
+      "kind": "anatomy",
+      "parts": [
+        {
+          "code": "M",
+          "label": "left column",
+          "note": "The staging area: what is staged."
+        },
+        {
+          "code": "M",
+          "label": "right column",
+          "note": "The working directory: changes not yet staged."
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "menu.md",
+          "label": "file"
+        }
+      ],
+      "title": "Two columns, two areas",
+      "caption": "`MM menu.md`: a change was staged, then the file changed again. A space in a column means nothing to report there."
+    },
+    {
+      "type": "points",
+      "items": [
+        {
+          "icon": "❓",
+          "text": "`??`",
+          "sub": "untracked: a new file Git does not know yet"
+        },
+        {
+          "icon": "🆕",
+          "text": "`A` on the left",
+          "sub": "added: a new file, staged"
+        },
+        {
+          "icon": "📦",
+          "text": "`M` on the left",
+          "sub": "modified and staged"
+        },
+        {
+          "icon": "✏️",
+          "text": "`M` on the right",
+          "sub": "modified, but not staged yet"
+        }
+      ],
+      "title": "The codes you will see most"
+    },
+    {
+      "type": "check",
+      "question": "`git status -s` shows ` M README.md`, with the `M` in the right column. What does it mean?",
+      "options": [
+        "README.md is changed but not staged",
+        "README.md is new and untracked",
+        "README.md is staged",
+        "README.md was deleted"
+      ],
+      "answer": 0,
+      "explain": "The right column is the working directory. An `M` there means a change that you have not added yet."
+    },
+    {
+      "type": "heading",
+      "value": "A Clean Working Tree"
+    },
+    {
+      "type": "paragraph",
+      "value": "Once everything is committed, there is nothing left to sort. This is the state you want at the end of each piece of work."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"# Recipe Journal\" > README.md\necho \"# Pancakes\" > pancakes.md\ngit add .\ngit commit -m \"Add README and pancakes\"\necho \"# Chai\" > chai.md\necho \"Flour, milk, eggs\" >> pancakes.md\ngit add chai.md pancakes.md\necho \"Recipes I love.\" >> README.md\necho \"# Toast\" > toast.md\ngit add .\ngit commit -m \"Add chai and toast, list pancake ingredients\"\ngit status\ngit status -s",
+      "output": [
+        "$ git add .",
+        "$ git commit -m \"Add chai and toast, list pancake ingredients\"",
+        "[main 52fefe2] Add chai and toast, list pancake ingredients",
+        " 4 files changed, 4 insertions(+)",
+        " create mode 100644 chai.md",
+        " create mode 100644 toast.md",
+        "$ git status",
+        "On branch main",
+        "",
+        "nothing to commit, working tree clean",
+        "$ git status -s"
+      ],
+      "caption": "Stage the rest, commit, and check"
+    },
+    {
+      "type": "points",
+      "items": [
+        "The long form says **nothing to commit, working tree clean**. **Working tree** is another name for the working directory.",
+        "The short form prints nothing at all: no files to report.",
+        "If you ever feel lost, run `git status`. It is always safe and never changes anything."
+      ]
+    }
+  ],
+  "editorCode": "git init\necho \"# Recipe Journal\" > README.md\necho \"# Pancakes\" > pancakes.md\ngit add .\ngit commit -m \"Add README and pancakes\"\necho \"# Chai\" > chai.md\necho \"Flour, milk, eggs\" >> pancakes.md\ngit add chai.md pancakes.md\necho \"Recipes I love.\" >> README.md\necho \"# Toast\" > toast.md\ngit status\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Press **Run**, then add `git status -s` as a last line and run again. Match every short-form line to its section in the long form.",
+      "starterCode": "git init\necho \"# Recipe Journal\" > README.md\necho \"# Pancakes\" > pancakes.md\ngit add .\ngit commit -m \"Add README and pancakes\"\necho \"# Chai\" > chai.md\necho \"Flour, milk, eggs\" >> pancakes.md\ngit add chai.md pancakes.md\necho \"Recipes I love.\" >> README.md\necho \"# Toast\" > toast.md\ngit status\n"
+    },
+    {
+      "id": 2,
+      "question": "Create a state where `git status -s` shows `MM` for `menu.md`: changed and staged, then changed again.",
+      "starterCode": "git init\necho \"# Menu\" > menu.md\ngit add menu.md\ngit commit -m \"Add menu\"\n# TODO: change menu.md with >>\n# TODO: stage it\n# TODO: change menu.md again with >>\n# TODO: run git status -s\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "Which section holds files that go into the next commit?",
+      "options": [
+        "Untracked files",
+        "Changes not staged for commit",
+        "Changes to be committed"
+      ],
+      "answer": 2,
+      "explain": "Changes to be committed is the staging area. Everything there goes into the next commit."
+    },
+    {
+      "question": "What does `??` mean in `git status -s`?",
+      "options": [
+        "Git is confused",
+        "The file has a conflict",
+        "The file is untracked"
+      ],
+      "answer": 2,
+      "explain": "Two question marks mean Git has never been told about this file."
+    },
+    {
+      "question": "What does `A  chai.md` mean in the short form?",
+      "options": [
+        "chai.md is a new file, staged",
+        "chai.md was deleted",
+        "chai.md is changed but not staged"
+      ],
+      "answer": 0,
+      "explain": "`A` in the left column means a new file has been added to the staging area."
+    },
+    {
+      "question": "What does `nothing to commit, working tree clean` tell you?",
+      "options": [
+        "Your files match the last commit, so everything is saved",
+        "Your repository has no commits",
+        "Git has deleted your files"
+      ],
+      "answer": 0,
+      "explain": "A clean working tree means there are no staged, unstaged or untracked changes."
+    }
+  ]
+}

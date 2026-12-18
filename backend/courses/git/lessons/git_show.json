@@ -1,0 +1,264 @@
+{
+  "lessonId": "git_show",
+  "title": "Inspecting a Commit",
+  "description": "Open up any single commit to see who made it, why, and exactly what it changed.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "git show"
+    },
+    {
+      "type": "paragraph",
+      "value": "`git log` lists many commits. `git show` zooms in on one. On its own, it shows the newest commit."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\nprintf \"Pancakes\\n- 2 eggs\\n- 1 cup flour\\n\" > pancakes.md\ngit add pancakes.md\ngit commit -m \"Add pancake recipe\"\nsed -i 's/2 eggs/3 eggs/' pancakes.md\necho \"- 1 cup milk\" >> pancakes.md\ngit commit -am \"Fix pancake ingredients\"\ngit show",
+      "output": [
+        "$ git show",
+        "commit 865930ff9285eb3592a0c26b73bf46cddbda8c42 (HEAD -> main)",
+        "Author: Student <student@pocketlab.dev>",
+        "Date:   Mon Oct 12 09:02:00 2026 +0000",
+        "",
+        "    Fix pancake ingredients",
+        "",
+        "diff --git a/pancakes.md b/pancakes.md",
+        "index 3991510..05e3546 100644",
+        "--- a/pancakes.md",
+        "+++ b/pancakes.md",
+        "@@ -1,3 +1,4 @@",
+        " Pancakes",
+        "-- 2 eggs",
+        "+- 3 eggs",
+        " - 1 cup flour",
+        "+- 1 cup milk"
+      ],
+      "caption": "The newest commit in a recipe book"
+    },
+    {
+      "type": "diagram",
+      "kind": "flow",
+      "steps": [
+        {
+          "icon": "📋",
+          "label": "The log entry",
+          "detail": "hash, author, date and message, just like git log"
+        },
+        {
+          "icon": "🔍",
+          "label": "The diff",
+          "detail": "every line this commit added or removed"
+        }
+      ],
+      "title": "What git show prints"
+    },
+    {
+      "type": "check",
+      "question": "What does `git show` print after the log entry?",
+      "options": [
+        "A list of every commit",
+        "The contents of the .git folder",
+        "Your git config",
+        "The diff of that commit"
+      ],
+      "answer": 3,
+      "explain": "`git show` is a log entry plus the commit's changes, shown as a diff."
+    },
+    {
+      "type": "heading",
+      "value": "Older Commits"
+    },
+    {
+      "type": "paragraph",
+      "value": "To show an older commit, tell `git show` which one. **HEAD** means the newest commit, and `HEAD~1` means one before it. The next lesson explains these names fully."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\nprintf \"Pancakes\\n- 2 eggs\\n- 1 cup flour\\n\" > pancakes.md\ngit add pancakes.md\ngit commit -m \"Add pancake recipe\"\nsed -i 's/2 eggs/3 eggs/' pancakes.md\necho \"- 1 cup milk\" >> pancakes.md\ngit commit -am \"Fix pancake ingredients\"\ngit show HEAD~1",
+      "output": [
+        "$ git show HEAD~1",
+        "commit 01a55dcb3e629324d135f24411d9a5fbcb512297",
+        "Author: Student <student@pocketlab.dev>",
+        "Date:   Mon Oct 12 09:01:00 2026 +0000",
+        "",
+        "    Add pancake recipe",
+        "",
+        "diff --git a/pancakes.md b/pancakes.md",
+        "new file mode 100644",
+        "index 0000000..3991510",
+        "--- /dev/null",
+        "+++ b/pancakes.md",
+        "@@ -0,0 +1,3 @@",
+        "+Pancakes",
+        "+- 2 eggs",
+        "+- 1 cup flour"
+      ],
+      "caption": "The first commit of the recipe book"
+    },
+    {
+      "type": "points",
+      "items": [
+        "The first commit created `pancakes.md`, so its diff is all `+` lines.",
+        "`--- /dev/null` means there was no old version: the file did not exist before.",
+        "`new file mode` is Git noting that a file was created."
+      ]
+    },
+    {
+      "type": "check",
+      "question": "Why is every line in this diff a `+` line?",
+      "options": [
+        "The commit created the file, so every line is new",
+        "Git hides removed lines",
+        "The file is empty",
+        "It is a staged change"
+      ],
+      "answer": 0,
+      "explain": "Before the first commit the file did not exist, so everything in it counts as added."
+    },
+    {
+      "type": "heading",
+      "value": "A File at Any Commit"
+    },
+    {
+      "type": "paragraph",
+      "value": "Add `:filename` after a commit to print that file as it was in that commit. Your real file is not changed: Git just shows you the old copy."
+    },
+    {
+      "type": "diagram",
+      "kind": "compare",
+      "items": [
+        {
+          "title": "git show HEAD:pancakes.md",
+          "tone": "neutral",
+          "code": "Pancakes\n- 3 eggs\n- 1 cup flour\n- 1 cup milk",
+          "text": "The recipe now."
+        },
+        {
+          "title": "git show HEAD~1:pancakes.md",
+          "tone": "neutral",
+          "code": "Pancakes\n- 2 eggs\n- 1 cup flour",
+          "text": "The recipe as it was in the first commit."
+        }
+      ],
+      "title": "The same file, two moments"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\nprintf \"Pancakes\\n- 2 eggs\\n- 1 cup flour\\n\" > pancakes.md\ngit add pancakes.md\ngit commit -m \"Add pancake recipe\"\nsed -i 's/2 eggs/3 eggs/' pancakes.md\necho \"- 1 cup milk\" >> pancakes.md\ngit commit -am \"Fix pancake ingredients\"\ngit show HEAD~1:pancakes.md\ncat pancakes.md",
+      "output": [
+        "$ git show HEAD~1:pancakes.md",
+        "Pancakes",
+        "- 2 eggs",
+        "- 1 cup flour",
+        "$ cat pancakes.md",
+        "Pancakes",
+        "- 3 eggs",
+        "- 1 cup flour",
+        "- 1 cup milk"
+      ],
+      "caption": "An old copy, then the real file"
+    },
+    {
+      "type": "check",
+      "question": "What does `git show HEAD~1:pancakes.md` do to your `pancakes.md` file?",
+      "options": [
+        "Replaces it with the old version",
+        "Deletes it",
+        "Nothing, it only prints the old version",
+        "Stages it"
+      ],
+      "answer": 2,
+      "explain": "`git show` only looks. It prints the old copy and leaves your files alone."
+    },
+    {
+      "type": "heading",
+      "value": "Just the Summary"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\nprintf \"Pancakes\\n- 2 eggs\\n- 1 cup flour\\n\" > pancakes.md\ngit add pancakes.md\ngit commit -m \"Add pancake recipe\"\nsed -i 's/2 eggs/3 eggs/' pancakes.md\necho \"- 1 cup milk\" >> pancakes.md\ngit commit -am \"Fix pancake ingredients\"\ngit show --stat",
+      "output": [
+        "$ git show --stat",
+        "commit 865930ff9285eb3592a0c26b73bf46cddbda8c42 (HEAD -> main)",
+        "Author: Student <student@pocketlab.dev>",
+        "Date:   Mon Oct 12 09:02:00 2026 +0000",
+        "",
+        "    Fix pancake ingredients",
+        "",
+        " pancakes.md | 3 ++-",
+        " 1 file changed, 2 insertions(+), 1 deletion(-)"
+      ],
+      "caption": "Which files changed, not every line"
+    },
+    {
+      "type": "points",
+      "items": [
+        "`--stat` replaces the diff with one line per file and a total.",
+        "`|` then a count, then `+` and `-` marks: a rough picture of how much changed.",
+        "It works with any commit: `git show --stat HEAD~1`."
+      ]
+    },
+    {
+      "type": "check",
+      "question": "You want to know which files a big commit touched, without reading every line. Which command?",
+      "options": [
+        "git show HEAD:file",
+        "git diff",
+        "git show --stat",
+        "git log -n 1"
+      ],
+      "answer": 2,
+      "explain": "`--stat` is the summary view: file names and line counts."
+    }
+  ],
+  "editorCode": "git init\nprintf \"Pancakes\\n- 2 eggs\\n- 1 cup flour\\n\" > pancakes.md\ngit add pancakes.md\ngit commit -m \"Add pancake recipe\"\nsed -i 's/2 eggs/3 eggs/' pancakes.md\necho \"- 1 cup milk\" >> pancakes.md\ngit commit -am \"Fix pancake ingredients\"\ngit show\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Show the first commit with only a summary of the files it changed, then print `pancakes.md` as it was in that first commit.",
+      "starterCode": "git init\nprintf \"Pancakes\\n- 2 eggs\\n- 1 cup flour\\n\" > pancakes.md\ngit add pancakes.md\ngit commit -m \"Add pancake recipe\"\nsed -i 's/2 eggs/3 eggs/' pancakes.md\necho \"- 1 cup milk\" >> pancakes.md\ngit commit -am \"Fix pancake ingredients\"\n\n# TODO: show the commit before HEAD, summary only\n# TODO: print pancakes.md as it was in the commit before HEAD\n"
+    },
+    {
+      "id": 2,
+      "question": "Make a third commit that adds `- a pinch of salt` to the recipe. Then use `git show` to check what your new commit changed.",
+      "starterCode": "git init\nprintf \"Pancakes\\n- 2 eggs\\n- 1 cup flour\\n\" > pancakes.md\ngit add pancakes.md\ngit commit -m \"Add pancake recipe\"\nsed -i 's/2 eggs/3 eggs/' pancakes.md\necho \"- 1 cup milk\" >> pancakes.md\ngit commit -am \"Fix pancake ingredients\"\n\n# TODO: add the line - a pinch of salt to pancakes.md\n# TODO: commit it with a clear message\n# TODO: show the newest commit\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What does `git show` with no other words show?",
+      "options": [
+        "The newest commit and its changes",
+        "The very first commit",
+        "Your unstaged changes"
+      ],
+      "answer": 0,
+      "explain": "With no commit named, `git show` uses HEAD, the newest commit."
+    },
+    {
+      "question": "What does `git show HEAD:notes.md` print?",
+      "options": [
+        "`notes.md` as it is in the newest commit",
+        "The history of `notes.md`",
+        "Only the lines that changed in `notes.md`"
+      ],
+      "answer": 0,
+      "explain": "`commit:file` prints that file's whole contents as saved in that commit."
+    },
+    {
+      "question": "In a diff, what does `--- /dev/null` tell you?",
+      "options": [
+        "The file was deleted",
+        "The file did not exist before this change",
+        "The file is empty now"
+      ],
+      "answer": 1,
+      "explain": "There was no old version, so the commit created the file."
+    }
+  ]
+}

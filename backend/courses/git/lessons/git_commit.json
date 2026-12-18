@@ -1,0 +1,358 @@
+{
+  "lessonId": "git_commit",
+  "title": "Making a Commit",
+  "description": "Seal the staging area into a snapshot with git commit, and learn to read what Git prints back.",
+  "difficulty": "Beginner",
+  "content": [
+    {
+      "type": "heading",
+      "value": "Sealing the Box"
+    },
+    {
+      "type": "paragraph",
+      "value": "`git commit` takes everything in the staging area and saves it as a new snapshot in the repository. The `-m` option adds the **commit message**: a short note saying what changed."
+    },
+    {
+      "type": "diagram",
+      "kind": "anatomy",
+      "parts": [
+        {
+          "code": "git commit",
+          "label": "save a snapshot",
+          "note": "Stores what is in the staging area."
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "-m",
+          "label": "message option",
+          "note": "Short for message. The text after it is the commit's label."
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "\"Add README\"",
+          "label": "the message",
+          "note": "In quotes, so the spaces stay part of one message."
+        }
+      ],
+      "title": "The parts of git commit"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"# Recipe Journal\" > README.md\ngit add README.md\ngit commit -m \"Add README\"",
+      "output": [
+        "$ git init",
+        "Initialized empty Git repository in /home/student/project/.git/",
+        "$ echo \"# Recipe Journal\" > README.md",
+        "$ git add README.md",
+        "$ git commit -m \"Add README\"",
+        "[main (root-commit) 5a30465] Add README",
+        " 1 file changed, 1 insertion(+)",
+        " create mode 100644 README.md"
+      ],
+      "caption": "Your first commit"
+    },
+    {
+      "type": "warning",
+      "value": "On a real computer, `git commit` without `-m` opens a text editor for you to type the message. The practice terminal has no editor, so it asks you to use `-m`. Using `-m` works everywhere.",
+      "title": "Always use -m here"
+    },
+    {
+      "type": "check",
+      "question": "What does `git commit` save?",
+      "options": [
+        "Every file in the folder, staged or not",
+        "Only the last file you edited",
+        "Your Git settings",
+        "Only what is in the staging area"
+      ],
+      "answer": 3,
+      "explain": "A commit is built from the staging area. Changes you did not add are left out."
+    },
+    {
+      "type": "heading",
+      "value": "Reading the Output"
+    },
+    {
+      "type": "paragraph",
+      "value": "Git answers every commit with a short report. The first line is the most important:"
+    },
+    {
+      "type": "diagram",
+      "kind": "anatomy",
+      "parts": [
+        {
+          "code": "[main",
+          "label": "branch",
+          "note": "The branch you committed on. New repositories start on `main`."
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "(root-commit)",
+          "label": "very first commit",
+          "note": "Only shown for the first commit in a repository: the root of the history."
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "5a30465]",
+          "label": "short hash",
+          "note": "The commit's ID, shortened to 7 characters. Every commit gets its own."
+        },
+        {
+          "code": " "
+        },
+        {
+          "code": "Add README",
+          "label": "your message"
+        }
+      ],
+      "title": "Line 1: which commit you just made"
+    },
+    {
+      "type": "points",
+      "items": [
+        "`1 file changed, 1 insertion(+)`: how many files the commit touched, and how many lines were added (`+`) or removed (`-`).",
+        "`create mode 100644 README.md`: this file is new in this commit. `100644` means an ordinary file.",
+        "A **hash** is a code Git makes from the commit's contents. You will use hashes in Module 3."
+      ],
+      "title": "The other lines"
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"# Recipe Journal\" > README.md\ngit add README.md\ngit commit -m \"Add README\"\necho \"# Pancakes\" > pancakes.md\necho \"# Chai\" > chai.md\ngit add .\ngit commit -m \"Add pancake and chai recipes\"",
+      "output": [
+        "$ git commit -m \"Add pancake and chai recipes\"",
+        "[main 39a9718] Add pancake and chai recipes",
+        " 2 files changed, 2 insertions(+)",
+        " create mode 100644 chai.md",
+        " create mode 100644 pancakes.md"
+      ],
+      "caption": "The second commit has no (root-commit), and two new files"
+    },
+    {
+      "type": "check",
+      "question": "Which word only appears in the output of a repository's very first commit?",
+      "options": [
+        "(root-commit)",
+        "main",
+        "changed",
+        "insertion"
+      ],
+      "answer": 0,
+      "explain": "`(root-commit)` marks the first snapshot, the root of the history. Later commits do not show it."
+    },
+    {
+      "type": "heading",
+      "value": "When There Is Nothing to Commit"
+    },
+    {
+      "type": "paragraph",
+      "value": "A commit needs something in the staging area. If the box is empty, Git refuses and tells you why."
+    },
+    {
+      "type": "stepper",
+      "code": "git init\necho \"# Recipe Journal\" > README.md\ngit add README.md\ngit commit -m \"Add README\"\necho \"Recipes I love to cook.\" >> README.md\ngit commit -m \"Describe the journal\"\ngit add README.md\ngit commit -m \"Describe the journal\"\ngit commit -m \"Describe it again\"",
+      "steps": [
+        {
+          "line": 1,
+          "note": "Make a repository.",
+          "out": [
+            "$ git init",
+            "Initialized empty Git repository in /home/student/project/.git/"
+          ]
+        },
+        {
+          "line": 2,
+          "note": "Write the README.",
+          "out": [
+            "$ echo \"# Recipe Journal\" > README.md"
+          ]
+        },
+        {
+          "line": 3,
+          "note": "Stage it.",
+          "out": [
+            "$ git add README.md"
+          ]
+        },
+        {
+          "line": 4,
+          "note": "First commit.",
+          "vars": {
+            "commits": "1"
+          },
+          "out": [
+            "$ git commit -m \"Add README\"",
+            "[main (root-commit) 5a30465] Add README",
+            " 1 file changed, 1 insertion(+)",
+            " create mode 100644 README.md"
+          ]
+        },
+        {
+          "line": 5,
+          "note": "Add a line to the README.",
+          "vars": {
+            "changed": "README.md"
+          },
+          "out": [
+            "$ echo \"Recipes I love to cook.\" >> README.md"
+          ]
+        },
+        {
+          "line": 6,
+          "note": "Forgot `git add`! Nothing is staged, so Git refuses: **no changes added to commit**.",
+          "out": [
+            "$ git commit -m \"Describe the journal\"",
+            "On branch main",
+            "",
+            "Changes not staged for commit:",
+            "  (use \"git add <file>...\" to update what will be committed)",
+            "  (use \"git restore <file>...\" to discard changes in working directory)",
+            "\tmodified:   README.md",
+            "",
+            "no changes added to commit (use \"git add\" and/or \"git commit -a\")"
+          ]
+        },
+        {
+          "line": 7,
+          "note": "Stage the change this time.",
+          "vars": {
+            "staged": "README.md",
+            "changed": null
+          },
+          "out": [
+            "$ git add README.md"
+          ]
+        },
+        {
+          "line": 8,
+          "note": "Now the commit works.",
+          "vars": {
+            "staged": null,
+            "commits": "2"
+          },
+          "out": [
+            "$ git commit -m \"Describe the journal\"",
+            "[main 7b0ec68] Describe the journal",
+            " 1 file changed, 1 insertion(+)"
+          ]
+        },
+        {
+          "line": 9,
+          "note": "Run it again: everything is already saved, so Git says **nothing to commit, working tree clean**.",
+          "out": [
+            "$ git commit -m \"Describe it again\"",
+            "On branch main",
+            "",
+            "nothing to commit, working tree clean"
+          ]
+        }
+      ],
+      "varsTitle": "Repository",
+      "title": "Two ways a commit can say no"
+    },
+    {
+      "type": "check",
+      "question": "Git says `no changes added to commit`. What did you forget?",
+      "options": [
+        "To run `git init`",
+        "To write a longer message",
+        "To stage your change with `git add`",
+        "To make a folder"
+      ],
+      "answer": 2,
+      "explain": "Your change is in the working directory but not the staging area. Run `git add`, then commit again."
+    },
+    {
+      "type": "heading",
+      "value": "A Peek at Your History"
+    },
+    {
+      "type": "paragraph",
+      "value": "Every commit you make joins the history. `git log --oneline` lists them, newest at the top, one per line."
+    },
+    {
+      "type": "code",
+      "language": "git",
+      "value": "git init\necho \"# Recipe Journal\" > README.md\ngit add README.md\ngit commit -m \"Add README\"\necho \"# Pancakes\" > pancakes.md\necho \"# Chai\" > chai.md\ngit add .\ngit commit -m \"Add pancake and chai recipes\"\ngit log --oneline",
+      "output": [
+        "$ git log --oneline",
+        "39a9718 (HEAD -> main) Add pancake and chai recipes",
+        "5a30465 Add README"
+      ],
+      "caption": "Two commits so far"
+    },
+    {
+      "type": "points",
+      "items": [
+        "Each line is a short hash and a message.",
+        "`HEAD -> main` marks the commit you are on now. You will meet `HEAD` in Module 3.",
+        "Module 3 is all about exploring this history in detail."
+      ]
+    }
+  ],
+  "editorCode": "git init\necho \"# Recipe Journal\" > README.md\ngit add README.md\ngit commit -m \"Add README\"\n",
+  "practice": [
+    {
+      "id": 1,
+      "question": "Make two commits: first a `README.md`, then a `pancakes.md` recipe. Read both outputs. Which one says `(root-commit)`?",
+      "starterCode": "git init\n# TODO: create README.md, stage it and commit it with a message\n# TODO: create pancakes.md, stage it and commit it with a message\n"
+    },
+    {
+      "id": 2,
+      "question": "This script ends with `no changes added to commit`. Add ONE line so the second commit works.",
+      "starterCode": "git init\necho \"# Band\" > README.md\ngit add README.md\ngit commit -m \"Add README\"\necho \"Drums, guitar, bass\" >> README.md\ngit commit -m \"List the instruments\"\n"
+    }
+  ],
+  "quiz": [
+    {
+      "question": "What does `-m` do in `git commit -m \"Add menu\"`?",
+      "options": [
+        "Moves the file",
+        "Makes the commit bigger",
+        "Gives the commit its message"
+      ],
+      "answer": 2,
+      "explain": "`-m` is short for message. The quoted text becomes the commit's label."
+    },
+    {
+      "question": "Which line tells you a commit added a brand new file?",
+      "options": [
+        "`create mode 100644 menu.md`",
+        "`On branch main`",
+        "`nothing to commit`"
+      ],
+      "answer": 0,
+      "explain": "`create mode` lines list files that are new in this commit."
+    },
+    {
+      "question": "You run `git commit -m \"Save\"` twice in a row without changing anything. What does the second one say?",
+      "options": [
+        "nothing to commit, working tree clean",
+        "It makes an empty commit",
+        "fatal: not a git repository"
+      ],
+      "answer": 0,
+      "explain": "Everything is already saved, so there is nothing in the staging area to commit."
+    },
+    {
+      "question": "What is the short code like `5a30465` in the commit output?",
+      "options": [
+        "Your password",
+        "The commit's short hash, its ID",
+        "The number of lines"
+      ],
+      "answer": 1,
+      "explain": "Every commit gets a unique hash. Git shows the first 7 characters."
+    }
+  ]
+}

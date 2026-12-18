@@ -1,0 +1,52 @@
+{
+  "courseId": "git",
+  "title": "Git & GitHub",
+  "description": "Save every version of your work, undo mistakes without fear, and build projects with other people using Git and GitHub.",
+  "level": "Beginner",
+  "estimatedHours": 20,
+  "emoji": "🌿",
+  "thumbnail": "/images/git.png",
+  "language": "git",
+  "modules": [
+    {
+      "id": 1,
+      "title": "Meet Git",
+      "file": "module1.json"
+    },
+    {
+      "id": 2,
+      "title": "Saving Snapshots",
+      "file": "module2.json"
+    },
+    {
+      "id": 3,
+      "title": "Exploring History",
+      "file": "module3.json"
+    },
+    {
+      "id": 4,
+      "title": "Undoing Mistakes",
+      "file": "module4.json"
+    },
+    {
+      "id": 5,
+      "title": "Branches",
+      "file": "module5.json"
+    },
+    {
+      "id": 6,
+      "title": "Merging",
+      "file": "module6.json"
+    },
+    {
+      "id": 7,
+      "title": "GitHub and Remotes",
+      "file": "module7.json"
+    },
+    {
+      "id": 8,
+      "title": "Collaborating on GitHub",
+      "file": "module8.json"
+    }
+  ]
+}

@@ -46,6 +46,10 @@ const WIDGETS = {
   'detection-reveal': lazy(() => import('../robotics/DetectionReveal')),
   'pipeline-stages': lazy(() => import('../robotics/PipelineStages')),
   'force-arena': lazy(() => import('../science/ForceArena')),
+  'particle-box': lazy(() => import('../science/ParticleBox')),
+  'wave-scope': lazy(() => import('../science/WaveScope')),
+  'explorer-diagram': lazy(() => import('../science/ExplorerDiagram')),
+  'ray-bench': lazy(() => import('../science/RayBench')),
   'type-explorer': lazy(() => import('../python/TypeExplorer')),
   'math-playground': lazy(() => import('../python/MathPlayground')),
   'comparison-lab': lazy(() => import('../python/ComparisonLab')),
@@ -86,3 +90,4 @@ export default function LessonWidget({ block }) {
     </Suspense>
   );
 }
+

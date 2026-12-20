@@ -54,3 +54,34 @@ export function useSimClock({ autoplay = true, duration = 0, loop = false, drive
   };
   return { ref, t, setT, playing, setPlaying, slow, setSlow, active, replay };
 }
+
+/** Sine tone through Web Audio. Starts only after a tap (browser rule). */
+export function useTone(freq, amp) {
+  const nodes = useRef(null);
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    if (!on) return undefined;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return undefined;
+    const ctx = new AC();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    gain.gain.value = 0;
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    nodes.current = { ctx, osc, gain };
+    return () => {
+      osc.stop();
+      ctx.close();
+      nodes.current = null;
+    };
+  }, [on]);
+  useEffect(() => {
+    const n = nodes.current;
+    if (!n) return;
+    n.osc.frequency.setValueAtTime(freq, n.ctx.currentTime);
+    n.gain.gain.setTargetAtTime(freq > 10000 ? 0 : 0.2 * amp, n.ctx.currentTime, 0.02);
+  }, [freq, amp, on]);
+  return [on, setOn];
+}

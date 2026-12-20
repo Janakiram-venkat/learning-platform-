@@ -370,6 +370,348 @@ export const WIDGET_BLOCKS = {
     },
     takeaway: 'Like charges repel. Unlike charges attract. A neutral object shows neither.',
   },
+  'phy-force-types': {
+    kind: 'classify',
+    title: 'Contact or non-contact?',
+    hook: 'Some forces need a touch. Some work across empty space.',
+    prompt: 'Does the force need the two things to touch? Pick one for each.',
+    takeaway:
+      'A contact force needs the objects to touch (push, pull, friction). A non-contact force acts across a gap (gravity, magnetic, electric).',
+    options: [
+      { id: 'contact', label: 'Contact', emoji: '🤝' },
+      { id: 'non', label: 'Non-contact', emoji: '🧲' },
+    ],
+    tasks: [
+      { id: 'door', label: 'Pushing a door open', emoji: '🚪', answer: 'contact', explain: 'Your hand has to touch the door to push it.' },
+      { id: 'football', label: 'Kicking a football', emoji: '⚽', answer: 'contact', explain: 'The foot touches the ball while it pushes.' },
+      { id: 'magnet-nail', label: 'A magnet pulling a nail', emoji: '🧲', answer: 'non', explain: 'Magnetic force pulls across a gap, no touch needed.' },
+      { id: 'apple', label: 'An apple falling from a tree', emoji: '🍎', answer: 'non', explain: 'Gravity pulls the apple without touching it.' },
+      { id: 'hammer', label: 'A hammer hitting a nail', emoji: '🔨', answer: 'contact', explain: 'The hammer touches the nail to push it in.' },
+      { id: 'magnets-apart', label: 'Two magnets pushing apart', emoji: '🧲', answer: 'non', explain: 'Magnets repel across a gap before they touch.' },
+      { id: 'book', label: 'Friction slowing a sliding book', emoji: '📖', answer: 'contact', explain: 'Friction acts where the two surfaces touch.' },
+      { id: 'moon', label: 'Earth holding the Moon in orbit', emoji: '🌙', answer: 'non', explain: 'Gravity acts across thousands of kilometres.' },
+      { id: 'cart', label: 'Pulling a cart with a rope', emoji: '🛒', answer: 'contact', explain: 'The rope touches both your hand and the cart.' },
+      { id: 'comb', label: 'A rubbed comb lifting paper bits', emoji: '🪮', answer: 'non', explain: 'The electric force reaches the paper across a small gap.' },
+    ],
+  },
+
+  'phy-friction-good-bad': {
+    kind: 'classify',
+    title: 'Friend or foe?',
+    hook: 'Friction helps us and hurts us, sometimes in the same moment.',
+    prompt: 'Is friction helping here, or are we fighting it? Pick one for each.',
+    takeaway:
+      'Friction is useful when it grips (walking, brakes, writing). It is a nuisance when it wears things out, wastes energy and makes heat.',
+    options: [
+      { id: 'friend', label: 'Friend', emoji: '👍' },
+      { id: 'foe', label: 'Foe', emoji: '👎' },
+    ],
+    tasks: [
+      { id: 'walk', label: 'Walking without slipping', emoji: '🚶', answer: 'friend', explain: 'Friction between the shoe and the ground grips so you can push off.' },
+      { id: 'brake', label: 'Bicycle brakes stopping the wheel', emoji: '🚲', answer: 'friend', explain: 'The brake pads rub the rim, and friction slows the wheel.' },
+      { id: 'sole', label: 'Shoe soles wearing thin', emoji: '👟', answer: 'foe', explain: 'Rubbing against the ground slowly scrapes the sole away.' },
+      { id: 'match', label: 'Lighting a matchstick by striking it', emoji: '🔥', answer: 'friend', explain: 'Rubbing makes heat, and the heat lights the match.' },
+      { id: 'engine', label: 'Engine parts grinding hot', emoji: '⚙️', answer: 'foe', explain: 'Friction wastes energy as heat and wears the parts, so we use oil.' },
+      { id: 'pencil', label: 'A pencil leaving a mark on paper', emoji: '✏️', answer: 'friend', explain: 'Friction scrapes graphite off the tip onto the page.' },
+      { id: 'cupboard', label: 'Pushing a heavy cupboard', emoji: '🗄️', answer: 'foe', explain: 'Friction with the floor makes it hard to start moving.' },
+      { id: 'nail', label: 'A screw staying tight in wood', emoji: '🪛', answer: 'friend', explain: 'Friction between the threads and the wood holds it in place.' },
+      { id: 'rope', label: 'Sliding down a rope and burning your palms', emoji: '🧗', answer: 'foe', explain: 'Friction turns your motion into painful heat.' },
+      { id: 'tyre', label: 'Bald, worn-out car tyres', emoji: '🛞', answer: 'foe', explain: 'Friction wore the treads flat, and now they grip badly.' },
+    ],
+  },
+
+  'phy-pressure-fluids': {
+    kind: 'particle-box',
+    mode: 'fluids',
+    title: 'Liquids and gases press too',
+    hook: 'Poke holes in a bottle of water. Why do the lower jets shoot out faster?',
+    hint: 'Change the water level and watch the jets. Then switch to Gas.',
+    predict: {
+      question: 'A bottle of water has three holes: near the top, in the middle and near the bottom. Which jet leaves fastest?',
+      options: ['The top one', 'The middle one', 'The bottom one'],
+      answer: 2,
+      explain: 'Pressure in a liquid grows with depth. The bottom hole has the deepest water above it, so it pushes the water out hardest.',
+    },
+    takeaway:
+      'Liquids press on the walls of their container, and the pressure grows with depth. Gases press equally on every wall, and the pressure rises with more particles or less room.',
+  },
+
+  'phy-atmospheric-pressure': {
+    kind: 'particle-box',
+    mode: 'atmosphere',
+    title: 'The weight of air',
+    hook: 'You are carrying a tall column of air on your head, right now.',
+    hint: 'Drag the slider up the mountain. The air thins out and the pressure falls.',
+    predict: {
+      question: 'As you climb a mountain, the air above you gets less. What happens to air pressure?',
+      options: ['It goes up', 'It stays the same', 'It goes down'],
+      answer: 2,
+      explain: 'Pressure comes from the weight of the air above. Climb higher and there is less air above you.',
+    },
+    takeaway:
+      'Air has weight, so it presses on everything. At sea level it is about 101 kPa, and the pressure falls as you go higher because there is less air above you.',
+  },
+
+  'phy-fluid-friction': {
+    kind: 'particle-box',
+    mode: 'flow',
+    title: 'Drag in air and water',
+    hook: 'Fish, bullet trains and planes all share one shape idea.',
+    hint: 'Try each shape in the same wind. The messy swirl behind it is the drag.',
+    predict: {
+      question: 'Which shape slips through air or water with the least drag?',
+      options: ['Flat plate', 'Ball', 'Streamlined, like a fish'],
+      answer: 2,
+      explain: 'A smooth, tapered shape lets the flow close up behind it with little swirl, so there is much less drag.',
+    },
+    takeaway:
+      'Air and water push back on anything moving through them. That drag is smallest for streamlined shapes, which is why fish, planes and fast trains are shaped that way.',
+  },
+  'phy-sound-vibration': {
+    kind: 'wave-scope',
+    mode: 'source',
+    title: 'Pluck the ruler',
+    hook: 'Touch your throat and hum. Can you feel it buzz?',
+    hint: 'Pluck the ruler, change the overhang, and pluck again. Tap Hear it for the real sound.',
+    predict: {
+      question: 'You pluck a ruler that hangs over the edge of a table, and it makes a sound. What is making the sound?',
+      options: ['The table', 'The ruler vibrating', 'The air alone'],
+      answer: 1,
+      explain: 'A sound starts when something vibrates. The ruler moves back and forth quickly, and that shakes the air around it.',
+    },
+    takeaway:
+      'Every sound is made by something vibrating. A shorter vibrating part vibrates faster and gives a higher sound.',
+  },
+
+  'phy-sound-medium': {
+    kind: 'particle-box',
+    mode: 'longitudinal',
+    title: 'Sound needs something to travel through',
+    hook: 'In space, nobody can hear you scream. Why?',
+    hint: 'Pump the air out of the jar. Then look at the wave and the speed race.',
+    predict: {
+      question: 'A bell is ringing inside a glass jar. We slowly pump all the air out. What do you hear?',
+      options: ['The same loud ring', 'Fainter and fainter, then silence', 'A louder ring'],
+      answer: 1,
+      explain: 'The bell still vibrates, but with no air to carry the vibration out of the jar, the sound cannot reach you.',
+    },
+    takeaway:
+      'Sound needs a medium (a solid, liquid or gas) to travel through. It cannot travel in a vacuum. It is fastest in solids, slower in liquids and slowest in gases.',
+  },
+
+  'phy-sound-properties': {
+    kind: 'wave-scope',
+    mode: 'properties',
+    title: 'Loudness and pitch',
+    hook: 'Why does a mosquito whine high and a lion roar low?',
+    hint: 'Drag frequency for pitch and amplitude for loudness. Tap Hear it to listen.',
+    predict: {
+      question: 'Which sound has the higher pitch: a mosquito whining or a lion roaring?',
+      options: ['The lion', 'The mosquito', 'They are the same'],
+      answer: 1,
+      explain: 'A mosquito beats its wings very fast, so its sound has a high frequency and a high pitch. A lion roars at a low frequency.',
+    },
+    takeaway:
+      'Amplitude decides how loud a sound is. Frequency, measured in hertz (Hz), decides its pitch. Humans can hear about 20 Hz to 20,000 Hz.',
+  },
+
+  'phy-human-voice': {
+    kind: 'explorer-diagram',
+    title: 'The voice box from above',
+    hook: 'Hum a low note, then a high note, with your fingers on your throat.',
+    hint: 'Switch between breathing, a low note and a high note. Tap the dots to learn each part.',
+    viewBox: '0 0 420 260',
+    shapes: [
+      { id: 'ring', t: 'ellipse', a: { cx: 210, cy: 130, rx: 130, ry: 108, fill: '#3a2750', stroke: '#ffffff55', strokeWidth: 2 } },
+      { id: 'airway', t: 'ellipse', a: { cx: 210, cy: 130, rx: 74, ry: 86, fill: '#140A22' } },
+      { id: 'cordL', t: 'ellipse', a: { cx: 176, cy: 130, rx: 20, ry: 72, fill: '#E63C22', stroke: '#1B1B1B', strokeWidth: 2 }, s: { transformOrigin: '176px 130px', transform: 'translateX(-14px)' } },
+      { id: 'cordR', t: 'ellipse', a: { cx: 244, cy: 130, rx: 20, ry: 72, fill: '#E63C22', stroke: '#1B1B1B', strokeWidth: 2 }, s: { transformOrigin: '244px 130px', transform: 'translateX(14px)' } },
+      { id: 'front', t: 'text', a: { x: 210, y: 14, textAnchor: 'middle', fill: '#ffffff99', fontSize: 11, fontFamily: 'monospace' }, text: "front of the neck (Adam's apple)" },
+      { id: 'back', t: 'text', a: { x: 210, y: 254, textAnchor: 'middle', fill: '#ffffff99', fontSize: 11, fontFamily: 'monospace' }, text: 'back, towards the spine' },
+    ],
+    states: [
+      { id: 'breath', label: 'Breathing', note: 'Cords wide apart, so air flows through silently.', set: { cordL: { transform: 'translateX(-14px)' }, cordR: { transform: 'translateX(14px)' } } },
+      { id: 'low', label: 'Low note', note: 'Loose, thick cords vibrate slowly: a low pitch.', set: { cordL: { transform: 'translateX(2px) scaleX(1.15)' }, cordR: { transform: 'translateX(-2px) scaleX(1.15)' } } },
+      { id: 'high', label: 'High note', note: 'Tight, thin cords vibrate fast: a high pitch.', set: { cordL: { transform: 'translateX(12px) scaleX(0.55)' }, cordR: { transform: 'translateX(-12px) scaleX(0.55)' } } },
+    ],
+    parts: [
+      { id: 'cords', name: 'Vocal cords', x: 176, y: 130, text: 'Two bands of tissue. Air from the lungs makes them vibrate, and that vibration is your voice.' },
+      { id: 'larynx', name: 'Voice box', x: 96, y: 62, text: "The box of cartilage that holds the vocal cords. The bump at the front is the Adam's apple." },
+      { id: 'air', name: 'Windpipe', x: 210, y: 212, left: false, text: 'Carries air up from the lungs to the voice box.' },
+    ],
+    takeaway:
+      'Air from the lungs makes the vocal cords vibrate. Tighter, thinner cords vibrate faster and make a higher pitch. Longer, thicker cords make a lower pitch.',
+  },
+
+  'phy-human-ear': {
+    kind: 'explorer-diagram',
+    title: 'The journey of a sound',
+    hook: 'How does a shaking of the air turn into a sound inside your head?',
+    hint: 'Press Follow the sound, or tap each dot. Never push anything sharp into your ear.',
+    viewBox: '0 0 420 260',
+    shapes: [
+      { id: 'pinna', t: 'path', a: { d: 'M40 60 C 10 90, 10 170, 45 200 C 55 180, 60 150, 62 130 C 60 110, 55 85, 40 60 Z', fill: '#E0A07A', stroke: '#1B1B1B', strokeWidth: 2 } },
+      { id: 'canal', t: 'rect', a: { x: 62, y: 118, width: 100, height: 24, fill: '#5a3a30' } },
+      { id: 'drum', t: 'line', a: { x1: 162, y1: 106, x2: 162, y2: 154, stroke: '#FFB40A', strokeWidth: 5, strokeLinecap: 'round' } },
+      { id: 'hammer', t: 'rect', a: { x: 172, y: 122, width: 26, height: 10, rx: 3, fill: '#f2e6c9', stroke: '#1B1B1B', strokeWidth: 1.5 } },
+      { id: 'anvil', t: 'rect', a: { x: 202, y: 126, width: 24, height: 10, rx: 3, fill: '#f2e6c9', stroke: '#1B1B1B', strokeWidth: 1.5 } },
+      { id: 'stirrup', t: 'rect', a: { x: 230, y: 122, width: 20, height: 14, rx: 3, fill: '#f2e6c9', stroke: '#1B1B1B', strokeWidth: 1.5 } },
+      { id: 'cochlea', t: 'circle', a: { cx: 290, cy: 130, r: 34, fill: '#d9a7e8', stroke: '#1B1B1B', strokeWidth: 2 } },
+      { id: 'spiral', t: 'path', a: { d: 'M290 130 m-6 0 a6 6 0 1 1 6 6 a14 14 0 1 1 -14 -14 a22 22 0 1 1 22 22', fill: 'none', stroke: '#7a3d91', strokeWidth: 2 } },
+      { id: 'nerve', t: 'path', a: { d: 'M322 112 C 350 95, 360 80, 372 62', fill: 'none', stroke: '#FFB40A', strokeWidth: 5, strokeLinecap: 'round' } },
+      { id: 'brain', t: 'circle', a: { cx: 385, cy: 48, r: 24, fill: '#F7B6C8', stroke: '#1B1B1B', strokeWidth: 2 } },
+    ],
+    parts: [
+      { id: 'pinna', name: 'Outer ear', x: 36, y: 88, text: 'Collects sound waves and funnels them into the ear canal.' },
+      { id: 'canal', name: 'Ear canal', x: 110, y: 100, text: 'A short tube that carries the sound to the eardrum.' },
+      { id: 'drum', name: 'Eardrum', x: 162, y: 92, text: 'A thin stretched skin. Sound makes it vibrate, like a drum skin.' },
+      { id: 'bones', name: 'Ear bones', x: 212, y: 176, text: 'Three tiny bones pass the vibration along and make it stronger.' },
+      { id: 'cochlea', name: 'Cochlea', x: 290, y: 200, text: 'A fluid-filled spiral. It turns the vibrations into signals.' },
+      { id: 'nerve', name: 'Nerve', x: 360, y: 100, text: 'The auditory nerve carries the signals to the brain.' },
+      { id: 'brain', name: 'Brain', x: 385, y: 48, left: true, text: 'The brain decides what the sound is: a voice, a bell, a horn.' },
+    ],
+    sequence: { label: 'Follow the sound', order: ['pinna', 'canal', 'drum', 'bones', 'cochlea', 'nerve', 'brain'] },
+    takeaway:
+      'Sound enters the ear canal and vibrates the eardrum. Three tiny bones pass the vibration to the cochlea, and nerves carry the signal to the brain.',
+  },
+
+  'phy-noise-pollution': {
+    kind: 'classify',
+    title: 'Safe or harmful?',
+    hook: 'Some sounds are harmless. Others slowly damage your hearing.',
+    prompt: 'Loudness is measured in decibels (dB). Heard for a long time, anything above about 85 dB can harm hearing. Sort each sound.',
+    takeaway:
+      'Sounds above about 85 dB, heard for long, can damage hearing. Cut noise at its source, block its path, or protect your ears.',
+    options: [
+      { id: 'safe', label: 'Safe for ears', emoji: '✅' },
+      { id: 'harm', label: 'Can harm hearing', emoji: '⚠️' },
+    ],
+    tasks: [
+      { id: 'whisper', label: 'A whisper (about 30 dB)', emoji: '🤫', answer: 'safe', explain: 'Far below the harmful level.' },
+      { id: 'talk', label: 'Normal talking (about 60 dB)', emoji: '🗣️', answer: 'safe', explain: 'Comfortable, and safe all day.' },
+      { id: 'library', label: 'A quiet library (about 40 dB)', emoji: '📚', answer: 'safe', explain: 'Very quiet, and no risk at all.' },
+      { id: 'fridge', label: 'A humming fridge (about 40 dB)', emoji: '🧊', answer: 'safe', explain: 'Constant but very low.' },
+      { id: 'phones', label: 'Headphones at full volume (about 100 dB)', emoji: '🎧', answer: 'harm', explain: 'Hours of this can damage the tiny hair cells in your cochlea.' },
+      { id: 'cracker', label: 'A firecracker nearby (about 140 dB)', emoji: '🧨', answer: 'harm', explain: 'Even one very loud burst can injure the ear.' },
+      { id: 'jet', label: 'A jet taking off close by (about 120 dB)', emoji: '✈️', answer: 'harm', explain: 'Far above the safe level, so ear protection is needed.' },
+      { id: 'horn', label: 'A truck horn right beside you (about 110 dB)', emoji: '🚚', answer: 'harm', explain: 'A very loud and sudden sound can harm hearing.' },
+      { id: 'concert', label: 'The front row at a loud concert (about 110 dB)', emoji: '🎸', answer: 'harm', explain: 'Long exposure at this level damages hearing.' },
+      { id: 'rain', label: 'Gentle rain on a roof (about 50 dB)', emoji: '🌧️', answer: 'safe', explain: 'Soft, and safe for hours.' },
+    ],
+  },
+  'phy-light-reflection': {
+    kind: 'ray-bench',
+    mode: 'see',
+    title: 'Why can you see a book?',
+    hook: 'A book gives out no light. So how do you see it?',
+    hint: 'Switch the bulb off, then try the black cloth and the candle.',
+    predict: {
+      question: 'You switch the light on in a dark room. Why can you see a book on the table?',
+      options: ['The book gives out light', 'Light bounces off the book into your eyes', 'Your eyes send out light'],
+      answer: 1,
+      explain: 'The book is not luminous. Light from the bulb hits it, bounces off, and some of it enters your eye.',
+    },
+    takeaway:
+      'We see an object when light from it enters our eyes. Most objects are not luminous: we see them because they reflect light that fell on them.',
+  },
+
+  'phy-reflection-laws': {
+    kind: 'ray-bench',
+    mode: 'laws',
+    title: 'The laws of reflection',
+    hook: 'A snooker ball bounces off a cushion at the same angle it came in. Light does too.',
+    hint: 'Drag the torch, or use the slider. Try to hit the star with the reflected beam.',
+    start: 35,
+    target: 55,
+    predict: {
+      question: 'A torch beam hits a mirror at 30° to the normal. At what angle does the reflected beam leave?',
+      options: ['30° on the other side', '60°', 'Straight back'],
+      answer: 0,
+      explain: 'The angle of reflection always equals the angle of incidence, measured from the normal.',
+    },
+    takeaway:
+      'The angle of incidence equals the angle of reflection. The incident ray, the reflected ray and the normal all lie in the same plane.',
+  },
+
+  'phy-regular-diffused': {
+    kind: 'ray-bench',
+    mode: 'surface',
+    title: 'Smooth or rough?',
+    hook: 'Why can you see your face in a mirror but not in a sheet of paper?',
+    hint: 'Slide the roughness up and watch the reflected rays scatter.',
+    predict: {
+      question: 'A mirror and a sheet of paper both reflect light. Why do you see your face only in the mirror?',
+      options: ['Paper absorbs all the light', 'A mirror reflects all rays in one direction', 'Paper makes its own light'],
+      answer: 1,
+      explain: 'A smooth mirror sends parallel rays out parallel, so they form an image. Paper scatters them in all directions.',
+    },
+    takeaway:
+      'A smooth surface gives regular reflection: parallel rays stay parallel and we see images. A rough surface gives diffused reflection: rays scatter, so we can see the object from any side but get no image.',
+  },
+
+  'phy-multiple-reflections': {
+    kind: 'ray-bench',
+    mode: 'mirrors',
+    title: 'Mirrors facing mirrors',
+    hook: 'A barber shop with two mirrors facing each other shows endless copies of you.',
+    hint: 'Change the angle between the mirrors and count the coins.',
+    predict: {
+      question: 'Two mirrors are set at 90° to each other with a coin between them. How many images do you see?',
+      options: ['1', '3', '6'],
+      answer: 1,
+      explain: 'Number of images = 360° ÷ 90° − 1 = 3.',
+    },
+    takeaway:
+      'Number of images = 360° ÷ angle − 1. The smaller the angle between the mirrors, the more images. Parallel mirrors give endless images.',
+  },
+
+  'phy-dispersion': {
+    kind: 'ray-bench',
+    mode: 'prism',
+    title: 'White light, many colours',
+    hook: 'A rainbow is sunlight pulled apart by raindrops.',
+    hint: 'Change the angle of the beam. Red bends least, violet bends most.',
+    predict: {
+      question: 'A narrow beam of white sunlight passes through a glass prism. What comes out?',
+      options: ['White light, unchanged', 'A band of seven colours', 'Only red light'],
+      answer: 1,
+      explain: 'White light is a mix of colours. The prism bends each colour by a different amount and spreads them out.',
+    },
+    takeaway:
+      'White light is a mixture of seven colours (VIBGYOR). A prism bends each colour by a different amount and spreads them out. This is dispersion.',
+  },
+
+  'phy-charges-rubbing': {
+    kind: 'particle-box',
+    mode: 'rubbing',
+    title: 'Charging by rubbing',
+    hook: 'Rub a balloon on your hair and it sticks to the wall. Why?',
+    hint: 'Rub several times and watch the charges move. Then bring the balloon near the paper.',
+    predict: {
+      question: 'You rub a balloon on your hair. What moves from the hair to the balloon?',
+      options: ['Positive charges', 'Negative charges (electrons)', 'Nothing moves'],
+      answer: 1,
+      explain: 'Only the tiny negative electrons can move. The balloon gains them and the hair loses them.',
+    },
+    takeaway:
+      'Rubbing moves negative charges (electrons) from one object to the other. The object that gains electrons becomes negative, and the one that loses them becomes positive.',
+  },
+
+  'phy-lightning': {
+    kind: 'particle-box',
+    mode: 'storm',
+    title: 'Lightning',
+    hook: 'Count the seconds between the flash and the thunder. It tells you how far the storm is.',
+    hint: 'Watch the cloud charge up. Change the distance, then add a lightning conductor.',
+    predict: {
+      question: 'Inside a thundercloud, where does the negative charge collect?',
+      options: ['At the top of the cloud', 'At the bottom of the cloud', 'It stays spread out evenly'],
+      answer: 1,
+      explain: 'The bottom of the cloud becomes negative and the top positive. The negative bottom pulls positive charge up from the ground.',
+    },
+    takeaway:
+      'Lightning is a giant spark when charge jumps between a cloud and the ground. Light reaches us almost at once, but sound takes about 3 seconds per kilometre. A lightning conductor carries the charge safely to the ground.',
+  },
 };
 
 /**
@@ -642,6 +984,459 @@ export const LESSON_CONTENT = {
       'Like charges repel.',
       'Unlike charges attract.',
       'The force acts without the objects touching.',
+    ],
+  },
+  'phy-force-types': {
+    summary:
+      'Some forces need the two objects to touch. Others reach across empty space. Sorting a force into one of these two groups is the first step in understanding it.',
+    sections: [
+      {
+        heading: 'Contact forces',
+        body: [
+          'A push, a pull, friction and the force of a hammer on a nail all need the objects to touch. The force acts at the place where they meet.',
+        ],
+      },
+      {
+        heading: 'Non-contact forces',
+        body: [
+          'Gravity pulls an apple to the ground without touching it. A magnet can pull a nail from a distance. A rubbed comb can lift small paper bits. These forces act across a gap, with no touch needed.',
+        ],
+      },
+    ],
+    recap: [
+      'Contact forces need the objects to touch.',
+      'Non-contact forces act across a gap.',
+      'Gravity, magnetic and electric forces are non-contact forces.',
+    ],
+  },
+
+  'phy-friction-good-bad': {
+    summary:
+      'The same friction that stops you slipping also wears your shoes out. Whether friction is a friend or a foe depends on the job.',
+    sections: [
+      {
+        heading: 'When friction is a friend',
+        body: [
+          'Without friction you could not walk, grip a pencil, strike a match or tighten a screw. Brakes work only because friction slows the wheel.',
+        ],
+      },
+      {
+        heading: 'When friction is a foe',
+        body: [
+          'Friction wears parts away, wastes energy as heat and makes heavy things hard to push. That is why engines use oil, and why worn tyres need replacing.',
+        ],
+      },
+    ],
+    recap: [
+      'Friction helps us walk, grip and brake.',
+      'Friction also causes wear and wasted heat.',
+      'We increase it where we need grip and reduce it where parts slide.',
+    ],
+  },
+
+  'phy-pressure-fluids': {
+    summary:
+      'Liquids and gases press on the walls that hold them, and on anything inside them. Water pressure depends on depth. Gas pressure depends on how crowded the particles are.',
+    sections: [
+      {
+        heading: 'Liquids press more the deeper you go',
+        body: [
+          'Every layer of water has to hold up the water above it. The deeper you go, the more water sits above, so the pressure is bigger. A hole near the bottom of a bottle shoots water out faster than one near the top.',
+          'That is also why dams are built thicker at the bottom, and why your ears feel the pressure when you dive deep.',
+        ],
+      },
+      {
+        heading: 'Gases press on every wall',
+        body: [
+          'Gas particles zoom around and hit the walls of their container. Each hit is a tiny push, and countless hits make a steady pressure on every wall. Squeeze the same gas into a smaller space, or add more particles, and the hits come more often, so pressure rises.',
+        ],
+      },
+    ],
+    recap: [
+      'Liquid pressure increases with depth.',
+      'Liquids press on the walls and the bottom of the container.',
+      'Gas pressure comes from particles hitting the walls.',
+      'More particles or less room means more gas pressure.',
+    ],
+  },
+
+  'phy-atmospheric-pressure': {
+    summary:
+      'Air has weight. A tall column of it sits on everything at sea level, and that weight is atmospheric pressure.',
+    sections: [
+      {
+        heading: 'Why we are not crushed',
+        body: [
+          'At sea level the air presses with about 101,000 pascals, which is around 10 tonnes on every square metre of you. You do not feel it, because your body pushes back with the same pressure from the inside.',
+        ],
+      },
+      {
+        heading: 'Higher up, less air',
+        body: [
+          'Climb a mountain and there is less air above you, so the pressure falls. On Everest it is only about a third of what it is at sea level, which is why climbers struggle to breathe.',
+        ],
+      },
+    ],
+    recap: [
+      'Air has weight, so it exerts pressure.',
+      'Atmospheric pressure at sea level is about 101 kPa.',
+      'Pressure falls as you go higher.',
+      'We do not feel it because our bodies push outward with equal pressure.',
+    ],
+  },
+
+  'phy-fluid-friction': {
+    summary:
+      'Air and water also resist anything moving through them. This force is called drag, and the shape of an object decides how big it is.',
+    sections: [
+      {
+        heading: 'Drag is friction with a fluid',
+        body: [
+          'Liquids and gases are fluids. A fluid pushes back against anything moving through it, and the faster you move, the harder it pushes.',
+        ],
+      },
+      {
+        heading: 'Streamlined shapes',
+        body: [
+          'A flat plate leaves a messy swirl behind it, and the swirl drags it back. A smooth, tapered shape lets the flow close up cleanly behind it. That is why fish, aeroplanes, bullet trains and racing cyclists all use streamlined shapes.',
+        ],
+      },
+    ],
+    recap: [
+      'Fluids (liquids and gases) resist motion through them. This is drag.',
+      'Drag grows with speed.',
+      'Streamlined shapes have much less drag.',
+    ],
+  },
+  'phy-sound-vibration': {
+    summary:
+      'Every sound you have ever heard started with something shaking. If you can find the thing that is vibrating, you have found the source of the sound.',
+    sections: [
+      {
+        heading: 'Sound starts with a vibration',
+        body: [
+          'A vibration is a quick back-and-forth movement. A plucked guitar string, a struck drum skin, a ruler twanged on a table and your own vocal cords all vibrate when they make sound.',
+          'The vibrating object pushes the air next to it, and that push spreads outwards as sound.',
+        ],
+      },
+      {
+        heading: 'Shorter means faster',
+        body: [
+          'Change the length of the vibrating part and the sound changes. A short overhang of ruler vibrates quickly and gives a higher sound. A long overhang vibrates slowly and gives a lower one. That is how a guitar player changes notes by pressing the string.',
+        ],
+      },
+    ],
+    recap: [
+      'Sound is made by vibrating objects.',
+      'A vibration is a fast back-and-forth movement.',
+      'A shorter vibrating part vibrates faster.',
+      'Faster vibration means a higher sound.',
+    ],
+  },
+
+  'phy-sound-medium': {
+    summary:
+      'Sound cannot travel through nothing. It needs particles to pass the vibration along, and the closer those particles are, the faster it goes.',
+    sections: [
+      {
+        heading: 'Sound is passed from particle to particle',
+        body: [
+          'A vibrating object squeezes the particles next to it. Those push the next ones, and a squeeze moves along like a ripple. No particle travels far: each one only wobbles to and fro. What travels is the squeeze.',
+        ],
+      },
+      {
+        heading: 'No particles, no sound',
+        body: [
+          'Take the air out of a bell jar and the ringing fades away, because there is nothing left to carry it. Space is almost empty, so sound cannot cross it.',
+          'Particles are packed tightest in solids, so sound travels fastest through steel (about 5,960 m/s), then water (about 1,480 m/s), then air (about 343 m/s).',
+        ],
+      },
+    ],
+    misconception: {
+      heading: 'The trap',
+      body: 'Sound does not carry air from the bell to your ear. The air particles only shake in place and pass the vibration along.',
+    },
+    recap: [
+      'Sound needs a medium: a solid, liquid or gas.',
+      'It cannot travel through a vacuum.',
+      'Particles only vibrate in place. The squeeze travels.',
+      'Sound is fastest in solids and slowest in gases.',
+    ],
+  },
+
+  'phy-sound-properties': {
+    summary:
+      'Two things describe a sound: how loud it is and how high or low it is. Loudness comes from amplitude, and pitch comes from frequency.',
+    sections: [
+      {
+        heading: 'Amplitude is loudness',
+        body: [
+          'Amplitude is how far the vibration swings. A bigger swing pushes the air harder, and the sound is louder. Loudness is measured in decibels (dB).',
+        ],
+      },
+      {
+        heading: 'Frequency is pitch',
+        body: [
+          'Frequency is how many vibrations happen in one second, measured in hertz (Hz). More vibrations per second gives a higher pitch. A mosquito wing beats hundreds of times a second, so its note is high. A lion roars with far fewer, so it sounds low.',
+          'Humans hear from about 20 Hz to 20,000 Hz. Dogs hear higher sounds than we can, and bats hear higher still.',
+        ],
+      },
+    ],
+    misconception: {
+      heading: 'The trap',
+      body: 'Loud is not the same as high. A loud low rumble and a quiet high squeak can swap places. Loudness is amplitude, and pitch is frequency.',
+    },
+    recap: [
+      'Amplitude decides loudness.',
+      'Frequency decides pitch and is measured in hertz (Hz).',
+      'Humans hear about 20 Hz to 20,000 Hz.',
+      'Higher frequency means higher pitch.',
+    ],
+  },
+
+  'phy-human-voice': {
+    summary:
+      'Your voice is made by two bands of tissue in your throat. Air from your lungs makes them vibrate, and how tight they are decides your pitch.',
+    sections: [
+      {
+        heading: 'How you make a sound',
+        body: [
+          'The voice box (larynx) sits at the top of your windpipe. Inside it are two vocal cords. When you breathe quietly they stay apart. To speak, they move close together, and air from your lungs pushes between them and makes them vibrate.',
+        ],
+      },
+      {
+        heading: 'Why voices have different pitches',
+        body: [
+          'Tight, thin cords vibrate fast and give a high note. Loose, thick cords vibrate slowly and give a low note. Adult men usually have longer, thicker cords than women and children, so their voices are lower.',
+        ],
+      },
+    ],
+    recap: [
+      'The voice box holds two vocal cords.',
+      'Air from the lungs makes the cords vibrate.',
+      'Tight, thin cords make a higher pitch.',
+      'Longer, thicker cords make a lower pitch.',
+    ],
+  },
+
+  'phy-human-ear': {
+    summary:
+      'The ear catches the vibrations in the air and turns them into signals your brain understands. It does this in four steps, and each step has its own tiny part.',
+    sections: [
+      {
+        heading: 'From air to eardrum',
+        body: [
+          'The outer ear collects sound and sends it down the ear canal. At the end is the eardrum, a thin skin that vibrates when sound reaches it.',
+        ],
+      },
+      {
+        heading: 'From eardrum to brain',
+        body: [
+          'Three tiny bones carry the vibration to the cochlea, a fluid-filled spiral. There it becomes a nerve signal, and the auditory nerve takes the signal to the brain.',
+        ],
+      },
+    ],
+    misconception: {
+      heading: 'Care for your ears',
+      body: 'Never push pins, pencils or cotton buds into your ear. The eardrum is thin and a very loud sound or a poke can tear it.',
+    },
+    recap: [
+      'Outer ear collects sound.',
+      'The eardrum vibrates.',
+      'Three tiny bones pass the vibration to the cochlea.',
+      'The auditory nerve sends the signal to the brain.',
+    ],
+  },
+
+  'phy-noise-pollution': {
+    summary:
+      'Noise is unwanted sound, and too much of it is a kind of pollution. Loud noise can damage hearing, disturb sleep and make it hard to concentrate.',
+    sections: [
+      {
+        heading: 'How loud is too loud?',
+        body: [
+          'Loudness is measured in decibels (dB). A whisper is about 30 dB and normal talking about 60 dB. Sound above about 85 dB, heard for a long time, can damage the tiny hair cells in the cochlea, and they do not grow back.',
+        ],
+      },
+      {
+        heading: 'Cutting noise down',
+        body: [
+          'You can cut noise at the source: switch off engines, lower the volume, ban loud crackers. You can block its path with thick walls, double windows and rows of trees. Or you can protect your own ears with earplugs and by keeping headphone volume down.',
+        ],
+      },
+    ],
+    recap: [
+      'Noise is unwanted sound.',
+      'Above about 85 dB for long periods can harm hearing.',
+      'Reduce noise at the source, along its path, or at your ears.',
+      'Keep headphone volume low.',
+    ],
+  },
+  'phy-light-reflection': {
+    summary:
+      'Most things around you make no light of their own. You see them because light from a source bounces off them and into your eyes.',
+    sections: [
+      {
+        heading: 'Luminous and non-luminous',
+        body: [
+          'The Sun, a bulb and a candle flame make their own light. We call them luminous. A book, a tree and the Moon do not, and we call them non-luminous.',
+          'You see a non-luminous object only when light from a source hits it, bounces off, and enters your eye. That bouncing is called reflection.',
+        ],
+      },
+      {
+        heading: 'Why dark things look dark',
+        body: ['Black cloth soaks up most of the light that falls on it, so very little bounces back to your eye. Switch off all the lights and nothing non-luminous can be seen at all.'],
+      },
+    ],
+    recap: [
+      'Luminous objects make their own light.',
+      'We see other objects by the light they reflect into our eyes.',
+      'Reflection means light bouncing off a surface.',
+      'In total darkness we cannot see non-luminous objects.',
+    ],
+  },
+
+  'phy-reflection-laws': {
+    summary:
+      'When light bounces off a mirror, it follows a strict rule. If you know the angle it came in at, you know the angle it leaves at.',
+    sections: [
+      {
+        heading: 'Normal, incident ray, reflected ray',
+        body: [
+          'The normal is an imaginary line at 90° to the mirror, at the point where the light hits. The ray coming in is the incident ray, and the one bouncing away is the reflected ray.',
+          'The angle between the incident ray and the normal is the angle of incidence (i). The angle between the reflected ray and the normal is the angle of reflection (r).',
+        ],
+      },
+      {
+        heading: 'The two laws',
+        body: ['First law: the angle of incidence is equal to the angle of reflection. Second law: the incident ray, the reflected ray and the normal all lie in the same plane.'],
+        formula: '∠i  =  ∠r',
+        formulaNote: 'Both angles are measured from the normal, not from the mirror.',
+      },
+    ],
+    misconception: {
+      heading: 'The trap',
+      body: 'Measure from the normal, not from the surface of the mirror. A beam that skims the mirror has a very large angle of incidence.',
+    },
+    recap: [
+      'The normal is at 90° to the mirror.',
+      'Angle of incidence = angle of reflection.',
+      'The incident ray, reflected ray and normal lie in one plane.',
+    ],
+  },
+
+  'phy-regular-diffused': {
+    summary:
+      'Every surface reflects light, but how smooth it is decides what you see. A smooth surface makes images. A rough one just lets you see the object.',
+    sections: [
+      {
+        heading: 'Regular reflection',
+        body: ['A smooth surface such as a mirror or still water reflects parallel rays so that they leave parallel. The rays stay organised, so you see a clear image.'],
+      },
+      {
+        heading: 'Diffused reflection',
+        body: [
+          'A rough surface such as paper, wood or cloth has tiny bumps that point every which way. Each ray still obeys the law of reflection, but each bump faces differently, so the rays scatter.',
+          'That is why you can read a page from any side of the room. Diffused reflection is what lets everyone see an object.',
+        ],
+      },
+    ],
+    recap: [
+      'Smooth surfaces give regular reflection and clear images.',
+      'Rough surfaces give diffused reflection and no image.',
+      'Both kinds obey the laws of reflection.',
+    ],
+  },
+
+  'phy-multiple-reflections': {
+    summary:
+      'Put two mirrors face to face and each one reflects the other. The result is many images, and the number depends on the angle between them.',
+    sections: [
+      {
+        heading: 'Counting the images',
+        body: ['Light bounces from one mirror to the other again and again, and each bounce makes another image. The smaller the angle between the mirrors, the more bounces fit in.'],
+        formula: 'images  =  360° ÷ angle  −  1',
+        formulaNote: 'For example, 90° gives 360 ÷ 90 − 1 = 3 images.',
+      },
+      {
+        heading: 'Where we use it',
+        body: ['A kaleidoscope uses mirrors at an angle to make beautiful patterns. A periscope uses two mirrors to let a submarine see above the water.'],
+      },
+    ],
+    recap: [
+      'Number of images = 360° ÷ angle − 1.',
+      'Smaller angle means more images.',
+      'Parallel mirrors give endless images.',
+      'Kaleidoscopes and periscopes use mirrors.',
+    ],
+  },
+
+  'phy-dispersion': {
+    summary:
+      'Sunlight looks white, but it is a mixture of seven colours. A glass prism can pull them apart, and a rainbow is the same thing done by raindrops.',
+    sections: [
+      {
+        heading: 'Splitting white light',
+        body: [
+          'When light goes from air into glass it bends. Each colour bends by a slightly different amount. Red bends the least and violet bends the most, so the colours fan out into a band called a spectrum.',
+          'Splitting white light into its colours is called dispersion.',
+        ],
+      },
+      {
+        heading: 'Rainbows',
+        body: ['A rainbow forms when sunlight enters raindrops, disperses inside them, and comes out as a spread of colours. You see one when the Sun is behind you and the rain is in front.'],
+      },
+    ],
+    recap: [
+      'White light is a mix of seven colours: VIBGYOR.',
+      'A prism splits white light by bending each colour differently.',
+      'Red bends least and violet bends most.',
+      'A rainbow is dispersion by raindrops.',
+    ],
+  },
+
+  'phy-charges-rubbing': {
+    summary:
+      'Everything is made of tiny charges, usually balanced. Rubbing two materials together can move some of those charges from one to the other.',
+    sections: [
+      {
+        heading: 'Moving electrons',
+        body: ['Atoms hold positive and negative charge in equal amounts, so objects are normally neutral. Rubbing pulls loose electrons from one material onto the other. The material that gains electrons becomes negatively charged, and the one that lost them becomes positively charged.'],
+      },
+      {
+        heading: 'Why the paper jumps',
+        body: ['A charged balloon pulls small bits of neutral paper towards it and can make them jump up. That is why a rubbed balloon can stick to a wall or lift paper.'],
+      },
+    ],
+    recap: [
+      'Objects are normally neutral.',
+      'Rubbing moves electrons from one object to the other.',
+      'Gaining electrons means negative, losing them means positive.',
+      'Charged objects can attract small neutral bits.',
+    ],
+  },
+
+  'phy-lightning': {
+    summary:
+      'Lightning is a huge spark of electricity between a cloud and the ground. It is dangerous, but a few simple rules keep you safe.',
+    sections: [
+      {
+        heading: 'How a storm makes lightning',
+        body: ['Ice and water inside a thundercloud rub against each other and charge up. The bottom of the cloud becomes negative and the top positive, while the ground below becomes positive. When the charge difference gets big enough, a spark jumps, and that is lightning. The sudden heat makes the air boom: thunder.'],
+      },
+      {
+        heading: 'Staying safe',
+        body: [
+          'Go indoors or into a closed vehicle. Stay away from tall trees, open fields, water and metal poles. Unplug electrical devices if you can.',
+          'Tall buildings carry a lightning conductor, a metal rod joined to the ground by a thick wire. It gives the charge an easy path down, so the building is not damaged.',
+        ],
+      },
+    ],
+    recap: [
+      'Lightning is a spark between a charged cloud and the ground.',
+      'Light travels almost instantly, sound takes about 3 s per km.',
+      'Stay indoors and away from tall trees and water.',
+      'A lightning conductor carries the charge safely to the ground.',
     ],
   },
 };
